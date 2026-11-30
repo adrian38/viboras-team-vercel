@@ -32,8 +32,11 @@ transversales (`auth-client`, `pwa`, `splash`, `vt-cargando`) como los controles
 y utilidades que ya tienen más de un consumidor. Desde el 2026-11-30 también
 vive ahí `vt-api.js`: `buzon`, `tablon`, `statistics` y `valorar` comparten con
 él el mismo contrato JSON (`ok`, `message` y error HTTP) en vez de mantener
-cuatro copias de `pedir()`. `avisos-push` es la excepción de carga: no lo incluye
-ninguna página porque `auth-client` lo inyecta en caliente.
+cuatro copias de `pedir()`. `vt-resultados.js` hace lo mismo con la carga del
+selector de jugadores y los chips de resultado de `history` y `tournaments`;
+el cálculo de quién gana sigue en cada pantalla porque los formatos no deciden
+el vencedor de la misma manera. `avisos-push` es la excepción de carga: no lo
+incluye ninguna página porque `auth-client` lo inyecta en caliente.
 
 ## La URL no cambió nunca, y eso no era optativo
 

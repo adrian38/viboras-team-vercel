@@ -160,15 +160,7 @@ async function loadPozosPropios(){
 
 async function loadPlayerNames(){
   try{
-    const res = await fetch('/api/read?action=getNames&ts=' + Date.now())
-    const j = await res.json()
-    const sel = document.getElementById('player')
-    sel.innerHTML = ''
-    const opt = document.createElement('option')
-    opt.value = ''
-    opt.innerText = 'Todos'
-    sel.appendChild(opt)
-    ;(j.names || []).forEach(n=>{ const o=document.createElement('option'); o.value = n; o.innerText = n; sel.appendChild(o) })
+    await vtResultados.cargarNombres(document.getElementById('player'))
   }catch(e){ console.error('Could not load player names', e) }
 }
 
@@ -404,45 +396,19 @@ function renderTable(matches, eventType){
         else if ((m.s22 || '') === '1') resultType = 'team2'
       }
 
-      function makeTag(name, team){
-        const span = document.createElement('span')
-        span.className = 'vt-chip'
-        if (resultType === 'tie') span.classList.add('vt-chip--apagado')
-        else if (resultType === 'team1' && team === 1) span.classList.add('vt-chip--verde')
-        else if (resultType === 'team2' && team === 2) span.classList.add('vt-chip--verde')
-        else span.classList.add('vt-chip--rojo')
-        span.innerText = name
-        return span
-      }
-
-      const p1aTag = makeTag(m.p1a || '', 1); p1aTag.classList.add('desktop-only')
-      const p1bTag = makeTag(m.p1b || '', 1); p1bTag.classList.add('desktop-only')
+      const p1aTag = vtResultados.crearChip(m.p1a || '', 1, resultType, 'desktop-only')
+      const p1bTag = vtResultados.crearChip(m.p1b || '', 1, resultType, 'desktop-only')
       const vs = document.createElement('strong'); vs.className = 'desktop-only vs'; vs.innerText = 'VS'
-      const p2aTag = makeTag(m.p2a || '', 2); p2aTag.classList.add('desktop-only')
-      const p2bTag = makeTag(m.p2b || '', 2); p2bTag.classList.add('desktop-only')
+      const p2aTag = vtResultados.crearChip(m.p2a || '', 2, resultType, 'desktop-only')
+      const p2bTag = vtResultados.crearChip(m.p2b || '', 2, resultType, 'desktop-only')
       tdPlayers.appendChild(p1aTag)
       tdPlayers.appendChild(p1bTag)
       tdPlayers.appendChild(vs)
       tdPlayers.appendChild(p2aTag)
       tdPlayers.appendChild(p2bTag)
 
-      const mobileTeam1 = document.createElement('span')
-      mobileTeam1.className = 'vt-chip mobile-only'
-      mobileTeam1.innerText = `${(m.p1a || '').trim()} / ${(m.p1b || '').trim()}`
-      const mobileTeam2 = document.createElement('span')
-      mobileTeam2.className = 'vt-chip mobile-only'
-      mobileTeam2.innerText = `${(m.p2a || '').trim()} / ${(m.p2b || '').trim()}`
-
-      if (resultType === 'team1') {
-        mobileTeam1.classList.add('vt-chip--verde')
-        mobileTeam2.classList.add('vt-chip--rojo')
-      } else if (resultType === 'team2') {
-        mobileTeam1.classList.add('vt-chip--rojo')
-        mobileTeam2.classList.add('vt-chip--verde')
-      } else {
-        mobileTeam1.classList.add('vt-chip--apagado')
-        mobileTeam2.classList.add('vt-chip--apagado')
-      }
+      const mobileTeam1 = vtResultados.crearChip(`${(m.p1a || '').trim()} / ${(m.p1b || '').trim()}`, 1, resultType, 'mobile-only')
+      const mobileTeam2 = vtResultados.crearChip(`${(m.p2a || '').trim()} / ${(m.p2b || '').trim()}`, 2, resultType, 'mobile-only')
       tdPlayers.appendChild(mobileTeam1)
       tdPlayers.appendChild(mobileTeam2)
 
