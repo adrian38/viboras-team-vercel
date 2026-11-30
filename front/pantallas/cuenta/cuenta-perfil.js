@@ -58,43 +58,47 @@ function pintarCuenta(c){
 
 /* --------------------------------------------------------------- foto -- */
 
-// La foto del circulo (vt-foto.js). Se guarda nada mas elegirla, sin boton
+// La foto del circulo (vt-foto.js). Se cambia tocando el circulo, con el
+// lapiz en la esquina: sin foto abre directamente el selector; con foto,
+// pregunta si cambiarla o quitarla. Se guarda nada mas elegirla, sin boton
 // de guardar, igual que el lado de pista. Sin jugador no hay donde colgarla
-// y la fila no sale.
+// y el circulo no hace nada.
 function pintarFoto(c){
   window.vtFoto.pintar($('pInicial'), c.jugador, c.foto)
-  ver('pFotoAcciones', Boolean(c.jugador))
   if(!c.jugador) return
   let version = c.foto
   const fichero = $('pFotoFichero')
-  const poner = $('btnFoto')
-  const quitar = $('btnQuitarFoto')
-  const marcar = () => {
-    poner.innerText = version ? 'Cambiar foto' : 'Poner foto'
-    quitar.hidden = !version
-  }
+  const boton = $('btnFoto')
+  boton.disabled = false
+  $('pFotoLapiz').hidden = false
   const cambiar = async (sacarFoto) => {
-    poner.disabled = quitar.disabled = true
+    boton.setAttribute('aria-busy', 'true')
     texto('pFotoError', '')
     try{
       version = await window.vtFoto.guardar(await sacarFoto())
       window.vtFoto.pintar($('pInicial'), c.jugador, version)
-      marcar()
       window.vtToast(version ? 'Foto guardada.' : 'Foto quitada.')
     }catch(err){
       texto('pFotoError', err.message)
     }finally{
-      poner.disabled = quitar.disabled = false
+      boton.removeAttribute('aria-busy')
       fichero.value = ''
     }
   }
-  marcar()
-  poner.addEventListener('click', () => fichero.click())
+  boton.addEventListener('click', async () => {
+    if(boton.getAttribute('aria-busy')) return
+    if(!version){ fichero.click(); return }
+    const que = await window.vtDialogo.elegir({
+      titulo: 'Foto de perfil',
+      opciones: [{texto: 'Quitar foto', valor: 'quitar', peligro: true}, {texto: 'Cambiar foto', valor: 'cambiar'}]
+    })
+    if(que === 'cambiar') fichero.click()
+    else if(que === 'quitar') cambiar(async () => '')
+  })
   fichero.addEventListener('change', () => {
     const elegido = fichero.files[0]
     if(elegido) cambiar(() => window.vtFoto.preparar(elegido))
   })
-  quitar.addEventListener('click', () => cambiar(async () => ''))
 }
 
 // Que fila se puede cambiar y cual no lo dice el servidor (campo.editable),

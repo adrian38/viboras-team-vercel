@@ -7,10 +7,11 @@
 // que la pregunta de los avisos push. Nacio del aviso de borrar un torneo de
 // la portada y salio aqui el 2026-11-30 (ai_context/catalogo_de_componentes.md).
 //
-// Las tres devuelven una promesa:
+// Las cuatro devuelven una promesa:
 //   await vtDialogo.confirmar({ titulo, texto, aceptar, peligro })  -> true / false
 //   await vtDialogo.avisar(texto, { titulo })                       -> nada
 //   await vtDialogo.pedir({ titulo, texto, tipo, valor, min, max }) -> el valor / null
+//   await vtDialogo.elegir({ titulo, texto, opciones })             -> el valor / null
 //
 // Esc o «Cancelar» es que no. Con `peligro`, el boton de aceptar va en rojo y
 // el foco arranca en «Cancelar»: un Enter de mas no borra nada.
@@ -78,5 +79,18 @@
     return abrir({ titulo, texto, contenido: [campo], botones: [[no, null], [si, () => campo.value]], alCancelar: null, foco: campo });
   }
 
-  window.vtDialogo = { confirmar, avisar, pedir };
+  // Varias salidas para una misma cosa (la foto de perfil: cambiarla o
+  // quitarla). `opciones` es [{ texto, valor, peligro }], en el orden en que
+  // salen; la ultima es la principal y se lleva el foco. «Cancelar» y Esc
+  // devuelven null.
+  function elegir({ titulo, texto, opciones }) {
+    const no = boton('vt-btn vt-btn--quiet', 'Cancelar');
+    const botones = opciones.map((o, i) => [
+      boton(o.peligro ? 'vt-btn vt-btn--danger' : (i === opciones.length - 1 ? 'vt-btn' : 'vt-btn vt-btn--ghost'), o.texto),
+      o.valor
+    ]);
+    return abrir({ titulo, texto, botones: [[no, null], ...botones], alCancelar: null });
+  }
+
+  window.vtDialogo = { confirmar, avisar, pedir, elegir };
 })();
