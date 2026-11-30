@@ -104,16 +104,6 @@ body{padding-inline:0}
    unos 25px menos cada uno y entran de sobra. */
 .chips{display:flex;flex-wrap:wrap;gap:var(--vt-sm);margin-top:var(--vt-sm)}
 .chips .vt-chip{font-family:var(--vt-font-head);font-size:10px;letter-spacing:0.06em}
-/* El unico verde de la pagina, el mismo de .aviso--ok: theme.css no tiene
-   token verde porque el sistema es oro sobre carbono, y este chip dice
-   «al dia», que en oro se confundiria con todo lo demas. */
-.chip-verde{
-  border-color:rgba(74,222,128,0.35);
-  background:rgba(74,222,128,0.12);
-  color:var(--vt-win);
-  font-size:10px;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;
-}
-.chip-verde__punto{width:6px;height:6px;border-radius:var(--vt-r-full);background:currentColor}
 .pie-tarjeta{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
   gap:var(--vt-sm);margin:var(--vt-md) 0 0;padding-top:var(--vt-sm);
@@ -310,8 +300,8 @@ body{padding-inline:0}
           <p class="vt-small vt-muted" id="sesionCorreo" style="margin:2px 0 0">
           </p>
           <div class="chips">
-            <span class="vt-chip chip-verde oculto" id="pActivo">
-              <span class="chip-verde__punto"></span>Miembro activo
+            <span class="vt-chip vt-chip--verde oculto" id="pActivo">
+              <span class="vt-badge__dot"></span>Miembro activo
             </span>
             <span class="vt-chip vt-chip--gold oculto" id="pVerificado">
               <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">verified_user</span>Correo verificado

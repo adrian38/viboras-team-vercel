@@ -166,11 +166,11 @@ function renderTable(matches){
 
     function makeTag(name, team){
       const span = document.createElement('span')
-      span.className = 'tag'
-      if(resultType==='tie') span.classList.add('tie')
-      else if(resultType==='team1' && team===1) span.classList.add('win')
-      else if(resultType==='team2' && team===2) span.classList.add('win')
-      else span.classList.add('lose')
+      span.className = 'vt-chip'
+      if(resultType==='tie') span.classList.add('vt-chip--apagado')
+      else if(resultType==='team1' && team===1) span.classList.add('vt-chip--verde')
+      else if(resultType==='team2' && team===2) span.classList.add('vt-chip--verde')
+      else span.classList.add('vt-chip--rojo')
       span.innerText = name
       return span
     }
@@ -189,21 +189,21 @@ function renderTable(matches){
 
     // Mobile: single tag per pair with slash, stacked
     const mobileTeam1 = document.createElement('span')
-    mobileTeam1.className = 'tag mobile-only'
+    mobileTeam1.className = 'vt-chip mobile-only'
     mobileTeam1.innerText = `${(m.p1a||'').trim()} / ${(m.p1b||'').trim()}`
     const mobileTeam2 = document.createElement('span')
-    mobileTeam2.className = 'tag mobile-only'
+    mobileTeam2.className = 'vt-chip mobile-only'
     mobileTeam2.innerText = `${(m.p2a||'').trim()} / ${(m.p2b||'').trim()}`
     // color mobile pair tags by result
     if(resultType==='team1'){
-      mobileTeam1.classList.add('win')
-      mobileTeam2.classList.add('lose')
+      mobileTeam1.classList.add('vt-chip--verde')
+      mobileTeam2.classList.add('vt-chip--rojo')
     }else if(resultType==='team2'){
-      mobileTeam1.classList.add('lose')
-      mobileTeam2.classList.add('win')
+      mobileTeam1.classList.add('vt-chip--rojo')
+      mobileTeam2.classList.add('vt-chip--verde')
     }else{
-      mobileTeam1.classList.add('tie')
-      mobileTeam2.classList.add('tie')
+      mobileTeam1.classList.add('vt-chip--apagado')
+      mobileTeam2.classList.add('vt-chip--apagado')
     }
     tdPlayers.appendChild(mobileTeam1)
     tdPlayers.appendChild(mobileTeam2)

@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/front/comun/theme.css">
 <style>
-/* Mismas clases que el historial: renderTable() reparte .tag/.win/.lose/.tie
+/* Mismas piezas que el historial: renderTable() reparte .vt-chip con su color
    y alterna .desktop-only con .mobile-only. Se conservan todas. */
 
 .controls{display:flex;gap:var(--vt-md);flex-wrap:wrap}
@@ -52,18 +52,9 @@
   white-space:nowrap;
 }
 
-.tag{
-  display:inline-block;
-  padding:3px 10px;margin-right:6px;
-  border-radius:var(--vt-r-full);
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border-strong);
-  color:var(--vt-text);
-  font-size:13px;font-weight:600;
-}
-.tag.win{background:rgba(74,222,128,0.12);color:var(--vt-win);border-color:rgba(74,222,128,0.35)}
-.tag.lose{background:rgba(248,113,113,0.10);color:var(--vt-loss);border-color:rgba(248,113,113,0.30)}
-.tag.tie{background:var(--vt-surface-3);color:var(--vt-muted);border-color:var(--vt-border-strong)}
+/* El color del nombre es el resultado: .vt-chip--verde, --rojo y --apagado
+   (theme.css). */
+td .vt-chip{margin-right:6px}
 .set-list{display:flex;gap:6px;flex-wrap:wrap}
 .set-item{display:inline-block}
 .set-item:not(:last-child)::after{content:", "}
@@ -71,35 +62,20 @@
 .date-full{display:inline}
 .th-day{display:none}
 .th-full{display:inline}
-@media(max-width:720px){body{padding:16px}.table-wrap{overflow-x:auto}.set-list{display:block}.set-item{display:block;margin-bottom:6px}.set-item:not(:last-child)::after{content:""}.date-day{display:inline}.date-full{display:none}.th-day{display:inline}.th-full{display:none}.tag{font-weight:400;font-size:0.75rem}.team-break{display:none}.th-res{display:inline}.th-full-res{display:none}}
+@media(max-width:720px){body{padding:16px}.table-wrap{overflow-x:auto}.set-list{display:block}.set-item{display:block;margin-bottom:6px}.set-item:not(:last-child)::after{content:""}.date-day{display:inline}.date-full{display:none}.th-day{display:inline}.th-full{display:none}td .vt-chip{font-weight:400}.team-break{display:none}.th-res{display:inline}.th-full-res{display:none}}
 .desktop-only{display:inline}
 .mobile-only{display:none}
 @media(max-width:720px){.desktop-only{display:none}.mobile-only{display:inline-block;margin-right:8px}}
 @media(max-width:720px){.set-list{display:inline;font-size:calc(1rem - 3pt)}.set-item{display:inline;margin-right:8px}.team-break{display:block}.th-res{display:none}.th-full-res{display:inline}}
 @media(max-width:720px){.team-break{display:block}}
-/* Medallas del podio: oro, plata y bronce, los tres de DESIGN.md. El resto
-   de posiciones va en superficie neutra. */
-.pos-badge{
-  display:inline-flex;
-  width:34px;height:34px;
-  border-radius:var(--vt-r-full);
-  align-items:center;justify-content:center;
-  margin-right:10px;
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border-strong);
-  color:var(--vt-muted);
-  font-family:var(--vt-font-head);
-  font-size:17px;font-weight:700;
-}
+/* El puesto es .vt-puesto (theme.css); aqui su sitio. */
+.rating-name .vt-puesto{margin-right:10px}
 .rating-name{display:flex;align-items:center}
-.pos-badge.pos-1{background:var(--vt-gold);border-color:var(--vt-gold-light);color:var(--vt-bg);box-shadow:0 0 14px -2px rgba(245,158,11,0.5)}
-.pos-badge.pos-2{background:var(--vt-silver);border-color:var(--vt-text);color:var(--vt-bg)}
-.pos-badge.pos-3{background:var(--vt-bronze);border-color:var(--vt-gold-soft);color:var(--vt-bg)}
 
 @media(max-width:720px){
   th,td{padding:8px 6px}
   .controls label{flex:1;min-width:0 !important}
-  .pos-badge{width:28px;height:28px;font-size:15px;margin-right:6px}
+  .rating-name .vt-puesto{margin-right:6px}
 }
 </style>
 </head>

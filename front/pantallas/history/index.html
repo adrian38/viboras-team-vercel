@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/front/comun/theme.css">
 <style>
-/* renderTable() reparte las clases .tag/.win/.lose/.tie, .desktop-only y
+/* renderTable() reparte .vt-chip y su color de resultado, .desktop-only y
    .mobile-only, y los th alternan .th-full / .th-day segun el ancho. Todas
    se conservan: aqui solo cambian sus reglas. */
 
@@ -83,21 +83,9 @@ td:nth-child(4) button + button{margin-left:6px}
 }
 .admin-format-option input{margin:0}
 
-/* Ganada, perdida, empatada: el color del nombre es el resultado. */
-.tag{
-  display:inline-block;
-  padding:3px 10px;
-  margin-right:6px;
-  border-radius:var(--vt-r-full);
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border-strong);
-  color:var(--vt-text);
-  font-size:13px;
-  font-weight:600;
-}
-.tag.win{background:rgba(74,222,128,0.12);color:var(--vt-win);border-color:rgba(74,222,128,0.35)}
-.tag.lose{background:rgba(248,113,113,0.10);color:var(--vt-loss);border-color:rgba(248,113,113,0.30)}
-.tag.tie{background:var(--vt-surface-3);color:var(--vt-muted);border-color:var(--vt-border-strong)}
+/* Ganada, perdida, empatada: el color del nombre es el resultado, con
+   .vt-chip--verde, --rojo y --apagado (theme.css). */
+td .vt-chip{margin-right:6px}
 
 @media(max-width:720px){.admin-match-grid{grid-template-columns:1fr}.admin-format-option{font-size:12px}}
 .set-list{display:flex;gap:6px;flex-wrap:wrap}
@@ -174,7 +162,7 @@ td:nth-child(4) button + button{margin-left:6px}
   tbody tr:has(input){display:block}
   tbody tr:has(input) td{margin-bottom:6px}
   .desktop-only{display:none}
-  .tag{font-weight:400;font-size:0.75rem}
+  td .vt-chip{font-weight:400}
   .mobile-only{
     display:block;
     /* Las dos pildoras de un partido se tocaban casi: 4 px entre dos bordes de

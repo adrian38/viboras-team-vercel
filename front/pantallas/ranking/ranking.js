@@ -222,7 +222,7 @@ function filaHtml(row, puesto, cat) {
   const detalle = row.celdas.map((c) => `<td class="detail-col">${c}</td>`).join('');
   return `
       <tr>
-        <td class="rank-col"><span class="pos-badge pos-${medalla}">${puesto}</span></td>
+        <td class="rank-col"><span class="vt-puesto vt-puesto--${medalla}">${puesto}</span></td>
         <td class="name-col">${escapeHtml(row.name)}</td>
         ${detalle}
         <td class="points-col">${cat.escribir(row.puntos)}</td>

@@ -69,7 +69,8 @@ body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
    vez de empujar al numero de la derecha fuera de la tarjeta. */
 .jugador__id{display:flex;flex:1 1 auto;flex-direction:column;gap:2px;min-width:0}
 .jugador__linea{display:flex;align-items:center;gap:8px;min-width:0}
-.jugador__nivel{font-size:12px;line-height:16px;color:var(--vt-muted);overflow-wrap:anywhere}
+/* La categoria es un .vt-badge, como en /cuenta y /jugador. */
+.jugador__id .vt-badge{align-self:flex-start}
 /* No hay fotos de jugador en el proyecto: el circulo lleva las iniciales del
    nombre, que es lo que hay. */
 .jugador__iniciales{

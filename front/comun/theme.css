@@ -388,6 +388,26 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
   letter-spacing:0.05em;
 }
 .vt-chip--gold{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
+/* Ganado, perdido, empate (los nombres de /history y /tournaments) y «al
+   dia» (/cuenta): el color es el dato. El verde y el rojo son los de las
+   victorias y derrotas de toda la app. */
+.vt-chip--verde{background:rgba(74,222,128,0.12);border-color:rgba(74,222,128,0.35);color:var(--vt-win)}
+.vt-chip--rojo{background:rgba(248,113,113,0.10);border-color:rgba(248,113,113,0.30);color:var(--vt-loss)}
+.vt-chip--apagado{border-color:var(--vt-border-strong);color:var(--vt-muted)}
+
+/* El puesto en una clasificacion: oro, plata y bronce en el podio y gris el
+   resto. Lo ponen /ranking y /tournaments; con empates hay dos segundos y
+   ningun tercero, asi que la clase sale del puesto, no de contar filas. */
+.vt-puesto{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:32px;height:32px;border-radius:var(--vt-r-full);
+  background:var(--vt-surface-3);border:1px solid var(--vt-border-strong);
+  color:var(--vt-muted);font-family:var(--vt-font-head);font-size:16px;font-weight:700;
+}
+.vt-puesto--1{background:var(--vt-gold);border-color:var(--vt-gold-light);color:var(--vt-bg);box-shadow:0 0 14px -2px rgba(245,158,11,0.5)}
+.vt-puesto--2{background:var(--vt-silver);border-color:var(--vt-text);color:var(--vt-bg)}
+.vt-puesto--3{background:var(--vt-bronze);border-color:var(--vt-gold-soft);color:var(--vt-bg)}
+@media(max-width:720px){.vt-puesto{width:28px;height:28px;font-size:15px}}
 
 /* Pantalla de bienvenida (splash.js). Hasta que la capa esta montada, el body
    no se pinta: si no, la pagina asomaria un instante antes del negro.

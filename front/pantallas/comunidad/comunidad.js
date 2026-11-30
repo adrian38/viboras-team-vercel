@@ -58,7 +58,7 @@ function cabezaDeJugador(j) {
   const linea = el('div', 'jugador__linea');
   linea.appendChild(el('h2', 'jugador__nombre', j.nombre));
   identidad.appendChild(linea);
-  if (j.categoria) identidad.appendChild(el('span', 'jugador__nivel', j.categoria));
+  if (j.categoria) identidad.appendChild(el('span', 'vt-badge', j.categoria));
   cabeza.appendChild(identidad);
   const cuentas = el('div', 'jugador__cuentas');
   cuentas.appendChild(el('span', 'jugador__numero', Number.isFinite(j.rating) ? Math.round(j.rating).toLocaleString('en-US') : '—'));

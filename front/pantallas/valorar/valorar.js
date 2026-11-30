@@ -93,7 +93,7 @@ function pintarVoto(pregunta, jugador, elegidos) {
   const fila = el('div', 'voto');
   const cabecera = el('div', 'voto__cabecera');
   cabecera.appendChild(el('div', 'voto__nombre', jugador.name));
-  if (jugador.categoria) cabecera.appendChild(el('span', 'voto__nivel', jugador.categoria));
+  if (jugador.categoria) cabecera.appendChild(el('span', 'vt-badge', jugador.categoria));
   fila.appendChild(cabecera);
   const opciones = el('div', 'vt-segmentos vt-segmentos--apilado opciones');
   pregunta.opciones.forEach(([valor, icono, etiqueta]) => {
