@@ -9,13 +9,6 @@ const $ = (id) => document.getElementById(id)
 const LADOS = {drive: 'Drive', reves: 'Revés', ambos: 'Drive y revés'}
 const params = new URLSearchParams(window.location.search)
 
-// Solo rutas de este sitio: `//otro.com` seria un redirect abierto
-// (ai_context/boton_atras_y_parametro_volver.md).
-function volverA(){
-  const v = params.get('volver') || ''
-  return v.startsWith('/') && !v.startsWith('//') ? v : '/comunidad'
-}
-
 function iniciales(nombre){
   return String(nombre).split(/\s+/).filter(Boolean).slice(0, 2)
     .map((p) => p[0].toUpperCase()).join('')
@@ -36,7 +29,6 @@ function pintarIdentidad(j){
 }
 
 async function cargar(){
-  $('volver').href = volverA()
   const id = params.get('id') || ''
   const res = await fetch('/api/perfil?action=jugador&id=' + encodeURIComponent(id), {headers:{accept:'application/json'}})
   const json = await res.json().catch(() => ({}))

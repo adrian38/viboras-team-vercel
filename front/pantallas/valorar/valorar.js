@@ -235,32 +235,14 @@ async function iniciar() {
   }
 }
 
-// A donde vuelve el boton del pie, por orden:
-//
-// 1. El ?volver= de quien enlazo, que lo ponen /cuenta y /history. Solo rutas
-//    de este sitio —una que empiece por // o por http seria un redirect
-//    abierto—, la misma regla que `goBack()` en day.html.
-// 2. Sin ese parametro pero con ?partido=, la lista, que es la pantalla madre
-//    del detalle. Asi entran la campanita y los avisos push, que enlazan a un
-//    partido concreto y no pasan por la lista: mandarlos a la portada los
-//    dejaba sin ver el resto de partidos que les faltan por valorar.
-// 3. Y si no, la portada.
-//
-// La etiqueta cambia con el destino: «Volver al inicio» cuando no va al
-// inicio seria una frase que promete otra cosa que el codigo hace. El texto
-// antes que la flecha: `textContent` vacia el enlace y se llevaria el icono.
-const volverBoton = document.getElementById('volverInicio');
+// El «Atrás» de la cabecera (front/comun/vt-volver.js) va al ?volver= de
+// quien enlazó; si no lo hay pero sí ?partido=, a la lista /valorar, que es
+// la pantalla madre del detalle: así entran la campanita y los avisos push,
+// que enlazan a un partido concreto. Si no, a la portada, que es una pestaña
+// de la barra, y entonces el botón no sale.
 const parametros = new URLSearchParams(location.search);
-const volverA = parametros.get('volver');
-if (volverA && volverA.startsWith('/') && !volverA.startsWith('//')) {
-  volverBoton.href = volverA;
-  volverBoton.textContent = 'Volver';
-} else if (parametros.get('partido')) {
-  volverBoton.href = '/valorar';
-  volverBoton.textContent = 'Volver a tus partidos';
-}
+vtVolver.poner(document.querySelector('.vt-volver'), parametros.get('partido') ? '/valorar' : '/');
 
 // En DOMContentLoaded y no al vuelo: pintarLista toca el DOM de la pagina,
 // que este <script> todavia esta parseando cuando corre.
-volverBoton.prepend(iconoFlecha('M10 19l-7-7m0 0l7-7m-7 7h18', '2'));
 document.addEventListener('DOMContentLoaded', iniciar);

@@ -26,9 +26,6 @@
    aqui hay que mirarla. Detalle: ai_context/perfil_publico_de_jugador.md */
 body{padding-inline:0}
 .vt-page{padding:0 var(--vt-md) var(--vt-lg);gap:var(--vt-md)}
-.volver{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;min-height:36px;color:var(--vt-muted);font-family:var(--vt-font-head);font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-decoration:none}
-@media (hover:hover){.volver:hover{color:var(--vt-gold-light)}}
-.volver:active{color:var(--vt-gold-light);transition-duration:0s}
 .perfil{display:flex;flex-direction:column;gap:var(--vt-md)}
 .identidad{display:flex;align-items:center;gap:var(--vt-md)}
 .identidad h4{margin:0;overflow-wrap:anywhere}
@@ -116,7 +113,11 @@ body{padding-inline:0}
 </svg>
 
 <div class="vt-page vt-page--narrow">
-  <a class="volver" id="volver" href="/comunidad"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Comunidad</a>
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/comunidad"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Perfil del jugador</h1>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
 
   <p class="estado" id="estado">Cargando…</p>
 

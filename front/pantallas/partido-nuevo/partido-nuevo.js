@@ -14,11 +14,6 @@ const editando = Number(parametros.get('id')) || null;
 const MARGEN_MINUTOS = 15;
 const AVISO_RESERVA_MINUTOS = 48 * 60 + 30;
 
-const volver = () => {
-  const pedido = parametros.get('volver') || '';
-  return /^\/(?!\/)/.test(pedido) ? pedido : '/partidos';
-};
-
 // Las pistas se reservan por hora en punto, asi que la hora de inicio es una
 // lista cerrada y no un reloj. De 7:00 a 23:00: no es una franja inventada
 // por horario de nadie, es sencillamente el dia, y lo que no cabe fuera de
@@ -181,7 +176,6 @@ $('hora').addEventListener('change', repintarAvisoReserva);
 $('todosLosNiveles').addEventListener('change', () => {
   $('niveles').hidden = $('todosLosNiveles').checked;
 });
-$('atras').addEventListener('click', () => { window.location = volver(); });
 $('form').addEventListener('submit', guardar);
 
 window.vtCargando.arranque(cargar, editando ? 'Cargando el partido' : 'Preparando');

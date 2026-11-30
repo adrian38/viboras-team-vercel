@@ -442,7 +442,16 @@ grep -l 'content="#000000"' *.html          # tiene que estar vacio
 `theme.css` también entró en el `PRECACHE` de `sw.js` (y con él, `CACHE` subió
 a `viboras-v2`): sin él la portada abre sin estilos cuando no hay cobertura.
 
-## El logo va suelto, sin recuadro, en todas las páginas
+## El logo: solo en la portada desde el 2026-11-30
+
+**Hoy sólo la portada pinta el logo** (`.hero img`, en su propia hoja). Las
+demás pantallas lo perdieron el 2026-11-30 al unificar la cabecera
+([[catalogo_de_componentes]]): en una cabecera se veía pequeño y no dice en
+qué pantalla estás, que es lo que hace el título. Con él se fueron de
+`theme.css` `.vt-logo` y `.vt-header*`. Lo que sigue es la historia, y la
+explicación del recuadro, que vale para cualquier logo que vuelva.
+
+### Hasta el 2026-11-30: suelto y sin recuadro en todas
 
 Desde el 2026-11-27 todas las páginas pintan el logo como la portada: sin
 marco dorado, sin esquinas redondas y sin `drop-shadow`. Antes convivían tres
@@ -469,11 +478,10 @@ El favicon y los iconos de la app instalada también son de Navidad, pero eso se
 hizo sobrescribiendo los ficheros: está en `iconos_pwa.md`. El logo de los
 correos (`api/_logo.js`) sigue siendo el de siempre.
 
-Para volver al logo normal en las pantallas, primero hay que devolver
-`image.png` e `icon-512.png` a su versión anterior (`iconos_pwa.md` dice
-cómo), porque hoy también son de Navidad. Después, el `src` de los 21 `<img>`
-vuelve a `/image.png` (el de la portada, a `/icon-512.png`); la lista sale de
-`rg -l logo_navidad front/`.
+Para volver al logo normal, primero hay que devolver `image.png` e
+`icon-512.png` a su versión anterior (`iconos_pwa.md` dice cómo), porque hoy
+también son de Navidad. Después, el `src` del `<img>` de la portada vuelve a
+`/icon-512.png`; `rg -l logo_navidad front/` dice si queda alguno más.
 
 ### Por qué no lleva recuadro
 

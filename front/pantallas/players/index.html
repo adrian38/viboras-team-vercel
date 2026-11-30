@@ -153,13 +153,6 @@
       letter-spacing: 0.02em;
     }
 
-    .page-footer {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 14px;
-      padding-top: 4px;
-    }
-
     .match-list {
       margin-top: 14px;
       display: grid;
@@ -275,11 +268,12 @@
 </nav>
   <div class="vt-page">
 
-    <div style="text-align:center">
-      <img class="vt-logo" src="/logo_navidad.jpg" alt="Víboras Team" width="88" height="88">
-      <h1 class="vt-gold" style="margin-top:var(--vt-sm)">Jugadores</h1>
+    <header class="vt-cabecera">
+      <button class="vt-volver" type="button" data-volver="/"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+      <h1 class="vt-gold">Jugadores</h1>
       <span class="vt-label">Evolución del rating · Víboras Pádel</span>
-    </div>
+    </header>
+    <script src="/front/comun/vt-volver.js"></script>
 
     <div class="card">
 
@@ -302,9 +296,6 @@
       <div id="summary" class="summary muted">Selecciona un punto para ver el detalle del día.</div>
       <div id="matchList" class="match-list"></div>
 
-      <div class="page-footer">
-        <button class="vt-btn vt-btn--ghost" type="button" onclick="var v=new URLSearchParams(location.search).get('volver')||'';window.location=(v.startsWith('/')&&!v.startsWith('//'))?v:'/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
-      </div>
     </div>
   </div>
 

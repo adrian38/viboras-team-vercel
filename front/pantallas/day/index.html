@@ -84,14 +84,14 @@
 
 <div class="vt-page vt-page--narrow">
 
-  <div style="text-align:center">
-    <img class="vt-logo" src="/logo_navidad.jpg" alt="Víboras Team" width="88" height="88">
-  </div>
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold" id="title"></h1>
+    <span class="vt-label" id="fecha"></span>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
 
   <div class="vt-card vt-card--accent" style="text-align:center">
-
-    <h1 id="title"></h1>
-    <div id="fecha" class="vt-label" style="margin-top:4px"></div>
 
     <div id="warning" style="margin:10px 0; font-size:0.95rem; display:none;">
       Atención: si queda menos de 48 horas es posible que no haya pistas disponibles
@@ -107,7 +107,6 @@
 
     <div class="acciones">
       <button class="vt-btn send" onclick="submitVote()">Enviar</button>
-      <button class="vt-btn vt-btn--ghost back" onclick="goBack()"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
     </div>
 
   </div>

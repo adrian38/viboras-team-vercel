@@ -124,9 +124,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55
   .label-inline{width:auto}
   .score-grid,.sets-head{grid-template-columns:64px repeat(3,1fr) !important}
   .score{font-size:18px;padding:10px 4px}
-  /* «Guardar resultado» pide 165 px con el relleno de .vt-btn y en 375 la
-     mitad de la fila son 155: con 12 de relleno cabe en una linea. */
-  .controls .vt-btn{flex:1;min-width:0;padding-inline:12px}
+  .controls .vt-btn{flex:1;min-width:0}
 }
 </style>
 </head>
@@ -144,11 +142,9 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55
 
 <div class="vt-page">
 
-  <div style="text-align:center">
-    <img class="vt-logo" src="/logo_navidad.jpg" alt="Víboras Team" width="88" height="88">
-    <h3 class="vt-gold" style="margin-top:var(--vt-sm)">Víboras Team</h3>
-    <span class="vt-label">Enviar resultado</span>
-  </div>
+  <header class="vt-cabecera">
+    <h1 class="vt-gold">Enviar resultado</h1>
+  </header>
 
   <div class="vt-card vt-card--accent">
     <div class="form-row">
@@ -211,7 +207,6 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55
     </div>
 
     <div class="controls">
-      <button class="vt-btn vt-btn--ghost" onclick="window.location='/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
       <button class="vt-btn" id="guardarResultado" onclick="submitResult()">Guardar resultado</button>
     </div>
 

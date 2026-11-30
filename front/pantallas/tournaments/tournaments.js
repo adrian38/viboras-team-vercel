@@ -318,7 +318,7 @@ function renderRating(matches, eventType = '', eventId = ''){
     enlace.className = 'vt-btn'
     enlace.style.marginTop = '10px'
     enlace.textContent = 'Ver la clasificación del pozo'
-    enlace.addEventListener('click', () => { window.location = '/pozo?id=' + encodeURIComponent(eventId) })
+    enlace.addEventListener('click', () => { window.location = '/pozo?id=' + encodeURIComponent(eventId) + '&volver=%2Ftournaments' })
     container.appendChild(aviso)
     container.appendChild(enlace)
     return

@@ -343,34 +343,10 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 
 /* ------------------------------------------------------------ cabecera -- */
 
-.vt-header{
-  display:flex;
-  gap:var(--vt-lg);
-  align-items:flex-start;
-  padding-bottom:var(--vt-lg);
-  border-bottom:1px solid var(--vt-border);
-}
-
-/* El logo va suelto en todas las paginas, como en la portada: sin marco,
-   sin esquinas redondas y sin sombra. La imagen es opaca con fondo negro, y
-   con mix-blend-mode:screen ese negro se funde en el fondo de la pagina o de
-   la tarjeta. Solo vale sobre fondo oscuro; sobre uno claro el cuadrado
-   reaparece. Un drop-shadow encima volveria a dibujar el cuadrado en luz.
-   Detalle en ai_context/sistema_visual_viper_strike.md. */
-.vt-logo{mix-blend-mode:screen}
-
-.vt-header__logo{
-  flex:0 0 auto;
-  width:96px;height:96px;
-}
-.vt-header__logo img{width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:screen}
-
-.vt-header__text{flex:1;min-width:0}
-
-@media(max-width:720px){
-  .vt-header{flex-direction:column;align-items:center;text-align:center;gap:var(--vt-md)}
-  .vt-header__logo{width:80px;height:80px}
-}
+/* La cabecera de pantalla es .vt-cabecera, mas abajo junto a .vt-volver.
+   Hasta el 2026-11-30 aqui vivian .vt-header y .vt-logo, la cabecera con el
+   logo al lado del titulo: se fueron con el logo de todas las pantallas
+   menos la portada, que pinta el suyo en .hero. */
 
 /* ------------------------------------------------- distintivos y chips -- */
 
@@ -986,18 +962,29 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   .vt-acciones > *,.vt-acciones button{width:100%}
 }
 
-/* Cabecera con el "Atras" arriba a la derecha.
+/* Cabecera de pantalla: la misma en todas menos la portada.
  *
- * En las paginas de listado —ranking, rating, estadisticas— el unico "Atras"
- * estaba al pie de la tarjeta, debajo de toda la tabla: para salir habia que
- * bajar el listado entero. Aqui va absoluto sobre la cabecera, a la altura
- * del escudo, que esta centrado y deja libre ese hueco: no empuja el titulo
- * ni cambia la altura de la cabecera. A 320 px el escudo ocupa de 104 a 192
- * y el boton entra de 210 en adelante. */
-.vt-cabecera{position:relative;text-align:center}
+ *   <header class="vt-cabecera">
+ *     <button class="vt-volver" type="button" data-volver="/ranking">Atras</button>
+ *     <h1 class="vt-gold">Nombre de la pantalla</h1>
+ *     <span class="vt-label">Subtitulo, si hace falta</span>
+ *   </header>
+ *
+ * Tres reglas (Adrian, 2026-11-27 y 2026-11-30; ai_context/
+ * catalogo_de_componentes.md):
+ * - Sin logo. Solo la portada lo lleva: en una cabecera se veia pequeno y no
+ *   dice en que pantalla estas; el titulo si.
+ * - Las cinco pantallas de la barra de abajo no llevan «Atras».
+ * - Un «Atras» que lleva a una de esas cinco tampoco: la barra ya lo hace.
+ *   Lo decide vt-volver.js, que esconde el boton cuando el destino es una
+ *   pestana.
+ * El «Atras» va arriba a la izquierda, en su propia linea: absoluto encima
+ * de un titulo largo lo tapaba. */
+.vt-cabecera{display:flex;flex-direction:column;align-items:center;gap:var(--vt-xs);text-align:center}
+.vt-cabecera h1{margin:0;overflow-wrap:anywhere}
 .vt-volver{
-  position:absolute;
-  top:0;right:0;
+  align-self:flex-start;
+  margin-bottom:var(--vt-xs);
   display:inline-flex;
   align-items:center;
   gap:var(--vt-xs);
@@ -1014,6 +1001,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 @media (hover:hover){.vt-volver:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
 .vt-volver:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
 .vt-volver:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+.vt-volver[hidden]{display:none}
 
 /* Confirmacion comun de guardados: superpuesta para no mover formularios. */
 .vt-toast{

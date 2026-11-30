@@ -4,16 +4,6 @@
 // aqui sin tocar una coma; el <script> de la pagina las carga en el mismo
 // sitio y sin defer, para que el orden de ejecucion no cambie.
 
-// A donde lleva «Atrás»: lo dice quien trajo aqui, con ?volver= (lo pone
-// /cuenta, que enlaza a esta pagina desde dos sitios). Solo rutas de este
-// sitio —una que empiece por // o por http seria un redirect abierto—, la
-// misma regla que `goBack()` en day.html. Sin ese parametro, a la portada,
-// que es de donde se llega desde el menu.
-function volverAtras(){
-  const v = new URLSearchParams(location.search).get('volver') || '/'
-  window.location = (v.startsWith('/') && !v.startsWith('//')) ? v : '/'
-}
-
 // ============================================================================
 // GLICKO ENGINE
 // ============================================================================

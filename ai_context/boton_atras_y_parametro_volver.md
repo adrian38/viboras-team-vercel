@@ -1,5 +1,35 @@
 # El botón «Atrás» y el parámetro `?volver=`
 
+## Desde el 2026-11-30: un solo «Atrás», y sólo donde no está la barra
+
+Todas las pantallas menos la portada llevan la misma cabecera, `.vt-cabecera`,
+y su «Atrás» es `.vt-volver`, arriba a la izquierda. A dónde vuelve lo decide
+**`front/comun/vt-volver.js`**, que sustituye a las funciones que cada página
+repetía con su nombre (`goBack`, `volverAtras`, `volver`, `volverA`):
+
+1. el `?volver=` de quien enlazó, si es una ruta de este sitio;
+2. si no, el `data-volver` del botón, que es la pantalla madre;
+3. si no, la portada.
+
+**Y si ese destino es una de las cinco pestañas de la barra de abajo**
+(`/`, `/tablon`, `/partidos`, `/comunidad`, `/cuenta`), el botón no sale: la
+barra ya lleva ahí. Es la regla que Adrián aplicó a `/comunidad` y `/cuenta`
+el 2026-11-27 (`c6b4475`) y al buzón el 2026-11-30, llevada a todas. Cuenta la
+ruta exacta: `/cuenta?alta` (el «Atrás» de `/inscripcion`) no es la pestaña.
+
+Qué queda, sin `?volver=`: `/pozo-info` y `/pozo-nuevo` vuelven a `/pozo`,
+`/ranking-info` a `/ranking`, `/rating-info` a `/rating` e `/inscripcion` a
+`/cuenta?alta`. Las demás sólo enseñan «Atrás» cuando alguien les pasa un
+`?volver=` que no es pestaña: `/pozo` desde `/tournaments`, `/players` desde
+`/jugador`, `/partido` desde `/partidos-abiertos`, `/valorar?partido=` hacia la
+lista `/valorar`. Una página que calcula su destino en el momento llama a
+`vtVolver.poner(boton, ruta)`, como `/valorar`.
+
+`/pozo` usaba `history.back()` con un «Inicio» al lado; los dos se fueron,
+y `/tournaments` le pasa ahora `?volver=%2Ftournaments`.
+
+Lo de abajo es la historia de cómo se llegó a la convención, y sigue valiendo.
+
 No hay historial ni router: cada página es un `.html` suelto y su botón de
 atrás lleva a donde diga su `onclick`. Mientras a una pantalla sólo se llegara
 desde la portada, escribir `/` ahí era correcto. Deja de serlo en cuanto una
@@ -23,8 +53,8 @@ ya está la barra de pestañas de abajo, y `/cuenta` enlaza sin el parámetro.
 - Quien lo recibe acepta **sólo rutas de este sitio**: tiene que empezar por
   `/` y no por `//`. Un `//evil.com` o un `http://…` sería un redirect
   abierto. Sin parámetro, a la portada, que es de donde se llega desde el menú.
-- Las cuatro líneas se repiten en cada página. Es la misma duplicación
-  deliberada que el resto del repositorio: no hay layout compartido.
+- Hasta el 2026-11-30 las cuatro líneas se repetían en cada página; hoy están
+  sólo en `vt-volver.js`.
 
 El mismo nombre de parámetro lo usa `auth-client.js` para otra cosa —a dónde ir
 **después de entrar**, cuando te manda a `/cuenta` sin sesión—, con la misma

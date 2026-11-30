@@ -23,11 +23,6 @@ const idPartido = Number(parametros.get('id')) || 0;
 let partido = null;
 let yo = { id: null, nombre: '' };
 
-const volver = () => {
-  const pedido = parametros.get('volver') || '';
-  return /^\/(?!\/)/.test(pedido) ? pedido : '/partidos';
-};
-
 function nota(texto, esError) {
   $('notaTexto').textContent = texto || '';
   $('nota').hidden = !texto;
@@ -266,11 +261,5 @@ document.body.addEventListener('click', (ev) => {
   const fn = ACCIONES[b.dataset.accion];
   if (fn) fn(b);
 });
-
-// A esta pantalla se entra desde WhatsApp o desde un push, sin historia, asi
-// que `history.back()` no vale: el boton de atras lleva a `?volver=` si lo
-// hay y, si no, a la lista.
-$('atras').addEventListener('click', () => { window.location = volver(); });
-$('atrasTexto').textContent = volver() === '/partidos' ? 'Mis partidos' : 'Volver';
 
 window.vtCargando.arranque(recargar, 'Cargando el partido');

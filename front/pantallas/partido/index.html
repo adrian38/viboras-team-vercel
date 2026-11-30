@@ -44,9 +44,11 @@
 
 <div class="vt-page vt-page--narrow">
 
-  <button type="button" class="vt-btn vt-btn--quiet vt-btn--sm" id="atras" style="align-self:flex-start">
-    <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span><span id="atrasTexto">Mis partidos</span>
-  </button>
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/partidos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Partido</h1>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
 
   <!-- Un partido y nada mas: aqui se aterriza desde un enlace de WhatsApp o
        desde un push, sin contexto ninguno. Lo rellena partido.js. -->

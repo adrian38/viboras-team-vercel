@@ -41,19 +41,16 @@
 </nav>
 
 <div class="vt-page vt-page--narrow">
+  <!-- El «Atrás» va a «Crear cuenta» (/cuenta?alta), no a /cuenta a secas,
+       que abre en «Entrar». Lo escrito en el alta lo recupera /cuenta de su
+       borrador. -->
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/cuenta?alta"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Formulario de inscripción</h1>
+    <span class="vt-label">Para crear tu cuenta</span>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
   <div class="vt-card vt-card--accent vt-card--glow">
-
-    <!-- A «Crear cuenta», no a /cuenta a secas, que abre en «Entrar». Lo
-         escrito en el alta lo recupera /cuenta de su borrador. -->
-    <a class="vt-btn vt-btn--ghost vt-btn--sm" href="/cuenta?alta" style="margin-bottom:var(--vt-md)"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Volver a crear cuenta</a>
-
-    <header class="vt-header">
-      <div class="vt-header__logo"><img src="/logo_navidad.jpg" alt="Víboras Team"></div>
-      <div class="vt-header__text">
-        <span class="vt-badge"><span class="vt-badge__dot"></span>Para crear tu cuenta</span>
-        <h1 style="margin-top:var(--vt-sm)">Formulario de <span class="vt-gold">inscripción</span></h1>
-      </div>
-    </header>
 
     <p class="vt-small vt-muted" style="margin-top:var(--vt-md)">
       Es obligatorio para crear la cuenta, también si ya jugabas en el grupo. Al

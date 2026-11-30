@@ -111,15 +111,6 @@ async function submitVote(){
 
 }
 
-// A donde se vuelve: lo dice quien trajo aqui, con ?volver=. Solo rutas de
-// este sitio —una que empiece por // o por http seria un redirect abierto—,
-// la misma regla que `destino()` en cuenta.html. Sin ese parametro, a la
-// portada, que es de donde se llega desde el enlace del grupo.
-function goBack(){
-  const v = params.get("volver") || "/"
-  window.location = (v.startsWith("/") && !v.startsWith("//")) ? v : "/"
-}
-
 vtCargando.arranque(loadSlots, 'Cargando el día')
 
 // populate name select from registered names

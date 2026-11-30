@@ -21,10 +21,6 @@
 
 <style>
 .valorar-page{max-width:430px;padding-top:6px;gap:22px}
-.valorar-cabecera{text-align:center;margin-bottom:0}
-.valorar-cabecera img{width:96px;height:96px}
-.valorar-cabecera h3{margin:12px 0 1px;font-size:29px;line-height:34px;font-weight:800;letter-spacing:.055em}
-.valorar-cabecera .vt-label{font-size:15px;letter-spacing:.12em;color:var(--vt-muted)}
 .detalle{display:flex;flex-direction:column;gap:16px}
 .resumen,.pregunta{background:var(--vt-surface);border:1px solid var(--vt-border);border-radius:20px;padding:20px;box-shadow:0 8px 24px -4px rgba(0,0,0,.55)}
 .resumen{position:relative;overflow:hidden}
@@ -58,9 +54,6 @@
    (theme.css): la misma barra que el resto de la app para elegir una. */
 .enviar-valoracion{width:100%;min-height:48px;margin-top:8px;border-radius:12px;font-family:var(--vt-font-head);font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 7px 20px rgba(245,158,11,.38)}
 .boton__flecha{width:16px;height:16px;flex:none;fill:none;stroke:currentColor}
-.acciones-volver{margin-top:-12px}
-.volver-valoracion{width:100%;min-height:44px;border-radius:12px;font-family:var(--vt-font-head);font-size:14px;font-weight:800;letter-spacing:.045em;text-transform:uppercase;text-decoration:none}
-.volver-valoracion .boton__flecha{color:var(--vt-muted)}
 .estado{margin-top:var(--vt-sm);font-size:14px;color:var(--vt-muted)}
 .estado:empty{display:none}
 .lista a{display:block;padding:12px 0;border-bottom:1px solid var(--vt-border);color:var(--vt-text);overflow-wrap:anywhere}
@@ -82,18 +75,14 @@
 
 <div class="vt-page valorar-page">
 
-  <div class="valorar-cabecera">
-    <img class="vt-logo" src="/logo_navidad.jpg" alt="Víboras Team" width="80" height="80">
-    <h3 class="vt-gold">Víboras Team</h3>
-    <span class="vt-label">Valorar partido</span>
-  </div>
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Valorar partido</h1>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
 
   <div class="vt-card vt-card--accent" id="contenido">
     <p class="estado">Cargando…</p>
-  </div>
-
-  <div class="acciones-volver">
-    <a class="vt-btn vt-btn--ghost volver-valoracion" href="/" id="volverInicio">Volver al inicio</a>
   </div>
 </div>
 
