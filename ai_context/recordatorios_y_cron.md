@@ -108,7 +108,7 @@ un endpoint que manda pushes a todo el grupo no puede quedarse abierto porque
 alguien olvidara una variable. En `docker-compose.yml` la variable existe
 vacía; para probarlo en local, `CRON_SECRET=loquesea docker compose up -d app`.
 
-## El reloj está en GitHub Actions, no en Vercel
+## El reloj: cron-job.org, con GitHub Actions de respaldo
 
 **`vercel.json` no tiene ni tendrá una entrada `crons`.** La cuenta está en el
 plan **Hobby** —comprobado el 2026-11-21 con `npx vercel@latest teams ls`:
@@ -123,6 +123,44 @@ llama a `/api/cron-partidos` cada cinco minutos con el secreto en la cabecera.
 El repositorio es **público**, así que los minutos de GitHub Actions son
 gratis e ilimitados; en uno privado, 288 pasadas al día se comerían de sobra
 los 2.000 minutos mensuales del plan gratuito y habría que espaciarlas o pagar.
+
+### GitHub no cumple el «cada cinco minutos»
+
+Medido del 2026-11-27 al 2026-11-30: **11 pasadas programadas en 3,5 días**,
+una cada 5 a 10 horas, cuando tenían que ser unas mil. Todas en verde, así
+que no salta ninguna alarma. GitHub no garantiza los `schedule` y en un
+repositorio con poca actividad los espacia horas.
+
+Lo que hizo con los partidos de esos días, contrastado contra
+`partido_avisos`, `avisos` y `push_delivery_tests`:
+
+- Avisos que llegaron **horas tarde**: el `48h` del partido del lunes 30 a las
+  19:00 salió a las 14:42 en vez de a las 10:00, y su `reserva:1` a las 22:21
+  en vez de a las 18:30.
+- Avisos **perdidos en silencio**: el partido del lunes 30 a las 8:00 no
+  mandó ni `reserva:1` (07:30), ni `reserva:2` (08:30), ni `2h` (06:00). La
+  pasada siguiente cayó fuera de la ventana de seis horas, o con el partido ya
+  empezado, y esos avisos **no quedan ni marcados** en `partido_avisos`.
+- Avisos **comidos por el colapso**: si una sola pasada ve vencidos el
+  `reserva:1` y el `48h`, manda sólo el `48h`. Con un reloj de cinco minutos
+  no coinciden casi nunca; con uno de ocho horas, siempre.
+
+Por eso el reloj principal es **cron-job.org**: gratis, puntual al minuto, y
+llama a la URL con una cabecera propia. El trabajo de cron-job.org tiene que
+llamar a `GET /api/cron-partidos` cada cinco minutos con
+`Authorization: Bearer <CRON_SECRET del entorno>`, y vive en la cuenta de
+Adrián, no en el repositorio: **nada de aquí dice si existe**. Se comprueba
+en su panel (historial de ejecuciones) o en `partido_avisos.resuelto_at`, que
+con él tiene que caer a pocos minutos del instante debido.
+
+El workflow de GitHub **se queda como respaldo**. El endpoint marca antes de
+avisar, así que dos relojes llamando a la vez no duplican ni un push: el que
+llega segundo no encuentra nada.
+
+**Se descartó Vercel Schedules** (el sucesor de los Cron Jobs, que sí admite
+Preview): en Hobby corre como mucho cada 15 minutos **y además** con 15 de
+jitter, así que el aviso de «30 min antes de la reserva» podía llegar con la
+franja ya abierta.
 
 **El workflow tiene que estar en `viboras`.** GitHub sólo dispara un
 `schedule` desde la rama por defecto; en cualquier otra rama el fichero existe
@@ -145,10 +183,10 @@ la protección de Vercel: sin cabecera contesta el 401 de la propia función.
 
 Dos cosas que no se pueden arreglar desde el repositorio:
 
-- **El `schedule` de Actions no es puntual.** En horas punta se retrasa, a
-  veces diez o quince minutos. Por eso el endpoint mira una ventana de seis
-  horas hacia atrás y manda lo vencido, en vez de exigir que la pasada caiga
-  en el minuto exacto.
+- **El `schedule` de Actions no es puntual**, y no por minutos sino por
+  horas (ver arriba). Por eso el endpoint mira una ventana de seis horas
+  hacia atrás y manda lo vencido, en vez de exigir que la pasada caiga en el
+  minuto exacto.
 - **GitHub desactiva solo los `schedule` de un repositorio que lleva 60 días
   sin actividad**, y avisa por correo. Si los avisos dejan de llegar de golpe,
   mirar eso antes que el código.
@@ -161,20 +199,23 @@ no cambia.
 
 ### Lo que hay que crear a mano
 
-Un secreto por entorno, con **el mismo valor** en Vercel y en GitHub, o el
-endpoint contestará 401 cada cinco minutos:
+Un secreto por entorno, con **el mismo valor** en Vercel, en GitHub y en la
+cabecera del trabajo de cron-job.org, o el endpoint contestará 401 cada cinco
+minutos:
 
-| Entorno | Vercel | GitHub (Settings → Secrets and variables → Actions) |
-| --- | --- | --- |
-| Producción | `CRON_SECRET` en **Production** | `CRON_SECRET` |
-| `dev` | `CRON_SECRET` en **Preview (dev)** | `CRON_SECRET_DEV` |
+| Entorno | Vercel | GitHub (Settings → Secrets and variables → Actions) | cron-job.org |
+| --- | --- | --- | --- |
+| Producción | `CRON_SECRET` en **Production** | `CRON_SECRET` | aún no hay trabajo |
+| `dev` | `CRON_SECRET` en **Preview (dev)** | `CRON_SECRET_DEV` | cabecera del trabajo de `dev` |
 
 Cada job de la `matrix` dice cuál usa. Hasta el 2026-11-27 había un solo
 secreto en GitHub y no coincidía con el de Preview (dev): la primera pasada
-dio 401. Los dos de `dev` se regeneraron ese día y se redesplegó el Preview.
-Ninguno se puede volver a leer: si se duda de que coincidan, se genera uno
-nuevo, se pone en los dos sitios y se redespliega (cambiar una variable de
-Vercel no afecta al despliegue que ya está sirviendo).
+dio 401. Los de `dev` se regeneraron ese día y otra vez el 2026-11-30, al
+añadir cron-job.org. Ninguno se puede volver a leer: si se duda de que
+coincidan, se genera uno nuevo, se pone en los tres sitios y se redespliega
+(cambiar una variable de Vercel no afecta al despliegue que ya está
+sirviendo). En Vercel se cambia con `vercel env update`, no con `rm` + `add`:
+el CLI se niega a borrar una variable sin aprobación humana.
 
 Hasta que existan, el workflow falla en rojo cada pasada y el endpoint
 responde 503. Es ruidoso a propósito: un recordatorio que no llega no se nota,

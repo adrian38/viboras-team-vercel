@@ -196,7 +196,9 @@ que hay.
   primer cron del proyecto; por qué los de dos horas llevan dos avisos de
   reserva, por qué con un partido temprano el aviso de «30 min» llega antes
   que el de «hoy se abre» y es lo decidido, las tres reglas que evitan mandar
-  veinte pushes de golpe, y por qué `vercel.json` aún no tiene `crons`.
+  veinte pushes de golpe, por qué `vercel.json` no tiene `crons`, y por qué
+  el reloj es cron-job.org y no el `schedule` de GitHub, que corrió cada
+  ocho horas en vez de cada cinco minutos.
 - `partidos_previstos.md`: convocar un partido antes de jugarlo; por qué va en
   tabla propia y no en `matches` a 0-0, por qué la fecha es `TIMESTAMPTZ`, por
   qué aquí no se puede crear en el pasado y en el resto de la app sí, de dónde

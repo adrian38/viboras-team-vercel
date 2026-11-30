@@ -11,10 +11,12 @@
 #
 # Dos cosas que hay que saber y no se pueden arreglar desde aqui:
 #
-#   - El `schedule` de GitHub Actions NO es puntual: en horas punta se
-#     retrasa, a veces diez o quince minutos. Por eso el endpoint mira una
-#     ventana de seis horas hacia atras y manda lo que haya vencido, en vez
-#     de exigir que la pasada caiga en el minuto exacto.
+#   - El `schedule` de GitHub Actions NO es puntual, y no por minutos: del
+#     2026-11-27 al 30 corrio 11 veces en 3,5 dias, una cada 5-10 horas.
+#     Por eso este workflow es solo el RESPALDO: el reloj principal es un
+#     trabajo de cron-job.org que llama al mismo endpoint cada cinco
+#     minutos. Dos relojes a la vez no duplican nada, porque el endpoint
+#     marca antes de avisar.
 #   - GitHub **desactiva solo** los `schedule` de un repositorio que lleva 60
 #     dias sin actividad, y avisa por correo. Si los avisos dejan de llegar
 #     de golpe, mirar esto antes que el codigo.
