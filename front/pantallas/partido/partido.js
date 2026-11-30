@@ -119,11 +119,14 @@ async function confirmarQuitar() {
   const quien = window.vtApuntarA.elegido('aQuitar');
   if (!quien) return;
   const soyYo = quien.id === yo.id;
+  if (soyYo && !await antesDeIrme()) return;
   const r = await window.vtPartido.llamar('sacar', { id: idPartido, playerId: quien.id });
   cerrarPanel();
   await recargar();
   if (!r.ok) { nota(r.mensaje, true); return; }
-  window.vtToast(soyYo ? 'Te has borrado.' : `${quien.nombre} ya no está en el partido. Se lo decimos.`);
+  if (soyYo) { window.vtToast(hechoDeBaja(r.datos)); return; }
+  const fin = r.datos.cancelado ? ' No queda nadie, así que el partido se ha cancelado.' : ' Se lo decimos.';
+  window.vtToast(`${quien.nombre} ya no está en el partido.${fin}`);
 }
 
 const enlaceQuitar = () => (aQuienQuitar().length ? menor('quitar', 'Quitar a alguien') : '');
@@ -208,17 +211,38 @@ async function apuntar() {
   return true;
 }
 
-// Devuelve el texto de lo hecho («Te has borrado.», y si organizabas, quien
-// organiza ahora), o null si el servidor dijo que no.
+// Si organizo, irme cambia el partido para los demas, y se dice antes:
+// organizara otro de los apuntados, o se cancelara si no queda nadie. Al resto
+// no se le pregunta, como hasta ahora. Devuelve si sigue adelante.
+async function antesDeIrme() {
+  if (!partido.soyElCreador) return true;
+  const otros = partido.plazas.filter((p) => p.playerId && p.playerId !== yo.id).length;
+  const texto = otros
+    ? 'Organizas tú: organizará otro de los apuntados, elegido al azar. Se lo diremos.'
+    : 'No queda nadie más apuntado, así que el partido se cancelará.';
+  return window.vtDialogo.confirmar({
+    titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true
+  });
+}
+
+// Lo hecho al irse, con lo que paso por ello: quien organiza ahora, o que el
+// partido se cancelo por quedarse vacio. Lo dice el servidor.
+function hechoDeBaja(datos) {
+  if (datos.cancelado) return 'Te has borrado. Como no quedaba nadie, el partido se ha cancelado.';
+  return datos.nuevoOrganizador ? `Te has borrado. Ahora organiza ${datos.nuevoOrganizador}.` : 'Te has borrado.';
+}
+
+// Devuelve lo que contesto el servidor, o null si dijo que no (o si me
+// arrepenti al ver lo que pasaria).
 async function soltar() {
+  if (!await antesDeIrme()) return null;
   const r = await window.vtPartido.llamar('borrarme', { id: idPartido });
   if (!r.ok) {
     await recargar();
     nota(r.mensaje, true);
     return null;
   }
-  const nuevo = r.datos.nuevoOrganizador;
-  return nuevo ? `Te has borrado. Ahora organiza ${nuevo}.` : 'Te has borrado.';
+  return r.datos;
 }
 
 // Siempre se comparte el partido que acaba de devolver el servidor, nunca el
@@ -249,15 +273,18 @@ const ACCIONES = {
   apuntarme: async () => {
     if (await apuntar()) { await recargar(); window.vtToast('Apuntado.'); }
   },
+  // Si el partido se cancelo por quedarse vacio no hay nada que mandar.
   'borrarme-avisar': async () => {
     const quien = yo.nombre;
-    if (!await soltar()) return;
+    const r = await soltar();
+    if (!r) return;
     await recargar();
-    await compartirLoQueHay({ tipo: 'baja', nombre: quien });
+    if (r.cancelado) { window.vtToast(hechoDeBaja(r)); return; }
+    await compartirLoQueHay({ tipo: 'baja', nombre: quien, organiza: r.nuevoOrganizador });
   },
   borrarme: async () => {
-    const hecho = await soltar();
-    if (hecho) { await recargar(); window.vtToast(hecho); }
+    const r = await soltar();
+    if (r) { await recargar(); window.vtToast(hechoDeBaja(r)); }
   },
   esperarme: async () => {
     const r = await window.vtPartido.llamar('esperarme', { id: idPartido });

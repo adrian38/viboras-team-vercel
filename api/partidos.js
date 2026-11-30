@@ -16,7 +16,8 @@ import {
 } from './_partidos.js';
 import { misPartidos, partidosAbiertos, unPartido } from './_partidos-lista.js';
 import {
-  avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado, avisarNuevoOrganizador
+  avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado, avisarNuevoOrganizador,
+  avisarCanceladoVacio
 } from './_partidos-avisos.js';
 import { categoriaDe } from './_rating.js';
 import {
@@ -184,6 +185,17 @@ async function borrarme(req, res, user) {
   await darmeDeBaja(res, partido, user);
 }
 
+// Un partido que se queda sin nadie se cancela solo: antes se quedaba ahi y
+// habia que eliminarlo a mano (Adrian, 2026-11-30). Avisa a quien esperaba
+// plaza. Devuelve si se cancelo.
+async function cancelarSiVacio(partido, quedan) {
+  if (quedan.length) return false;
+  const esperando = await enEsperaDe(partido.id);
+  if (!await cancelarPartido(partido.id)) return false;
+  await avisarCanceladoVacio(partido, esperando);
+  return true;
+}
+
 // La baja de uno mismo, con su aviso. La usan `borrarme` y `sacar` cuando
 // quien quita y quien sale son el mismo: uno siempre puede quitarse.
 async function darmeDeBaja(res, partido, user) {
@@ -192,6 +204,9 @@ async function darmeDeBaja(res, partido, user) {
     return error(res, 'not_joined', 409, 'No estabas apuntado a ese partido.');
   }
   const quedan = await jugadoresDe(partido.id);
+  if (await cancelarSiVacio(partido, quedan)) {
+    return res.status(200).json({ ok: true, cancelado: true, nuevoOrganizador: null });
+  }
   // Si se va el organizador, organiza otro de los que quedan.
   const nuevo = partido.creador_player_id === user.player_id
     ? await pasarOrganizacion(partido.id, user.player_id, quedan) : null;
@@ -235,6 +250,10 @@ async function sacar(req, res, user) {
     return error(res, 'not_joined', 409, `${jugador.name} ya no está en el partido.`);
   }
   const quedan = await jugadoresDe(partido.id);
+  if (await cancelarSiVacio(partido, quedan)) {
+    await avisarQuitado(partido, quienEs(user), { id: jugador.id, nombre: jugador.name }, quedan);
+    return res.status(200).json({ ok: true, cancelado: true });
+  }
   // Quitar al organizador solo puede un administrador (que el organizador se
   // quite a si mismo es una baja, arriba), y pasa lo mismo que si se borrara:
   // organiza otro de los que quedan, al azar. Lo decidio el grupo, 2026-11-30.
@@ -300,11 +319,14 @@ async function incorporarUno(partido, playerId) {
   return { jugador, puesto };
 }
 
-// `playerIds`, hasta tres, o el `playerId` de siempre. Sin repetidos.
+// `playerIds`, hasta cuatro, o el `playerId` de siempre. Sin repetidos.
+// Cuatro y no tres: quien organiza puede haberse borrado y quedarse sin
+// plaza, y entonces caben los cuatro. Mas de los que caben no es un error
+// aqui: `tomarPlaza` dice `full` para los que sobran.
 function idsAIncorporar(data) {
   const crudos = Array.isArray(data?.playerIds) ? data.playerIds : [data?.playerId];
   const ids = [...new Set(crudos.map(toInt).filter((n) => n > 0))];
-  return ids.length >= 1 && ids.length <= 3 ? ids : null;
+  return ids.length >= 1 && ids.length <= 4 ? ids : null;
 }
 
 // Varios de una vez (2026-11-30): se apuntan de uno en uno y en el orden
@@ -315,7 +337,7 @@ async function apuntarA(req, res, user) {
   if (!exigirFicha(res, user)) return;
   const data = await readBody(req);
   const ids = idsAIncorporar(data);
-  if (!ids) return error(res, 'bad_request', 400, 'Elige de una a tres personas.');
+  if (!ids) return error(res, 'bad_request', 400, 'Elige de una a cuatro personas.');
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');
   if (!await puedeApuntarA(partido, user.player_id)) return error(res, 'forbidden', 403, NO_PUEDE_APUNTAR);
@@ -362,7 +384,7 @@ async function aQuienApuntar(req, res, user) {
   const partido = await partidoVivo(toInt(req.query?.id));
   if (!partido) return error(res, 'not_found', 404, 'Ese partido ya no existe.');
   if (!await puedeApuntarA(partido, user.player_id)) return error(res, 'forbidden', 403, NO_PUEDE_APUNTAR);
-  const ya = String(req.query?.ya || '').split(',').map(toInt).filter((n) => n > 0).slice(0, 3);
+  const ya = String(req.query?.ya || '').split(',').map(toInt).filter((n) => n > 0).slice(0, 4);
   const { plazas } = await unPartido(partido.id, user.player_id);
   res.status(200).json({ ok: true, ...huecosEnCadena(plazas, ya, await incorporables(partido.id)) });
 }

@@ -89,7 +89,10 @@
     }
     if (aviso.tipo === 'baja') {
       const hueco = partido.libres === 1 ? 'queda 1 plaza' : `quedan ${partido.libres} plazas`;
-      return `Se ha borrado ${aviso.nombre}, ${hueco}.`;
+      // Si se fue quien organizaba, el grupo tiene que saber quien lleva ahora
+      // el partido (`nuevoOrganizador` de `borrarme`).
+      const organiza = aviso.organiza ? ` Ahora organiza ${aviso.organiza}.` : '';
+      return `Se ha borrado ${aviso.nombre}, ${hueco}.${organiza}`;
     }
     return '';
   }
@@ -170,6 +173,11 @@
   // navigator.share puede fallar porque el usuario cierre la hoja, y eso no
   // es un error que ensenar: se distingue por el nombre AbortError. Cualquier
   // otro fallo (un navegador que lo anuncia y no lo hace) cae a wa.me.
+  //
+  // NotAllowedError es otra cosa: Safari solo deja abrir la hoja poco despues
+  // de un toque, y entre el toque y aqui ha habido peticiones al servidor
+  // (guardar, apuntar, leer el partido). Entonces tampoco dejaria abrir wa.me,
+  // asi que se pide un toque nuevo con vtDialogo y se comparte desde el.
   async function compartir(partido, aviso) {
     const mensaje = texto(partido, aviso);
     if (!esMovil()) return enEscritorio(mensaje);
@@ -179,7 +187,24 @@
         return true;
       } catch (err) {
         if (err && err.name === 'AbortError') return false;
+        if (err && err.name === 'NotAllowedError' && window.vtDialogo) return conOtroToque(mensaje);
       }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+    return true;
+  }
+
+  async function conOtroToque(mensaje) {
+    const si = await window.vtDialogo.confirmar({
+      titulo: 'Listo para mandar', texto: 'Toca «Compartir» para pasarlo al grupo de WhatsApp.',
+      aceptar: 'Compartir', cancelar: 'Ahora no'
+    });
+    if (!si) return false;
+    try {
+      await navigator.share({ text: mensaje });
+      return true;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return false;
     }
     window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
     return true;

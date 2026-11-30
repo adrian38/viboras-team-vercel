@@ -127,28 +127,58 @@ let aQuitar = [];
 function pintarJugadores() {
   const quedan = jugadores.filter((j) => !aQuitar.includes(j.id));
   const escapar = window.vtPartido.escapar;
+  const sinNadie = !estoyDentro
+    ? 'Al guardar quitaremos a todos y, como no quedará nadie, el partido se cancelará.'
+    : 'Al guardar quitaremos a todos y se lo diremos.';
   $('jugadores').innerHTML = quedan.map((j) => `
     <button type="button" class="vt-chip vt-chip--quitar" data-quitar="${j.id}" aria-label="Quitar a ${escapar(j.nombre)}">
       ${escapar(j.nombre)}<span class="ms ms--sm notranslate" translate="no" aria-hidden="true">close</span>
     </button>`).join('');
   $('jugadoresNota').textContent = quedan.length
     ? 'Toca la ✕ de quien quieras quitar. No se quita hasta que guardes; si te equivocas, sal sin guardar.'
-    : 'Al guardar quitaremos a todos y se lo diremos. Si te has equivocado, sal sin guardar.';
+    : `${sinNadie} Si te has equivocado, sal sin guardar.`;
   $('campoJugadores').hidden = !jugadores.length;
 }
 
+// Si estoy dentro, quitando a todos los demas el partido no se queda vacio.
+let estoyDentro = true;
+
 function prepararJugadores(datos) {
   if (!datos.puedoQuitar) return;
+  estoyDentro = Boolean(datos.partido.estoyDentro);
   jugadores = datos.partido.plazas
     .filter((p) => p.playerId && p.playerId !== datos.yo)
-    .map((p) => ({ id: p.playerId, nombre: p.nombre }));
+    .map((p) => ({ id: p.playerId, nombre: p.nombre, organiza: p.playerId === datos.partido.creadorId }));
   pintarJugadores();
 }
+
+// La ✕ pregunta antes de apartar (lo pidio Silvia: faltaba aceptar o volver).
+// A quien organiza se le dice ademas lo que pasara: organizara otro.
+async function apartar(id) {
+  const j = jugadores.find((x) => x.id === id);
+  if (!j) return;
+  const texto = j.organiza
+    ? 'Es quien organiza: al guardar, organizará otro de los apuntados, elegido al azar. Se lo diremos.'
+    : 'Al guardar le quitamos del partido y se lo decimos.';
+  const si = await window.vtDialogo.confirmar({
+    titulo: `¿Quitas a ${j.nombre}?`, texto, aceptar: 'Quitar', cancelar: 'Volver', peligro: true
+  });
+  if (!si) return;
+  aQuitar.push(id);
+  pintarJugadores();
+}
+
+// «Oti», «Oti y Dani», «Oti, Dani y Alvaro».
+const juntar = (ns) => (ns.length < 2 ? ns[0] : `${ns.slice(0, -1).join(', ')} y ${ns[ns.length - 1]}`);
 
 // Saca a los apartados antes de guardar el resto: asi un cambio de hora no
 // choca con el partido de alguien que ya no va a estar. Devuelve el primer
 // rechazo, o null. Los que salen se apuntan en `quitados`, para el mensaje.
 let quitados = [];
+
+// Si al sacar al ultimo el partido se queda vacio, el servidor lo cancela
+// (`cancelado`): ya no hay nada que guardar, y se vuelve a «Mis partidos».
+let seCancelo = false;
 
 async function sacarApartados() {
   for (const id of [...aQuitar]) {
@@ -158,9 +188,15 @@ async function sacarApartados() {
     if (quien) quitados.push(quien.nombre);
     aQuitar = aQuitar.filter((x) => x !== id);
     jugadores = jugadores.filter((j) => j.id !== id);
+    if (r.datos.cancelado) { seCancelo = true; return null; }
   }
   return null;
 }
+
+// Lo que ya se hizo antes de un rechazo: las bajas no se deshacen, y la
+// pantalla no puede dar a entender que no se ha guardado nada.
+const yaQuitados = () => (quitados.length
+  ? `Ya hemos quitado a ${juntar(quitados)}; lo demás no se ha guardado. ` : '');
 
 // Al editar, lo normal es contarselo al grupo: «Guardar cambios y compartir»
 // manda el partido como ha quedado (pedido al servidor DESPUES de guardar),
@@ -184,10 +220,15 @@ async function guardar(compartir) {
   mostrarError('');
   ocupado(true);
   const fallo = editando ? await sacarApartados() : null;
-  if (fallo) { ocupado(false); pintarJugadores(); mostrarError(fallo); return; }
+  if (fallo) { ocupado(false); pintarJugadores(); mostrarError(yaQuitados() + fallo); return; }
+  if (seCancelo) {
+    await window.vtDialogo.avisar('No queda nadie apuntado, así que el partido se ha cancelado.');
+    window.location = '/partidos';
+    return;
+  }
   const cuerpo = editando ? { ...datos, id: editando } : datos;
   const r = await window.vtPartido.llamar(editando ? 'editar' : 'crear', cuerpo);
-  if (!r.ok) { ocupado(false); pintarJugadores(); mostrarError(r.mensaje); return; }
+  if (!r.ok) { ocupado(false); pintarJugadores(); mostrarError(yaQuitados() + r.mensaje); return; }
   if (editando && compartir) await compartirEditado(r.datos.cambios || []);
   window.location = `/partido?id=${editando || r.datos.id}`;
 }
@@ -215,7 +256,7 @@ function modoEdicion() {
   $('guardar').classList.add('vt-btn--whatsapp');
   $('guardarIcono').textContent = 'share';
   $('guardarTexto').textContent = window.vtCompartirPartido.etiqueta('Guardar cambios');
-  $('sinCompartir').hidden = false;
+  $('guardarSinCompartir').hidden = false;
   $('pieNota').hidden = true;
 }
 
@@ -247,9 +288,7 @@ $('form').addEventListener('submit', (ev) => { ev.preventDefault(); guardar(Bool
 $('guardarSinCompartir').addEventListener('click', () => guardar(false));
 $('jugadores').addEventListener('click', (ev) => {
   const chip = ev.target.closest('[data-quitar]');
-  if (!chip) return;
-  aQuitar.push(Number(chip.dataset.quitar));
-  pintarJugadores();
+  if (chip) apartar(Number(chip.dataset.quitar));
 });
 
 window.vtCargando.arranque(cargar, editando ? 'Cargando el partido' : 'Preparando');

@@ -67,10 +67,13 @@
 
   const opcionLlamada = (sel, nombre) => Array.from(sel.options).find((o) => o.value && o.value === nombre);
 
-  // El rechazo, en la nota del panel. Sin texto, la nota se esconde.
-  function decir(idSelect, texto) {
+  // La nota del panel. Un rechazo va en rojo (.vt-nota-aviso--error); lo que
+  // solo hay que saber, en dorado (`informa`). Sin texto, se esconde.
+  function decir(idSelect, texto, informa = false) {
     const nota = document.getElementById(`${idSelect}Nota`);
     if (!nota) return;
+    nota.classList.toggle('vt-nota-aviso--error', !informa);
+    nota.firstElementChild.textContent = informa ? 'info' : 'error';
     nota.lastElementChild.textContent = texto || '';
     nota.hidden = !texto;
   }
@@ -109,6 +112,9 @@
       </div>`;
   }
 
+  // «Oti», «Oti y Dani», «Oti, Dani y Alvaro».
+  const juntar = (ns) => (ns.length < 2 ? ns[0] : `${ns.slice(0, -1).join(', ')} y ${ns[ns.length - 1]}`);
+
   // Lo de cada panel de apuntar abierto, por partido.
   const estados = {};
 
@@ -140,19 +146,27 @@
     const sel = document.getElementById(idSelect(idPartido));
     if (!sel) return;
     if (!r.ok) { decir(idSelect(idPartido), r.mensaje); return; }
+    // El servidor descarta a quien ya no se puede apuntar (se ha apuntado
+    // por su cuenta, por ejemplo). Se dice, en vez de quitar su chip sin mas.
+    const perdidos = e.elegidos.filter((p) => !r.datos.elegidos.some((x) => x.id === p.id)).map((p) => p.nombre);
     e.elegidos = r.datos.elegidos;
+    e.libres = r.datos.quedan + r.datos.elegidos.length;
     sel.innerHTML = opcionesHtml(r.datos.jugadores);
     sel.value = '';
     window.vtCombo.montar(sel);
     document.getElementById(`${idSelect(idPartido)}Caja`).hidden = r.datos.quedan <= 0;
     pintarElegidos(idPartido);
-    decir(idSelect(idPartido), '');
+    decir(idSelect(idPartido), perdidos.length
+      ? `${juntar(perdidos)} ya no se puede elegir: puede que ya esté en el partido.` : '', true);
     e.alCambiar(e.elegidos);
   }
 
+  // No mas elegidos que huecos: entre elegir y que conteste el servidor (que
+  // esconde el buscador al llenarse) se podria elegir de mas.
   function anadir(idPartido, persona) {
     const e = estados[idPartido];
     if (!persona || e.elegidos.some((p) => p.id === persona.id)) return;
+    if (e.elegidos.length >= e.libres) { decir(idSelect(idPartido), 'Ya no quedan huecos libres.'); return; }
     e.elegidos.push({ id: persona.id, nombre: persona.nombre, puesto: persona.puesto });
     pintarElegidos(idPartido);
     refrescar(idPartido);
@@ -172,7 +186,7 @@
     const r = await llamar(`a-quien-apuntar&id=${idPartido}`);
     if (!r.ok) return r.mensaje;
     if (!r.datos.jugadores.length) return 'No queda nadie a quien apuntar.';
-    estados[idPartido] = { elegidos: [], turno: 0, alCambiar: alCambiar || (() => {}) };
+    estados[idPartido] = { elegidos: [], turno: 0, libres: r.datos.quedan, alCambiar: alCambiar || (() => {}) };
     const id = idSelect(idPartido);
     panel(caja, {
       pregunta: '¿A quién apuntas?', idSelect: id, personas: r.datos.jugadores,
@@ -195,8 +209,6 @@
     anadir(idPartido, deOpcion(opcionLlamada(sel, sel.vtCombo.valorFirme())));
   }
 
-  // «Oti», «Oti y Dani», «Oti, Dani y Alvaro».
-  const juntar = (ns) => (ns.length < 2 ? ns[0] : `${ns.slice(0, -1).join(', ')} y ${ns[ns.length - 1]}`);
 
   async function compartirApuntados(idPartido, nombres) {
     const u = await llamar(`uno&id=${idPartido}`);

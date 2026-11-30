@@ -197,13 +197,21 @@ async function borrarme(id) {
   // Si organizo y queda alguien mas, la organizacion pasa a uno de ellos al
   // azar (`pasarOrganizacion` en el servidor): se dice antes de borrarse.
   const otros = 4 - partido.libres - 1;
-  const texto = partido.soyElCreador && otros > 0
-    ? 'Organizará otro de los apuntados, elegido al azar. Se lo diremos a los demás.'
-    : 'Se lo diremos a los demás.';
+  let texto = 'Se lo diremos a los demás.';
+  if (partido.soyElCreador) {
+    texto = otros > 0
+      ? 'Organizas tú: organizará otro de los apuntados, elegido al azar. Se lo diremos.'
+      : 'No queda nadie más apuntado, así que el partido se cancelará.';
+  }
   if (!await vtDialogo.confirmar({ titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true })) return;
   const r = await window.vtPartido.llamar('borrarme', { id: partido.id });
-  const nuevo = r.ok && r.datos.nuevoOrganizador;
-  window.vtToast(r.ok ? (nuevo ? `Te has borrado. Ahora organiza ${nuevo}.` : 'Te has borrado.') : r.mensaje);
+  let hecho = r.mensaje;
+  if (r.ok) {
+    hecho = 'Te has borrado.';
+    if (r.datos.cancelado) hecho = 'Te has borrado. Como no quedaba nadie, el partido se ha cancelado.';
+    else if (r.datos.nuevoOrganizador) hecho = `Te has borrado. Ahora organiza ${r.datos.nuevoOrganizador}.`;
+  }
+  window.vtToast(hecho);
   await cargar();
 }
 

@@ -274,7 +274,7 @@ chip con su ✕ y la tarjeta lo pinta «sin guardar» en su hueco. El hueco del
 segundo depende de dónde entra el primero, así que `a-quien-apuntar` acepta
 `&ya=12,7` y calcula los huecos en cadena en el servidor (`huecosEnCadena`),
 para no copiar la regla del lado en la pantalla. `apuntar-a` recibe
-`playerIds` (hasta tres) y los apunta de uno en uno en ese orden, con las
+`playerIds` (hasta cuatro: si quien organiza no tiene plaza, caben los cuatro) y los apunta de uno en uno en ese orden, con las
 reglas de siempre: si uno no entra, los demás sí, y la pantalla avisa de
 quién faltó y por qué. Avisos: cada incorporado, su «te ha apuntado»; los que
 ya estaban, **uno** con todos los nombres («ha apuntado a Oti y a Dani»).
@@ -332,8 +332,13 @@ dos y se fue del grupo: el partido se quedaba sin nadie que lo llevara.
 
 - **Si el organizador se borra** y queda alguien apuntado, la organización
   pasa a **uno de los que quedan, al azar** (`pasarOrganizacion` en
-  `api/_partidos.js`, que cambia `creador_player_id`). Si no queda nadie,
-  sigue siendo él: puede editarlo o cancelarlo, como antes.
+  `api/_partidos.js`, que cambia `creador_player_id`).
+- **Si no queda nadie, el partido se cancela solo** (`cancelarSiVacio` en
+  `api/partidos.js`, Adrián, 2026-11-30): antes se quedaba ahí y había que
+  eliminarlo a mano. Pasa al borrarse el último o al quitarle. Quien
+  esperaba plaza recibe «se ha cancelado: no queda nadie apuntado», sin
+  decir que nadie lo canceló. La respuesta lleva `cancelado: true` y las
+  pantallas lo dicen; antes de irse, el organizador lo ve en la confirmación.
 - **Un administrador puede quitar al organizador**, y pasa lo mismo. Nadie
   más puede: los que no lo crearon no quitan a nadie, y el organizador
   quitándose a sí mismo es una baja.
@@ -342,9 +347,13 @@ dos y se fue del grupo: el partido se quedaba sin nadie que lo llevara.
   sustituye para él al de «se ha borrado» o «ha quitado», que reciben los
   demás. Las plazas de esos avisos se cuentan con todos (`excepto` en
   `avisarBaja` y `avisarQuitado`): sacarle de la lista restaría una.
-- **Antes de irse se dice**: la confirmación de «Borrarme» en «Mis partidos»
-  avisa de que organizará otro, y al terminar el toast dice quién
-  (`nuevoOrganizador` en la respuesta de `borrarme`).
+- **Antes de irse se dice**: al organizador, «Borrarme» le pregunta en las
+  dos pantallas (y también «Quitar a alguien» eligiéndose a sí mismo) y le
+  dice que organizará otro, o que se cancelará. Al terminar, el toast dice
+  quién organiza (`nuevoOrganizador` en la respuesta de `borrarme`), y el
+  mensaje de «Borrarme y avisar al grupo» lo añade: «Ahora organiza Silvia».
+- En «Editar», la ✕ de un jugador pide confirmación (Silvia: faltaba aceptar o
+  volver), y si es quien organiza dice lo que pasará.
 
 ## El que pasó sin los cuatro: a mano o solo (2026-11-27)
 

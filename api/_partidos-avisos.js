@@ -119,6 +119,14 @@ export async function avisarQuitado(fila, quien, aQuien, quedan, excepto = null)
 // Se cancela el partido entero. Lo saben los apuntados que quedan y tambien
 // quienes esperaban una plaza, que si no se quedarian esperando algo que ya
 // no va a pasar. Menos quien lo cancela.
+// Se ha quedado sin nadie y se ha cancelado solo (`cancelarSiVacio` en
+// api/partidos.js). Solo hay a quien avisar si alguien esperaba plaza, y no se
+// dice «X ha cancelado»: nadie lo cancelo.
+export async function avisarCanceladoVacio(fila, enEspera) {
+  const texto = `El partido del ${partidoDice(fila)} se ha cancelado: no queda nadie apuntado.`;
+  await crearAviso(enEspera, texto, enlaceDe(fila.id));
+}
+
 export async function avisarCancelado(fila, quien, jugadores, enEspera) {
   const destinos = [...jugadores, ...enEspera].filter((id) => id !== quien.id);
   const texto = `${quien.nombre} ha cancelado el partido del ${partidoDice(fila)}.`;
