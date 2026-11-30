@@ -420,6 +420,26 @@ y caducó; al bajar la cola, una entrega nueva confirmó `recibido` y `mostrado`
 con la WebAPK cerrada. Después de un reinicio hay que distinguir esa saturación
 transitoria de que reaparezca una restricción térmica.
 
+## La vibración la decide el canal de Android, no `sw.js` (2026-11-30)
+
+`sw.js` pasa `vibrate: [200, 100, 200]` y, si hay `tag`, `renotify: true`.
+Eso último sí importa: sin él, un aviso con el mismo `tag` que otro de la
+bandeja lo sustituye sin sonar. Y va atado al `tag` porque `renotify` sin
+`tag` hace fallar `showNotification`.
+
+`vibrate` en cambio no hace nada en el móvil de Adrián (Nothing, Android 16,
+app instalada como WebAPK). Medido con `adb shell dumpsys notification
+--noredact`: cada WebAPK publica en su canal `default_channel_id` («General»)
+y Chrome lo crea con `mVibrationEnabled=false` y sonido del sistema. Los
+canales por web de Chrome (`web:https://...`) nacen igual. En Android 8+ el
+canal manda y el patrón de la web se ignora. El aviso de prueba llegó
+(`recibido` y `mostrado` en `push_delivery_tests`), con timbre normal y sin
+no molestar, y aun así no vibró.
+
+Una web no puede cambiar un canal ya creado. Para que vibre, cada uno tiene
+que activarlo en Ajustes → Apps → Víboras → Notificaciones → General →
+Vibración. En iPhone y escritorio `vibrate` tampoco existe.
+
 ## El badge del icono (2026-11-02)
 
 El icono de la app instalada solicita el número de avisos sin leer, el mismo que
