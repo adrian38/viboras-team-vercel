@@ -60,7 +60,7 @@ function pintarFiltros() {
   const grupos = [['todos', 'Todos', avisos.length]]
     .concat(usadas.map((c) => [c, CATEGORIAS[c], avisos.filter((a) => a.categoria === c).length]));
   for (const [clave, nombre, cuantos] of grupos) {
-    const boton = el('button', 'filtro', `${nombre} (${cuantos})`);
+    const boton = el('button', 'vt-filtro', `${nombre} (${cuantos})`);
     boton.type = 'button';
     boton.setAttribute('aria-pressed', String(clave === filtro));
     boton.addEventListener('click', () => { filtro = clave; pintar(); });

@@ -109,7 +109,7 @@ let filtro = 'por-jugar';
 function pintarFiltros() {
   const caja = document.getElementById('filtros');
   caja.innerHTML = FILTROS.map(([clave, nombre, pasa]) => `
-    <button type="button" class="filtro" data-filtro="${clave}" aria-pressed="${clave === filtro}">
+    <button type="button" class="vt-filtro" data-filtro="${clave}" aria-pressed="${clave === filtro}">
       ${nombre} (${partidos.filter(pasa).length})</button>`).join('');
 }
 

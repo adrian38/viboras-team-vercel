@@ -42,16 +42,8 @@ body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
 .buscador .vt-input{color:var(--vt-text)}
 .buscador .vt-input::placeholder{color:var(--vt-faint)}
 
-.filtros{display:flex;gap:var(--vt-sm);margin:0 -16px;padding:var(--vt-md) 16px;overflow-x:auto;scrollbar-width:none}
-.filtros::-webkit-scrollbar{display:none}
-.filtro{
-  flex:0 0 auto;padding:7px 14px;
-  background:var(--vt-surface-3);color:var(--vt-muted);
-  border:0;border-radius:var(--vt-r-full);
-  font-family:var(--vt-font-head);font-size:14px;line-height:18px;font-weight:700;cursor:pointer;
-  text-transform:uppercase;letter-spacing:0.05em;
-}
-.filtro[aria-pressed="true"]{background:var(--vt-gold);color:var(--vt-bg);font-weight:700}
+/* Los filtros son .vt-filtros (theme.css); aqui solo su sitio. */
+#filtros{margin:var(--vt-md) 0}
 
 .lista{display:flex;flex-direction:column;gap:12px;margin-top:0}
 .jugador{
@@ -157,7 +149,7 @@ body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
       <input class="vt-input" id="buscar" type="search" placeholder="Buscar compañero por nombre o nivel…">
     </div>
 
-    <div class="filtros" id="filtros" role="group" aria-label="Filtrar jugadores"></div>
+    <div class="vt-filtros" id="filtros" role="group" aria-label="Filtrar jugadores"></div>
   </section>
 
   <div class="lista" id="lista"><p class="estado">Cargando…</p></div>

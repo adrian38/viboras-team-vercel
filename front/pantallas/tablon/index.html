@@ -56,15 +56,6 @@
 .foto-previa[hidden]{display:none}
 
 /* Filtros por categoria. */
-.filtros{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
-.filtro{
-  padding:7px 14px;
-  background:var(--vt-surface-3);color:var(--vt-text);
-  border:1px solid var(--vt-border-strong);border-radius:var(--vt-r);
-  font-family:var(--vt-font-body);font-size:13px;font-weight:600;cursor:pointer;
-  text-transform:uppercase;letter-spacing:0.04em;
-}
-.filtro[aria-pressed="true"]{background:var(--vt-gold);border-color:var(--vt-gold);color:var(--vt-bg);font-weight:700}
 
 /* Un aviso. La categoria «Importante» se marca en rojo por el borde, como en
    la maqueta: es el unico color distinto. */
@@ -168,7 +159,7 @@
   </div>
 
   <div class="vt-card">
-    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
+    <div class="vt-filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
     <div class="lista" id="lista" style="margin-top:var(--vt-md)"><p class="estado">Cargando…</p></div>
   </div>
 

@@ -128,7 +128,7 @@ function pintarFiltros() {
     .concat([['drive', 'Drive'], ['reves', 'Revés']].filter(([l]) => jugadores.some((j) => j.lado === l || j.lado === 'ambos')))
     .concat(categorias.map((c) => [`categoria:${c}`, c]));
   for (const [clave, nombre] of grupos) {
-    const boton = el('button', 'filtro', nombre);
+    const boton = el('button', 'vt-filtro', nombre);
     boton.type = 'button';
     boton.setAttribute('aria-pressed', String(clave === filtro));
     boton.addEventListener('click', () => { filtro = clave; pintarFiltros(); aplicar(); });

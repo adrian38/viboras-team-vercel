@@ -810,6 +810,34 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
  * por debajo de 360 baja un punto para no cortarse. */
 @media(max-width:360px){.vt-segmentos__opcion{font-size:13px}}
 
+/* -------------------------------------------------------------- filtros -- */
+
+/* Filtrar una lista por lo que hay en ella, con su cuenta: «Todos (12)»,
+ * «Torneo (3)», «Drive». No son segmentos: cuantas salen depende de los datos
+ * y pueden ser seis o siete. Por eso se reparten el ancho de la fila y, si no
+ * caben, saltan de linea en vez de desplazarse de lado: ninguna se queda
+ * escondida fuera del borde. Las usan /partidos, /comunidad y /tablon; hasta
+ * el 2026-11-30 eran tres CSS distintos.
+ *
+ * El marcado es `<div class="vt-filtros" role="group">` con un
+ * `<button class="vt-filtro" aria-pressed="…">` por filtro. La caja vacia no
+ * ocupa sitio. */
+.vt-filtros{display:flex;flex-wrap:wrap;gap:6px}
+.vt-filtros:empty{display:none}
+.vt-filtro{
+  flex:1 0 auto;padding:7px 10px;
+  background:var(--vt-surface-3);color:var(--vt-muted);
+  border:0;border-radius:var(--vt-r-full);
+  font-family:var(--vt-font-head);font-size:13px;line-height:18px;font-weight:700;
+  letter-spacing:0.03em;text-transform:uppercase;
+  cursor:pointer;
+  transition:background .15s ease,color .15s ease;
+}
+@media (hover:hover){.vt-filtro:hover{color:var(--vt-text)}}
+.vt-filtro:active{color:var(--vt-text);transition-duration:0s}
+.vt-filtro:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+.vt-filtro[aria-pressed="true"]{background:var(--vt-gold);color:var(--vt-bg)}
+
 /* ------------------------------------------------------------ formulario -- */
 
 .vt-field{display:flex;flex-direction:column;gap:var(--vt-xs)}

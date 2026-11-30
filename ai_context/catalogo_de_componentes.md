@@ -22,7 +22,8 @@ de estas opciones».
 Las clases de página que se quedan junto a las de `theme.css`
 (`class="vt-segmentos__opcion cat-tab"`) son **ganchos del JavaScript**, no
 estilo: `cat-tab`, `view-btn`, `lado__op`, `tipo`, `pestana` ya no tienen
-reglas. No volver a darles aspecto.
+reglas. Los `#filtros` de las tres pantallas, igual: el `id` es del
+JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 
 ## Tabla
 
@@ -35,6 +36,7 @@ reglas. No volver a darles aspecto.
 | Mandar al grupo de WhatsApp | `.vt-btn--whatsapp` | partidos, partido |
 | Tamaños | `.vt-btn--sm`, `.vt-btn--icon`, `.vt-btn--ancho` | |
 | **Elegir una de 2 a 4 opciones fijas** | `.vt-segmentos` + `.vt-segmentos__opcion`; la elegida con `aria-selected` (pestañas) o `aria-pressed` (valor que se guarda) | `/statistics`, `/tournaments`, `/ranking`, `/cuenta` (Entrar/Crear cuenta y lado de pista), `/buzon` |
+| **Filtrar una lista, con su cuenta** («Todos (12)», «Drive») | `.vt-filtros` + `.vt-filtro` con `aria-pressed`; cuántos salen depende de los datos, se reparten la fila y saltan de línea si no caben | `/partidos`, `/comunidad`, `/tablon` |
 | Volver atrás | `.vt-cabecera` + `.vt-volver` | ver [[boton_atras_y_parametro_volver]] |
 | Bloque de contenido | `.vt-card`, `.vt-card--accent` (filo dorado arriba) | todas |
 | Etiqueta de categoría o estado | `.vt-badge` | tablón, buzón, cuenta, jugador |
@@ -57,11 +59,6 @@ Iconos: solo los de la lista de glifos (`tools/iconos.mjs`).
 
 Lo que hoy sigue pintándose en su página y es la misma pieza en varias:
 
-- **Filtros con su cuenta** («Todos (12)», «Torneo (3)»): `.filtro` de
-  `/partidos`, `/comunidad` y `/tablon`, tres CSS distintos para lo mismo.
-  Son otra pieza que los segmentos: el número de opciones cambia, pueden
-  partir línea y llevan cuenta. Candidato: `.vt-filtros` + `.vt-filtro` con
-  `aria-pressed`.
 - **Las opciones de `/valorar`** (`.opcion`): botones grandes con icono en
   rejilla. Se parecen a los segmentos pero no son una barra; decidir si lo
   son antes de tocarlos.
