@@ -307,6 +307,13 @@ hace un administrador.
   «ha quitado a Marta». A quien lo hace, ninguno.
 - La pantalla pregunta al servidor si puede (`puedoQuitar` en `uno`), con la
   misma regla que aplica `sacar`, y elige a quién entre las plazas pintadas.
+- **También desde «Editar partido»** (2026-11-30, a petición de Adrián: Dani,
+  organizando desde «Mis partidos», no encontró cómo quitar a alguien que
+  había apuntado por error). Sección «Jugadores» con un chip con ✕ por
+  apuntado, menos uno mismo; la ✕ solo lo aparta y `sacar` corre al pulsar
+  «Guardar cambios», **antes** de `editar`, para que un cambio de hora no
+  choque con el partido de quien ya no va a estar. Salir sin guardar no
+  quita a nadie.
 
 ## El que pasó sin los cuatro: a mano o solo (2026-11-27)
 

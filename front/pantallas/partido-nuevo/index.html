@@ -122,6 +122,16 @@ fieldset > .vt-casilla{display:flex}
         <div class="niveles" id="niveles" hidden></div>
       </fieldset>
 
+      <!-- Solo al editar, y solo a quien puede quitar (quien lo creó o un
+           administrador, `puedoQuitar` en la respuesta de `uno`). Los chips
+           son .vt-chip--quitar (theme.css); quitar uno no hace nada hasta
+           guardar. Los pinta partido-nuevo.js. -->
+      <fieldset id="campoJugadores" hidden>
+        <legend>Jugadores</legend>
+        <div class="vt-chips" id="jugadores"></div>
+        <p class="pie-nota" id="jugadoresNota">Toca la ✕ de quien quieras quitar. No se quita hasta que guardes; si te equivocas, sal sin guardar.</p>
+      </fieldset>
+
       <p class="vt-nota-aviso vt-nota-aviso--error" id="error" hidden>
         <span class="ms notranslate" translate="no" aria-hidden="true">error</span>
         <span id="errorTexto"></span>

@@ -117,6 +117,47 @@ function problemaDeCliente(datos) {
   return null;
 }
 
+// Los jugadores al editar: los apuntados menos yo (para irme esta
+// «Borrarme»), cada uno como chip con su ✕. Quitar uno solo lo aparta de la
+// lista; se le saca al guardar, con `sacar`, que avisa al quitado y a los
+// demas. Para cuando se apunta a alguien por error y se ve despues.
+let jugadores = [];
+let aQuitar = [];
+
+function pintarJugadores() {
+  const quedan = jugadores.filter((j) => !aQuitar.includes(j.id));
+  const escapar = window.vtPartido.escapar;
+  $('jugadores').innerHTML = quedan.map((j) => `
+    <button type="button" class="vt-chip vt-chip--quitar" data-quitar="${j.id}" aria-label="Quitar a ${escapar(j.nombre)}">
+      ${escapar(j.nombre)}<span class="ms ms--sm notranslate" translate="no" aria-hidden="true">close</span>
+    </button>`).join('');
+  $('jugadoresNota').textContent = quedan.length
+    ? 'Toca la ✕ de quien quieras quitar. No se quita hasta que guardes; si te equivocas, sal sin guardar.'
+    : 'Al guardar quitaremos a todos y se lo diremos. Si te has equivocado, sal sin guardar.';
+  $('campoJugadores').hidden = !jugadores.length;
+}
+
+function prepararJugadores(datos) {
+  if (!datos.puedoQuitar) return;
+  jugadores = datos.partido.plazas
+    .filter((p) => p.playerId && p.playerId !== datos.yo)
+    .map((p) => ({ id: p.playerId, nombre: p.nombre }));
+  pintarJugadores();
+}
+
+// Saca a los apartados antes de guardar el resto: asi un cambio de hora no
+// choca con el partido de alguien que ya no va a estar. Devuelve el primer
+// rechazo, o null.
+async function sacarApartados() {
+  for (const id of [...aQuitar]) {
+    const r = await window.vtPartido.llamar('sacar', { id: editando, playerId: id });
+    if (!r.ok) return r.mensaje;
+    aQuitar = aQuitar.filter((x) => x !== id);
+    jugadores = jugadores.filter((j) => j.id !== id);
+  }
+  return null;
+}
+
 async function guardar(ev) {
   ev.preventDefault();
   const datos = datosDelFormulario();
@@ -124,10 +165,12 @@ async function guardar(ev) {
   if (problema) { mostrarError(problema); return; }
   mostrarError('');
   $('guardar').disabled = true;
+  const fallo = editando ? await sacarApartados() : null;
+  if (fallo) { $('guardar').disabled = false; pintarJugadores(); mostrarError(fallo); return; }
   const cuerpo = editando ? { ...datos, id: editando } : datos;
   const r = await window.vtPartido.llamar(editando ? 'editar' : 'crear', cuerpo);
   $('guardar').disabled = false;
-  if (!r.ok) { mostrarError(r.mensaje); return; }
+  if (!r.ok) { pintarJugadores(); mostrarError(r.mensaje); return; }
   window.location = `/partido?id=${editando || r.datos.id}`;
 }
 
@@ -164,6 +207,7 @@ async function cargar() {
   if (editando && r.datos.partido) {
     modoEdicion();
     rellenarCon(r.datos.partido);
+    prepararJugadores(r.datos);
   }
   repintarAvisoReserva();
 }
@@ -177,5 +221,11 @@ $('todosLosNiveles').addEventListener('change', () => {
   $('niveles').hidden = $('todosLosNiveles').checked;
 });
 $('form').addEventListener('submit', guardar);
+$('jugadores').addEventListener('click', (ev) => {
+  const chip = ev.target.closest('[data-quitar]');
+  if (!chip) return;
+  aQuitar.push(Number(chip.dataset.quitar));
+  pintarJugadores();
+});
 
 window.vtCargando.arranque(cargar, editando ? 'Cargando el partido' : 'Preparando');
