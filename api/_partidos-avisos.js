@@ -85,22 +85,33 @@ function conA(nombres) {
   return con.length < 2 ? con[0] : `${con.slice(0, -1).join(', ')} y ${con[con.length - 1]}`;
 }
 
+// El organizador se ha borrado, o un administrador le ha quitado, y la
+// organizacion ha pasado a otro (`pasarOrganizacion`). A el, un aviso que lo
+// dice todo junto, en vez de ese y el de «se ha borrado» o «ha quitado».
+// `porQue` es la frase de lo que paso: «Adrián C se ha borrado».
+export async function avisarNuevoOrganizador(fila, nuevoId, porQue) {
+  const texto = `Ahora eres el organizador del partido del ${partidoDice(fila)}: ${porQue}.`;
+  await crearAviso([nuevoId], texto, enlaceDe(fila.id));
+}
+
 // Alguien suelta su plaza: lo saben los que quedan. Si no queda nadie no hay
 // a quien avisar, y crearAviso con la lista vacia no hace nada.
-export async function avisarBaja(fila, quien, jugadores) {
+// `excepto` es a quien no avisar porque recibe otro aviso (el nuevo
+// organizador). Las plazas se cuentan con todos.
+export async function avisarBaja(fila, quien, jugadores, excepto = null) {
   const libres = 4 - jugadores.length;
   const texto = `${quien.nombre} se ha borrado del partido del ${partidoDice(fila)}. ${plazasDice(libres)}`;
-  await crearAviso(jugadores, texto, enlaceDe(fila.id));
+  await crearAviso(jugadores.filter((id) => id !== excepto), texto, enlaceDe(fila.id));
 }
 
 // Quien creo el partido, o un administrador, quita a alguien. Dos avisos
 // distintos, como al incorporar: al quitado se le dice que le han quitado
 // —no se ha borrado el, y tiene que enterarse de que ya no juega— y a los que
 // quedan, a quien. Menos a quien lo ha hecho, que ya lo sabe.
-export async function avisarQuitado(fila, quien, aQuien, quedan) {
+export async function avisarQuitado(fila, quien, aQuien, quedan, excepto = null) {
   const libres = 4 - quedan.length;
   await crearAviso([aQuien.id], `${quien.nombre} te ha quitado del partido del ${partidoDice(fila)}.`, enlaceDe(fila.id));
-  const otros = quedan.filter((id) => id !== quien.id);
+  const otros = quedan.filter((id) => id !== quien.id && id !== excepto);
   const texto = `${quien.nombre} ha quitado a ${aQuien.nombre} del partido del ${partidoDice(fila)}. ${plazasDice(libres)}`;
   await crearAviso(otros, texto, enlaceDe(fila.id));
 }

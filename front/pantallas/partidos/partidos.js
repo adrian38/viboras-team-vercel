@@ -194,9 +194,16 @@ async function compartir(id) {
 async function borrarme(id) {
   const partido = buscar(id);
   if (!partido) return;
-  if (!await vtDialogo.confirmar({ titulo: '¿Te borras de este partido?', texto: 'Se lo diremos a los demás.', aceptar: 'Borrarme', cancelar: 'Volver', peligro: true })) return;
+  // Si organizo y queda alguien mas, la organizacion pasa a uno de ellos al
+  // azar (`pasarOrganizacion` en el servidor): se dice antes de borrarse.
+  const otros = 4 - partido.libres - 1;
+  const texto = partido.soyElCreador && otros > 0
+    ? 'Organizará otro de los apuntados, elegido al azar. Se lo diremos a los demás.'
+    : 'Se lo diremos a los demás.';
+  if (!await vtDialogo.confirmar({ titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true })) return;
   const r = await window.vtPartido.llamar('borrarme', { id: partido.id });
-  window.vtToast(r.ok ? 'Te has borrado.' : r.mensaje);
+  const nuevo = r.ok && r.datos.nuevoOrganizador;
+  window.vtToast(r.ok ? (nuevo ? `Te has borrado. Ahora organiza ${nuevo}.` : 'Te has borrado.') : r.mensaje);
   await cargar();
 }
 

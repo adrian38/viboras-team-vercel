@@ -12,10 +12,12 @@ import {
   DURACIONES, SEDE_LIBRE_MAXIMA, MARGEN_MINUTOS, DIAS_MAXIMOS, POR_DIA,
   instanteDe, partidoQueSePisa, creadosHoy, crearPartido, tomarPlaza, soltarPlaza,
   partidoVivo, partidoPasadoIncompleto, cancelarPartido, cerrarPartido, jugadoresDe, enEsperaDe,
-  jugadorIncorporable, incorporables, cambiarDePlaza, ladoDe, ladoNormal, puestoQueTomaria, apuntadoEn
+  jugadorIncorporable, incorporables, cambiarDePlaza, ladoDe, ladoNormal, puestoQueTomaria, apuntadoEn, pasarOrganizacion
 } from './_partidos.js';
 import { misPartidos, partidosAbiertos, unPartido } from './_partidos-lista.js';
-import { avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado } from './_partidos-avisos.js';
+import {
+  avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado, avisarNuevoOrganizador
+} from './_partidos-avisos.js';
 import { categoriaDe } from './_rating.js';
 import {
   editarPartido, recalcularAvisos, olvidarSegundaFranja, avisarCambio, cambios,
@@ -190,11 +192,17 @@ async function darmeDeBaja(res, partido, user) {
     return error(res, 'not_joined', 409, 'No estabas apuntado a ese partido.');
   }
   const quedan = await jugadoresDe(partido.id);
-  await avisarBaja(partido, quienEs(user), quedan);
+  // Si se va el organizador, organiza otro de los que quedan.
+  const nuevo = partido.creador_player_id === user.player_id
+    ? await pasarOrganizacion(partido.id, user.player_id, quedan) : null;
+  await avisarBaja(partido, quienEs(user), quedan, nuevo);
+  if (nuevo) await avisarNuevoOrganizador(partido, nuevo, `${quienEs(user).nombre} se ha borrado`);
   // Solo si el partido estaba lleno: si ya tenia huecos, los que esperan no
   // esperaban nada y un aviso de «ha quedado una plaza» seria mentira.
   if (estaba.length === 4) await avisarPlazaLibre(partido, await enEsperaDe(partido.id));
-  res.status(200).json({ ok: true });
+  // El nombre de quien organiza ahora, para que la pantalla lo diga al irse.
+  const organiza = nuevo ? await apuntadoEn(partido.id, nuevo) : null;
+  res.status(200).json({ ok: true, nuevoOrganizador: organiza ? organiza.name : null });
 }
 
 // Quitar a alguien del partido. Lo pueden hacer quien lo creo y los
@@ -226,7 +234,14 @@ async function sacar(req, res, user) {
   if (!await soltarPlaza(partido.id, jugador.id)) {
     return error(res, 'not_joined', 409, `${jugador.name} ya no está en el partido.`);
   }
-  await avisarQuitado(partido, quienEs(user), { id: jugador.id, nombre: jugador.name }, await jugadoresDe(partido.id));
+  const quedan = await jugadoresDe(partido.id);
+  // Quitar al organizador solo puede un administrador (que el organizador se
+  // quite a si mismo es una baja, arriba), y pasa lo mismo que si se borrara:
+  // organiza otro de los que quedan, al azar. Lo decidio el grupo, 2026-11-30.
+  const nuevo = jugador.id === partido.creador_player_id
+    ? await pasarOrganizacion(partido.id, jugador.id, quedan) : null;
+  await avisarQuitado(partido, quienEs(user), { id: jugador.id, nombre: jugador.name }, quedan, nuevo);
+  if (nuevo) await avisarNuevoOrganizador(partido, nuevo, `${quienEs(user).nombre} ha quitado a ${jugador.name}`);
   if (estaba.length === 4) await avisarPlazaLibre(partido, await enEsperaDe(partido.id));
   res.status(200).json({ ok: true });
 }

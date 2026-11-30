@@ -347,6 +347,22 @@ export async function incorporables(partidoId) {
   return rows;
 }
 
+// El organizador se ha borrado y queda gente: la organizacion pasa a uno de
+// los que quedan, al azar (lo decidio el grupo el 2026-11-30, a raiz de uno
+// que abrio partido, entraron dos y se fue del grupo). Devuelve el id del
+// nuevo, o null si no queda nadie: entonces sigue organizandolo el, que
+// puede editarlo o cancelarlo. El WHERE con el organizador de antes evita
+// pisar un cambio hecho a la vez.
+export async function pasarOrganizacion(partidoId, deQuien, quedan) {
+  if (!quedan.length) return null;
+  const nuevo = quedan[Math.floor(Math.random() * quedan.length)];
+  const { rows } = await sql`
+    UPDATE partidos_previstos SET creador_player_id = ${nuevo}
+    WHERE id = ${partidoId} AND creador_player_id = ${deQuien}
+    RETURNING id`;
+  return rows.length ? nuevo : null;
+}
+
 export async function soltarPlaza(partidoId, playerId) {
   const { rows } = await sql`
     DELETE FROM partido_plazas WHERE partido_id = ${partidoId} AND player_id = ${playerId}

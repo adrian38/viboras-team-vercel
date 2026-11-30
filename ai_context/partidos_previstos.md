@@ -325,6 +325,27 @@ hace un administrador.
   las mismas del aviso («ha cambiado el partido: ahora es el …»), y a quién
   se quitó. Si no cambió nada que contar, va sin cabecera.
 
+## Si se va el organizador, organiza otro (2026-11-30)
+
+Lo decidió el grupo en WhatsApp, a raíz de uno que abrió partido, entraron
+dos y se fue del grupo: el partido se quedaba sin nadie que lo llevara.
+
+- **Si el organizador se borra** y queda alguien apuntado, la organización
+  pasa a **uno de los que quedan, al azar** (`pasarOrganizacion` en
+  `api/_partidos.js`, que cambia `creador_player_id`). Si no queda nadie,
+  sigue siendo él: puede editarlo o cancelarlo, como antes.
+- **Un administrador puede quitar al organizador**, y pasa lo mismo. Nadie
+  más puede: los que no lo crearon no quitan a nadie, y el organizador
+  quitándose a sí mismo es una baja.
+- **Al nuevo, un aviso**: «Ahora eres el organizador del partido del …:
+  Adrián C se ha borrado» (o «Silvia ha quitado a Adrián C»). Ese aviso
+  sustituye para él al de «se ha borrado» o «ha quitado», que reciben los
+  demás. Las plazas de esos avisos se cuentan con todos (`excepto` en
+  `avisarBaja` y `avisarQuitado`): sacarle de la lista restaría una.
+- **Antes de irse se dice**: la confirmación de «Borrarme» en «Mis partidos»
+  avisa de que organizará otro, y al terminar el toast dice quién
+  (`nuevoOrganizador` en la respuesta de `borrarme`).
+
 ## El que pasó sin los cuatro: a mano o solo (2026-11-27)
 
 Un partido que ya terminó con menos de cuatro no se jugó y no tiene

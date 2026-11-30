@@ -208,14 +208,17 @@ async function apuntar() {
   return true;
 }
 
+// Devuelve el texto de lo hecho («Te has borrado.», y si organizabas, quien
+// organiza ahora), o null si el servidor dijo que no.
 async function soltar() {
   const r = await window.vtPartido.llamar('borrarme', { id: idPartido });
   if (!r.ok) {
     await recargar();
     nota(r.mensaje, true);
-    return false;
+    return null;
   }
-  return true;
+  const nuevo = r.datos.nuevoOrganizador;
+  return nuevo ? `Te has borrado. Ahora organiza ${nuevo}.` : 'Te has borrado.';
 }
 
 // Siempre se comparte el partido que acaba de devolver el servidor, nunca el
@@ -253,7 +256,8 @@ const ACCIONES = {
     await compartirLoQueHay({ tipo: 'baja', nombre: quien });
   },
   borrarme: async () => {
-    if (await soltar()) { await recargar(); window.vtToast('Te has borrado.'); }
+    const hecho = await soltar();
+    if (hecho) { await recargar(); window.vtToast(hecho); }
   },
   esperarme: async () => {
     const r = await window.vtPartido.llamar('esperarme', { id: idPartido });
