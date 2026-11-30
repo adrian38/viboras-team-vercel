@@ -11,7 +11,7 @@ instante exacto que es fácil perder.
 | `48h` | 10:00 del día en que se abre la reserva, **siempre** |
 | `reserva:1` | 30 min antes de abrirse la franja de la primera hora |
 | `reserva:2` | sólo en los de 2 h: 30 min antes de la segunda franja |
-| `dia` | 10:00 del día del partido; **si el partido es antes de las 10:00, el día antes a las 18:00** |
+| `dia` | 10:00 del día del partido; **si el partido es a las 10:00 o antes, el día antes a las 18:00** |
 | `2h` | 2 h antes de empezar |
 | `resultado` | 10:00 del día siguiente, si nadie lo ha cerrado |
 
@@ -31,6 +31,13 @@ reservado. Si alguien lo lee como un fallo y «arregla» la hora, romperá lo
 pedido.
 
 La regla de las 18:00 del día antes es **sólo del `dia`**, no del `48h`.
+
+Las 10:00 en punto **entran** en esa regla. Hasta el 2026-11-30 la condición
+era «antes de las 10:00» y un partido a las 10:00 tenía el `dia` a las 10:00,
+la misma hora de empezar; el cron sólo manda los avisos previos de un partido
+que **aún no ha empezado**, así que ese aviso no salía nunca. La prueba de los
+casos límite incluía las 10:00 y no lo cazó, porque imprimía los instantes y
+no miraba si alguno caía en el inicio.
 
 ## La zona horaria se resuelve en la consulta
 

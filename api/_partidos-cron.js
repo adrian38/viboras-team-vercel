@@ -11,7 +11,7 @@
 // | reserva:1   | 30 min antes de abrirse la franja de la primera hora       |
 // | reserva:2   | solo en los de 2 h: 30 min antes de la segunda franja      |
 // | dia         | 10:00 del dia del partido, o las 18:00 del dia antes si    |
-// |             | el partido es antes de las 10:00                           |
+// |             | el partido es a las 10:00 o antes                          |
 // | 2h          | 2 h antes de empezar                                       |
 // | resultado   | 10:00 del dia siguiente, si nadie lo ha cerrado            |
 //
@@ -36,12 +36,16 @@ const VENTANA_HORAS = 6;
 
 // Los seis instantes de un partido, calculados en SQL. `reserva:2` sale NULL
 // en los de una hora: una sola franja que reservar, un solo aviso.
+//
+// El `dia` de un partido a las 10:00 en punto va al dia antes: con `<` caia
+// justo en la hora de empezar, y `vencidos` lo descarta porque exige
+// `empieza_at > now()`. No salia nunca.
 const INSTANTES = `
   CROSS JOIN LATERAL (VALUES
     ('48h', ((date_trunc('day', (p.empieza_at - interval '48 hours') AT TIME ZONE 'Europe/Madrid') + time '10:00') AT TIME ZONE 'Europe/Madrid')),
     ('reserva:1', p.empieza_at - interval '48 hours 30 minutes'),
     ('reserva:2', CASE WHEN p.duracion_min >= 120 THEN p.empieza_at - interval '47 hours 30 minutes' ELSE NULL::timestamptz END),
-    ('dia', CASE WHEN (p.empieza_at AT TIME ZONE 'Europe/Madrid')::time < time '10:00'
+    ('dia', CASE WHEN (p.empieza_at AT TIME ZONE 'Europe/Madrid')::time <= time '10:00'
         THEN ((date_trunc('day', p.empieza_at AT TIME ZONE 'Europe/Madrid') - interval '1 day' + time '18:00') AT TIME ZONE 'Europe/Madrid')
         ELSE ((date_trunc('day', p.empieza_at AT TIME ZONE 'Europe/Madrid') + time '10:00') AT TIME ZONE 'Europe/Madrid') END),
     ('2h', p.empieza_at - interval '2 hours'),
