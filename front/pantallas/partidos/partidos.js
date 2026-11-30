@@ -90,29 +90,27 @@ async function confirmarApuntar(id, compartir) {
 // vt-partido-tarjeta.js): «Jugados» es el que enseña «Ya se jugó» y «Por
 // jugar» todos los demas. Asi un filtro nunca dice de un partido otra cosa
 // que su propia tarjeta.
+// El cuarto campo es lo que se dice cuando el filtro deja la lista vacia.
+// Un jugado sale de esta lista al meter su resultado (`meterResultado` lo
+// manda con `previsto` y al guardar se cierra).
 const FILTROS = [
-  ['por-jugar', 'Por jugar', (p) => !p.jugado],
-  ['jugados', 'Jugados', (p) => p.jugado]
+  ['por-jugar', 'Por jugar', (p) => !p.jugado,
+    'No tienes ninguno por jugar. Crea uno o mira los que hay abiertos.'],
+  ['jugados', 'Jugados', (p) => p.jugado,
+    'No tienes ninguno jugado. Al meter el resultado, el partido sale de aquí.']
 ];
 // Se entra con «Por jugar» marcado (decision de Adrian, 2026-11-30). Sin
 // filtro marcado se ven todos: no hay boton «Todos», se vuelve a la lista
 // entera desmarcando el que este puesto.
 let filtro = 'por-jugar';
 
-// Solo sale un filtro si separa algo: ni uno vacio, que enseñaria una lista
-// vacia sin decir por que, ni uno que los coge todos, que no filtra nada.
-// Devuelve el filtro que se aplica: el marcado si esta en la barra y, si no,
-// ninguno. `filtro` no se toca, para que «Por jugar» siga siendo el de
-// entrada si la barra aparece despues.
+// Los dos filtros salen siempre, aunque uno tenga 0 o los coja todos
+// (Adrian, 2026-11-30): la barra no aparece y desaparece segun los datos.
 function pintarFiltros() {
   const caja = document.getElementById('filtros');
-  const utiles = FILTROS.map(([clave, nombre, pasa]) => [clave, nombre, partidos.filter(pasa).length])
-    .filter(([, , n]) => n > 0 && n < partidos.length);
-  const activo = utiles.some(([clave]) => clave === filtro) ? filtro : null;
-  caja.innerHTML = utiles.map(([clave, nombre, n]) => `
-    <button type="button" class="filtro" data-filtro="${clave}" aria-pressed="${clave === activo}">
-      ${nombre} (${n})</button>`).join('');
-  return activo;
+  caja.innerHTML = FILTROS.map(([clave, nombre, pasa]) => `
+    <button type="button" class="filtro" data-filtro="${clave}" aria-pressed="${clave === filtro}">
+      ${nombre} (${partidos.filter(pasa).length})</button>`).join('');
 }
 
 document.getElementById('filtros').addEventListener('click', (ev) => {
@@ -123,14 +121,19 @@ document.getElementById('filtros').addEventListener('click', (ev) => {
 });
 
 function pintar() {
-  const activo = pintarFiltros();
+  pintarFiltros();
   if (!partidos.length) {
     lista.innerHTML = '<p class="vacio">No tienes ningún partido pendiente. Crea uno o mira los que hay abiertos.</p>';
     return;
   }
-  const elegido = FILTROS.find(([clave]) => clave === activo);
+  const elegido = FILTROS.find(([clave]) => clave === filtro);
   const pasa = elegido ? elegido[2] : () => true;
-  lista.innerHTML = partidos.filter(pasa).map((p) => `
+  const visibles = partidos.filter(pasa);
+  if (!visibles.length) {
+    lista.innerHTML = `<p class="vacio">${elegido[3]}</p>`;
+    return;
+  }
+  lista.innerHTML = visibles.map((p) => `
     <article class="vt-card vt-partido" data-partido="${p.id}">
       ${window.vtPartido.cuerpo(p, { miId })}
       ${accionesDe(p)}
