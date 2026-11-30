@@ -137,9 +137,16 @@ fieldset > .vt-casilla{display:flex}
         <span id="errorTexto"></span>
       </p>
 
+      <!-- Al editar, el boton pasa a «Guardar cambios y compartir en
+           WhatsApp» (.vt-btn--whatsapp, con el icono share) y sale «Guardar
+           sin compartir» debajo: el mismo par que «Guardar y compartir» y
+           «Apuntar y compartir» en /partido. Lo cambia partido-nuevo.js. -->
       <button type="submit" class="vt-btn vt-btn--ancho" id="guardar">
-        <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">add</span><span id="guardarTexto">Crear partido</span>
+        <span class="ms ms--sm notranslate" translate="no" aria-hidden="true" id="guardarIcono">add</span><span id="guardarTexto">Crear partido</span>
       </button>
+      <p class="vt-centro vt-mt-0 vt-mb-0" id="sinCompartir" hidden>
+        <button type="button" class="vt-enlace-accion" id="guardarSinCompartir">Guardar sin compartir</button>
+      </p>
       <p class="pie-nota" id="pieNota">Te apuntamos a ti en la primera plaza.</p>
 
     </form>
@@ -148,6 +155,7 @@ fieldset > .vt-casilla{display:flex}
 </div>
 
 <script src="/front/comun/vt-partido-tarjeta.js"></script>
+<script src="/front/comun/vt-partido-compartir.js"></script>
 <script src="/front/pantallas/partido-nuevo/partido-nuevo.js"></script>
 </body>
 </html>

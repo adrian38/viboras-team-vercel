@@ -36,7 +36,8 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | Acción secundaria | `.vt-btn--ghost` | todas |
 | Acción discreta, enlace con forma de botón | `.vt-btn--quiet` | portada, partido, pozo, páginas de info |
 | Borrar, quitar | `.vt-btn--danger` | tablón, gráficas |
-| Mandar al grupo de WhatsApp | `.vt-btn--whatsapp` | partidos, partido |
+| Mandar al grupo de WhatsApp | `.vt-btn--whatsapp`; el botón dice lo que hace y lo comparte en el mismo gesto («Guardar y compartir», «Apuntar y compartir», «Guardar cambios y compartir»), con la etiqueta de `vtCompartirPartido.etiqueta()` (en escritorio, «copiar») | partidos, partido, editar partido |
+| **La misma acción sin compartir**, debajo de la principal («Apuntarme sin compartir», «Guardar sin compartir») | `.vt-enlace-accion`: texto pequeño subrayado, sin caja | partido, partidos, editar partido |
 | Tamaños | `.vt-btn--sm`, `.vt-btn--icon`, `.vt-btn--ancho` | |
 | Botón que se esconde | atributo `hidden` en el `.vt-btn` (`.vt-btn[hidden]` lo oculta; hasta el 2026-11-30 el `inline-flex` le ganaba y se seguía viendo) | tablón, rating |
 | **Elegir una de 2 a 4 opciones fijas** | `.vt-segmentos` + `.vt-segmentos__opcion`; la elegida con `aria-selected` (pestañas) o `aria-pressed` (valor que se guarda). **Siempre sale con una elegida, y la elegida por defecto va la primera por la izquierda** (Adrián, 2026-11-30: en `/buzon` «Sugerencia» estaba elegida y a la derecha); si no, lo primero que se ve es un error (en `/buzon` se entraba sin tipo y «Enviar» fallaba; ahora sale «Sugerencia»). Excepción: `/valorar`, donde no elegir es no votar. Con `<input type=radio>` de verdad: el radio escondido y su `<label class="vt-segmentos__opcion">` detrás | `/statistics`, `/tournaments`, `/ranking`, `/cuenta` (Entrar/Crear cuenta y lado de pista), `/buzon`; con icono encima, `.vt-segmentos--apilado`: `/valorar`; con radios, la duración de `/partido-nuevo` |

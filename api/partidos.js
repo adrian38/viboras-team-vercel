@@ -18,7 +18,7 @@ import { misPartidos, partidosAbiertos, unPartido } from './_partidos-lista.js';
 import { avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado } from './_partidos-avisos.js';
 import { categoriaDe } from './_rating.js';
 import {
-  editarPartido, recalcularAvisos, olvidarSegundaFranja, avisarCambio,
+  editarPartido, recalcularAvisos, olvidarSegundaFranja, avisarCambio, cambios,
   entrarEnEspera, salirDeEspera, avisarPlazaLibre
 } from './_partidos-editar.js';
 import { sellarVencidos } from './_partidos-cron.js';
@@ -380,7 +380,9 @@ async function editar(req, res, user) {
   await sellarVencidos(partido.id);
   const ahora = { id: partido.id, empieza_at: empieza, duracion_min: datos.duracion, sede: datos.sede, sede_libre: datos.sedeLibre };
   await avisarCambio(antes, ahora, quienEs(user), jugadores);
-  res.status(200).json({ ok: true });
+  // Lo que cambio, con las mismas palabras que el aviso: la pantalla lo pone
+  // al principio del mensaje de WhatsApp al «Guardar cambios y compartir».
+  res.status(200).json({ ok: true, cambios: cambios(antes, ahora) });
 }
 
 // Entrar en la lista de espera de un partido completo. No es apuntarse: al

@@ -147,30 +147,48 @@ function prepararJugadores(datos) {
 
 // Saca a los apartados antes de guardar el resto: asi un cambio de hora no
 // choca con el partido de alguien que ya no va a estar. Devuelve el primer
-// rechazo, o null.
+// rechazo, o null. Los que salen se apuntan en `quitados`, para el mensaje.
+let quitados = [];
+
 async function sacarApartados() {
   for (const id of [...aQuitar]) {
     const r = await window.vtPartido.llamar('sacar', { id: editando, playerId: id });
     if (!r.ok) return r.mensaje;
+    const quien = jugadores.find((j) => j.id === id);
+    if (quien) quitados.push(quien.nombre);
     aQuitar = aQuitar.filter((x) => x !== id);
     jugadores = jugadores.filter((j) => j.id !== id);
   }
   return null;
 }
 
-async function guardar(ev) {
-  ev.preventDefault();
+// Al editar, lo normal es contarselo al grupo: «Guardar cambios y compartir»
+// manda el partido como ha quedado (pedido al servidor DESPUES de guardar),
+// encabezado por lo que cambio y a quien se quito.
+async function compartirEditado(cambiosDichos) {
+  const u = await window.vtPartido.llamar(`uno&id=${editando}`);
+  if (!u.ok) return;
+  await window.vtCompartirPartido.compartir(u.datos.partido,
+    { tipo: 'editado', por: u.datos.yoSoy, cambios: cambiosDichos, quitados });
+}
+
+function ocupado(si) {
+  $('guardar').disabled = si;
+  $('guardarSinCompartir').disabled = si;
+}
+
+async function guardar(compartir) {
   const datos = datosDelFormulario();
   const problema = problemaDeCliente(datos);
   if (problema) { mostrarError(problema); return; }
   mostrarError('');
-  $('guardar').disabled = true;
+  ocupado(true);
   const fallo = editando ? await sacarApartados() : null;
-  if (fallo) { $('guardar').disabled = false; pintarJugadores(); mostrarError(fallo); return; }
+  if (fallo) { ocupado(false); pintarJugadores(); mostrarError(fallo); return; }
   const cuerpo = editando ? { ...datos, id: editando } : datos;
   const r = await window.vtPartido.llamar(editando ? 'editar' : 'crear', cuerpo);
-  $('guardar').disabled = false;
-  if (!r.ok) { pintarJugadores(); mostrarError(r.mensaje); return; }
+  if (!r.ok) { ocupado(false); pintarJugadores(); mostrarError(r.mensaje); return; }
+  if (editando && compartir) await compartirEditado(r.datos.cambios || []);
   window.location = `/partido?id=${editando || r.datos.id}`;
 }
 
@@ -194,7 +212,10 @@ function modoEdicion() {
   document.title = 'Editar partido';
   $('titulo').textContent = 'Editar partido';
   $('subtitulo').textContent = 'Avisaremos a los que ya están apuntados';
-  $('guardarTexto').textContent = 'Guardar cambios';
+  $('guardar').classList.add('vt-btn--whatsapp');
+  $('guardarIcono').textContent = 'share';
+  $('guardarTexto').textContent = window.vtCompartirPartido.etiqueta('Guardar cambios');
+  $('sinCompartir').hidden = false;
   $('pieNota').hidden = true;
 }
 
@@ -220,7 +241,10 @@ $('hora').addEventListener('change', repintarAvisoReserva);
 $('todosLosNiveles').addEventListener('change', () => {
   $('niveles').hidden = $('todosLosNiveles').checked;
 });
-$('form').addEventListener('submit', guardar);
+// Enviar el formulario es el boton principal: al crear, crear; al editar,
+// guardar y compartir. «Guardar sin compartir» solo existe al editar.
+$('form').addEventListener('submit', (ev) => { ev.preventDefault(); guardar(Boolean(editando)); });
+$('guardarSinCompartir').addEventListener('click', () => guardar(false));
 $('jugadores').addEventListener('click', (ev) => {
   const chip = ev.target.closest('[data-quitar]');
   if (!chip) return;

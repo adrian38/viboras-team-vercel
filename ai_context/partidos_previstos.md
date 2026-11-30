@@ -314,6 +314,11 @@ hace un administrador.
   «Guardar cambios», **antes** de `editar`, para que un cambio de hora no
   choque con el partido de quien ya no va a estar. Salir sin guardar no
   quita a nadie.
+- Al editar, el botón es **«Guardar cambios y compartir en WhatsApp»**, con
+  «Guardar sin compartir» debajo (decisión de Adrián). El mensaje empieza por
+  lo que de verdad cambió: las frases de `cambios()` que `editar` devuelve,
+  las mismas del aviso («ha cambiado el partido: ahora es el …»), y a quién
+  se quitó. Si no cambió nada que contar, va sin cabecera.
 
 ## El que pasó sin los cuatro: a mano o solo (2026-11-27)
 

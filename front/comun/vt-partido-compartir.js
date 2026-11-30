@@ -57,7 +57,26 @@
     return con.length < 2 ? con[0] : `${con.slice(0, -1).join(', ')} y ${con[con.length - 1]}`;
   }
 
+  const plazasTexto = (libres) => (libres <= 0 ? 'ya sois 4'
+    : (libres === 1 ? 'queda 1 plaza' : `quedan ${libres} plazas`));
+
+  // «Guardar cambios y compartir» en «Editar partido»: lo que de verdad
+  // cambio. `cambios` son las frases del servidor (las mismas del aviso) y
+  // `quitados`, a quien se saco al guardar. Si no cambio nada que contar, sin
+  // cabecera: decir «ha cambiado» sin que cambie nada seria inventarlo.
+  function editadoTexto(partido, aviso) {
+    const lineas = [];
+    if (aviso.cambios && aviso.cambios.length) {
+      lineas.push(`${aviso.por} ha cambiado el partido: ${aviso.cambios.join(', ')}.`);
+    }
+    if (aviso.quitados && aviso.quitados.length) {
+      lineas.push(`${aviso.por} ha quitado ${conA(aviso.quitados)}, ${plazasTexto(partido.libres)}.`);
+    }
+    return lineas.join('\n');
+  }
+
   function avisoTexto(partido, aviso) {
+    if (aviso && aviso.tipo === 'editado' && aviso.por) return editadoTexto(partido, aviso);
     // Les ha apuntado otro (vt-apuntar-a.js), uno o varios. «Se ha apuntado»
     // seria falso: no se apuntaron ellos, y el grupo tiene que saber quien
     // lo ha hecho.

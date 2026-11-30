@@ -45,8 +45,9 @@ export async function olvidarSegundaFranja(id) {
 
 // Cada cosa que cambio, dicha una sola vez: el trozo de la hora usa
 // `cuandoDice` y no `partidoDice`, que lleva la sede dentro y la repetiria
-// cuando ademas se ha cambiado de sitio.
-function cambios(antes, ahora) {
+// cuando ademas se ha cambiado de sitio. La usa tambien `editar`, que la
+// devuelve para que la pantalla diga lo mismo en el mensaje de WhatsApp.
+export function cambios(antes, ahora) {
   const lista = [];
   if (new Date(antes.empieza_at).getTime() !== new Date(ahora.empieza_at).getTime()
     || antes.duracion_min !== ahora.duracion_min) {
