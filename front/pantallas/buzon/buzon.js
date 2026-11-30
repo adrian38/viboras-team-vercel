@@ -78,9 +78,7 @@ function pintarMensaje(m) {
 }
 
 // Procesado: quien, cuando y lo que se le contesto, si se le contesto algo.
-// Sin procesar: la caja del mensaje opcional al autor, ya a la vista, y el
-// boton. Hasta el 2026-11-30 la caja salia al pulsar el boton y Adrian solo
-// veia el boton: no habia forma de saber que se podia escribir algo.
+// Sin procesar: el boton, que abre el dialogo del mensaje opcional al autor.
 function pieDeMensaje(m) {
   const pie = el('div', 'mensaje__pie');
   if (m.procesado) {
@@ -89,24 +87,47 @@ function pieDeMensaje(m) {
     if (m.respuesta) pie.appendChild(el('p', 'mensaje__respuesta', `Respuesta: «${m.respuesta}»`));
     return pie;
   }
-  pie.classList.add('mensaje__procesar');
-  const texto = el('textarea', 'vt-textarea mensaje__respuesta-caja');
-  texto.maxLength = 500;
-  texto.placeholder = `Mensaje para ${m.quien} (opcional): irá en su aviso de gracias`;
-  texto.setAttribute('aria-label', `Mensaje para ${m.quien}, opcional`);
   const boton = el('button', 'vt-btn vt-btn--ghost vt-btn--sm', 'Marcar como procesada');
   boton.type = 'button';
-  boton.addEventListener('click', () => procesar(m, texto.value.trim(), [boton, texto]));
-  pie.append(texto, boton);
+  boton.addEventListener('click', () => procesar(m, boton));
+  pie.appendChild(boton);
   return pie;
 }
 
-// El confirm() vuelve: con la caja siempre a la vista, el boton es lo unico
-// entre un toque sin querer y un aviso que sale en el acto.
-async function procesar(m, respuesta, controles) {
-  const con = respuesta ? ' con tu mensaje' : '';
-  if (!confirm(`¿Marcar como procesada? A ${m.quien} le llegará un aviso dándole las gracias${con}.`)) return;
-  controles.forEach((c) => { c.disabled = true; });
+// El dialogo de procesar: .vt-dialogo, el mismo cuadro que el de borrar un
+// torneo (portada.js). Lo pidio Adrian el 2026-11-30 tras probar la caja
+// siempre a la vista bajo cada mensaje. Devuelve el texto (vacio si no
+// escribio nada) al confirmar, o null con Cancelar o Esc.
+function preguntarRespuesta(m) {
+  return new Promise((resolve) => {
+    const dialogo = el('dialog', 'vt-dialogo');
+    const texto = el('textarea', 'vt-textarea mensaje__respuesta-caja');
+    texto.maxLength = 500;
+    texto.placeholder = 'Mensaje (opcional)';
+    texto.setAttribute('aria-label', `Mensaje para ${m.quien}, opcional`);
+    const cerrar = (valor) => { dialogo.close(); dialogo.remove(); resolve(valor); };
+    const cancelar = el('button', 'vt-btn vt-btn--quiet', 'Cancelar');
+    cancelar.type = 'button';
+    cancelar.addEventListener('click', () => cerrar(null));
+    const confirmar = el('button', 'vt-btn', 'Confirmar');
+    confirmar.type = 'button';
+    confirmar.addEventListener('click', () => cerrar(texto.value.trim()));
+    const botones = el('div', 'vt-dialogo__botones');
+    botones.append(cancelar, confirmar);
+    dialogo.append(el('h2', '', '¿Marcar como procesada?'),
+      el('p', '', `A ${m.quien} le llegará un aviso dándole las gracias. Si escribes algo, irá en el mismo aviso.`),
+      texto, botones);
+    dialogo.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(null); });
+    document.body.appendChild(dialogo);
+    dialogo.showModal();
+    texto.focus();
+  });
+}
+
+async function procesar(m, boton) {
+  const respuesta = await preguntarRespuesta(m);
+  if (respuesta === null) return;
+  boton.disabled = true;
   try {
     await pedir('/api/buzon?action=procesar', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
