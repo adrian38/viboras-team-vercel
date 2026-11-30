@@ -51,9 +51,11 @@
     const propuesta = opciones.propuestaEn === plaza.puesto && !plaza.playerId;
     const lado = ladoHtml(plaza, opciones);
     if (propuesta) {
+      // Yo al apuntarme, u otro al elegirlo en «Apuntar a alguien».
+      const quien = opciones.propuestoNombre || opciones.yoSoy;
       return `<div class="vt-plaza vt-plaza--propuesta">${lado}
-        <span class="vt-plaza__ficha">${escapar(iniciales(opciones.yoSoy))}</span>
-        <span class="vt-plaza__nombre">${escapar(opciones.yoSoy)}</span>
+        <span class="vt-plaza__ficha">${escapar(iniciales(quien))}</span>
+        <span class="vt-plaza__nombre">${escapar(quien)}</span>
         <span class="vt-plaza__pie">Sin guardar</span></div>`;
     }
     // El icono va DENTRO de la ficha y no en la misma etiqueta: la ficha

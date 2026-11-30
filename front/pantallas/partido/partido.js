@@ -61,16 +61,29 @@ const menor = (accion, texto) =>
 // instalada puede no ensenarlo, y pedir «escribe el numero» en un movil es
 // una forma rara de elegir a una persona.
 let puedoApuntar = false;
+// A quien se esta eligiendo en «Apuntar a alguien», pintado «sin guardar» en
+// el hueco que le daria el servidor. Null fuera del panel.
+let vistaPrevia = null;
+
+function previsualizar(persona) {
+  vistaPrevia = persona && persona.puesto ? persona : null;
+  pintarTarjeta();
+}
 
 async function abrirIncorporar() {
-  const fallo = await window.vtApuntarA.abrir($('incorporar'), idPartido);
+  const fallo = await window.vtApuntarA.abrir($('incorporar'), idPartido, previsualizar);
   if (fallo) nota(fallo, true);
+}
+
+function cerrarPanel() {
+  $('incorporar').hidden = true;
+  previsualizar(null);
 }
 
 async function confirmarIncorporar(compartir) {
   const r = await window.vtApuntarA.confirmar(idPartido, compartir);
   if (!r) return;
-  $('incorporar').hidden = true;
+  cerrarPanel();
   await recargar();
   if (!r.ok) { nota(r.mensaje, true); return; }
   if (!compartir) window.vtToast(`${r.nombre} apuntado. Se lo decimos.`);
@@ -88,6 +101,7 @@ function aQuienQuitar() {
 }
 
 function abrirQuitar() {
+  previsualizar(null);
   const personas = aQuienQuitar().map((p) => ({
     id: p.playerId, nombre: p.playerId === yo.id ? `${p.nombre} (tú)` : p.nombre
   }));
@@ -105,7 +119,7 @@ async function confirmarQuitar() {
   if (!quien) return;
   const soyYo = quien.id === yo.id;
   const r = await window.vtPartido.llamar('sacar', { id: idPartido, playerId: quien.id });
-  $('incorporar').hidden = true;
+  cerrarPanel();
   await recargar();
   if (!r.ok) { nota(r.mensaje, true); return; }
   window.vtToast(soyYo ? 'Te has borrado.' : `${quien.nombre} ya no está en el partido. Se lo decimos.`);
@@ -146,13 +160,19 @@ function pintarBotones() {
     : menor('esperarme', 'Avísame si queda plaza');
 }
 
-function pintar() {
+function pintarTarjeta() {
   $('tarjeta').innerHTML = window.vtPartido.cuerpo(partido, {
-    miId: yo.id, rejilla: true, propuestaEn: puestoPropuesto(), yoSoy: yo.nombre,
+    miId: yo.id, rejilla: true, yoSoy: yo.nombre,
+    propuestaEn: vistaPrevia ? vistaPrevia.puesto : puestoPropuesto(),
+    propuestoNombre: vistaPrevia ? vistaPrevia.nombre : null,
     // Los huecos se pueden pulsar solo si ya estoy dentro: moverse es cambiar
     // de sitio, no entrar. Si no estoy, el boton de apuntarme es el camino.
     puedoMoverme: partido.estoyDentro && !partido.cancelado && !partido.jugado
   });
+}
+
+function pintar() {
+  pintarTarjeta();
   pintarAcciones();
   if (partido.cancelado) nota('Este partido se canceló.');
   else if (partido.enEspera && !partido.estoyDentro) nota('Te avisamos si queda plaza. No estás apuntado.');
@@ -215,7 +235,7 @@ const ACCIONES = {
   incorporar: abrirIncorporar,
   'confirmar-incorporar': () => confirmarIncorporar(true),
   'incorporar-sin-compartir': () => confirmarIncorporar(false),
-  'cerrar-incorporar': () => { document.getElementById('incorporar').hidden = true; },
+  'cerrar-incorporar': cerrarPanel,
   quitar: abrirQuitar,
   'confirmar-quitar': confirmarQuitar,
   'guardar-compartir': async () => {

@@ -12,7 +12,7 @@ import {
   DURACIONES, SEDE_LIBRE_MAXIMA, MARGEN_MINUTOS, DIAS_MAXIMOS, POR_DIA,
   instanteDe, partidoQueSePisa, creadosHoy, crearPartido, tomarPlaza, soltarPlaza,
   partidoVivo, partidoPasadoIncompleto, cancelarPartido, cerrarPartido, jugadoresDe, enEsperaDe,
-  jugadorIncorporable, incorporables, cambiarDePlaza, ladoDe, puestoQueTomaria, apuntadoEn
+  jugadorIncorporable, incorporables, cambiarDePlaza, ladoDe, ladoNormal, puestoQueTomaria, apuntadoEn
 } from './_partidos.js';
 import { misPartidos, partidosAbiertos, unPartido } from './_partidos-lista.js';
 import { avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporado, avisarQuitado } from './_partidos-avisos.js';
@@ -291,12 +291,20 @@ async function apuntarA(req, res, user) {
 
 // A quien se puede incorporar: activos, con cuenta y que no esten ya dentro.
 // Solo se la damos a quien puede usarla.
+//
+// Con cada uno va el `puesto` en el que entraria, con su lado de pista: la
+// pantalla le pinta ahi «sin guardar» al elegirlo, y tiene que ser el mismo
+// sitio en el que luego le pone `tomarPlaza`. Es la regla de `propuesto` en
+// `uno`, aplicada al otro en vez de a mi.
 async function aQuienApuntar(req, res, user) {
   if (!exigirFicha(res, user)) return;
   const partido = await partidoVivo(toInt(req.query?.id));
   if (!partido) return error(res, 'not_found', 404, 'Ese partido ya no existe.');
   if (!await puedeApuntarA(partido, user.player_id)) return error(res, 'forbidden', 403, NO_PUEDE_APUNTAR);
-  res.status(200).json({ ok: true, jugadores: await incorporables(partido.id) });
+  const { plazas } = await unPartido(partido.id, user.player_id);
+  const jugadores = (await incorporables(partido.id)).map(({ lado, ...j }) => (
+    { ...j, puesto: puestoQueTomaria(plazas, ladoNormal(lado)) }));
+  res.status(200).json({ ok: true, jugadores });
 }
 
 // Editar no toca las plazas. El solape se mira para los cuatro apuntados y

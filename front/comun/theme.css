@@ -1408,7 +1408,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  * como dato algo que no esta en la base. */
 .vt-plaza--propuesta{border:1px dashed var(--vt-gold);background:rgba(245,158,11,0.08)}
 .vt-plaza--propuesta .vt-plaza__ficha{background:rgba(245,158,11,0.18);color:var(--vt-gold-light)}
-.vt-plaza--propuesta .vt-plaza__pie{color:var(--vt-gold-light)}
+/* «Sin guardar» se parte en dos lineas en vez de cortarse: en la tarjeta
+ * estrecha de /partidos, con cuatro plazas en fila, no cabe en una. */
+.vt-plaza--propuesta .vt-plaza__pie{color:var(--vt-gold-light);white-space:normal}
 
 .vt-partido__nota{
   margin:0;padding:var(--vt-sm) var(--vt-md);

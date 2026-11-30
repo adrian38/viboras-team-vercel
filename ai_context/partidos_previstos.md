@@ -220,6 +220,12 @@ la acción `uno` devuelve como `propuesto` para que `/partido` pinte el nombre
 hueco más bajo, y a quien juega al revés le enseñaba un sitio y el servidor le
 metía en otro. Si se toca una de las dos, se toca la otra.
 
+Desde el 2026-11-30 `puestoQueTomaria` también da el hueco de **cada
+candidato** de `a-quien-apuntar`, con el lado de ese jugador: al elegir a
+alguien en «Apuntar a alguien», `/partido` y `/partidos` le pintan «sin
+guardar» en ese hueco antes de pulsar (decisión de Adrián). Sigue siendo la
+misma copia de la regla, no una tercera.
+
 Dos cosas que el rótulo **no** dice, y conviene no leer de más: las plazas de
 los que ya estaban apuntados antes de este cambio siguen donde las dejó el
 orden de llegada, y a quien tiene `ambos` el rótulo le sale igual aunque no

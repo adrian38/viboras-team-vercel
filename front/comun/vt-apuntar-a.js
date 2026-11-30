@@ -24,10 +24,14 @@
   //
   // Un <div> y no un <label> alrededor: dentro de un <label>, el clic en un
   // nombre de la lista rebota al campo de texto y la vuelve a abrir.
-  function panel(caja, { pregunta, idSelect, personas, botones }) {
+  //
+  // `alElegir(persona)` lo llama al elegir a alguien en la lista, y con null
+  // cuando lo escrito deja de ser esa persona: la pantalla lo usa para
+  // pintarla «sin guardar» en su hueco (`puesto`, que da el servidor).
+  function panel(caja, { pregunta, idSelect, personas, botones, alElegir }) {
     const escapar = window.vtPartido.escapar;
     const opciones = personas
-      .map((p) => `<option value="${escapar(p.nombre)}" data-id="${p.id}">${escapar(p.nombre)}</option>`).join('');
+      .map((p) => `<option value="${escapar(p.nombre)}" data-id="${p.id}" data-puesto="${p.puesto || ''}">${escapar(p.nombre)}</option>`).join('');
     caja.innerHTML = `
       <div class="vt-field vt-elegir__campo">
         <label for="${idSelect}Campo">${pregunta}</label>
@@ -35,10 +39,20 @@
       </div>
       ${botones}`;
     caja.hidden = false;
-    const combo = window.vtCombo.montar(document.getElementById(idSelect));
-    caja.querySelector('.vt-combo__campo').id = `${idSelect}Campo`;
+    const sel = document.getElementById(idSelect);
+    const combo = window.vtCombo.montar(sel);
+    const campo = caja.querySelector('.vt-combo__campo');
+    campo.id = `${idSelect}Campo`;
+    if (alElegir) {
+      sel.addEventListener('change', () => alElegir(deOpcion(sel.options[sel.selectedIndex])));
+      campo.addEventListener('input', () => { if (campo.value.trim() !== sel.value) alElegir(null); });
+    }
     combo.abrir();
   }
+
+  const deOpcion = (o) => (o && o.value
+    ? { id: Number(o.dataset.id), nombre: o.value, puesto: Number(o.dataset.puesto) || null }
+    : null);
 
   // Lo elegido en el buscador, tambien si solo se escribio y el campo sigue
   // con el foco (`valorFirme`, el caso del iPhone). Si aun no hay nadie, null:
@@ -54,7 +68,7 @@
       sel.focus();
       return null;
     }
-    return { id: Number(opcion.dataset.id), nombre: opcion.value };
+    return deOpcion(opcion);
   }
 
   const idSelect = (idPartido) => `aQuien${idPartido}`;
@@ -77,13 +91,13 @@
 
   // Pide la lista al servidor y abre el panel. Devuelve el mensaje que hay
   // que ensenar si no se abre, o null si se abrio.
-  async function abrir(caja, idPartido) {
+  async function abrir(caja, idPartido, alElegir) {
     const r = await window.vtPartido.llamar(`a-quien-apuntar&id=${idPartido}`);
     if (!r.ok) return r.mensaje;
     if (!r.datos.jugadores.length) return 'No queda nadie a quien apuntar.';
     panel(caja, {
       pregunta: '¿A quién apuntas?', idSelect: idSelect(idPartido),
-      personas: r.datos.jugadores, botones: botones(idPartido)
+      personas: r.datos.jugadores, botones: botones(idPartido), alElegir
     });
     return null;
   }

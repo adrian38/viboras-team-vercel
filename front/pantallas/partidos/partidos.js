@@ -69,10 +69,32 @@ function enlaceApuntar(partido) {
 
 const cajaApuntar = (id) => lista.querySelector(`[data-incorporar="${Number(id)}"]`);
 
+// Al elegir a alguien en el panel, la tarjeta lo pinta «sin guardar» en el
+// hueco que le daria el servidor. Solo se cambian las plazas de esa tarjeta:
+// el panel, que esta debajo, sigue abierto con lo elegido.
+function previsualizar(id, persona) {
+  const tarjeta = lista.querySelector(`[data-partido="${Number(id)}"]`);
+  const partido = buscar(id);
+  if (!tarjeta || !partido) return;
+  const molde = document.createElement('div');
+  molde.innerHTML = window.vtPartido.cuerpo(partido, {
+    miId, propuestaEn: persona && persona.puesto, propuestoNombre: persona && persona.nombre
+  });
+  tarjeta.querySelector('.vt-partido__plazas').replaceWith(molde.querySelector('.vt-partido__plazas'));
+}
+
+function cerrarApuntar(id) {
+  cajaApuntar(id).hidden = true;
+  previsualizar(id, null);
+}
+
 // Un panel abierto cada vez: abrir el de una tarjeta cierra el de otra.
 async function abrirApuntar(id) {
-  lista.querySelectorAll('[data-incorporar]').forEach((c) => { c.hidden = true; c.innerHTML = ''; });
-  const fallo = await window.vtApuntarA.abrir(cajaApuntar(id), Number(id));
+  lista.querySelectorAll('[data-incorporar]').forEach((c) => {
+    if (!c.hidden) previsualizar(c.dataset.incorporar, null);
+    c.hidden = true; c.innerHTML = '';
+  });
+  const fallo = await window.vtApuntarA.abrir(cajaApuntar(id), Number(id), (p) => previsualizar(id, p));
   if (fallo) window.vtToast(fallo);
 }
 
@@ -214,7 +236,7 @@ const ACCIONES = {
   incorporar: abrirApuntar,
   'confirmar-incorporar': (id) => confirmarApuntar(id, true),
   'incorporar-sin-compartir': (id) => confirmarApuntar(id, false),
-  'cerrar-incorporar': (id) => { cajaApuntar(id).hidden = true; },
+  'cerrar-incorporar': cerrarApuntar,
   editar: (id) => { window.location = `/partido-nuevo?id=${id}`; },
   'no-esperarme': async (id) => {
     await window.vtPartido.llamar('no-esperarme', { id: Number(id) });

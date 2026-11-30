@@ -237,10 +237,13 @@ export async function crearPartido(datos) {
 // Lo crea `ensureAuthSchema`, no `ensureSchema`, y el handler de partidos lo
 // asegura al exigir la sesion. Cualquier cosa que no sea drive o reves —NULL,
 // 'ambos', un valor viejo— vale como 'ambos': sin preferencia.
+// `players.court_side` tal como lo usa la regla de plazas: drive, reves, o
+// 'ambos' para cualquier otra cosa (NULL incluido).
+export const ladoNormal = (lado) => (lado === 'drive' || lado === 'reves' ? lado : 'ambos');
+
 export async function ladoDe(playerId) {
   const { rows } = await sql`SELECT court_side FROM players WHERE id = ${playerId}`;
-  const lado = rows.length ? rows[0].court_side : null;
-  return lado === 'drive' || lado === 'reves' ? lado : 'ambos';
+  return ladoNormal(rows.length ? rows[0].court_side : null);
 }
 
 // El puesto que tomaria `intentarPlaza` si el jugador se apuntara ahora, para
@@ -328,10 +331,11 @@ export async function jugadorIncorporable(playerId) {
 }
 
 // Los que se pueden incorporar a ESTE partido: activos, con
-// cuenta, y que no estan ya dentro.
+// cuenta, y que no estan ya dentro. `lado` es para calcular el hueco en el
+// que entraria cada uno (`puestoQueTomaria`).
 export async function incorporables(partidoId) {
   const { rows } = await sql`
-    SELECT p.id, p.name AS nombre
+    SELECT p.id, p.name AS nombre, p.court_side AS lado
     FROM players p
     WHERE p.active = TRUE
       AND EXISTS (SELECT 1 FROM users u WHERE u.player_id = p.id AND u.status = 'active')
