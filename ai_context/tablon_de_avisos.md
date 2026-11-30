@@ -65,8 +65,12 @@ Hasta el 2026-11-02 la tarjeta la recortaba: `object-fit:cover` con
 apaisado, y un cartel vertical de torneo perdía el título. Ahora la caja
 respeta la proporción (`height:auto`, `object-fit:contain`, tope 70vh).
 
-Tocarla la abre en `abrirVisor()`, un `<dialog>` modal que se crea y se
-destruye en cada apertura. Tres cosas que costaron:
+Tocarla la abre en el visor, un `<dialog>` modal que se crea y se destruye
+en cada apertura. Desde el 2026-11-30 el visor es común:
+`front/comun/vt-visor.js` (`vtVisor.abrir(img)` y `vtVisor.enlazar(img)`) y
+la clase `.vt-visor` de `theme.css`, porque lo usa también la pestaña de
+gráficas de `/statistics` ([[graficas_de_estadisticas]]). Tres cosas que
+costaron:
 
 - **No hace falta `z-index`.** Un `<dialog>` abierto con `showModal()` está en
   la *top layer*, por encima de todo, incluidos el velo de carga y la barra de
@@ -75,7 +79,7 @@ destruye en cada apertura. Tres cosas que costaron:
   sólo se animan con `allow-discrete`, y `@starting-style` da el primer
   fotograma de la entrada; quitar el `<dialog>` del DOM en el mismo toque
   cortaría la salida, así que se retira a los `FUNDIDO_VISOR` = 180 ms, que es
-  lo que dura la transición en la hoja de estilos de la página. Si cambia una,
+  lo que dura la transición de `.vt-visor` en `theme.css`. Si cambia una,
   cambia la otra. **No se usa el evento `close`**: en el navegador de pruebas
   no llegó nunca.
 - **El pellizco va a mano.** El navegador no hace zoom dentro de un `<dialog>`
