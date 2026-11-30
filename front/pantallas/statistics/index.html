@@ -121,6 +121,27 @@ td.td-name{background:var(--card)}
 .metric-cell .label{position:relative;z-index:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--vt-text-strong)}
 .metric-cell.empty{color:var(--vt-muted);font-weight:600}
 
+/* Pestaña «Gráficas». Los filtros llevan display:flex y eso gana al atributo
+   hidden: switchView() los esconde con él, así que hace falta la regla. */
+.event-type-filter[hidden],.graficas[hidden],.graficas__admin[hidden]{display:none}
+.graficas{padding-top:var(--vt-sm)}
+.graficas__admin{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-sm);margin-bottom:var(--vt-md)}
+.graficas__admin label{cursor:pointer}
+.graficas__estado{margin:0;font-size:14px;color:var(--vt-muted)}
+.graficas__lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--vt-md);align-items:start}
+.graficas__lista > .graficas__estado{grid-column:1/-1}
+.grafica{margin:0;display:flex;flex-direction:column;gap:var(--vt-xs)}
+/* Entera y sin recortar, como las fotos del tablón: una gráfica cortada
+   pierde el título o el eje. Mientras llega guarda un hueco de 4:5, la
+   proporción de una gráfica de móvil: con uno más bajo caben todas en
+   pantalla y el IntersectionObserver las pide todas de golpe. */
+.grafica__img{
+  width:100%;height:auto;display:block;cursor:zoom-in;
+  border:1px solid var(--vt-border);border-radius:var(--vt-r);
+}
+.grafica__img:not([src]){aspect-ratio:4/5;background:var(--vt-surface-3)}
+.grafica__pie{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);font-size:13px;color:var(--vt-muted)}
+
 @media(max-width:720px){
   th,td{padding:8px 8px;font-size:13px}
   .metric-col{min-width:104px}
@@ -156,6 +177,7 @@ td.td-name{background:var(--card)}
       <div class="view-toggle" role="tablist" aria-label="Vista de estadísticas">
         <button type="button" class="view-btn active" data-view="players">Individual</button>
         <button type="button" class="view-btn" data-view="teams">Por parejas</button>
+        <button type="button" class="view-btn" data-view="graficas">Gráficas</button>
       </div>
       <div style="flex:1"></div>
     </div>
@@ -171,10 +193,24 @@ td.td-name{background:var(--card)}
 
     <div id="tableContainer"></div>
 
+    <!-- Pestaña «Gráficas» (graficas.js): imágenes que suben los
+         administradores. Subir y borrar lo comprueba el servidor; esconder
+         el botón aquí no cierra nada. -->
+    <section class="graficas" id="graficas" hidden>
+      <div class="graficas__admin" id="graficasAdmin" hidden>
+        <label class="vt-btn vt-btn--sm" for="graficasFichero"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Subir gráficas</label>
+        <input id="graficasFichero" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <small class="graficas__estado" id="graficasEstado" role="status"></small>
+      </div>
+      <div class="graficas__lista" id="graficasLista"><p class="graficas__estado">Cargando…</p></div>
+    </section>
+
   </div>
 </div>
 
+<script src="/front/comun/vt-visor.js"></script>
 <script src="/front/pantallas/statistics/statistics.js"></script>
+<script src="/front/pantallas/statistics/graficas.js"></script>
 
 </body>
 </html>

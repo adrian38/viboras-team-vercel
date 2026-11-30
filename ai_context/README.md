@@ -218,6 +218,11 @@ que hay.
   abre la tarjeta de `/comunidad`; qué sale y qué no (contactos y ficha fuera),
   por qué el clic de la tarjeta es JavaScript y no un `::after`, y por qué sus
   `id` tienen que seguir siendo los de `/cuenta`.
+- `graficas_de_estadisticas.md`: la pestaña «Gráficas» de `/statistics`,
+  imágenes que suben los administradores y se abren con el visor del tablón;
+  por qué sus acciones viven en `api/tablon.js` (el cupo de 12 funciones),
+  por qué un fichero que cabe se sube sin recodificar, el lote al revés para
+  que salga en orden y por qué subir no avisa al grupo.
 
 ---
 

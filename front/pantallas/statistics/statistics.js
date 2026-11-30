@@ -473,11 +473,19 @@ function renderTable(statsArr){
   })
 }
 
+// «Graficas» no es una vista de la tabla: esconde filtros y tabla y la pinta
+// graficas.js. currentView se queda en la ultima de la tabla, que es la que
+// lee sortState.
 function switchView(view){
-  currentView = view
   document.querySelectorAll('.view-btn').forEach(btn=>{
     btn.classList.toggle('active', btn.getAttribute('data-view') === view)
   })
+  const graficas = view === 'graficas'
+  document.querySelector('.event-type-filter').hidden = graficas
+  document.getElementById('tableContainer').hidden = graficas
+  document.getElementById('graficas').hidden = !graficas
+  if(graficas){ window.vtGraficas.mostrar(); return }
+  currentView = view
   renderTable(statsCache[view] || [])
 }
 
