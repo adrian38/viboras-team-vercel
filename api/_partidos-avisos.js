@@ -42,15 +42,15 @@ const enlaceDe = (id) => `/partido?id=${id}`;
 //
 // El de completo dice quien ha entrado, que es lo que pidio el grupo: sin el
 // nombre habia que abrir el partido para saber quien era el cuarto. A quien
-// acaba de entrar no se le cuenta que se ha apuntado el, que ya lo sabe: le
-// llega el mismo aviso sin esa frase.
+// acaba de entrar no le llega nada, igual que cuando aun quedan plazas: lo
+// acaba de hacer el. Hasta el 2026-11-30 recibia «¡Partido completo! Ya sois
+// cuatro.», que Adrian vio llegar detras del otro y no decia nada nuevo.
 export async function avisarApuntado(fila, quien, jugadores) {
   const libres = 4 - jugadores.length;
   const otros = jugadores.filter((id) => id !== quien.id);
   if (libres <= 0) {
-    const cabeza = `¡Partido completo! ${partidoDice(fila)}.`;
-    await crearAviso(otros, `${cabeza} Se ha apuntado ${quien.nombre}, ya sois cuatro.`, enlaceDe(fila.id));
-    await crearAviso([quien.id], `${cabeza} Ya sois cuatro.`, enlaceDe(fila.id));
+    const texto = `¡Partido completo! ${partidoDice(fila)}. Se ha apuntado ${quien.nombre}, ya sois cuatro.`;
+    await crearAviso(otros, texto, enlaceDe(fila.id));
     return;
   }
   const texto = `${quien.nombre} se ha apuntado al partido del ${partidoDice(fila)}. ${plazasDice(libres)}`;
