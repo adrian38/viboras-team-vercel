@@ -93,7 +93,7 @@ th.points-col{text-align:center}
 
     <!-- Header con el Checkbox -->
     <div class="vt-panel controls">
-      <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+      <label class="vt-casilla">
         <input type="checkbox" id="toggleDetail" onchange="toggleColumns()">
         <span>Ver detalle</span>
       </label>
@@ -116,7 +116,7 @@ th.points-col{text-align:center}
       <table id="rankingTable" class="vt-table hide-detail" aria-label="Ranking">
         <thead id="rankingHead"></thead>
         <tbody id="rankingBody">
-          <tr><td colspan="5" class="muted" style="text-align:center; padding: 24px;">Cargando ranking…</td></tr>
+          <tr><td colspan="5" class="vt-vacio">Cargando ranking…</td></tr>
         </tbody>
       </table>
     </div>

@@ -28,6 +28,7 @@
 
 /* La barra es .vt-segmentos (theme.css); aqui solo su sitio. */
 #tournamentViewToggle{margin:var(--vt-md) 0 var(--vt-sm)}
+.controls label{flex:1;min-width:220px}
 /* El boton que lleva a la clasificacion propia de un pozo, y el rotulo de
    cada ronda en los resultados. */
 #ratingContainer .vt-btn{margin-top:10px}
@@ -88,27 +89,27 @@
   <div class="vt-card vt-card--accent">
     <div class="vt-panel filter-box">
       <div class="controls" role="toolbar" aria-label="Filtros">
-        <label style="display:flex;flex-direction:column;min-width:220px;flex:1">
+        <label>
           Torneo
           <select id="eventSelect" class="vt-select"></select>
         </label>
 
-        <label style="display:flex;flex-direction:column;flex:1;min-width:220px">
+        <label>
           Jugador
           <select id="player" class="vt-select"></select>
         </label>
       </div>
     </div>
 
-    <div id="summary" class="muted" style="margin-top:8px"></div>
+    <div id="summary" class="muted vt-mt-sm"></div>
 
     <div id="tournamentViewToggle" class="vt-segmentos" role="tablist" aria-label="Vista del torneo" hidden>
       <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="rating">Clasificación</button>
       <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="results">Resultados</button>
     </div>
 
-    <div id="ratingContainer" class="table-wrap" style="margin-top:6px"></div>
-    <div id="tableContainer" class="table-wrap" style="margin-top:12px"></div>
+    <div id="ratingContainer" class="table-wrap vt-mt-sm"></div>
+    <div id="tableContainer" class="table-wrap vt-mt-md"></div>
 
     <div class="vt-acciones">
       <button class="vt-btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>

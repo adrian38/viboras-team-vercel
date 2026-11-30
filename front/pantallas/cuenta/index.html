@@ -159,7 +159,7 @@
 <!-- Las estrellas de la valoracion no salen de la fuente de iconos: el
      @import de theme.css pide FILL 0, asi que no hay estrella llena ni media.
      Un simbolo y un degradado cortado al 50% resuelven las tres formas. -->
-<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<svg class="vt-solo-lector" width="0" height="0" aria-hidden="true">
   <defs>
     <linearGradient id="mediaEstrella">
       <stop offset="50%" stop-color="currentColor"></stop>
@@ -195,7 +195,7 @@
           <!-- Sin rotulo encima del nombre: la pestana «Perfil» ya esta
                encendida y la pagina entera es la de quien ha entrado. -->
           <h4 id="sesionJugador"></h4>
-          <p class="vt-small vt-muted" id="sesionCorreo" style="margin:2px 0 0">
+          <p class="vt-small vt-muted vt-mt-xs vt-mb-0" id="sesionCorreo">
           </p>
           <div class="chips">
             <span class="vt-chip vt-chip--verde oculto" id="pActivo">
@@ -238,7 +238,7 @@
            del torneo es el puesto en el que te pongan. /day sigue sin
            mirarlo, asi que la frase no promete nada de las parejas del dia a
            dia. -->
-      <p class="vt-small vt-muted" style="margin-top:var(--vt-xs)">
+      <p class="vt-small vt-muted vt-mt-xs">
         ¿Dónde juegas mejor? Lo verá el grupo en <a href="/comunidad">Comunidad</a>,
         y quien monte un pozo lo verá al repartir las parejas.
       </p>
@@ -275,7 +275,7 @@
         <div><span class="vt-label">Fiabilidad</span><b class="vt-gold" id="pRd"></b></div>
         <div><span class="vt-label">Salida</span><b id="pSalida2"></b></div>
       </div>
-      <div class="vt-between" style="margin-bottom:var(--vt-xs)">
+      <div class="vt-between vt-mb-xs">
         <span class="vt-label">Evolución últimos 30 días</span>
         <span class="vt-label vt-gold" id="pRatingMax"></span>
       </div>
@@ -287,19 +287,19 @@
 
     <section class="vt-card" id="pTarjetaPartidos">
       <span class="vt-label">Partidos y rendimiento, sin torneos</span>
-      <div class="cifras" style="margin-top:var(--vt-sm)">
+      <div class="cifras vt-mt-sm">
         <div class="vt-well"><span class="vt-label">Partidos</span><b id="pJugados"></b></div>
         <div class="vt-well"><span class="vt-label">Victorias</span><b class="vt-gold" id="pGanados"></b></div>
         <div class="vt-well"><span class="vt-label">% victorias</span><b id="pPct"></b></div>
         <div class="vt-well"><span class="vt-label">Racha</span><b id="pRacha"></b></div>
       </div>
-      <div class="vt-between" style="margin:var(--vt-md) 0 var(--vt-xs)">
+      <div class="vt-between vt-mt-md vt-mb-xs">
         <small><b class="vt-gold" id="pSetsFav"></b> sets ganados</small>
         <small><span id="pSetsCon"></span> perdidos</small>
       </div>
       <div class="barra"><span id="pBarraSets"></span></div>
-      <small style="display:block;margin-top:var(--vt-xs)">Último partido: <span id="pUltimo"></span></small>
-      <div style="margin-top:var(--vt-sm);padding-top:var(--vt-sm);border-top:1px solid var(--vt-border)">
+      <p class="vt-small vt-mt-xs vt-mb-0">Último partido: <span id="pUltimo"></span></p>
+      <div class="vt-raya">
         <div class="persona oculto" id="pCompa">
           <span class="persona__id">
             <span class="inicial inicial--sm" id="pCompaIni"></span>
@@ -324,19 +324,19 @@
 
     <section class="vt-card" id="pTarjetaValoracion">
       <span class="vt-label vt-gold">Valoración del jugador</span>
-      <p class="vt-small vt-muted" style="margin-top:var(--vt-xs)">
+      <p class="vt-small vt-muted vt-mt-xs">
         Tu calificación: depende de la fiabilidad de tu rating y de las
         opiniones de buen rollo o mal rollo de tus compañeros.
       </p>
       <p class="vt-small vt-muted oculto" id="pSinVotos">Todavía no te ha dado su opinión nadie.</p>
       <div class="vt-well oculto" id="pConVotos">
-        <div class="nota" style="padding-bottom:var(--vt-sm);border-bottom:1px solid var(--vt-border)">
+        <div class="nota">
           <span class="estrellas" id="pEstrellas" role="img"></span>
           <span class="nota__cifra"><b id="pNota"></b><br><span class="vt-label" id="pVotos"></span></span>
         </div>
         <!-- El buen rollo no se ensena aqui: es lo que han votado de ti y
              sale en crudo. La nota ya lo lleva dentro. -->
-        <div class="medidor" style="margin-top:var(--vt-sm)">
+        <div class="medidor vt-mt-sm">
           <span class="medidor__nombre">
             <span class="ms ms--sm vt-gold notranslate" translate="no" aria-hidden="true">verified_user</span>
             <span>Fiabilidad del rating</span>
@@ -345,7 +345,7 @@
           <span class="medidor__valor" id="pValorFiab"></span>
         </div>
       </div>
-      <div class="vt-between" style="margin-top:var(--vt-sm);padding-top:var(--vt-sm);border-top:1px solid var(--vt-border)">
+      <div class="vt-between vt-raya">
         <span><span class="vt-label">Nivel</span> <b class="vt-gold" id="pNivel"></b></span>
       </div>
       <div class="vt-acciones">
@@ -356,8 +356,8 @@
 
     <section class="vt-card" id="pTarjetaDisponibilidad">
       <span class="vt-label">Tu disponibilidad</span>
-      <div class="semana" id="pSemana" style="margin-top:var(--vt-sm)"></div>
-      <div class="vt-between" style="margin-top:var(--vt-md);padding-top:var(--vt-sm);border-top:1px solid var(--vt-border)">
+      <div class="semana vt-mt-sm" id="pSemana"></div>
+      <div class="vt-between vt-raya vt-mt-md">
         <small id="pFranjas"></small>
         <!-- A /day?date=..., que es donde se vota. El href lo pone
              cuenta-perfil.js con el primer dia que falte por votar; sin el no
@@ -370,13 +370,13 @@
       <div class="vt-between ficha__cab">
         <div>
           <span class="vt-label">Tu ficha</span>
-          <p class="vt-small vt-muted" style="margin:var(--vt-xs) 0 0">Datos registrados de tu inscripción</p>
+          <p class="vt-small vt-muted vt-mt-xs vt-mb-0">Datos registrados de tu inscripción</p>
         </div>
         <button class="vt-btn vt-btn--ghost vt-btn--sm oculto" id="pEditarFicha" type="button">
           <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">edit_note</span>Editar
         </button>
       </div>
-      <div class="ficha" id="pFicha" style="margin-top:var(--vt-sm)"></div>
+      <div class="ficha vt-mt-sm" id="pFicha"></div>
       <p class="vt-small vt-muted oculto" id="pSinFicha">
         Tu cuenta es anterior al formulario de inscripción, así que no hay nada
         que enseñar aquí.
@@ -398,7 +398,7 @@
 
     <section class="vt-card">
       <span class="vt-label">Avisos y dispositivos</span>
-      <div style="margin-top:var(--vt-sm)">
+      <div class="vt-mt-sm">
         <div class="ajuste">
           <span class="ajuste__id">
             <span class="ajuste__icono"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">notifications</span></span>
@@ -502,8 +502,8 @@
 
   <section id="panelAdmin" class="vt-card oculto">
     <span class="vt-label vt-gold">Administración</span>
-    <h4 style="margin-top:var(--vt-xs)">Cuentas pendientes</h4>
-    <div id="listaPendientes" style="margin-top:var(--vt-md)"></div>
+    <h4 class="vt-mt-xs">Cuentas pendientes</h4>
+    <div id="listaPendientes" class="vt-mt-md"></div>
   </section>
 
 </div>

@@ -62,6 +62,7 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | Nota de aviso o error dentro de una tarjeta | `.vt-nota-aviso` (dorada, para un «hecho» o lo que hay que saber) y `.vt-nota-aviso--error` (un rechazo que hay que leer antes de seguir). Se esconde con `hidden`, o sola si se queda sin texto | partido, partidos abiertos, cuenta, enviar resultado, pozo, crear pozo, inscripción |
 | **Texto de estado** («Cargando…», «Enviando…», «No se pudo cargar») | `.vt-estado`: gris, sin caja | todas las que cargan o envían algo |
 | **Lista vacía** («Todavía no hay avisos», «No hay resultados para los filtros») | `.vt-vacio`: centrado y con aire; en una tabla, en el `<td colspan>` | todas las listas y tablas, desde el 2026-11-30 |
+| **Separación puntual en el marcado** | `.vt-mt-0/xs/sm/md/lg/xl`, `.vt-mb-0/xs/sm`, `.vt-raya` (separación con filo), `.vt-centro` y `.vt-solo-lector`. Si el dibujo pertenece a una pieza concreta, lleva una clase de esa página en vez de sumar utilidades | las 19 pantallas que tenían `style="…"` en el marcado; desde el 2026-11-30 no queda ninguno |
 
 Colores, tipografía y radios: siempre los `--vt-*` del `:root` de
 `theme.css` ([[sistema_visual_viper_strike]]); lo vigila `tools/palette.mjs`.
@@ -70,11 +71,12 @@ Iconos: solo los de la lista de glifos (`tools/iconos.mjs`).
 ## Pendiente de unificar
 
 El inventario del 2026-11-30 leyó el `<style>` de las 27 pantallas regla a
-regla (unas 920 reglas propias) y lo agrupó en doce filas: botones, cabecera y
+regla (unas 920 reglas propias) y lo agrupó en trece filas: botones, cabecera y
 «Atrás», avisos del navegador, tablas, campos, mensajes, tarjetas, etiquetas,
 casillas, títulos de sección, CSS copiado entre dos pantallas y estilos escritos
-desde el JavaScript. Las doce se migraron ese día, cada una en su commit (la
-mayoría con `interfaz:` en el mensaje).
+desde el JavaScript; la última eran los 98 atributos `style="…"` del marcado.
+Las trece se migraron ese día, cada una en su commit (la mayoría con
+`interfaz:` en el mensaje).
 
 Lo que **sí queda escrito desde el JavaScript, a propósito**, es lo que sale de
 un dato: el ancho de las barras de porcentaje (`/statistics`, `/cuenta`), el
@@ -83,11 +85,8 @@ texto escondido con el que se copia un partido. Y **el atributo `hidden` esconde
 siempre**: `theme.css` lleva `[hidden]{display:none !important}`, así que para
 mostrar y esconder se usa `hidden`, nunca `style.display`.
 
-Al encontrar una pieza nueva pintada en su página, se apunta aquí:
-
-| # | Qué | Dónde se pinta aparte | Pieza común |
-| --- | --- | --- | --- |
-| 13 | **`style="…"` escritos en el marcado** de las páginas (no desde el JavaScript, que era la fila 12): unos 98, casi todos un margen suelto | `/cuenta` (19), `/pozo-nuevo` (11), `/submit-result` y `/jugador` (10), y de 1 a 5 en otras quince | una clase de la página o una utilidad de `theme.css` (`.vt-row`, `.vt-stack`…) |
+No queda ninguna fila pendiente. Al encontrar una pieza nueva pintada en su
+página, se apunta aquí antes de migrarla.
 
 Para migrar una fila: crear la pieza en `theme.css` si falta, cambiar las
 pantallas, dejar en ellas solo márgenes, medir en el navegador cada una y

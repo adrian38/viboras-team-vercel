@@ -11,7 +11,7 @@
 
 /* Los filtros de arriba: la caja es .vt-panel (theme.css). */
 .controls{display:flex;gap:var(--vt-md);flex-wrap:wrap}
-.controls label{font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted);gap:var(--vt-xs)}
+.controls label{display:flex;flex-direction:column;font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted);gap:var(--vt-xs)}
 .filter-box{margin-bottom:var(--vt-md)}
 
 /* La tabla es .vt-table (theme.css); aqui solo su sitio. */

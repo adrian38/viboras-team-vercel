@@ -54,6 +54,9 @@
   font-size:22px;font-weight:700;
   text-align:center;
 }
+/* El marcador: el rotulo de cada pareja y sus tres sets. */
+.sets-head,.score-grid{display:grid;grid-template-columns:110px repeat(3,1fr);gap:8px;align-items:center}
+.sets-head{margin-bottom:10px}
 .score-grid input.score{width:100%;box-sizing:border-box}
 .score-label{
   display:flex;align-items:center;
@@ -83,7 +86,7 @@
 @media(max-width:520px){
   .form-row{align-items:flex-start;flex-direction:column;gap:var(--vt-xs)}
   .label-inline{width:auto}
-  .score-grid,.sets-head{grid-template-columns:64px repeat(3,1fr) !important}
+  .score-grid,.sets-head{grid-template-columns:64px repeat(3,1fr)}
   .score{font-size:18px;padding:10px 4px}
   .controls .vt-btn{flex:1;min-width:0}
 }
@@ -131,32 +134,31 @@
         </div>
       </div>
 
-      <div class="vt-panel team-card team-3" style="padding-bottom:16px">
+      <div class="vt-panel team-card team-3">
         <div class="vt-sec-title team-title">Marcador</div>
-        <div class="sets-head vt-label" style="margin-bottom:10px;display:grid;grid-template-columns:110px repeat(3,1fr);gap:8px;align-items:center">
+        <div class="sets-head vt-label">
           <div></div>
-          <div style="text-align:center">Set 1</div>
-          <div style="text-align:center">Set 2</div>
-          <div style="text-align:center">Set 3</div>
+          <div class="vt-centro">Set 1</div>
+          <div class="vt-centro">Set 2</div>
+          <div class="vt-centro">Set 3</div>
         </div>
 
-        <div class="score-grid" style="display:grid;grid-template-columns:110px repeat(3,1fr);gap:8px;margin-bottom:8px;align-items:center">
+        <div class="score-grid vt-mb-sm">
           <div class="score-label">Equipo 1</div>
           <input id="s11" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
           <input id="s12" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
           <input id="s13" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
         </div>
 
-        <div class="score-grid" style="display:grid;grid-template-columns:110px repeat(3,1fr);gap:8px;align-items:center">
+        <div class="score-grid">
           <div class="score-label">Equipo 2</div>
           <input id="s21" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
           <input id="s22" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
           <input id="s23" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
         </div>
 
-        <div style="margin-top:var(--vt-md);padding-top:var(--vt-md);border-top:1px solid var(--vt-border);display:flex;align-items:center;gap:10px">
-          <input id="stb" type="checkbox" style="margin:0">
-          <label for="stb" style="font-weight:500;color:var(--vt-text);cursor:pointer">Set 3 es super tie-break</label>
+        <div class="vt-raya vt-mt-md">
+          <label class="vt-casilla"><input id="stb" type="checkbox"> Set 3 es super tie-break</label>
         </div>
       </div>
 

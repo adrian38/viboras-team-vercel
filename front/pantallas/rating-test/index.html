@@ -49,13 +49,14 @@ h1 { margin: 0 0 var(--vt-sm); }
 .controls {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: var(--vt-md);
   margin: var(--vt-md) 0 var(--vt-lg);
 }
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
-.controls label { color: var(--vt-muted) !important; }
+.controls label { display: flex; align-items: center; gap: var(--vt-sm); color: var(--vt-muted); font-weight: 600; }
 
 /* .vt-panel (theme.css); aqui su sitio. */
 .result-box { margin-top: var(--vt-lg); }
@@ -109,7 +110,7 @@ td:nth-child(3) { color: var(--vt-muted); font-variant-numeric: tabular-nums; }
     <h1 class="vt-gold">Rating test</h1>
     <span class="vt-label">Banco de pruebas del motor</span>
   </header>
-  <div class="vt-card vt-card--accent" style="overflow:hidden">
+  <div class="vt-card vt-card--accent">
     <p class="description">
       Cada línea es un partido, cada línea en blanco indica un nuevo día. El formato es:<br>
       pareja1_a, pareja1_b, pareja2_a, pareja2_b, w1, set1, set2, set3
@@ -122,10 +123,10 @@ A,C,E,G,1,6-2,1-6,[10-5]
 B,D,F,H,1,6-3,7-6
 H,I,J,A,0.3,3-5</textarea>
 
-    <div class="controls" style="justify-content: space-between; gap: 12px;">
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <div class="controls">
+      <div class="vt-row">
         <button class="vt-btn vt-btn--ghost" id="importRealBtn" type="button">Importar real</button>
-        <label style="display:flex; align-items:center; gap:8px; color:var(--vt-muted); font-weight:600;">
+        <label>
           <span>Fecha:</span>
           <select id="importDate" class="vt-select"></select>
         </label>

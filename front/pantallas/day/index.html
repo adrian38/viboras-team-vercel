@@ -62,6 +62,7 @@
 .selected:active{background:var(--vt-yellow);border-color:var(--vt-yellow);transition-duration:0s}
 
 #warning{margin:10px 0;font-size:0.95rem;color:var(--vt-error)}
+#name{max-width:380px;margin:var(--vt-md) auto 0;text-align:center}
 
 .acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center;margin-top:var(--vt-lg)}
 
@@ -92,15 +93,15 @@
   </header>
   <script src="/front/comun/vt-volver.js"></script>
 
-  <div class="vt-card vt-card--accent" style="text-align:center">
+  <div class="vt-card vt-card--accent vt-centro">
 
     <div id="warning" hidden>
       Atención: si queda menos de 48 horas es posible que no haya pistas disponibles
     </div>
 
-    <select id="name" class="vt-select" style="max-width:380px;margin:var(--vt-md) auto 0;text-align:center"></select>
+    <select id="name" class="vt-select"></select>
 
-    <div id="info" class="vt-small" style="margin:var(--vt-sm) 0 0">
+    <div id="info" class="vt-small vt-mt-sm">
       Marca todas las horas en las que puedes jugar
     </div>
 

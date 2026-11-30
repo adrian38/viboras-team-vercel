@@ -1234,6 +1234,25 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-end{display:flex;justify-content:flex-end}
 .vt-grow{flex:1;min-width:0}
 
+/* Separacion vertical con los pasos de los tokens, en vez de
+   style="margin-top:…" en el marcado. Van detras de las piezas para
+   ganarles a su margen; la hoja de una pagina, que va despues, les gana a
+   ellas. */
+.vt-raya{margin-top:var(--vt-sm);padding-top:var(--vt-sm);border-top:1px solid var(--vt-border)}
+.vt-mt-0{margin-top:0}
+.vt-mt-xs{margin-top:var(--vt-xs)}
+.vt-mt-sm{margin-top:var(--vt-sm)}
+.vt-mt-md{margin-top:var(--vt-md)}
+.vt-mt-lg{margin-top:var(--vt-lg)}
+.vt-mt-xl{margin-top:var(--vt-xl)}
+.vt-mb-0{margin-bottom:0}
+.vt-mb-xs{margin-bottom:var(--vt-xs)}
+.vt-mb-sm{margin-bottom:var(--vt-sm)}
+.vt-centro{text-align:center}
+/* Para el lector de pantalla y no para la vista: un <label> que el diseno
+   no ensena, o el <svg> de los simbolos que usan las estrellas. */
+.vt-solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 /* ------------------------------------------------ tarjeta de partido -- */
 
 /* La tarjeta de un partido previsto. Esta aqui y no en la pagina porque la

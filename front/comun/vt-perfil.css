@@ -89,7 +89,7 @@ body{padding-inline:0}
 .persona .vt-label{font-family:var(--vt-font-head);letter-spacing:0.04em}
 .persona > b{font-family:var(--vt-font-head);font-size:15px}
 
-.nota{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-md)}
+.nota{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-md);padding-bottom:var(--vt-sm);border-bottom:1px solid var(--vt-border)}
 .estrellas{display:flex;gap:2px;color:var(--vt-gold-light)}
 .estrellas svg{width:28px;height:28px;flex:0 0 auto}
 .nota__cifra{text-align:right;line-height:1}

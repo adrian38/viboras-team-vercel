@@ -146,7 +146,7 @@ td.rating-col{
 /* A 320 px el selector de fecha no cabe junto a su etiqueta y se salia 13 px
    de la tarjeta, que al llevar overflow:hidden lo cortaba en vez de
    desbordar. Que la etiqueta envuelva y el selector pueda encoger. */
-.controls label{min-width:0;flex-wrap:wrap}
+.controls label{display:flex;align-items:center;gap:var(--vt-sm);min-width:0;flex-wrap:wrap}
 .controls select{max-width:100%;min-width:0}
 </style>
 </head>
@@ -171,19 +171,19 @@ td.rating-col{
   <div class="vt-card vt-card--accent">
 
     <div class="vt-panel controls">
-      <label style="display: flex; align-items: center; gap: 8px;">
+      <label>
         <span>Fecha:</span>
         <select id="ratingDate" class="vt-select" onchange="handleFilterChange()">
           <option value="latest">Última disponible</option>
         </select>
       </label>
 
-      <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+      <label class="vt-casilla">
         <input type="checkbox" id="toggleInactive" onchange="handleFilterChange()">
         <span>Incluir jugadores no activos</span>
       </label>
 
-      <label style="display: flex; align-items: center; gap: 8px;">
+      <label>
         <span>Fiabilidad mínima:</span>
         <select id="minReliability" class="vt-select" onchange="handleFilterChange()">
           <option value="any" selected>Cualquiera</option>
@@ -194,7 +194,7 @@ td.rating-col{
         </select>
       </label>
 
-      <label style="display: flex; align-items: center; gap: 8px;">
+      <label class="vt-casilla">
         <input type="checkbox" id="toggleShowRD" onchange="handleFilterChange()">
         <span>Ver RD</span>
       </label>

@@ -25,7 +25,9 @@
 /* El texto es .vt-doc (theme.css); aqui solo lo de esta pagina. */
 /* Las tablas son estrechas y a la izquierda se quedaban descolgadas: centradas,
    y con aire debajo para que el párrafo siguiente no se les pegue. */
-.vt-doc > .vt-table-wrap{margin:var(--vt-md) auto var(--vt-lg)}
+.vt-doc > .vt-table-wrap{margin:var(--vt-md) auto var(--vt-lg);width:fit-content;max-width:100%}
+.vt-doc > .pozo-tabla-salida{max-width:440px}
+.vt-doc > .pozo-tabla-puntos{max-width:380px}
 
 /* El dibujo del movimiento de pistas. Cuatro filas, cada una su pista. */
 .pistas{display:flex;flex-direction:column;gap:var(--vt-sm);margin:var(--vt-md) 0;max-width:560px}
@@ -79,7 +81,7 @@
       <li>Cada jugador inicia con una <strong>posición fija en la pista</strong>, drive (D) o revés (R), y se mantiene todo el torneo.</li>
       <li><strong>Composición de pistas y parejas de inicio</strong>: basándonos en el ranking a fecha del torneo, se emparejan <strong>1-4 contra 2-3</strong> en pistas de forma inversa, es decir:</li>
     </ul>
-    <div class="vt-table-wrap" style="max-width:440px;width:fit-content">
+    <div class="vt-table-wrap pozo-tabla-salida">
       <table class="vt-table">
         <thead><tr><th class="vt-num">Pista</th><th>Parejas de salida</th></tr></thead>
         <tbody>
@@ -132,7 +134,7 @@
          quedaban a 100 px de su cabecera. Encogiendo la caja a su contenido no
          sobra nada que repartir. El tope y el overflow siguen, para un movil
          estrecho. -->
-    <div class="vt-table-wrap" style="max-width:380px;width:fit-content">
+    <div class="vt-table-wrap pozo-tabla-puntos">
       <table class="vt-table">
         <thead><tr><th class="vt-num">Pista</th><th class="vt-num">Si ganas</th><th class="vt-num">Si pierdes</th></tr></thead>
         <tbody>

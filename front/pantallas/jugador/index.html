@@ -44,7 +44,7 @@
 </nav>
 
 <!-- Las mismas estrellas que /cuenta: la fuente de iconos viene con FILL 0. -->
-<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<svg class="vt-solo-lector" width="0" height="0" aria-hidden="true">
   <defs>
     <linearGradient id="mediaEstrella">
       <stop offset="50%" stop-color="currentColor"></stop>
@@ -99,7 +99,7 @@
         <div><span class="vt-label">Fiabilidad</span><b class="vt-gold" id="pRd"></b></div>
         <div><span class="vt-label">Salida</span><b id="pSalida2"></b></div>
       </div>
-      <div class="vt-between" style="margin-bottom:var(--vt-xs)">
+      <div class="vt-between vt-mb-xs">
         <span class="vt-label">Evolución últimos 30 días</span>
         <span class="vt-label vt-gold" id="pRatingMax"></span>
       </div>
@@ -111,19 +111,19 @@
 
     <section class="vt-card">
       <span class="vt-label">Partidos y rendimiento, sin torneos</span>
-      <div class="cifras" style="margin-top:var(--vt-sm)">
+      <div class="cifras vt-mt-sm">
         <div class="vt-well"><span class="vt-label">Partidos</span><b id="pJugados"></b></div>
         <div class="vt-well"><span class="vt-label">Victorias</span><b class="vt-gold" id="pGanados"></b></div>
         <div class="vt-well"><span class="vt-label">% victorias</span><b id="pPct"></b></div>
         <div class="vt-well"><span class="vt-label">Racha</span><b id="pRacha"></b></div>
       </div>
-      <div class="vt-between" style="margin:var(--vt-md) 0 var(--vt-xs)">
+      <div class="vt-between vt-mt-md vt-mb-xs">
         <small><b class="vt-gold" id="pSetsFav"></b> sets ganados</small>
         <small><span id="pSetsCon"></span> perdidos</small>
       </div>
       <div class="barra"><span id="pBarraSets"></span></div>
-      <small style="display:block;margin-top:var(--vt-xs)">Último partido: <span id="pUltimo"></span></small>
-      <div style="margin-top:var(--vt-sm);padding-top:var(--vt-sm);border-top:1px solid var(--vt-border)">
+      <p class="vt-small vt-mt-xs vt-mb-0">Último partido: <span id="pUltimo"></span></p>
+      <div class="vt-raya">
         <div class="persona oculto" id="pCompa">
           <span class="persona__id">
             <span class="inicial inicial--sm" id="pCompaIni"></span>
@@ -143,17 +143,17 @@
 
     <section class="vt-card">
       <span class="vt-label vt-gold">Valoración del jugador</span>
-      <p class="vt-small vt-muted" style="margin-top:var(--vt-xs)">
+      <p class="vt-small vt-muted vt-mt-xs">
         Depende de la fiabilidad de su rating y de las opiniones de buen rollo
         o mal rollo de sus compañeros.
       </p>
       <p class="vt-small vt-muted oculto" id="pSinVotos">Todavía no le ha dado su opinión nadie.</p>
       <div class="vt-well oculto" id="pConVotos">
-        <div class="nota" style="padding-bottom:var(--vt-sm);border-bottom:1px solid var(--vt-border)">
+        <div class="nota">
           <span class="estrellas" id="pEstrellas" role="img"></span>
           <span class="nota__cifra"><b id="pNota"></b><br><span class="vt-label" id="pVotos"></span></span>
         </div>
-        <div class="medidor" style="margin-top:var(--vt-sm)">
+        <div class="medidor vt-mt-sm">
           <span class="medidor__nombre">
             <span class="ms ms--sm vt-gold notranslate" translate="no" aria-hidden="true">verified_user</span>
             <span>Fiabilidad del rating</span>
@@ -162,7 +162,7 @@
           <span class="medidor__valor" id="pValorFiab"></span>
         </div>
       </div>
-      <div class="vt-between" style="margin-top:var(--vt-sm);padding-top:var(--vt-sm);border-top:1px solid var(--vt-border)">
+      <div class="vt-between vt-raya">
         <span><span class="vt-label">Nivel</span> <b class="vt-gold" id="pNivel"></b></span>
       </div>
     </section>
