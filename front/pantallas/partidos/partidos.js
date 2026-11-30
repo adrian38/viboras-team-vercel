@@ -57,12 +57,45 @@ function accionesDe(partido) {
     <div class="vt-partido__menores">${propias}</div>`;
 }
 
+// Los filtros siguen a la pastilla de la tarjeta (`chipHtml` en
+// vt-partido-tarjeta.js): «Abiertos» es el que enseña «n/4», «Completos» el
+// que enseña «Completo» y «Jugados» el que enseña «Ya se jugó». Asi un filtro
+// nunca dice de un partido otra cosa que su propia tarjeta.
+const FILTROS = [
+  ['todos', 'Todos', () => true],
+  ['abiertos', 'Abiertos', (p) => !p.jugado && p.libres > 0],
+  ['completos', 'Completos', (p) => !p.jugado && p.libres <= 0],
+  ['jugados', 'Jugados', (p) => p.jugado]
+];
+let filtro = 'todos';
+
+// Solo sale un filtro si tiene algun partido: uno vacio enseñaria una lista
+// vacia sin decir por que. Si solo hay un tipo, sobran todos.
+function pintarFiltros() {
+  const caja = document.getElementById('filtros');
+  const conAlgo = FILTROS.filter(([clave, , pasa]) => clave === 'todos' || partidos.some(pasa));
+  if (!conAlgo.some(([clave]) => clave === filtro)) filtro = 'todos';
+  if (conAlgo.length <= 2) { caja.innerHTML = ''; filtro = 'todos'; return; }
+  caja.innerHTML = conAlgo.map(([clave, nombre, pasa]) => `
+    <button type="button" class="filtro" data-filtro="${clave}" aria-pressed="${clave === filtro}">
+      ${nombre} (${partidos.filter(pasa).length})</button>`).join('');
+}
+
+document.getElementById('filtros').addEventListener('click', (ev) => {
+  const boton = ev.target.closest('[data-filtro]');
+  if (!boton) return;
+  filtro = boton.dataset.filtro;
+  pintar();
+});
+
 function pintar() {
+  pintarFiltros();
   if (!partidos.length) {
     lista.innerHTML = '<p class="vacio">No tienes ningún partido pendiente. Crea uno o mira los que hay abiertos.</p>';
     return;
   }
-  lista.innerHTML = partidos.map((p) => `
+  const pasa = FILTROS.find(([clave]) => clave === filtro)[2];
+  lista.innerHTML = partidos.filter(pasa).map((p) => `
     <article class="vt-card vt-partido" data-partido="${p.id}">
       ${window.vtPartido.cuerpo(p, { miId })}
       ${accionesDe(p)}

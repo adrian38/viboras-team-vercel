@@ -22,6 +22,19 @@
 <style>
 .cabecera-acciones{display:flex;flex-direction:column;gap:var(--vt-sm)}
 .vacio{text-align:center;color:var(--vt-muted);font-size:15px;padding:var(--vt-lg) 0;margin:0}
+/* Las pastillas de /comunidad, algo mas apretadas: las cuatro caben en una
+   fila a 375 px (medido: 351 de 351). Si no caben, saltan de linea en vez de
+   desplazarse, para que ninguna quede escondida fuera del borde. */
+.filtros{display:flex;flex-wrap:wrap;gap:6px}
+.filtros:empty{display:none}
+.filtro{
+  flex:1 0 auto;padding:7px 8px;
+  background:var(--vt-surface-3);color:var(--vt-muted);
+  border:0;border-radius:var(--vt-r-full);
+  font-family:var(--vt-font-head);font-size:13px;line-height:18px;font-weight:700;cursor:pointer;
+  text-transform:uppercase;letter-spacing:0.02em;
+}
+.filtro[aria-pressed="true"]{background:var(--vt-gold);color:var(--vt-bg)}
 </style>
 </head>
 
@@ -52,6 +65,10 @@
       <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">chevron_right</span>
     </button>
   </div>
+
+  <!-- Los filtros los pinta partidos.js con lo que haya: solo los que
+       tienen algun partido. -->
+  <div class="filtros" id="filtros" role="group" aria-label="Filtrar mis partidos"></div>
 
   <!-- Aqui pinta partidos.js una tarjeta por partido. Vacio hasta que
        responde el API: no hay maqueta de relleno que ensenar. -->
