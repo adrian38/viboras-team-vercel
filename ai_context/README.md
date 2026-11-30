@@ -158,7 +158,8 @@ que hay.
   miraban a la raíz y habrían pasado verde vigilando la nada.
 - `entorno_local_docker_y_proxies_neon.md`: los dos proxies que imitan a Neon en
   local, la trampa del `-pooler.` en la cadena de conexión y por qué un fichero
-  estático nuevo da 404 hasta reconstruir la imagen.
+  estático nuevo da 404 hasta reconstruir la imagen; y cómo probar en local los
+  flujos destructivos de administración con `tools/admin-flujos-local.mjs`.
 - `rama_viboras_es_produccion.md`: qué publica Vercel (todo lo versionado,
   salvo `.vercelignore`) y cómo comprobarlo tras desplegar;
   `viboras` es la rama por defecto y un push
