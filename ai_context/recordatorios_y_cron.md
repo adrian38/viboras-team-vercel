@@ -115,31 +115,44 @@ un endpoint que manda pushes a todo el grupo no puede quedarse abierto porque
 alguien olvidara una variable. En `docker-compose.yml` la variable existe
 vacía; para probarlo en local, `CRON_SECRET=loquesea docker compose up -d app`.
 
-## El reloj: cron-job.org, con GitHub Actions de respaldo
+## El reloj es cron-job.org
 
 **`vercel.json` no tiene ni tendrá una entrada `crons`.** La cuenta está en el
 plan **Hobby** —comprobado el 2026-11-21 con `npx vercel@latest teams ls`:
 `adrian38s-projects · hobby`— y ahí un cron corre **como mucho una vez al
 día**. Y no es que vaya lento: **una expresión más frecuente que diaria hace
-fallar el despliegue**, no se queda atrasada. Además el disparo de Hobby es
-aproximado dentro de la hora indicada.
+fallar el despliegue**, no se queda atrasada.
 
 Los avisos `reserva:1`, `reserva:2` y `2h` necesitan cadencia de minutos, así
-que el reloj vive fuera: `.github/workflows/recordatorios-de-partido.yml`
-llama a `/api/cron-partidos` cada cinco minutos con el secreto en la cabecera.
-El repositorio es **público**, así que los minutos de GitHub Actions son
-gratis e ilimitados; en uno privado, 288 pasadas al día se comerían de sobra
-los 2.000 minutos mensuales del plan gratuito y habría que espaciarlas o pagar.
+que el reloj vive fuera, en **cron-job.org**: un trabajo llama a
+`GET /api/cron-partidos` cada cinco minutos con la cabecera
+`Authorization: Bearer <CRON_SECRET del entorno>`. Es gratis y puntual al
+minuto.
 
-### GitHub no cumple el «cada cinco minutos»
+El trabajo vive en la cuenta de Adrián, no en el repositorio: **nada de aquí
+dice si existe ni si funciona**. Se comprueba en su panel (historial de
+ejecuciones, con las respuestas guardadas) o en `partido_avisos.resuelto_at`,
+que tiene que caer a pocos minutos del instante debido. Si un día no llegan
+avisos, mirar primero ahí y después el código.
 
-Medido del 2026-11-27 al 2026-11-30: **11 pasadas programadas en 3,5 días**,
-una cada 5 a 10 horas, cuando tenían que ser unas mil. Todas en verde, así
-que no salta ninguna alarma. GitHub no garantiza los `schedule` y en un
-repositorio con poca actividad los espacia horas.
+**Se descartó Vercel Schedules** (el sucesor de los Cron Jobs, que sí admite
+Preview): en Hobby corre como mucho cada 15 minutos **y además** con 15 de
+jitter, así que el aviso de «30 min antes de la reserva» podía llegar con la
+franja ya abierta.
 
-Lo que hizo con los partidos de esos días, contrastado contra
-`partido_avisos`, `avisos` y `push_delivery_tests`:
+### GitHub Actions, que fue el reloj y se quitó
+
+Del 2026-11-21 al 2026-11-30 el reloj fue un workflow de GitHub,
+`.github/workflows/recordatorios-de-partido.yml`, con `schedule` cada cinco
+minutos. Falló dos veces, las dos en silencio:
+
+- **Sólo corre desde la rama por defecto.** Del 21 al 27 el workflow vivía en
+  `dev` y no se disparó ni una vez, sin nada en rojo.
+- **No cumple el «cada cinco minutos».** Ya en `viboras`, del 27 al 30 corrió
+  **11 veces en 3,5 días**, una cada 5 a 10 horas, todas en verde.
+
+Lo que eso hizo con los partidos, contrastado contra `partido_avisos`,
+`avisos` y `push_delivery_tests`:
 
 - Avisos que llegaron **horas tarde**: el `48h` del partido del lunes 30 a las
   19:00 salió a las 14:42 en vez de a las 10:00, y su `reserva:1` a las 22:21
@@ -152,81 +165,44 @@ Lo que hizo con los partidos de esos días, contrastado contra
   `reserva:1` y el `48h`, manda sólo el `48h`. Con un reloj de cinco minutos
   no coinciden casi nunca; con uno de ocho horas, siempre.
 
-Por eso el reloj principal es **cron-job.org**: gratis, puntual al minuto, y
-llama a la URL con una cabecera propia. El trabajo de cron-job.org tiene que
-llamar a `GET /api/cron-partidos` cada cinco minutos con
-`Authorization: Bearer <CRON_SECRET del entorno>`, y vive en la cuenta de
-Adrián, no en el repositorio: **nada de aquí dice si existe**. Se comprueba
-en su panel (historial de ejecuciones) o en `partido_avisos.resuelto_at`, que
-con él tiene que caer a pocos minutos del instante debido.
-
-El workflow de GitHub **se queda como respaldo**. El endpoint marca antes de
-avisar, así que dos relojes llamando a la vez no duplican ni un push: el que
-llega segundo no encuentra nada.
-
-**Se descartó Vercel Schedules** (el sucesor de los Cron Jobs, que sí admite
-Preview): en Hobby corre como mucho cada 15 minutos **y además** con 15 de
-jitter, así que el aviso de «30 min antes de la reserva» podía llegar con la
-franja ya abierta.
-
-**El workflow tiene que estar en `viboras`.** GitHub sólo dispara un
-`schedule` desde la rama por defecto; en cualquier otra rama el fichero existe
-pero no corre, y no sale nada en rojo. Pasó del 2026-11-21 al 2026-11-27: el
-workflow vivía sólo en `dev`, `gh run list` contestaba «not found on the
-default branch» y en `viboras_dev` la tabla `partido_avisos` no tenía ni un
-aviso mandado, sólo los que nacieron vencidos (`omitido`). Adrián lo notó
-porque no le llegó ni el de 30 min antes de reservar ni el del día del
-partido. Comprobarlo: `gh run list --workflow recordatorios-de-partido.yml`.
-
-El workflow llama a una lista de entornos (`matrix`), no a uno solo: mientras
-los partidos previstos vivan sólo en `dev`, la lista es `dev`, porque
-producción contesta 404 en `/api/cron-partidos`. **Al llevar `partidos` a
-`viboras`, añadir producción a la lista**, o el grupo real se quedará sin
-recordatorios igual que se quedó `dev`. Es deuda aceptada para ese merge, y
-con ella otra: nadie ha comprobado que el `CRON_SECRET` de GitHub coincida con
-el de Production. Tras desplegar, una pasada a mano tiene que dar
-`{"ok":true}` en el job de producción. El endpoint de `dev` no está detrás de
-la protección de Vercel: sin cabecera contesta el 401 de la propia función.
-
-Dos cosas que no se pueden arreglar desde el repositorio:
-
-- **El `schedule` de Actions no es puntual**, y no por minutos sino por
-  horas (ver arriba). Por eso el endpoint mira una ventana de seis horas
-  hacia atrás y manda lo vencido, en vez de exigir que la pasada caiga en el
-  minuto exacto.
-- **GitHub desactiva solo los `schedule` de un repositorio que lleva 60 días
-  sin actividad**, y avisa por correo. Si los avisos dejan de llegar de golpe,
-  mirar eso antes que el código.
-
-Si algún día la cuenta pasa a **Pro**, el workflow se puede borrar y poner
-`"crons": [{ "path": "/api/cron-partidos", "schedule": "*/5 * * * *" }]` en
-`vercel.json`: Vercel añade por su cuenta la cabecera
-`Authorization: Bearer $CRON_SECRET` a las rutas declaradas ahí, y el endpoint
-no cambia.
+El 2026-11-30 se dejó cron-job.org solo: el workflow se desactivó con
+`gh workflow disable` (sigue en `viboras` hasta el próximo merge, que lo
+borra) y se borraron sus secretos de GitHub, `CRON_SECRET` y
+`CRON_SECRET_DEV`. **No hay respaldo**: si cron-job.org se para, no sale
+ningún recordatorio. Por eso el trabajo tiene que tener activado el aviso
+por correo cuando una ejecución falla (pestaña «Notificaciones»): es la única
+alarma que queda.
 
 ### Lo que hay que crear a mano
 
-Un secreto por entorno, con **el mismo valor** en Vercel, en GitHub y en la
-cabecera del trabajo de cron-job.org, o el endpoint contestará 401 cada cinco
-minutos:
+Un secreto por entorno, con **el mismo valor** en Vercel y en la cabecera del
+trabajo de cron-job.org, o el endpoint contestará 401 cada cinco minutos:
 
-| Entorno | Vercel | GitHub (Settings → Secrets and variables → Actions) | cron-job.org |
-| --- | --- | --- | --- |
-| Producción | `CRON_SECRET` en **Production** | `CRON_SECRET` | aún no hay trabajo |
-| `dev` | `CRON_SECRET` en **Preview (dev)** | `CRON_SECRET_DEV` | cabecera del trabajo de `dev` |
+| Entorno | Vercel | cron-job.org |
+| --- | --- | --- |
+| Producción | `CRON_SECRET` en **Production** | aún no hay trabajo |
+| `dev` | `CRON_SECRET` en **Preview (dev)** | trabajo «Viboras dev» |
 
-Cada job de la `matrix` dice cuál usa. Hasta el 2026-11-27 había un solo
-secreto en GitHub y no coincidía con el de Preview (dev): la primera pasada
-dio 401. Los de `dev` se regeneraron ese día y otra vez el 2026-11-30, al
-añadir cron-job.org. Ninguno se puede volver a leer: si se duda de que
-coincidan, se genera uno nuevo, se pone en los tres sitios y se redespliega
-(cambiar una variable de Vercel no afecta al despliegue que ya está
-sirviendo). En Vercel se cambia con `vercel env update`, no con `rm` + `add`:
-el CLI se niega a borrar una variable sin aprobación humana.
+**Al llevar `partidos` a `viboras`, crear el trabajo de producción** contra
+`https://viboras-team-vercel.vercel.app/api/cron-partidos`, o el grupo real se
+quedará sin recordatorios. Nadie ha comprobado nunca el valor del
+`CRON_SECRET` de Production: lo más corto es generar uno nuevo, ponerlo con
+`vercel env update` y en el trabajo, redesplegar y exigir `{"ok":true}` en el
+«Test run».
 
-Hasta que existan, el workflow falla en rojo cada pasada y el endpoint
-responde 503. Es ruidoso a propósito: un recordatorio que no llega no se nota,
-y un job en rojo sí.
+El de `dev` se regeneró el 2026-11-30. Ninguno se puede volver a leer en
+Vercel: si se duda de que coincidan, se genera uno nuevo, se pone en los dos
+sitios y se redespliega (cambiar una variable de Vercel no afecta al
+despliegue que ya está sirviendo). En Vercel se cambia con
+`vercel env update`, no con `rm` + `add`: el CLI se niega a borrar una
+variable sin aprobación humana. El endpoint de `dev` no está detrás de la
+protección de Vercel: sin cabecera contesta el 401 de la propia función.
+
+Si algún día la cuenta pasa a **Pro**, se puede poner
+`"crons": [{ "path": "/api/cron-partidos", "schedule": "*/5 * * * *" }]` en
+`vercel.json` y borrar el trabajo: Vercel añade por su cuenta la cabecera
+`Authorization: Bearer $CRON_SECRET` a las rutas declaradas ahí, y el endpoint
+no cambia.
 
 ### El cupo de funciones
 
