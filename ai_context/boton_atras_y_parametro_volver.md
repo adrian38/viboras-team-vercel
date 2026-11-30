@@ -15,6 +15,8 @@ El 2026-11-01 pasaba en cinco páginas, todas por enlaces de `/cuenta`:
 **Quien enlaza dice a dónde se vuelve, con `?volver=`.** Ya existía en
 `day.html` y `results.html`; ahora la usan también `comunidad.html`,
 `rating.html`, `buzon.html`, `valorar.html` y `group-normativa.html`.
+`/buzon` lo dejó el 2026-11-30: Adrián quitó su «Volver al inicio» porque
+ya está la barra de pestañas de abajo, y `/cuenta` enlaza sin el parámetro.
 
 - Quien enlaza añade `?volver=` con la ruta **codificada**:
   `/rating?volver=%2Fcuenta`. En JavaScript, `encodeURIComponent`.
@@ -52,7 +54,8 @@ puede necesitar lo mismo.
 
 ## Si la etiqueta dice «al inicio», tiene que ir al inicio
 
-`buzon.html` y `valorar.html` rotulan el botón «Volver al inicio». Cuando hay
+`valorar.html` rotula el botón «Volver al inicio» (`buzon.html` también, hasta
+el 2026-11-30). Cuando hay
 `?volver=` el texto pasa a «Volver», y en `/valorar` con `?partido=` a «Volver
 a tus partidos»: dejarlo sería una etiqueta que promete otra cosa que el
 código hace. En `valorar.html` el texto se cambia **antes** de colgar el icono
