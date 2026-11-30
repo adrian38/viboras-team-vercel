@@ -44,6 +44,11 @@ window.vtGlicko.usarAjustePorNivel(() => {});
 // El bucle de dias tambien vive en /front/vt-glicko.js: era el mismo en las dos
 // paginas salvo tres lineas, que ahora son dos ganchos y un parametro.
 const calculateEngineRatings = window.vtGlicko.calcularRatings;
+const {
+  getDateBoundsFromMatches,
+  filterMatchesForCutoff,
+  loadNames
+} = window.vtRatingDatos;
 
 // ============================================================================
 // DATA FETCHING & UI RENDER (copia literal de rating.html)
@@ -51,52 +56,6 @@ const calculateEngineRatings = window.vtGlicko.calcularRatings;
 
 // Leer los partidos del API tambien vive en /front/vt-glicko.js.
 const fetchMatches = window.vtGlicko.leerPartidos;
-
-function getDateBoundsFromMatches(matches) {
-  const isoToday = new Date().toISOString().split('T')[0];
-  const dates = Array.from(new Set(
-    (matches || []).map(m => m && m.date).filter(Boolean)
-  )).filter(date => date <= isoToday).sort();
-  return { min: dates[0] || isoToday, max: isoToday };
-}
-
-function filterMatchesForCutoff(allMatches, cutoffIso) {
-  if (!allMatches) return [];
-  let cutoff = cutoffIso;
-  if (!cutoff) {
-    const dates = allMatches.map(m => m.date).filter(Boolean).sort();
-    cutoff = dates.length ? dates[dates.length - 1] : new Date().toISOString().split('T')[0];
-  }
-
-  const threshold = '2026-09-01';
-
-  return allMatches.filter(m => {
-    if (!m || !m.date) return false;
-    if (m.date > cutoff) return false;
-
-    const et = (m.event_type || '').toString().toLowerCase();
-    const eid = (m.event_id !== undefined && m.event_id !== null) ? Number(m.event_id) : null;
-
-    if (cutoff >= threshold) {
-      if (!['ranked','grupo_liga','pozo','compas','doble_ko'].includes(et)) return false;
-      if (eid === 23 || eid === 24) return false;
-      return true;
-    } else {
-      if (et === 'legacy') return true;
-      if (et === 'pozo') return (eid === 23 || eid === 24);
-      if (['ranked','grupo_liga','compas','doble_ko'].includes(et)) return true;
-      return false;
-    }
-  });
-}
-
-function loadNames(){
-  const url = '/api/read?action=getNames';
-  return fetch(url)
-    .then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-    .then(db => { return (db && db.names) ? db.names : []; })
-    .catch(e => { return []; });
-}
 
 // ============================================================================
 // PARSER + UI PARA EL TEST
