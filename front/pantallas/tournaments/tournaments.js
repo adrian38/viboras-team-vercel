@@ -51,7 +51,7 @@ function pintarElSelectorDeVista(){
   const toggle = document.getElementById('tournamentViewToggle')
   if (!toggle) return
   const seleccionado = (document.getElementById('eventSelect').value || '').trim()
-  toggle.style.display = (seleccionado && !esPozoConPantallaPropia(seleccionado)) ? 'flex' : 'none'
+  toggle.hidden = !(seleccionado && !esPozoConPantallaPropia(seleccionado))
 }
 
 function setTournamentView(view){
@@ -66,8 +66,8 @@ function setTournamentView(view){
 
   const ratingContainer = document.getElementById('ratingContainer')
   const tableContainer = document.getElementById('tableContainer')
-  if (ratingContainer) ratingContainer.style.display = (nextView === 'rating') ? 'block' : 'none'
-  if (tableContainer) tableContainer.style.display = (nextView === 'results') ? 'block' : 'none'
+  if (ratingContainer) ratingContainer.hidden = nextView !== 'rating'
+  if (tableContainer) tableContainer.hidden = nextView !== 'results'
 
   pintarElSelectorDeVista()
 }
@@ -316,7 +316,6 @@ function renderRating(matches, eventType = '', eventId = ''){
     aviso.textContent = 'Este pozo lleva su propia clasificación, con sus desempates y sus puntos por pista.'
     const enlace = document.createElement('button')
     enlace.className = 'vt-btn'
-    enlace.style.marginTop = '10px'
     enlace.textContent = 'Ver la clasificación del pozo'
     enlace.addEventListener('click', () => { window.location = '/pozo?id=' + encodeURIComponent(eventId) + '&volver=%2Ftournaments' })
     container.appendChild(aviso)
@@ -418,7 +417,7 @@ function renderTable(matches, eventType){
 
       const p1aTag = makeTag(m.p1a || '', 1); p1aTag.classList.add('desktop-only')
       const p1bTag = makeTag(m.p1b || '', 1); p1bTag.classList.add('desktop-only')
-      const vs = document.createElement('strong'); vs.className = 'desktop-only'; vs.style.margin = '0 8px'; vs.innerText = 'VS'
+      const vs = document.createElement('strong'); vs.className = 'desktop-only vs'; vs.innerText = 'VS'
       const p2aTag = makeTag(m.p2a || '', 2); p2aTag.classList.add('desktop-only')
       const p2bTag = makeTag(m.p2b || '', 2); p2bTag.classList.add('desktop-only')
       tdPlayers.appendChild(p1aTag)
@@ -497,8 +496,7 @@ function renderTable(matches, eventType){
     for (const rk of sortedKeys) {
       const roundMatches = groups.get(rk) || []
       const header = document.createElement('div')
-      header.style.fontWeight = '700'
-      header.style.margin = '8px 0'
+      header.className = 'ronda'
       header.innerText = `Ronda ${rk}`
       container.appendChild(header)
       // build table for this round

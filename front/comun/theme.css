@@ -144,6 +144,11 @@
 
 *{box-sizing:border-box}
 
+/* `hidden` esconde siempre. Sin esto, cualquier pieza con su propio display
+   (flex, grid, inline-flex) le ganaba al del navegador y se seguia viendo:
+   habia una regla [hidden] suelta por cada pieza que lo sufrio. */
+[hidden]{display:none !important}
+
 html{color-scheme:dark}
 
 body{

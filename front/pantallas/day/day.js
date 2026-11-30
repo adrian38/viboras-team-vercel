@@ -14,7 +14,7 @@ const diffTime = selectedDate - today
 const diffDays = diffTime / (1000 * 60 * 60 * 24)
 
 if(diffDays < 2){
-  document.getElementById("warning").style.display = "block"
+  document.getElementById("warning").hidden = false
 }
 
 const readonly = params.get("readonly") === "1"
@@ -75,7 +75,7 @@ async function loadSlots(){
     // y para ver los votos esta «Ver votos». En solo lectura, la hora que no
     // vota nadie no se ensena, que es para lo que sigue haciendo falta.
     const count = data[t]?.length || 0
-    if(count===0 && readonly) el.style.display="none"
+    if(count===0 && readonly) el.hidden = true
   })
   marcarMias()
 }

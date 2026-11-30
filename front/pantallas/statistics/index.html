@@ -37,15 +37,9 @@ th:active{color:var(--vt-gold-light);transition-duration:0s}
 .muted{color:var(--vt-muted)}
 .sortable-ind{margin-left:6px;color:var(--vt-muted);opacity:.65;font-size:15px;vertical-align:middle}
 
-/* El panel que envuelve la tabla tambien se monta con estilos en linea: sus
-   valores claros se sobreescriben desde aqui. */
-#tableContainer > div{
-  background:var(--vt-surface-2) !important;
-  border:1px solid var(--vt-border) !important;
-  border-radius:var(--vt-r-lg) !important;
-  box-shadow:none !important;
-  padding:0 !important;
-}
+/* La caja de la tabla es .vt-table-wrap (theme.css), con el fondo de --card,
+   que es el mismo que lleva el nombre fijo al desplazarse de lado. */
+#tableContainer > .vt-table-wrap{background:var(--card)}
 
 
 .event-type-filter{display:flex;gap:var(--vt-sm);flex-wrap:wrap;align-items:center;padding:var(--vt-sm) 0 var(--vt-md)}

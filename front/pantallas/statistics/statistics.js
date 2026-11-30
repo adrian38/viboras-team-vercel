@@ -403,8 +403,6 @@ function renderTable(statsArr){
     td.appendChild(bar)
     const lblWrap = document.createElement('div')
     lblWrap.className = 'label'
-    lblWrap.style.position = 'relative'
-    lblWrap.style.zIndex = '1'
     const drawPart = showDraw ? `-${draws||0}` : ''
     lblWrap.innerText = `${wins}-${losses}${drawPart} (${percent}%)`
     td.appendChild(lblWrap)
@@ -420,7 +418,7 @@ function renderTable(statsArr){
 
     const tdPlayed = document.createElement('td')
     tdPlayed.innerText = String(s.played)
-    tdPlayed.style.textAlign = 'center'
+    tdPlayed.className = 'center'
 
     const matchesWins = s.wins||0
     const matchesLosses = s.losses||0
@@ -447,13 +445,7 @@ function renderTable(statsArr){
   })
 
   table.appendChild(tbody)
-  const panel = document.createElement('div')
-  panel.style.overflow = 'auto'
-  panel.style.borderRadius = '12px'
-  panel.style.background = 'var(--card)'
-  panel.style.padding = '8px'
-  panel.style.border = '1px solid rgba(15,23,42,0.04)'
-  panel.style.boxShadow = '0 8px 30px rgba(16,24,40,0.04)'
+  const panel = Object.assign(document.createElement('div'), { className: 'vt-table-wrap' })
   panel.appendChild(table)
   container.innerHTML = ''
   container.appendChild(panel)

@@ -202,7 +202,7 @@ function pintarCabecera() {
 
   caja.append(
     el('span', { class: 'vt-label vt-gold', texto: 'Pozo americano' }),
-    el('h2', { style: 'margin-top:2px', texto: ev.nombre }),
+    el('h2', { class: 'pozo__titulo', texto: ev.nombre }),
     el('p', { class: 'vt-muted', texto: `${ev.fecha} · ${ev.pistas} pistas · ${ev.siembra ? ev.siembra.length : ev.pistas * 4} jugadores` })
   );
   if (!ultima) return;
@@ -307,7 +307,7 @@ function pintarClasificacion() {
           el('th', { class: 'vt-num', texto: 'Pts' }),
           el('th', { class: 'vt-num', texto: 'Dif' }))),
         cuerpo)),
-    el('p', { class: 'vt-muted', style: 'margin-top:var(--vt-sm);font-size:13px',
+    el('p', { class: 'vt-small pozo__nota',
       texto: 'Orden: partidos ganados → puntos → diferencia de juegos.' }));
 }
 

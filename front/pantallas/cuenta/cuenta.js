@@ -238,8 +238,7 @@ function respuestasDePendiente(r){
 
 function botonesDePendiente(id){
   const acciones = document.createElement('div')
-  acciones.className = 'vt-row'
-  acciones.style.gap = 'var(--vt-sm)'
+  acciones.className = 'vt-row pendiente__acciones'
   const rol = document.createElement('select')
   rol.className = 'vt-select'
   rol.setAttribute('aria-label', 'Tipo de usuario')

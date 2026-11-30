@@ -178,7 +178,7 @@ function renderTable(matches){
     // Desktop: individual tags and VS
     const p1aTag = makeTag(m.p1a || '',1); p1aTag.classList.add('desktop-only')
     const p1bTag = makeTag(m.p1b || '',1); p1bTag.classList.add('desktop-only')
-    const vs = document.createElement('strong'); vs.className = 'desktop-only'; vs.style.margin = '0 8px'; vs.innerText = 'VS'
+    const vs = document.createElement('strong'); vs.className = 'desktop-only vs'; vs.innerText = 'VS'
     const p2aTag = makeTag(m.p2a || '',2); p2aTag.classList.add('desktop-only')
     const p2bTag = makeTag(m.p2b || '',2); p2bTag.classList.add('desktop-only')
     tdPlayers.appendChild(p1aTag)
@@ -267,7 +267,7 @@ vtCargando.arranque(loadData, 'Cargando el historial')
 function toggleAdmin(on){
   isAdmin = !!on
   const panel = document.getElementById('adminPanel')
-  if(panel) panel.style.display = isAdmin ? 'block' : 'none'
+  if(panel) panel.hidden = !isAdmin
   const btn = document.getElementById('adminBtn')
   if(btn) btn.innerText = isAdmin ? 'Salir admin' : 'Administración'
   renderTable(lastFiltered)
@@ -430,10 +430,7 @@ function startEditRow(tr,m){
   const inS22=document.createElement('input'); inS22.className='vt-input'; inS22.value = m.s22||''
   const inS13=document.createElement('input'); inS13.className='vt-input'; inS13.value = m.s13||''
   const inS23=document.createElement('input'); inS23.className='vt-input'; inS23.value = m.s23||''
-  const scoreWrap=document.createElement('div')
-  scoreWrap.style.display='grid'
-  scoreWrap.style.gridTemplateColumns='repeat(3,1fr)'
-  scoreWrap.style.gap='6px'
+  const scoreWrap=Object.assign(document.createElement('div'), { className: 'marcador-sets' })
   scoreWrap.appendChild(inS11); scoreWrap.appendChild(inS12); scoreWrap.appendChild(inS13)
   scoreWrap.appendChild(inS21); scoreWrap.appendChild(inS22); scoreWrap.appendChild(inS23)
   tdScore.appendChild(scoreWrap)

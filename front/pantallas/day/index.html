@@ -61,7 +61,7 @@
 @media (hover:hover){.selected:hover{background:var(--vt-yellow);border-color:var(--vt-yellow)}}
 .selected:active{background:var(--vt-yellow);border-color:var(--vt-yellow);transition-duration:0s}
 
-#warning{color:var(--vt-error)}
+#warning{margin:10px 0;font-size:0.95rem;color:var(--vt-error)}
 
 .acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center;margin-top:var(--vt-lg)}
 
@@ -94,7 +94,7 @@
 
   <div class="vt-card vt-card--accent" style="text-align:center">
 
-    <div id="warning" style="margin:10px 0; font-size:0.95rem; display:none;">
+    <div id="warning" hidden>
       Atención: si queda menos de 48 horas es posible que no haya pistas disponibles
     </div>
 

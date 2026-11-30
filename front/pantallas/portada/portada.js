@@ -17,56 +17,46 @@ async function openAdmin(){
   if(!overlay){
     overlay = document.createElement('div')
     overlay.id = 'adminOverlay'
-    overlay.style.display = 'none'
-    overlay.style.position = 'fixed'
-    overlay.style.inset = '0'
-    overlay.style.background = 'rgba(0,0,0,0.4)'
-    overlay.style.alignItems = 'center'
-    overlay.style.justifyContent = 'center'
-    overlay.style.padding = '24px'
+    overlay.className = 'vt-admin'
+    overlay.hidden = true
     overlay.innerHTML = `
-      <div style="background:var(--card);max-width:640px;width:100%;border-radius:12px;padding:12px;box-shadow:0 12px 30px rgba(2,6,23,0.3);color:var(--muted);display:flex;gap:12px;justify-content:center;align-items:flex-start">
-        <div id="adminMenuColumn" style="flex:0 0 260px;display:flex;flex-direction:column;gap:8px;align-items:stretch">
-          <div style="font-weight:700;text-align:center;padding:8px 0">Administración</div>
-          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="showPlayerPanel()">Nuevo jugador</button>
-          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="vtAdminJugadores.abrir()">Jugadores</button>
-          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="window.location='/buzon'">Buzón</button>
-          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="showCompasPanel()">Nuevo torneo Compás</button>
-          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="showPozoPanel()">Nuevo torneo Pozo</button>
-          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="showBorrarTorneoPanel()">Borrar torneo</button>
-          <button class="vt-btn vt-btn--danger vt-btn--ancho" style="justify-content:flex-start" onclick="closeAdmin()">Cerrar</button>
+      <div class="vt-card vt-admin__panel">
+        <div id="adminMenuColumn" class="vt-admin__menu">
+          <div class="vt-admin__titulo">Administración</div>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" onclick="showPlayerPanel()">Nuevo jugador</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" onclick="vtAdminJugadores.abrir()">Jugadores</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" onclick="window.location='/buzon'">Buzón</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" onclick="showCompasPanel()">Nuevo torneo Compás</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" onclick="showPozoPanel()">Nuevo torneo Pozo</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" onclick="showBorrarTorneoPanel()">Borrar torneo</button>
+          <button class="vt-btn vt-btn--danger vt-btn--ancho" onclick="closeAdmin()">Cerrar</button>
         </div>
-        <div id="adminMain" style="flex:1;display:none;flex-direction:column;gap:8px;max-width:520px">
-          <div style="display:flex;align-items:center;justify-content:space-between">
-            <div id="adminHeaderTitle" style="font-weight:700">Jugadores</div>
+        <div id="adminMain" class="vt-admin__main" hidden>
+          <div class="vt-between">
+            <div id="adminHeaderTitle" class="vt-admin__titulo">Jugadores</div>
             <button id="adminHeaderButton" class="vt-btn vt-btn--ghost" onclick="showAdminMenu()">Atrás</button>
           </div>
-          <div id="adminContent" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding-right:6px">
-            <!-- Dynamic content: registration form + list -->
-            <div id="playerForm" style="display:flex;gap:8px;align-items:center">
-              <input id="playerNameInput" class="vt-input register-input" placeholder="Nombre completo" />
-              <button class="vt-btn" onclick="registerPlayer()">Registrar jugador</button>
-            </div>
-            <div id="adminList" style="display:flex;flex-direction:column;gap:8px;overflow:auto"></div>
-          </div>
+          <div id="adminContent" class="vt-admin__contenido"></div>
         </div>
       </div>
     `
     document.body.appendChild(overlay)
   }
-  overlay.style.display = 'flex'
+  overlay.hidden = false
   showAdminMenu()
 }
 
-// switch panel in admin overlay
+// El panel ensena el menu o una seccion, nunca los dos.
+function verAdmin(enMenu){
+  document.getElementById('adminMenuColumn').hidden = !enMenu
+  document.getElementById('adminMain').hidden = enMenu
+  document.getElementById('adminContent').hidden = enMenu
+}
+
 function showAdminMenu(){
-  const menu = document.getElementById('adminMenuColumn')
   const content = document.getElementById('adminContent')
-  const adminMain = document.getElementById('adminMain')
   const header = document.getElementById('adminHeaderTitle')
-  if(menu) menu.style.display = 'flex'
-  if(content) content.style.display = 'none'
-  if(adminMain) adminMain.style.display = 'none'
+  verAdmin(true)
   if(header) header.innerText = 'Jugadores'
 }
 
@@ -90,16 +80,12 @@ function addDaysToDateText(dateText, daysToAdd){
 }
 
 function showPlayerPanel(){
-  const menu = document.getElementById('adminMenuColumn')
   const content = document.getElementById('adminContent')
-  const adminMain = document.getElementById('adminMain')
   const header = document.getElementById('adminHeaderTitle')
-  if(menu) menu.style.display = 'none'
-  if(adminMain) adminMain.style.display = 'flex'
-  if(content) content.style.display = 'flex'
+  verAdmin(false)
   if(header) header.innerText = 'Jugadores'
   content.innerHTML = `
-    <div id="playerForm" style="display:flex;gap:8px;align-items:center">
+    <div id="playerForm" class="vt-row">
       <input id="playerNameInput" class="vt-input register-input" placeholder="Nombre completo" />
       <button class="vt-btn" onclick="registerPlayer()">Registrar jugador</button>
     </div>
@@ -107,80 +93,72 @@ function showPlayerPanel(){
 }
 
 function showPozoPanel(){
-  const menu = document.getElementById('adminMenuColumn')
   const content = document.getElementById('adminContent')
-  const adminMain = document.getElementById('adminMain')
   const header = document.getElementById('adminHeaderTitle')
-  if(menu) menu.style.display = 'none'
-  if(adminMain) adminMain.style.display = 'flex'
-  if(content) content.style.display = 'flex'
+  verAdmin(false)
   if(header) header.innerText = 'Nuevo torneo Pozo'
   content.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
-      <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
-        Nombre del torneo
+    <div class="vt-admin__form">
+      <div class="vt-field">
+        <label for="pozoName">Nombre del torneo</label>
         <input id="pozoName" class="vt-input register-input" placeholder="Ej: Pozo DD/MM/AAAA" />
-      </label>
-      <div class="pozo-form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
-          Fecha inicio
+      </div>
+      <div class="pozo-form-grid">
+        <div class="vt-field">
+          <label for="pozoStartDate">Fecha inicio</label>
           <input id="pozoStartDate" type="date" class="vt-input register-input" />
-        </label>
-        <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
-          Fecha fin
+        </div>
+        <div class="vt-field">
+          <label for="pozoEndDate">Fecha fin</label>
           <input id="pozoEndDate" type="date" class="vt-input register-input" />
-        </label>
+        </div>
       </div>
-      <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
-        CSV del torneo
+      <div class="vt-field">
+        <label for="pozoCsvFile">CSV del torneo</label>
         <input id="pozoCsvFile" type="file" accept=".csv,text/csv" />
-      </label>
-      <div style="color:var(--muted);font-size:0.9rem;line-height:1.4">
+      </div>
+      <p class="vt-small">
         Formato del fichero CSV (sin cabecera): jugador1;jugador2;jugador3;jugador4;juegos_pareja1;juegos_pareja2
-      </div>
-      <div style="color:var(--muted);font-size:0.9rem;line-height:1.4">
+      </p>
+      <p class="vt-small">
         En caso de empate a juegos, añadir el símbolo '+' a los juegos de la pareja ganadora, por ejemplo J1;J2;J3;J4;4;4+
-      </div>
+      </p>
       <button class="vt-btn" onclick="submitPozoTournament()">Guardar torneo</button>
     </div>
   `
 }
 
 function showCompasPanel(){
-  const menu = document.getElementById('adminMenuColumn')
   const content = document.getElementById('adminContent')
-  const adminMain = document.getElementById('adminMain')
   const header = document.getElementById('adminHeaderTitle')
-  if(menu) menu.style.display = 'none'
-  if(adminMain) adminMain.style.display = 'flex'
-  if(content) content.style.display = 'flex'
+  verAdmin(false)
   if(header) header.innerText = 'Nuevo torneo Compás'
   content.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
-      <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
-        Nombre del torneo
+    <div class="vt-admin__form">
+      <div class="vt-field">
+        <label for="compasName">Nombre del torneo</label>
         <input id="compasName" class="vt-input register-input" placeholder="Ej: Compás DD/MM/AAAA" />
-      </label>
-      <div class="pozo-form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
-          Fecha inicio
+      </div>
+      <div class="pozo-form-grid">
+        <div class="vt-field">
+          <label for="compasStartDate">Fecha inicio</label>
           <input id="compasStartDate" type="date" class="vt-input register-input" />
-        </label>
-        <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
-          Fecha fin
+        </div>
+        <div class="vt-field">
+          <label for="compasEndDate">Fecha fin</label>
           <input id="compasEndDate" type="date" class="vt-input register-input" />
-        </label>
+        </div>
       </div>
-      <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
-        CSV del torneo
+      <div class="vt-field">
+        <label for="compasCsvFile">CSV del torneo</label>
         <input id="compasCsvFile" type="file" accept=".csv,text/csv" />
-      </label>
-      <div style="color:var(--muted);font-size:0.9rem;line-height:1.4">
+      </div>
+      <p class="vt-small">
         Formato del fichero CSV (sin cabecera): ronda;bracket;jugador1;jugador2;jugador3;jugador4;juegos_pareja1;juegos_pareja2
-      </div>
-      <div style="color:var(--muted);font-size:0.9rem;line-height:1.4">
+      </p>
+      <p class="vt-small">
         Valores válidos para <strong>bracket</strong>: E, W, N, S, NE, SE, NW, SW (mayúsculas o minúsculas aceptadas).
-      </div>
+      </p>
       <button class="vt-btn" onclick="submitCompasTournament()">Guardar torneo</button>
     </div>
   `
@@ -190,23 +168,19 @@ function showCompasPanel(){
 // cuantos partidos se lleva cada uno: ese numero es lo unico que avisa de lo
 // que se va a perder antes de darle.
 function showBorrarTorneoPanel(){
-  const menu = document.getElementById('adminMenuColumn')
   const content = document.getElementById('adminContent')
-  const adminMain = document.getElementById('adminMain')
   const header = document.getElementById('adminHeaderTitle')
-  if(menu) menu.style.display = 'none'
-  if(adminMain) adminMain.style.display = 'flex'
-  if(content) content.style.display = 'flex'
+  verAdmin(false)
   if(header) header.innerText = 'Borrar torneo'
   content.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
-      <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
-        Torneo
+    <div class="vt-admin__form">
+      <div class="vt-field">
+        <label for="borrarTorneoSelect">Torneo</label>
         <select id="borrarTorneoSelect" class="vt-select register-input"></select>
-      </label>
-      <div style="color:var(--muted);font-size:0.9rem;line-height:1.4">
-        Se borran el torneo y todos sus partidos, con sus marcadores y las valoraciones que dejaron sus jugadores. No tiene vuelta atrás.
       </div>
+      <p class="vt-small">
+        Se borran el torneo y todos sus partidos, con sus marcadores y las valoraciones que dejaron sus jugadores. No tiene vuelta atrás.
+      </p>
       <button class="vt-btn vt-btn--danger" onclick="borrarTorneo()">Borrar torneo</button>
     </div>
   `
@@ -365,7 +339,7 @@ async function registerPlayer(){
     }
   }catch(e){ console.error(e); vtDialogo.avisar('Error al guardar') }
 }
-function closeAdmin(){ const o=document.getElementById('adminOverlay'); if(o) o.style.display='none' }
+function closeAdmin(){ const o=document.getElementById('adminOverlay'); if(o) o.hidden=true }
 
 
 

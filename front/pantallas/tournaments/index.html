@@ -28,6 +28,10 @@
 
 /* La barra es .vt-segmentos (theme.css); aqui solo su sitio. */
 #tournamentViewToggle{margin:var(--vt-md) 0 var(--vt-sm)}
+/* El boton que lleva a la clasificacion propia de un pozo, y el rotulo de
+   cada ronda en los resultados. */
+#ratingContainer .vt-btn{margin-top:10px}
+.ronda{font-weight:700;margin:8px 0}
 
 /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
    su ancho y su sitio. */
@@ -98,7 +102,7 @@
 
     <div id="summary" class="muted" style="margin-top:8px"></div>
 
-    <div id="tournamentViewToggle" class="vt-segmentos" role="tablist" aria-label="Vista del torneo" style="display:none">
+    <div id="tournamentViewToggle" class="vt-segmentos" role="tablist" aria-label="Vista del torneo" hidden>
       <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="rating">Clasificación</button>
       <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="results">Resultados</button>
     </div>

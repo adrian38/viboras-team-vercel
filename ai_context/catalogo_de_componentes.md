@@ -69,15 +69,25 @@ Iconos: solo los de la lista de glifos (`tools/iconos.mjs`).
 
 ## Pendiente de unificar
 
-Inventario del 2026-11-30: el `<style>` de las 27 pantallas leído regla a
-regla (unas 920 reglas propias) y agrupado por lo que hace. Está ordenado de
-más a menos visible. Cada fila dice qué pantallas lo pintan a su manera y
-contra qué pieza común se cambia; donde no hay pieza común, hay que crearla
-antes.
+El inventario del 2026-11-30 leyó el `<style>` de las 27 pantallas regla a
+regla (unas 920 reglas propias) y lo agrupó en doce filas: botones, cabecera y
+«Atrás», avisos del navegador, tablas, campos, mensajes, tarjetas, etiquetas,
+casillas, títulos de sección, CSS copiado entre dos pantallas y estilos escritos
+desde el JavaScript. Las doce se migraron ese día, cada una en su commit (la
+mayoría con `interfaz:` en el mensaje).
+
+Lo que **sí queda escrito desde el JavaScript, a propósito**, es lo que sale de
+un dato: el ancho de las barras de porcentaje (`/statistics`, `/cuenta`), el
+color de estado del panel de jugadores (`--aj-color`), el zoom del visor y el
+texto escondido con el que se copia un partido. Y **el atributo `hidden` esconde
+siempre**: `theme.css` lleva `[hidden]{display:none !important}`, así que para
+mostrar y esconder se usa `hidden`, nunca `style.display`.
+
+Al encontrar una pieza nueva pintada en su página, se apunta aquí:
 
 | # | Qué | Dónde se pinta aparte | Pieza común |
 | --- | --- | --- | --- |
-| 12 | **Estilos escritos desde el JavaScript** (`.style.x =`, `style="…"` en plantillas): `/portada` hace 64 asignaciones; `/statistics` monta el panel de la tabla en línea y por eso su hoja lleva `!important` | `/portada`, `/statistics`, `/tournaments`, `/history` | clases en la hoja; es lo que más esconde una pieza de este catálogo |
+| 13 | **`style="…"` escritos en el marcado** de las páginas (no desde el JavaScript, que era la fila 12): unos 98, casi todos un margen suelto | `/cuenta` (19), `/pozo-nuevo` (11), `/submit-result` y `/jugador` (10), y de 1 a 5 en otras quince | una clase de la página o una utilidad de `theme.css` (`.vt-row`, `.vt-stack`…) |
 
 Para migrar una fila: crear la pieza en `theme.css` si falta, cambiar las
 pantallas, dejar en ellas solo márgenes, medir en el navegador cada una y

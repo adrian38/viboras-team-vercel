@@ -38,6 +38,8 @@ td .vt-chip{margin-right:6px}
    cada pareja se juntan en una sola, que es lo que pinta renderTable(). */
 .desktop-only{display:inline}
 .mobile-only{display:none}
+/* El «VS» entre las dos parejas, solo en escritorio. */
+.vs{margin:0 8px}
 
 @media(max-width:720px){
   .date-day{display:inline}

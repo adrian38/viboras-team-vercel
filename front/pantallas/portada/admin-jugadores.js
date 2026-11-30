@@ -21,6 +21,7 @@
     '.aj-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}' +
     '.aj-filtros input,.aj-filtros select,.aj-form input,.aj-form select{min-width:0}' +
     '.aj-filtros input{flex:1 1 160px;width:auto}.aj-filtros select{flex:0 1 auto;width:auto}' +
+    '.aj-lista{display:flex;flex-direction:column;gap:8px}.aj-editar{min-width:90px}' +
     '.aj-cuenta{font-size:12px;color:var(--vt-muted)}' +
     '.aj-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:var(--vt-surface-deep);border:1px solid var(--vt-border);border-left:4px solid var(--aj-color)}' +
     '.aj-nombre{color:var(--vt-text);font-weight:600;overflow-wrap:anywhere}' +
@@ -55,7 +56,7 @@
   function el(tag, props, hijos) {
     var n = document.createElement(tag);
     Object.keys(props || {}).forEach(function (k) {
-      if (k === 'style') n.style.cssText = props[k]; else n[k] = props[k];
+      n[k] = props[k];
     });
     (hijos || []).forEach(function (h) { if (h) n.appendChild(typeof h === 'string' ? document.createTextNode(h) : h); });
     return n;
@@ -78,14 +79,10 @@
 
   // Cabecera del panel: la comparte con las otras entradas de index.html.
   function cabecera(titulo, volver) {
-    var menu = document.getElementById('adminMenuColumn');
-    var main = document.getElementById('adminMain');
-    if (menu) menu.style.display = 'none';
-    if (main) main.style.display = 'flex';
+    window.verAdmin(false);
     document.getElementById('adminHeaderTitle').innerText = titulo;
     document.getElementById('adminHeaderButton').onclick = volver;
     var caja = document.getElementById('adminContent');
-    caja.style.display = 'flex';
     caja.textContent = '';
     caja.scrollTop = 0;
     return caja;
@@ -104,7 +101,7 @@
   function fila(f) {
     var a = ambienteDe(f);
     var sub = [f.email, f.userId ? ROLES[f.role] : null, a ? resumenAmbiente(a) : null].filter(Boolean).join(' · ');
-    var editar = el('button', { className: 'vt-btn vt-btn--ghost', textContent: 'Editar', style: 'min-width:90px' });
+    var editar = el('button', { className: 'vt-btn vt-btn--ghost aj-editar', textContent: 'Editar' });
     editar.onclick = function () { pantallaEditar(f); };
     var caja = el('div', { className: 'aj-fila' }, [
       el('div', {}, [
@@ -166,7 +163,7 @@
     estilos();
     var caja = cabecera('Jugadores', function () { window.showAdminMenu(); });
     estado.caja = caja;
-    caja.appendChild(el('div', { className: 'aj-lista', style: 'display:flex;flex-direction:column;gap:8px', textContent: 'Cargando…' }));
+    caja.appendChild(el('div', { className: 'aj-lista', textContent: 'Cargando…' }));
     try {
       await cargar();
       caja.insertBefore(filtros(), caja.firstChild);
