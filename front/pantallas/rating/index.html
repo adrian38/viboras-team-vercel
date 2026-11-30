@@ -143,11 +143,11 @@ td.rating-col{
   .progress-segment{width:5px;height:10px}
   .controls{font-size:12px;gap:var(--vt-sm);padding:var(--vt-sm)}
 }
-/* A 320 px el selector de fecha no cabe junto a su etiqueta y se salia 13 px
+/* A 320 px el calendario no cabe junto a su etiqueta y se salia 13 px
    de la tarjeta, que al llevar overflow:hidden lo cortaba en vez de
-   desbordar. Que la etiqueta envuelva y el selector pueda encoger. */
+   desbordar. Que la etiqueta envuelva y el campo pueda encoger. */
 .controls label{display:flex;align-items:center;gap:var(--vt-sm);min-width:0;flex-wrap:wrap}
-.controls select{max-width:100%;min-width:0}
+.controls :is(select,input[type=date]){max-width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -173,9 +173,7 @@ td.rating-col{
     <div class="vt-panel controls">
       <label>
         <span>Fecha:</span>
-        <select id="ratingDate" class="vt-select" onchange="handleFilterChange()">
-          <option value="latest">Última disponible</option>
-        </select>
+        <input id="ratingDate" class="vt-input" type="date" onchange="handleFilterChange()">
       </label>
 
       <label class="vt-casilla">

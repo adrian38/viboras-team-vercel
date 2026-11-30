@@ -273,6 +273,11 @@ function toggleAdmin(on){
   renderTable(lastFiltered)
 }
 
+function normalizeDateInput(value){
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''))
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : value
+}
+
 // Admin handling
 document.getElementById('adminBtn').addEventListener('click', ()=>{
   if(isAdmin){
@@ -287,7 +292,7 @@ document.getElementById('adminBtn').addEventListener('click', ()=>{
 
 document.getElementById('adminAddBtn').addEventListener('click', async ()=>{
   const payload = {
-    date: document.getElementById('a_date').value.trim(),
+    date: normalizeDateInput(document.getElementById('a_date').value.trim()),
     p1a: document.getElementById('a_p1a').value.trim(),
     p1b: document.getElementById('a_p1b').value.trim(),
     p2a: document.getElementById('a_p2a').value.trim(),

@@ -44,57 +44,21 @@ let cachedEntries = [];
 // Leer los partidos del API tambien vive en /front/vt-glicko.js.
 const fetchMatches = window.vtGlicko.leerPartidos;
 
-function buildDateOptionsFromMatches(matches) {
+function getDateBoundsFromMatches(matches) {
   const isoToday = new Date().toISOString().split('T')[0];
-  if (!matches || matches.length === 0) return [isoToday];
-
   const dates = Array.from(new Set(
     (matches || []).map(m => m && m.date).filter(Boolean)
   )).filter(date => date <= isoToday).sort();
-
-  if (dates.length === 0) return [isoToday];
-
-  const first = dates[0];
-  let last = dates[dates.length - 1];
-  if (last < isoToday) last = isoToday;
-
-  const [y1,m1,d1] = first.split('-').map(Number);
-  const [y2,m2,d2] = last.split('-').map(Number);
-  let cur = Date.UTC(y1, m1 - 1, d1);
-  const end = Date.UTC(y2, m2 - 1, d2);
-  const ONE_DAY = 24 * 60 * 60 * 1000;
-  const temp = [];
-  while (cur <= end) {
-    const dt = new Date(cur);
-    const yyyy = dt.getUTCFullYear();
-    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
-    const dd = String(dt.getUTCDate()).padStart(2, '0');
-    temp.push(`${yyyy}-${mm}-${dd}`);
-    cur += ONE_DAY;
-  }
-  return temp.reverse();
+  return { min: dates[0] || isoToday, max: isoToday };
 }
 
-function populateDateDropdown(matches) {
-  const sel = document.getElementById('ratingDate');
-  if (!sel) return;
-  const opts = buildDateOptionsFromMatches(matches);
-  sel.innerHTML = '';
-  const isoToday = new Date().toISOString().split('T')[0];
-  const threshold = '2026-09-01';
-  for (const v of opts) {
-    const o = document.createElement('option');
-    o.value = v;
-    const parts = v.split('-');
-    const display = `${parts[2]}/${parts[1]}/${parts[0]}`;
-    let label = display;
-    if (v === isoToday) label += ' (Actual)';
-    if (v === threshold) label += ' (Nuevo comienzo)';
-    o.textContent = label;
-    sel.appendChild(o);
-  }
-  if (opts.includes(isoToday)) sel.value = isoToday;
-  else if (opts.length > 0) sel.value = opts[0];
+function configureDateInput(matches) {
+  const input = document.getElementById('ratingDate');
+  if (!input) return;
+  const bounds = getDateBoundsFromMatches(matches);
+  input.min = bounds.min;
+  input.max = bounds.max;
+  input.value = bounds.max;
 }
 
 function filterMatchesForCutoff(allMatches, cutoffIso) {
@@ -288,7 +252,7 @@ async function init() {
   window._allNames = names || [];
   window._allMatches = matches || [];
 
-  populateDateDropdown(window._allMatches);
+  configureDateInput(window._allMatches);
 
   handleFilterChange();
 }

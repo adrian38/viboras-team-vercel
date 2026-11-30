@@ -24,11 +24,11 @@ El botón oculto es comodidad. Quien protege los datos es el 403 del servidor.
 
 ## El rating es el de la fecha más reciente, sin filtros
 
-Se calcula a la **primera fecha del desplegable**, que es la que enseña la
-tabla al abrir, con todos los jugadores, sin fijarse en la fiabilidad mínima.
-**No vale `'latest'`**: el desplegable lo cambia por fechas al cargar, y
-`calculateEngineRatings` lo toma por fecha y devuelve a todos 1500. Pasó en la
-primera versión.
+Se calcula al **máximo del calendario**, que es la fecha que enseña la tabla al
+abrir, con todos los jugadores, sin fijarse en la fiabilidad mínima. No vale
+`'latest'`: `calculateEngineRatings` lo toma por fecha y devuelve a todos 1500.
+Pasó en la primera versión. Aunque el administrador mire un día anterior, la
+exportación sigue usando el máximo y no hereda ese filtro de la pantalla.
 
 Comprobado el 2026-10-17 en local: los 68 jugadores de la tabla («Incluir no
 activos», fiabilidad «Cualquiera») coinciden en rating y categoría con la exportación.

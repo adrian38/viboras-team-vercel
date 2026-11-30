@@ -210,8 +210,8 @@ const recorta = (el) => {
 });
 ```
 
-Hay que correrlo a 320 px, no sólo a 375: ahí salió además el selector de fecha
-de `rating.html`, que se salía 13 px.
+Hay que correrlo a 320 px, no sólo a 375: ahí salió además el campo de fecha de
+`rating.html`, que se salía 13 px.
 
 Las filas de botones al pie de una tarjeta usan `.vt-acciones`, que envuelve y
 por debajo de 560 px apila a lo ancho completo.
@@ -234,7 +234,7 @@ Lo que de verdad se veía en pantalla:
   tres blancos y un verde `#13a36f` que no se parecía a nada.
 - **`history.html` tenía un panel blanco** (`background:#fff`) en una app
   oscura, con su borde en `rgba(15,23,42,0.06)`: invisible.
-- **`rating-test.html` tenía un botón y un desplegable de tema claro**, con una
+- **`rating-test.html` tenía un botón y un selector de tema claro**, con una
   etiqueta `#334155` que sobre carbono no se leía.
 
 Y dos tokens, `--vt-outline` y `--vt-outline-variant`, que **no existían**:
