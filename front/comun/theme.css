@@ -982,6 +982,19 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 .vt-select option{background:var(--vt-surface-2);color:var(--vt-text)}
 /* El icono del calendario nativo es negro sobre negro. */
 .vt-input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55);cursor:pointer}
+/* En iPhone el selector de fecha trae un ancho minimo propio y, dentro de
+   .vt-field (una columna flex), no encogia al de la tarjeta: se salia unos
+   30 px por la derecha en «Editar partido» (2026-11-30). min-width:0 le deja
+   encoger como a los demas campos; /rating ya lo hacia en su pagina.
+   Solo en iOS (-webkit-touch-callout no existe en ningun otro), se le quita
+   la pinta nativa para que el texto vaya a la izquierda como en los demas
+   campos y no centrado, y se le fija la altura, que sin pinta nativa y sin
+   fecha se quedaria aplastado. */
+.vt-input[type=date]{min-width:0;max-width:100%}
+@supports (-webkit-touch-callout:none){
+  .vt-input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
+  .vt-input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+}
 
 input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;height:16px;cursor:pointer}
 
