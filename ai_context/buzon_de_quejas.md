@@ -70,6 +70,23 @@ lo está, «✓ Procesada por X el …».
   (`avisosDelBuzon` filtra `procesado_at IS NULL`). «Leído» sigue siendo de
   cada uno; «procesado» es del grupo.
 
+### Mensaje opcional al autor (desde el 2026-11-30)
+
+Lo pidió Adrián: al procesar, el administrador puede escribirle algo al autor
+y le llega en la misma notificación. «Marcar como procesada» ya no abre un
+`confirm()`: abre una caja con el texto opcional y «Procesar y avisar».
+
+- Columna `respuesta TEXT` (NULL si no escribió nada), con `ALTER` en
+  `crearTablas`. `RESPUESTA_MAXIMA` = 500; más, 400.
+- El aviso queda: «Gracias por tu queja del 18/10: ya la hemos procesado.
+  Adrián te dice: «…»». **Aquí el push sí lleva texto**: la respuesta va
+  dirigida al autor, a su propio móvil.
+- «Recibidos» enseña la respuesta debajo de «✓ Procesada por…», para que los
+  demás administradores sepan qué se le dijo.
+- Sigue sin haber conversación: el autor no puede contestar, y la respuesta
+  sólo vive en su aviso. Al pulsarlo se marca visto y sale de su lista; en su
+  `/buzon` no hay historial de lo que mandó.
+
 Probado en local: el miembro recibe 403 y un `GET` 405; repetir da 409, igual
 que un id inexistente, no numérico o enorme; la campanita del autor muestra
 el agradecimiento; un mensaje de cuenta borrada se marca sin crear aviso; a

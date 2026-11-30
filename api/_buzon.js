@@ -8,6 +8,8 @@ import { crearAviso } from './_avisos.js';
 
 export const TIPOS = { queja: 'Queja', sugerencia: 'Sugerencia' };
 export const LARGO_MAXIMO = 2000;
+// La respuesta opcional al procesar: va entera en el aviso y en el push.
+export const RESPUESTA_MAXIMA = 500;
 // Mensajes por cuenta y hora: cada uno es un push a todos los administradores.
 export const POR_HORA = 5;
 
@@ -40,6 +42,9 @@ async function crearTablas() {
   // llega un aviso. ALTER y no columnas en el CREATE: la tabla ya existe.
   await sql`ALTER TABLE buzon ADD COLUMN IF NOT EXISTS procesado_at TIMESTAMPTZ`;
   await sql`ALTER TABLE buzon ADD COLUMN IF NOT EXISTS procesado_por INTEGER REFERENCES users(id) ON DELETE SET NULL`;
+  // Desde el 2026-11-30: lo que el administrador le escribio al autor al
+  // procesarlo, si escribio algo. NULL si lo marco sin mensaje.
+  await sql`ALTER TABLE buzon ADD COLUMN IF NOT EXISTS respuesta TEXT`;
 }
 
 export function ensureBuzonSchema() {
@@ -71,7 +76,7 @@ export async function enviadosEnLaUltimaHora(userId) {
 export async function mensajesParaAdmin(adminId) {
   await ensureBuzonSchema();
   const { rows } = await sql`
-    SELECT b.id, b.tipo, b.texto, b.created_at, b.procesado_at,
+    SELECT b.id, b.tipo, b.texto, b.created_at, b.procesado_at, b.respuesta,
       COALESCE(p.name, u.requested_player_name, u.email, 'Cuenta borrada') AS quien,
       COALESCE(pp.name, up.email) AS procesado_por,
       l.mensaje_id IS NULL AS nuevo
@@ -85,18 +90,19 @@ export async function mensajesParaAdmin(adminId) {
     LIMIT 200`;
   return rows.map((r) => ({
     id: r.id, tipo: r.tipo, texto: r.texto, cuando: r.created_at, quien: r.quien, nuevo: r.nuevo,
-    procesado: r.procesado_at, procesadoPor: r.procesado_por
+    procesado: r.procesado_at, procesadoPor: r.procesado_por, respuesta: r.respuesta
   }));
 }
 
 // Lo marca procesado y da las gracias al autor: campanita y push. Solo la
 // primera vez: dos administradores a la vez no mandan dos avisos. Devuelve
 // false si ya lo estaba o no existe. El aviso no lleva el texto del mensaje,
-// como el push a los administradores.
-export async function marcarProcesado(adminId, mensajeId) {
+// como el push a los administradores; si lleva la respuesta del
+// administrador, que va dirigida al autor (desde el 2026-11-30).
+export async function marcarProcesado(admin, mensajeId, respuesta) {
   await ensureBuzonSchema();
   const { rows } = await sql`
-    UPDATE buzon SET procesado_at = now(), procesado_por = ${adminId}
+    UPDATE buzon SET procesado_at = now(), procesado_por = ${admin.id}, respuesta = ${respuesta || null}
     WHERE id = ${mensajeId} AND procesado_at IS NULL
     RETURNING tipo, created_at, (SELECT player_id FROM users WHERE id = buzon.user_id) AS player_id`;
   if (!rows.length) return false;
@@ -104,7 +110,8 @@ export async function marcarProcesado(adminId, mensajeId) {
   if (!playerId) return true;
   const dia = new Date(cuando).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Madrid' });
   const cual = tipo === 'queja' ? 'tu queja' : 'tu sugerencia';
-  const texto = `Gracias por ${cual} del ${dia}: ya la hemos procesado.`;
+  const gracias = `Gracias por ${cual} del ${dia}: ya la hemos procesado.`;
+  const texto = respuesta ? `${gracias} ${admin.player_name || 'Un administrador'} te dice: «${respuesta}»` : gracias;
   await crearAviso([playerId], texto, '/buzon');
   return true;
 }

@@ -4,7 +4,7 @@
 import { readBody, toInt } from './_db.js';
 import { exigirSesion, sinCache } from './_auth.js';
 import {
-  ensureBuzonSchema, TIPOS, LARGO_MAXIMO, POR_HORA,
+  ensureBuzonSchema, TIPOS, LARGO_MAXIMO, POR_HORA, RESPUESTA_MAXIMA,
   guardarMensaje, enviadosEnLaUltimaHora, mensajesParaAdmin, marcarLeidos, marcarProcesado
 } from './_buzon.js';
 
@@ -44,7 +44,13 @@ async function leidos(req, res, user) {
 async function procesar(req, res, user) {
   const data = await readBody(req);
   const id = toInt(data?.id);
-  if (!(id > 0 && id <= 2147483647) || !await marcarProcesado(user.id, id)) {
+  // Opcional: vacia o ausente, el aviso es solo el agradecimiento de siempre.
+  const respuesta = String(data?.respuesta || '').trim();
+  if (respuesta.length > RESPUESTA_MAXIMA) {
+    res.status(400).json({ ok: false, error: 'bad_text', message: `El mensaje no puede pasar de ${RESPUESTA_MAXIMA} caracteres.` });
+    return;
+  }
+  if (!(id > 0 && id <= 2147483647) || !await marcarProcesado(user, id, respuesta)) {
     res.status(409).json({ ok: false, error: 'not_pending', message: 'Ese mensaje ya estaba procesado o ya no existe.' });
     return;
   }

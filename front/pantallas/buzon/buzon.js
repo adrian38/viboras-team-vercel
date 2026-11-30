@@ -87,30 +87,52 @@ function pintarMensaje(m) {
   return fila;
 }
 
-// Procesado: quien y cuando. Sin procesar: el boton, que da las gracias al
-// autor por la campanita y por push (api/_buzon.js, marcarProcesado).
+// Procesado: quien, cuando y lo que se le contesto, si se le contesto algo.
+// Sin procesar: el boton, que abre la caja del mensaje opcional al autor.
 function pieDeMensaje(m) {
   const pie = el('div', 'mensaje__pie');
   if (m.procesado) {
     const quien = m.procesadoPor ? ` por ${m.procesadoPor}` : '';
     pie.appendChild(el('span', 'mensaje__procesado', `✓ Procesada${quien} el ${fecha(m.procesado)}`));
+    if (m.respuesta) pie.appendChild(el('p', 'mensaje__respuesta', `Respuesta: «${m.respuesta}»`));
     return pie;
   }
   const boton = el('button', 'vt-btn vt-btn--ghost vt-btn--sm', 'Marcar como procesada');
   boton.type = 'button';
-  boton.addEventListener('click', () => procesar(m, boton));
+  boton.addEventListener('click', () => pie.replaceWith(cajaDeProcesar(m)));
   pie.appendChild(boton);
   return pie;
 }
 
-async function procesar(m, boton) {
-  if (!confirm(`¿Marcar como procesada? A ${m.quien} le llegará un aviso dándole las gracias.`)) return;
-  boton.disabled = true;
+// Sustituye al boton: el mensaje es opcional y el aviso de gracias sale
+// igual. El boton de la caja ya dice que avisa, asi que no hay confirm().
+function cajaDeProcesar(m) {
+  const caja = el('div', 'mensaje__pie mensaje__procesar');
+  const nota = el('p', 'mensaje__nota', `A ${m.quien} le llegará un aviso dándole las gracias. Si escribes algo, irá en el mismo aviso.`);
+  const texto = el('textarea', 'vt-textarea mensaje__respuesta-caja');
+  texto.maxLength = 500;
+  texto.placeholder = `Mensaje para ${m.quien} (opcional)`;
+  const enviar = el('button', 'vt-btn vt-btn--sm', 'Procesar y avisar');
+  enviar.type = 'button';
+  const cancelar = el('button', 'vt-btn vt-btn--ghost vt-btn--sm', 'Cancelar');
+  cancelar.type = 'button';
+  cancelar.addEventListener('click', () => caja.replaceWith(pieDeMensaje(m)));
+  enviar.addEventListener('click', () => procesar(m, texto.value.trim(), [enviar, cancelar, texto]));
+  const botones = el('div', 'mensaje__botones');
+  botones.append(enviar, cancelar);
+  caja.append(nota, texto, botones);
+  setTimeout(() => texto.focus(), 0);
+  return caja;
+}
+
+async function procesar(m, respuesta, controles) {
+  controles.forEach((c) => { c.disabled = true; });
   try {
     await pedir('/api/buzon?action=procesar', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: m.id })
+      body: JSON.stringify({ id: m.id, respuesta })
     });
+    window.vtToast(`Procesada. ${m.quien} ya tiene el aviso.`);
   } catch (e) {
     alert(e.message);
   }
