@@ -22,6 +22,10 @@
 <style>
 .cabecera-acciones{display:flex;flex-direction:column;gap:var(--vt-sm)}
 .vacio{text-align:center;color:var(--vt-muted);font-size:15px;padding:var(--vt-lg) 0;margin:0}
+/* #lista es una .vt-page dentro de otra: su `margin:0 auto` la encoge al
+   ancho de su contenido, y con solo un partido jugado, que trae menos dentro,
+   la tarjeta salia mas estrecha. Todo el ancho, siempre. */
+#lista{width:100%}
 /* Las pastillas de /comunidad, repartiendose el ancho de la fila. Si no
    caben, saltan de linea en vez de desplazarse, para que ninguna quede
    escondida fuera del borde. */
