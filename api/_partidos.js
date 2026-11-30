@@ -287,9 +287,9 @@ async function tienePlaza(partidoId, playerId) {
 }
 
 // 'full' si no queda sitio, 'already_in' si ya estaba, o el puesto tomado.
-// Recibe el playerId porque desde el 2026-11-22 el organizador tambien puede
-// incorporar a otro; quien decide a quien es el handler, que comprueba que
-// quien lo pide sea el organizador.
+// Recibe el playerId porque desde el 2026-11-22 se puede incorporar a otro;
+// quien decide a quien es el handler, que comprueba que quien lo pide sea
+// quien lo creo o ya juegue en el (`puedeApuntarA` en api/partidos.js).
 //
 // Dos caminos llevan a 'already_in' y hacen falta los dos. Si el partido tiene
 // hueco, el INSERT choca con la restriccion (partido_id, player_id) y el 23505
@@ -315,7 +315,7 @@ export async function tomarPlaza(partidoId, playerId) {
   return 'full';
 }
 
-// El jugador al que el organizador quiere incorporar: tiene que existir,
+// El jugador al que se quiere incorporar: tiene que existir,
 // estar activo y tener cuenta activa. Sin cuenta no hay a quien avisar, y
 // apuntar a alguien que no se va a enterar es peor que no apuntarlo.
 export async function jugadorIncorporable(playerId) {
@@ -327,7 +327,7 @@ export async function jugadorIncorporable(playerId) {
   return rows.length ? rows[0] : null;
 }
 
-// Los que el organizador puede incorporar a ESTE partido: activos, con
+// Los que se pueden incorporar a ESTE partido: activos, con
 // cuenta, y que no estan ya dentro.
 export async function incorporables(partidoId) {
   const { rows } = await sql`

@@ -57,7 +57,7 @@ export async function avisarApuntado(fila, quien, jugadores) {
   await crearAviso(otros, texto, enlaceDe(fila.id));
 }
 
-// El organizador incorpora a alguien. Dos avisos distintos a proposito: al
+// Quien lo creo, o uno que ya juega, incorpora a alguien. Dos avisos distintos a proposito: al
 // incorporado se le dice que le han apuntado —que es lo que le ha pasado, y
 // no se ha enterado por su cuenta— y a los demas, quien ha entrado. Uno solo
 // con el texto de «se ha apuntado» seria falso para el incorporado, que no

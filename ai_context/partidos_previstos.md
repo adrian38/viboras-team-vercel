@@ -226,22 +226,37 @@ orden de llegada, y a quien tiene `ambos` el rótulo le sale igual aunque no
 haya elegido nada. La pareja tampoco se guarda en ninguna parte: son dos
 filas con puestos contiguos, no una entidad.
 
-## El organizador sí puede apuntar a otros (2026-11-22)
+## Apuntar a otro: quien lo creó y los que ya juegan (2026-11-22, ampliado 2026-11-30)
 
 Quien convoca suele haber quedado ya con alguien. `apuntar-a` le deja meterlo
 sin esperar a que entre por el enlace, y al incorporado le llega un aviso
 diciéndole que le han apuntado.
 
+**Desde el 2026-11-30 también puede cualquiera que ya tenga plaza** en el
+partido, no sólo quien lo creó (decisión de Adrián): el que juega también
+queda con gente. La regla es `puedeApuntarA` en `api/partidos.js`, la misma
+para la lista (`a-quien-apuntar`), para la acción y para lo que ofrece la
+pantalla (`puedoApuntar` en `uno`; en `/partidos` se deduce de
+`soyElCreador || estoyDentro`).
+
 Es **una acción aparte** y no un parámetro de `apuntarme`, a propósito: así
 sigue siendo imposible apuntar a otro por descuido o añadiendo un campo al
-cuerpo de la petición. Sólo el organizador, **ni siquiera los
-administradores**: lo que esta acción dice es «he quedado con éste», y eso
-sólo lo sabe quien convocó.
+cuerpo de la petición. **Los administradores, por serlo, no**: lo que esta
+acción dice es «he quedado con éste», y eso lo sabe quien está en el
+partido, no quien lo modera. Un admin que juega en él sí, como cualquier
+apuntado.
 
 Al incorporado se le aplican **las mismas reglas** que si se apuntara él: el
-solape con otro partido suyo y el filtro de nivel. No es burocracia — el
-organizador no sabe si el otro ya tiene partido a esa hora, y el filtro no se
+solape con otro partido suyo y el filtro de nivel. No es burocracia — quien
+le apunta no sabe si el otro ya tiene partido a esa hora, y el filtro no se
 lo salta nadie.
+
+Se hace desde `/partido` y desde cada tarjeta de `/partidos`, con el mismo
+panel (`front/comun/vt-apuntar-a.js`). El botón principal es «Apuntar y
+compartir en WhatsApp»: el mensaje sale del partido que devuelve el servidor
+**después** de apuntar, y empieza por «Silvia ha apuntado a Oti, ya sois 3»,
+no por «Se ha apuntado Oti», que sería falso. Hay «Apuntar sin compartir»
+para cuando no hace falta.
 
 Y salen **dos avisos distintos**: al incorporado, «te ha apuntado»; a los
 demás, «ha apuntado a Marta». Uno solo con el texto de «se ha apuntado»

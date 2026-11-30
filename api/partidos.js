@@ -132,7 +132,9 @@ async function uno(req, res, user) {
   // `puedoQuitar` es la misma regla que comprueba `sacar`: la pantalla solo
   // ofrece lo que el servidor va a aceptar.
   const puedoQuitar = partido.soyElCreador || user.role === 'admin';
-  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, partido, propuesto, puedoQuitar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina() });
+  // Y `puedoApuntar`, la de `apuntar-a`: quien lo creo o ya juega en el.
+  const puedoApuntar = partido.soyElCreador || partido.estoyDentro;
+  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina() });
 }
 
 async function crear(req, res, user) {
@@ -200,9 +202,9 @@ async function darmeDeBaja(res, partido, user) {
 // no va a venir y no se borra, dejaba el partido atascado hasta que el
 // quisiera.
 //
-// A diferencia de `apuntar-a`, aqui SI valen los administradores: incorporar
-// dice «he quedado con este», que solo lo sabe quien convoco; quitar es
-// poner orden, que es lo que hace un administrador.
+// A diferencia de `apuntar-a`, aqui SI valen los administradores y NO los
+// demas apuntados: incorporar dice «he quedado con este», que lo sabe quien
+// juega; quitar es poner orden, que es lo que hace un administrador.
 //
 // Quitarse a uno mismo siempre se puede, aqui tambien: es una baja, con el
 // aviso de «se ha borrado» y no el de «te ha quitado». Y quien lo hace no
@@ -247,26 +249,32 @@ async function moverme(req, res, user) {
   res.status(200).json({ ok: true, puesto });
 }
 
-// El organizador incorpora a alguien con quien ya ha quedado. Es la UNICA
-// via por la que una plaza la ocupa alguien que no la pidio, y por eso es
-// una accion aparte en vez de un parametro de `apuntarme`: asi nadie puede
-// apuntar a otro por descuido ni anadiendole un campo al cuerpo.
+// Quien juega o convoca incorpora a alguien con quien ya ha quedado. Es la
+// UNICA via por la que una plaza la ocupa alguien que no la pidio, y por eso
+// es una accion aparte en vez de un parametro de `apuntarme`: asi nadie
+// puede apuntar a otro por descuido ni anadiendole un campo al cuerpo.
 //
-// Solo el organizador. No los administradores: lo que esto hace es decir
-// «he quedado con este», y eso solo lo sabe quien convoco.
+// Quien lo creo y cualquiera que ya tenga plaza en el (decision de Adrian,
+// 2026-11-30; hasta entonces, solo quien lo creo). No los administradores
+// por serlo: lo que esto dice es «he quedado con este», y eso lo sabe quien
+// esta en el partido, no quien lo modera.
 //
 // Al incorporado se le aplican las mismas reglas que si se apuntara el: el
-// solape con otro partido suyo y el nivel. No es burocracia —el organizador
+// solape con otro partido suyo y el nivel. No es burocracia —quien le apunta
 // no sabe si el otro tiene ya partido a esa hora, y el filtro de nivel no se
 // lo salta nadie—.
+async function puedeApuntarA(partido, playerId) {
+  return partido.creador_player_id === playerId || Boolean(await apuntadoEn(partido.id, playerId));
+}
+
+const NO_PUEDE_APUNTAR = 'Solo pueden apuntar a otros quien creó el partido y los que ya juegan en él.';
+
 async function apuntarA(req, res, user) {
   if (!exigirFicha(res, user)) return;
   const data = await readBody(req);
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');
-  if (partido.creador_player_id !== user.player_id) {
-    return error(res, 'forbidden', 403, 'Solo quien creó el partido puede apuntar a otros.');
-  }
+  if (!await puedeApuntarA(partido, user.player_id)) return error(res, 'forbidden', 403, NO_PUEDE_APUNTAR);
   const jugador = await jugadorIncorporable(toInt(data?.playerId));
   if (!jugador) return error(res, 'not_found', 404, 'Ese jugador no está disponible.');
   if (await partidoQueSePisa(jugador.id, partido.empieza_at, partido.duracion_min, partido.id)) {
@@ -281,15 +289,13 @@ async function apuntarA(req, res, user) {
   res.status(200).json({ ok: true, puesto });
 }
 
-// A quien puede incorporar el organizador: activos, con cuenta y que no
-// esten ya dentro. Solo se la damos a el, que es el unico que puede usarla.
+// A quien se puede incorporar: activos, con cuenta y que no esten ya dentro.
+// Solo se la damos a quien puede usarla.
 async function aQuienApuntar(req, res, user) {
   if (!exigirFicha(res, user)) return;
   const partido = await partidoVivo(toInt(req.query?.id));
   if (!partido) return error(res, 'not_found', 404, 'Ese partido ya no existe.');
-  if (partido.creador_player_id !== user.player_id) {
-    return error(res, 'forbidden', 403, 'Solo quien creó el partido puede apuntar a otros.');
-  }
+  if (!await puedeApuntarA(partido, user.player_id)) return error(res, 'forbidden', 403, NO_PUEDE_APUNTAR);
   res.status(200).json({ ok: true, jugadores: await incorporables(partido.id) });
 }
 
