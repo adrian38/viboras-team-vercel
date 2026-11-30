@@ -43,7 +43,7 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | Bloque de contenido | `.vt-card`, `.vt-card--accent` (filo dorado arriba) | todas |
 | Etiqueta de categoría o estado | `.vt-badge` | tablón, buzón, cuenta, jugador |
 | Dato corto al lado de un título | `.vt-chip`, `.vt-chip--gold` | cuenta, jugador, comunidad, pozo |
-| Campo de formulario | `.vt-field` con `.vt-input`, `.vt-select`, `.vt-textarea` | |
+| Campo de formulario | `.vt-input`, `.vt-select`, `.vt-textarea`, con su `<label>` en `.vt-field` cuando lo lleva. Ocupan todo el ancho: un campo en línea con su rótulo pide `width:auto` en la página (`/rating`), y una variante como el marcador de `/submit-result` es `.vt-input` más su clase (`.score`) | todas desde el 2026-11-30; el fichero CSV del panel de la portada sigue nativo, no hay pieza para eso |
 | Elegir un jugador de una lista larga | `vtCombo.montar(select)` (`vt-combo.js`) | subir resultado, partido, partidos |
 | **Preguntar, avisar o pedir un dato** | `vtDialogo.confirmar({ titulo, texto, aceptar, peligro })`, `vtDialogo.avisar(texto)` y `vtDialogo.pedir({ titulo, tipo, valor, min, max })` (`front/comun/vt-dialogo.js`), que pintan `.vt-dialogo`. Nunca `alert()`, `confirm()` ni `prompt()`, que salen con la pinta del navegador. Con `peligro` el botón va en rojo y el foco arranca en «Cancelar» | las 11 pantallas que los usaban, desde el 2026-11-30 |
 | Ver una foto o gráfica a pantalla completa con zoom | `vtVisor.enlazar(img)` (`vt-visor.js`) | tablón, gráficas |
@@ -67,7 +67,6 @@ antes.
 
 | # | Qué | Dónde se pinta aparte | Pieza común |
 | --- | --- | --- | --- |
-| 5 | **Desplegables y campos propios**: `.select`, `select` a pelo, `.register-input`, `.input`, `.score`, `textarea`, cada uno con su flecha, fondo y foco | `/history`, `/tournaments`, `/players`, `/rating`, `/submit-result`, `/portada` (panel de admin), `/rating-test` | `.vt-select`, `.vt-input`, `.vt-textarea` dentro de `.vt-field` |
 | 6 | **Mensajes**: el texto gris de estado (`.estado` en 5 pantallas, `.graficas__estado`), la lista vacía (`.vacio`, `.empty-state`) y la caja de error (`.aviso` copiada igual en `/cuenta` y `/submit-result`, `#aviso` en los dos del pozo, `.error` en `/inscripcion`) | `/buzon`, `/comunidad`, `/jugador`, `/tablon`, `/valorar`, `/statistics`, `/partidos`, `/partidos-abiertos`, `/rating-test`, `/cuenta`, `/submit-result`, `/pozo`, `/pozo-nuevo`, `/inscripcion` | error: `.vt-nota-aviso--error`. Estado y vacío: no hay pieza; crear `.vt-estado` y `.vt-vacio` |
 | 7 | **Tarjetas propias**: `.card`, `.block`, `.team-card`, `.filter-box`, la caja de `.controls`, y `.resumen`/`.pregunta` de `/valorar` con radio de 20 px y sombra a mano | `/players`, `/portada`, `/rating-test`, `/submit-result`, `/history`, `/tournaments`, `/ranking`, `/rating`, `/valorar` | `.vt-card`, `.vt-well` o `.vt-panel` |
 | 8 | **Etiquetas pequeñas**: `.tag`, `.badge`, `.voto__nivel`, `.periodo`, `.chip-verde`, `.pos-badge` | `/history`, `/tournaments`, `/rating-info`, `/valorar`, `/ranking`, `/cuenta` | `.vt-badge` o `.vt-chip`; la de categoría de nivel sale en tres sitios con tres aspectos |

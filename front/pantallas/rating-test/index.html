@@ -43,20 +43,16 @@ h1 { margin: 0 0 var(--vt-sm); }
   line-height: 1.5;
 }
 
-textarea {
-  width: 100%;
+/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+   su ancho y su sitio. */
+#importDate { width: auto; }
+#resultsInput {
   min-height: 220px;
   resize: vertical;
-  border: 1px solid var(--vt-border-strong);
-  border-radius: var(--vt-r);
-  padding: 14px 16px;
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   font-size: 13px;
   line-height: 1.6;
-  background: var(--vt-surface-deep);
-  color: var(--vt-text);
 }
-textarea:focus { outline: none; border-color: var(--vt-gold); }
 
 .controls {
   display: flex;
@@ -67,14 +63,6 @@ textarea:focus { outline: none; border-color: var(--vt-gold); }
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
-/* El selector de fecha de "Importar real" trae color en linea desde el
-   marcado, asi que aqui hace falta !important para ganarles. */
-#importDate {
-  background: var(--vt-surface-deep) !important;
-  border: 1px solid var(--vt-border-strong) !important;
-  color: var(--vt-text) !important;
-}
-#importDate option { background: var(--vt-surface-2); }
 .controls label { color: var(--vt-muted) !important; }
 
 .result-box {
@@ -146,7 +134,7 @@ td:nth-child(3) { color: var(--vt-muted); font-variant-numeric: tabular-nums; }
       pareja1_a, pareja1_b, pareja2_a, pareja2_b, w1, set1, set2, set3
     </p>
 
-    <textarea id="resultsInput" spellcheck="false">A,B,C,D,0.6,8-5
+    <textarea id="resultsInput" class="vt-textarea" spellcheck="false">A,B,C,D,0.6,8-5
 E,F,A,B,1,3-6,6-4,7-5
 A,C,E,G,1,6-2,1-6,[10-5]
 
@@ -158,7 +146,7 @@ H,I,J,A,0.3,3-5</textarea>
         <button class="vt-btn vt-btn--ghost" id="importRealBtn" type="button">Importar real</button>
         <label style="display:flex; align-items:center; gap:8px; color:var(--vt-muted); font-weight:600;">
           <span>Fecha:</span>
-          <select id="importDate" style="padding:8px 10px; border-radius:8px; border:1px solid var(--vt-border-strong); background:var(--vt-surface-2); color:var(--vt-text); font:inherit;"></select>
+          <select id="importDate" class="vt-select"></select>
         </label>
       </div>
       <button class="vt-btn" id="calculateBtn" type="button">Calcular</button>

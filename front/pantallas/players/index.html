@@ -53,26 +53,9 @@
       color: var(--vt-muted);
     }
 
-    select { font: inherit; }
-
-    select {
-      min-width: 220px;
-      padding: 10px 34px 10px 12px;
-      border-radius: var(--vt-r);
-      border: 1px solid var(--vt-border-strong);
-      background: var(--vt-surface-deep);
-      color: var(--vt-text);
-      font-size: 15px;
-      font-weight: 600;
-      appearance: none;
-      cursor: pointer;
-      background-image: linear-gradient(45deg, transparent 50%, var(--vt-muted) 50%), linear-gradient(135deg, var(--vt-muted) 50%, transparent 50%);
-      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
-      background-size: 5px 5px, 5px 5px;
-      background-repeat: no-repeat;
-    }
-    select:focus { outline: none; border-color: var(--vt-gold); }
-    select option { background: var(--vt-surface-2); }
+    /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+       su ancho y su sitio. */
+    #playerSelect { min-width: 220px; }
 
     /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
@@ -223,7 +206,7 @@
       .card { padding: var(--vt-md); }
       .page-header { align-items: flex-start; }
       .toolbar { align-items: stretch; }
-      select { width: 100%; min-width: 0; }
+      #playerSelect { width: 100%; min-width: 0; }
       .chart-shell { padding: 8px; }
       svg { min-width: 620px; }
 
@@ -280,7 +263,7 @@
 
       <div class="toolbar">
         <label>
-          <select id="playerSelect"></select>
+          <select id="playerSelect" class="vt-select"></select>
         </label>
       </div>
 

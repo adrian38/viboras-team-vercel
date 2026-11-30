@@ -40,22 +40,9 @@
   font-size:13px;
   color:var(--vt-text);
 }
-.controls select{
-  padding:6px 28px 6px 10px;
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:inherit;
-  font-size:13px;
-  outline:none;cursor:pointer;
-  appearance:none;
-  background-image:linear-gradient(45deg,transparent 50%,var(--vt-muted) 50%),linear-gradient(135deg,var(--vt-muted) 50%,transparent 50%);
-  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;
-  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
-}
-.controls select:focus{border-color:var(--vt-gold)}
-.controls select option{background:var(--vt-surface-2)}
+/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+   su ancho y su sitio. */
+.controls .vt-select{width:auto}
 
 /* Banda de categoria: el degradado ambar del mockup, con el punto dorado
    a la izquierda y el rango a la derecha. */
@@ -192,7 +179,7 @@ td.rating-col{
     <div class="controls">
       <label style="display: flex; align-items: center; gap: 8px;">
         <span>Fecha:</span>
-        <select id="ratingDate" onchange="handleFilterChange()">
+        <select id="ratingDate" class="vt-select" onchange="handleFilterChange()">
           <option value="latest">Última disponible</option>
         </select>
       </label>
@@ -204,7 +191,7 @@ td.rating-col{
 
       <label style="display: flex; align-items: center; gap: 8px;">
         <span>Fiabilidad mínima:</span>
-        <select id="minReliability" onchange="handleFilterChange()">
+        <select id="minReliability" class="vt-select" onchange="handleFilterChange()">
           <option value="any" selected>Cualquiera</option>
           <option value="very_low">Muy baja</option>
           <option value="low">Baja</option>

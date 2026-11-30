@@ -412,24 +412,24 @@ function startEditRow(tr,m){
   const tdDate = document.createElement('td')
   const inDate = document.createElement('input')
   inDate.value = m.date || ''
-  inDate.className = 'select'
+  inDate.className = 'vt-input'
   tdDate.appendChild(inDate)
 
   const tdPlayers = document.createElement('td')
-  const inP1a = document.createElement('input'); inP1a.className='select'; inP1a.value=m.p1a||''
-  const inP1b = document.createElement('input'); inP1b.className='select'; inP1b.value=m.p1b||''
-  const inP2a = document.createElement('input'); inP2a.className='select'; inP2a.value=m.p2a||''
-  const inP2b = document.createElement('input'); inP2b.className='select'; inP2b.value=m.p2b||''
+  const inP1a = document.createElement('input'); inP1a.className='vt-input'; inP1a.value=m.p1a||''
+  const inP1b = document.createElement('input'); inP1b.className='vt-input'; inP1b.value=m.p1b||''
+  const inP2a = document.createElement('input'); inP2a.className='vt-input'; inP2a.value=m.p2a||''
+  const inP2b = document.createElement('input'); inP2b.className='vt-input'; inP2b.value=m.p2b||''
   tdPlayers.appendChild(inP1a); tdPlayers.appendChild(inP1b); tdPlayers.appendChild(document.createElement('br'))
   tdPlayers.appendChild(inP2a); tdPlayers.appendChild(inP2b)
 
   const tdScore = document.createElement('td')
-  const inS11=document.createElement('input'); inS11.className='select'; inS11.value = m.s11||''
-  const inS21=document.createElement('input'); inS21.className='select'; inS21.value = m.s21||''
-  const inS12=document.createElement('input'); inS12.className='select'; inS12.value = m.s12||''
-  const inS22=document.createElement('input'); inS22.className='select'; inS22.value = m.s22||''
-  const inS13=document.createElement('input'); inS13.className='select'; inS13.value = m.s13||''
-  const inS23=document.createElement('input'); inS23.className='select'; inS23.value = m.s23||''
+  const inS11=document.createElement('input'); inS11.className='vt-input'; inS11.value = m.s11||''
+  const inS21=document.createElement('input'); inS21.className='vt-input'; inS21.value = m.s21||''
+  const inS12=document.createElement('input'); inS12.className='vt-input'; inS12.value = m.s12||''
+  const inS22=document.createElement('input'); inS22.className='vt-input'; inS22.value = m.s22||''
+  const inS13=document.createElement('input'); inS13.className='vt-input'; inS13.value = m.s13||''
+  const inS23=document.createElement('input'); inS23.className='vt-input'; inS23.value = m.s23||''
   const scoreWrap=document.createElement('div')
   scoreWrap.style.display='grid'
   scoreWrap.style.gridTemplateColumns='repeat(3,1fr)'

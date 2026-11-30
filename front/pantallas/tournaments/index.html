@@ -36,21 +36,8 @@
 /* La barra es .vt-segmentos (theme.css); aqui solo su sitio. */
 #tournamentViewToggle{margin:var(--vt-md) 0 var(--vt-sm)}
 
-.select{
-  padding:9px 30px 9px 12px;
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  font-size:14px;
-  appearance:none;cursor:pointer;
-  background-image:linear-gradient(45deg,transparent 50%,var(--vt-muted) 50%),linear-gradient(135deg,var(--vt-muted) 50%,transparent 50%);
-  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;
-  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
-}
-.select:focus{outline:none;border-color:var(--vt-gold)}
-.select option{background:var(--vt-surface-2)}
+/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+   su ancho y su sitio. */
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
@@ -117,7 +104,6 @@
 @media(max-width:720px){
   th,td{padding:8px 6px}
   .controls label{flex:1;min-width:0 !important}
-  .select{width:100%}
   .pos-badge{width:28px;height:28px;font-size:15px;margin-right:6px}
 }
 </style>
@@ -145,12 +131,12 @@
       <div class="controls" role="toolbar" aria-label="Filtros">
         <label style="display:flex;flex-direction:column;min-width:220px;flex:1">
           Torneo
-          <select id="eventSelect" class="select"></select>
+          <select id="eventSelect" class="vt-select"></select>
         </label>
 
         <label style="display:flex;flex-direction:column;flex:1;min-width:220px">
           Jugador
-          <select id="player" class="select"></select>
+          <select id="player" class="vt-select"></select>
         </label>
       </div>
     </div>

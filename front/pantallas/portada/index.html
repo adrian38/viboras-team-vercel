@@ -188,18 +188,9 @@ label.small{
   .admin-mobile{display:flex;width:max-content;margin:var(--vt-lg) auto}
 }
 
-.register-input{
-  flex:1;min-width:180px;
-  padding:10px 12px;
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  font-size:15px;
-}
-.register-input:focus{outline:none;border-color:var(--vt-gold)}
-.register-input::placeholder{color:var(--vt-faint)}
+/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+   su ancho y su sitio. */
+.register-input{flex:1;min-width:180px}
 
 #days{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--vt-sm);margin-top:var(--vt-sm)}
 .day{
@@ -222,16 +213,8 @@ label.small{
    su propio resplandor. La pagina se veia a traves del panel. */
 #adminOverlay{background:rgba(0,0,0,0.72) !important;z-index:var(--vt-z-velo) !important}
 #adminOverlay > div{position:relative;z-index:var(--vt-z-modal)}
-#adminOverlay input,#adminOverlay select,#adminOverlay textarea{
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  padding:8px 10px;
-}
-#adminOverlay input:focus,#adminOverlay select:focus{outline:none;border-color:var(--vt-gold)}
-#adminOverlay option{background:var(--vt-surface-2)}
+/* El fichero CSV de los torneos: no hay pieza comun para un input de fichero. */
+#adminOverlay input[type=file]{color:var(--vt-text);font-family:var(--vt-font-body)}
 
 @media(min-width:900px){
   .site{gap:20px}

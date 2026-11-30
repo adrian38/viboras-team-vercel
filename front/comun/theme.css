@@ -858,6 +858,8 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
   cursor:pointer;
 }
 .vt-select option{background:var(--vt-surface-2);color:var(--vt-text)}
+/* El icono del calendario nativo es negro sobre negro. */
+.vt-input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55);cursor:pointer}
 
 input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;height:16px;cursor:pointer}
 

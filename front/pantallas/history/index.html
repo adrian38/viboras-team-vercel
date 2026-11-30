@@ -38,24 +38,16 @@
   margin-bottom:var(--vt-md);
 }
 
-.select{
-  padding:9px 30px 9px 12px;
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  font-size:14px;
+/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+   su ancho y su sitio. */
+/* La fila en edicion, en escritorio: 11em para fecha y nombres y 4,5 para
+   cada juego. Con el ancho por defecto de un input (224 px cada uno) la tabla
+   se salia 459 px de su caja a 1100; asi cabe entera. En el movil la fila se
+   apila y cada campo va a todo el ancho (media query de abajo). */
+@media(min-width:721px){
+  tbody .vt-input{width:11em}
+  tbody td > div .vt-input{width:4.5em}
 }
-select.select{
-  appearance:none;cursor:pointer;
-  background-image:linear-gradient(45deg,transparent 50%,var(--vt-muted) 50%),linear-gradient(135deg,var(--vt-muted) 50%,transparent 50%);
-  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;
-  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
-}
-.select:focus{outline:none;border-color:var(--vt-gold)}
-.select::placeholder{color:var(--vt-faint)}
-.select option{background:var(--vt-surface-2)}
 
 /* En modo administracion la tabla gana una cuarta columna, "Acciones", con
    Guardar y Cancelar, y deja de caber: a 390 px se salia 63 px de la tarjeta,
@@ -200,7 +192,7 @@ td:nth-child(4) button + button{margin-left:6px}
   .mobile-only:last-child{margin-bottom:0}
   .controls{gap:var(--vt-sm)}
   .controls label{flex:1;min-width:120px}
-  .select{width:100%}
+  tbody .vt-input{width:100%}
 }
 </style>
 </head>
@@ -227,17 +219,17 @@ td:nth-child(4) button + button{margin-left:6px}
       <div class="controls" role="toolbar" aria-label="Filtros">
       <label style="display:flex;flex-direction:column">
         Año
-        <select id="year" class="select"></select>
+        <select id="year" class="vt-select"></select>
       </label>
 
       <label style="display:flex;flex-direction:column">
         Mes
-        <select id="month" class="select"></select>
+        <select id="month" class="vt-select"></select>
       </label>
 
       <label style="display:flex;flex-direction:column;flex:1">
         Jugador
-        <select id="player" class="select"></select>
+        <select id="player" class="vt-select"></select>
       </label>
       </div>
     </div>
@@ -247,17 +239,17 @@ td:nth-child(4) button + button{margin-left:6px}
     <div id="adminPanel" style="display:none;margin-top:12px;padding:10px;border-radius:8px;border:1px dashed var(--vt-border);background:var(--vt-surface-2)">
       <div style="font-weight:700;margin-bottom:8px">Administración</div>
       <div class="admin-match-grid">
-        <input id="a_date" class="select" placeholder="DD/MM/YYYY" />
-        <input id="a_p1a" class="select" placeholder="P1A" />
-        <input id="a_p1b" class="select" placeholder="P1B" />
-        <input id="a_p2a" class="select" placeholder="P2A" />
-        <input id="a_p2b" class="select" placeholder="P2B" />
-        <input id="a_s11" class="select" placeholder="s11" />
-        <input id="a_s21" class="select" placeholder="s21" />
-        <input id="a_s12" class="select" placeholder="s12" />
-        <input id="a_s22" class="select" placeholder="s22" />
-        <input id="a_s13" class="select" placeholder="s13" />
-        <input id="a_s23" class="select" placeholder="s23" />
+        <input id="a_date" class="vt-input" placeholder="DD/MM/YYYY" />
+        <input id="a_p1a" class="vt-input" placeholder="P1A" />
+        <input id="a_p1b" class="vt-input" placeholder="P1B" />
+        <input id="a_p2a" class="vt-input" placeholder="P2A" />
+        <input id="a_p2b" class="vt-input" placeholder="P2B" />
+        <input id="a_s11" class="vt-input" placeholder="s11" />
+        <input id="a_s21" class="vt-input" placeholder="s21" />
+        <input id="a_s12" class="vt-input" placeholder="s12" />
+        <input id="a_s22" class="vt-input" placeholder="s22" />
+        <input id="a_s13" class="vt-input" placeholder="s13" />
+        <input id="a_s23" class="vt-input" placeholder="s23" />
       </div>
       <label class="admin-format-option" for="a_stb">
         <input id="a_stb" type="checkbox" />

@@ -31,24 +31,8 @@
   color:var(--vt-muted);
 }
 
-.input,select{
-  width:100%;
-  padding:10px 12px;
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  font-size:15px;
-}
-.input:focus,select:focus{outline:none;border-color:var(--vt-gold)}
-select{appearance:none;cursor:pointer;padding-right:34px;
-  background-image:linear-gradient(45deg,transparent 50%,var(--vt-muted) 50%),linear-gradient(135deg,var(--vt-muted) 50%,transparent 50%);
-  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;
-  background-size:5px 5px,5px 5px;background-repeat:no-repeat}
-select option{background:var(--vt-surface-2)}
-/* El icono del date picker nativo es negro sobre negro. */
-input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55);cursor:pointer}
+/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+   su ancho y su sitio. */
 
 .teams{display:flex;flex-direction:column;gap:var(--vt-md);margin-top:var(--vt-md)}
 .team-card{
@@ -70,18 +54,14 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55
 
 .players{display:flex;flex-direction:column;gap:var(--vt-sm)}
 
+/* El marcador: un .vt-input grande, centrado y en la letra de los numeros. */
 .score{
-  width:100%;
   padding:12px 8px;
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
   color:var(--vt-text-strong);
   font-family:var(--vt-font-head);
   font-size:22px;font-weight:700;
   text-align:center;
 }
-.score:focus{outline:none;border-color:var(--vt-gold)}
 .score-grid input.score{width:100%;box-sizing:border-box}
 .score-label{
   display:flex;align-items:center;
@@ -149,7 +129,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55
   <div class="vt-card vt-card--accent">
     <div class="form-row">
       <div class="label-inline">Fecha</div>
-      <input id="date" class="input" type="date">
+      <input id="date" class="vt-input" type="date">
     </div>
 
     <div class="teams">
@@ -157,16 +137,16 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55
       <div class="team-card team-1">
         <div class="team-title">Equipo 1</div>
         <div class="players">
-          <select id="p1a" class="input"></select>
-          <select id="p1b" class="input"></select>
+          <select id="p1a" class="vt-select"></select>
+          <select id="p1b" class="vt-select"></select>
         </div>
       </div>
 
       <div class="team-card team-2">
         <div class="team-title">Equipo 2</div>
         <div class="players">
-          <select id="p2a" class="input"></select>
-          <select id="p2b" class="input"></select>
+          <select id="p2a" class="vt-select"></select>
+          <select id="p2b" class="vt-select"></select>
         </div>
       </div>
 
@@ -181,16 +161,16 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55
 
         <div class="score-grid" style="display:grid;grid-template-columns:110px repeat(3,1fr);gap:8px;margin-bottom:8px;align-items:center">
           <div class="score-label">Equipo 1</div>
-          <input id="s11" class="score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input id="s12" class="score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input id="s13" class="score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input id="s11" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input id="s12" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input id="s13" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
         </div>
 
         <div class="score-grid" style="display:grid;grid-template-columns:110px repeat(3,1fr);gap:8px;align-items:center">
           <div class="score-label">Equipo 2</div>
-          <input id="s21" class="score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input id="s22" class="score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input id="s23" class="score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input id="s21" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input id="s22" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input id="s23" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
         </div>
 
         <div style="margin-top:var(--vt-md);padding-top:var(--vt-md);border-top:1px solid var(--vt-border);display:flex;align-items:center;gap:10px">

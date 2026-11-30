@@ -44,7 +44,7 @@ async function openAdmin(){
           <div id="adminContent" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding-right:6px">
             <!-- Dynamic content: registration form + list -->
             <div id="playerForm" style="display:flex;gap:8px;align-items:center">
-              <input id="playerNameInput" class="register-input" placeholder="Nombre completo" />
+              <input id="playerNameInput" class="vt-input register-input" placeholder="Nombre completo" />
               <button class="vt-btn" onclick="registerPlayer()">Registrar jugador</button>
             </div>
             <div id="adminList" style="display:flex;flex-direction:column;gap:8px;overflow:auto"></div>
@@ -100,7 +100,7 @@ function showPlayerPanel(){
   if(header) header.innerText = 'Jugadores'
   content.innerHTML = `
     <div id="playerForm" style="display:flex;gap:8px;align-items:center">
-      <input id="playerNameInput" class="register-input" placeholder="Nombre completo" />
+      <input id="playerNameInput" class="vt-input register-input" placeholder="Nombre completo" />
       <button class="vt-btn" onclick="registerPlayer()">Registrar jugador</button>
     </div>
   `
@@ -119,16 +119,16 @@ function showPozoPanel(){
     <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
       <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
         Nombre del torneo
-        <input id="pozoName" class="register-input" placeholder="Ej: Pozo DD/MM/AAAA" />
+        <input id="pozoName" class="vt-input register-input" placeholder="Ej: Pozo DD/MM/AAAA" />
       </label>
       <div class="pozo-form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
           Fecha inicio
-          <input id="pozoStartDate" type="date" class="register-input" />
+          <input id="pozoStartDate" type="date" class="vt-input register-input" />
         </label>
         <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
           Fecha fin
-          <input id="pozoEndDate" type="date" class="register-input" />
+          <input id="pozoEndDate" type="date" class="vt-input register-input" />
         </label>
       </div>
       <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
@@ -159,16 +159,16 @@ function showCompasPanel(){
     <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
       <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
         Nombre del torneo
-        <input id="compasName" class="register-input" placeholder="Ej: Compás DD/MM/AAAA" />
+        <input id="compasName" class="vt-input register-input" placeholder="Ej: Compás DD/MM/AAAA" />
       </label>
       <div class="pozo-form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
           Fecha inicio
-          <input id="compasStartDate" type="date" class="register-input" />
+          <input id="compasStartDate" type="date" class="vt-input register-input" />
         </label>
         <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
           Fecha fin
-          <input id="compasEndDate" type="date" class="register-input" />
+          <input id="compasEndDate" type="date" class="vt-input register-input" />
         </label>
       </div>
       <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
@@ -202,7 +202,7 @@ function showBorrarTorneoPanel(){
     <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
       <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--muted)">
         Torneo
-        <select id="borrarTorneoSelect" class="register-input"></select>
+        <select id="borrarTorneoSelect" class="vt-select register-input"></select>
       </label>
       <div style="color:var(--muted);font-size:0.9rem;line-height:1.4">
         Se borran el torneo y todos sus partidos, con sus marcadores y las valoraciones que dejaron sus jugadores. No tiene vuelta atrás.
