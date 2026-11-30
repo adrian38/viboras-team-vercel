@@ -59,32 +59,35 @@ function accionesDe(partido) {
 
 // Los filtros siguen a la pastilla de la tarjeta (`chipHtml` en
 // vt-partido-tarjeta.js): «Abiertos» es el que enseña «n/4», «Completos» el
-// que enseña «Completo» y «Jugados» el que enseña «Ya se jugó». Asi un filtro
-// nunca dice de un partido otra cosa que su propia tarjeta.
+// que enseña «Completo» y «Jugados» el que enseña «Ya se jugó»; «Por jugar»
+// son los dos primeros juntos. Asi un filtro nunca dice de un partido otra
+// cosa que su propia tarjeta.
 const FILTROS = [
-  ['todos', 'Todos', () => true],
+  ['por-jugar', 'Por jugar', (p) => !p.jugado],
   ['abiertos', 'Abiertos', (p) => !p.jugado && p.libres > 0],
   ['completos', 'Completos', (p) => !p.jugado && p.libres <= 0],
   ['jugados', 'Jugados', (p) => p.jugado]
 ];
-let filtro = 'todos';
+// Sin filtro marcado se ven todos: no hay boton «Todos», se vuelve a la
+// lista entera desmarcando el que este puesto.
+let filtro = null;
 
-// Solo sale un filtro si tiene algun partido: uno vacio enseñaria una lista
-// vacia sin decir por que. Si solo hay un tipo, sobran todos.
+// Solo sale un filtro si separa algo: ni uno vacio, que enseñaria una lista
+// vacia sin decir por que, ni uno que los coge todos, que no filtra nada.
 function pintarFiltros() {
   const caja = document.getElementById('filtros');
-  const conAlgo = FILTROS.filter(([clave, , pasa]) => clave === 'todos' || partidos.some(pasa));
-  if (!conAlgo.some(([clave]) => clave === filtro)) filtro = 'todos';
-  if (conAlgo.length <= 2) { caja.innerHTML = ''; filtro = 'todos'; return; }
-  caja.innerHTML = conAlgo.map(([clave, nombre, pasa]) => `
+  const utiles = FILTROS.map(([clave, nombre, pasa]) => [clave, nombre, partidos.filter(pasa).length])
+    .filter(([, , n]) => n > 0 && n < partidos.length);
+  if (!utiles.some(([clave]) => clave === filtro)) filtro = null;
+  caja.innerHTML = utiles.map(([clave, nombre, n]) => `
     <button type="button" class="filtro" data-filtro="${clave}" aria-pressed="${clave === filtro}">
-      ${nombre} (${partidos.filter(pasa).length})</button>`).join('');
+      ${nombre} (${n})</button>`).join('');
 }
 
 document.getElementById('filtros').addEventListener('click', (ev) => {
   const boton = ev.target.closest('[data-filtro]');
   if (!boton) return;
-  filtro = boton.dataset.filtro;
+  filtro = boton.dataset.filtro === filtro ? null : boton.dataset.filtro;
   pintar();
 });
 
@@ -94,7 +97,8 @@ function pintar() {
     lista.innerHTML = '<p class="vacio">No tienes ningún partido pendiente. Crea uno o mira los que hay abiertos.</p>';
     return;
   }
-  const pasa = FILTROS.find(([clave]) => clave === filtro)[2];
+  const elegido = FILTROS.find(([clave]) => clave === filtro);
+  const pasa = elegido ? elegido[2] : () => true;
   lista.innerHTML = partidos.filter(pasa).map((p) => `
     <article class="vt-card vt-partido" data-partido="${p.id}">
       ${window.vtPartido.cuerpo(p, { miId })}
