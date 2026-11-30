@@ -90,7 +90,8 @@ function pintarFoto(c){
     if(!version){ fichero.click(); return }
     const que = await window.vtDialogo.elegir({
       titulo: 'Foto de perfil',
-      opciones: [{texto: 'Quitar foto', valor: 'quitar', peligro: true}, {texto: 'Cambiar foto', valor: 'cambiar'}]
+      texto: 'La ve el grupo en Comunidad y en tu perfil de jugador.',
+      opciones: [{texto: 'Cambiar foto', valor: 'cambiar'}, {texto: 'Quitar foto', valor: 'quitar', peligro: true}]
     })
     if(que === 'cambiar') fichero.click()
     else if(que === 'quitar') cambiar(async () => '')

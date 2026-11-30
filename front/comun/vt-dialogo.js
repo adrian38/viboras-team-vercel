@@ -31,13 +31,13 @@
 
   // Monta el cuadro y lo abre. `contenido` son los nodos entre el titulo y los
   // botones; `botones` es [[boton, valor]]; `alCancelar` es lo que devuelve Esc.
-  function abrir({ titulo, texto, contenido = [], botones, alCancelar, foco }) {
+  function abrir({ titulo, texto, contenido = [], botones, alCancelar, foco, columna = false }) {
     return new Promise((resolver) => {
       const dialogo = crear('dialog', 'vt-dialogo');
       if (titulo) dialogo.appendChild(crear('h2', null, titulo));
       if (texto) dialogo.appendChild(crear('p', null, texto));
       contenido.forEach((n) => dialogo.appendChild(n));
-      const fila = crear('div', 'vt-dialogo__botones');
+      const fila = crear('div', columna ? 'vt-dialogo__botones vt-dialogo__botones--columna' : 'vt-dialogo__botones');
       const cerrar = (valor) => {
         if (!dialogo.open) return;
         dialogo.close();
@@ -81,15 +81,15 @@
 
   // Varias salidas para una misma cosa (la foto de perfil: cambiarla o
   // quitarla). `opciones` es [{ texto, valor, peligro }], en el orden en que
-  // salen; la ultima es la principal y se lleva el foco. «Cancelar» y Esc
-  // devuelven null.
+  // salen, en columna y a lo ancho; la primera es la principal y se lleva el
+  // foco. «Cancelar» va la ultima, abajo, y como Esc devuelve null.
   function elegir({ titulo, texto, opciones }) {
-    const no = boton('vt-btn vt-btn--quiet', 'Cancelar');
     const botones = opciones.map((o, i) => [
-      boton(o.peligro ? 'vt-btn vt-btn--danger' : (i === opciones.length - 1 ? 'vt-btn' : 'vt-btn vt-btn--ghost'), o.texto),
+      boton(o.peligro ? 'vt-btn vt-btn--danger' : (i === 0 ? 'vt-btn' : 'vt-btn vt-btn--ghost'), o.texto),
       o.valor
     ]);
-    return abrir({ titulo, texto, botones: [[no, null], ...botones], alCancelar: null });
+    const no = boton('vt-btn vt-btn--quiet', 'Cancelar');
+    return abrir({ titulo, texto, botones: [...botones, [no, null]], alCancelar: null, foco: botones[0][0], columna: true });
   }
 
   window.vtDialogo = { confirmar, avisar, pedir, elegir };
