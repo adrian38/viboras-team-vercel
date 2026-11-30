@@ -59,14 +59,18 @@ function pintarCuenta(c){
 /* --------------------------------------------------------------- foto -- */
 
 // La foto del circulo (vt-foto.js). Se cambia tocando el circulo, con el
-// lapiz en la esquina: sin foto abre directamente el selector; con foto,
-// pregunta si cambiarla o quitarla. Se guarda nada mas elegirla, sin boton
-// de guardar, igual que el lado de pista. Sin jugador no hay donde colgarla
-// y el circulo no hace nada.
+// lapiz en la esquina, que pregunta de donde sacarla: la camara o la
+// galeria, y quitarla si ya hay una. Dos <input> y no uno: en Android el de
+// solo `accept="image/*"` abre el selector de fotos del sistema, que no
+// ofrece la camara (visto en el movil de Adrian, 2026-11-30); el de
+// `capture="user"` la abre directamente, en frontal. Se guarda nada mas
+// elegirla, sin boton de guardar, igual que el lado de pista. Sin jugador no
+// hay donde colgarla y el circulo no hace nada.
 function pintarFoto(c){
   window.vtFoto.pintar($('pInicial'), c.jugador, c.foto)
   if(!c.jugador) return
   let version = c.foto
+  const camara = $('pFotoCamara')
   const fichero = $('pFotoFichero')
   const boton = $('btnFoto')
   boton.disabled = false
@@ -82,24 +86,27 @@ function pintarFoto(c){
       texto('pFotoError', err.message)
     }finally{
       boton.removeAttribute('aria-busy')
-      fichero.value = ''
+      camara.value = fichero.value = ''
     }
   }
   boton.addEventListener('click', async () => {
     if(boton.getAttribute('aria-busy')) return
-    if(!version){ fichero.click(); return }
+    const opciones = [{texto: 'Hacer foto', valor: camara}, {texto: 'Elegir de la galería', valor: fichero}]
+    if(version) opciones.push({texto: 'Quitar foto', valor: 'quitar', peligro: true})
     const que = await window.vtDialogo.elegir({
       titulo: 'Foto de perfil',
       texto: 'La ve el grupo en Comunidad y en tu perfil de jugador.',
-      opciones: [{texto: 'Cambiar foto', valor: 'cambiar'}, {texto: 'Quitar foto', valor: 'quitar', peligro: true}]
+      opciones
     })
-    if(que === 'cambiar') fichero.click()
-    else if(que === 'quitar') cambiar(async () => '')
+    if(que === 'quitar') cambiar(async () => '')
+    else if(que) que.click()
   })
-  fichero.addEventListener('change', () => {
-    const elegido = fichero.files[0]
-    if(elegido) cambiar(() => window.vtFoto.preparar(elegido))
-  })
+  for(const campo of [camara, fichero]){
+    campo.addEventListener('change', () => {
+      const elegido = campo.files[0]
+      if(elegido) cambiar(() => window.vtFoto.preparar(elegido))
+    })
+  }
 }
 
 // Que fila se puede cambiar y cual no lo dice el servidor (campo.editable),

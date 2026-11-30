@@ -8,8 +8,8 @@ foto de avatar».
 Cada jugador sube **su** foto desde `/cuenta` **tocando su círculo**, que
 lleva un lápiz dorado en la esquina, como en casi todas las apps (lo pidió
 Adrián el mismo día; la primera versión tenía botones «Poner foto» y «Quitar
-foto» debajo). Sin foto, el toque abre directamente el selector; con foto,
-`vtDialogo.elegir` pregunta «Cambiar foto» o «Quitar foto». El lápiz es
+foto» debajo). El toque abre `vtDialogo.elegir` con «Hacer foto», «Elegir
+de la galería» y, si ya hay foto, «Quitar foto». El lápiz es
 `edit_note`, el mismo de la ficha, y la pieza es `.vt-foto-editar` de
 `theme.css`. La foto sale encima del círculo de iniciales en tres pantallas:
 
@@ -23,8 +23,15 @@ Las iniciales siguen debajo: si la imagen no llega, se ven ellas. Sin
 jugador asignado (cuenta sin enlazar) el círculo queda inerte y sin lápiz,
 porque la foto cuelga de `players.id` y no habría dónde guardarla.
 
-El selector se abre con `fichero.click()` **después** de la respuesta del
-diálogo: vale porque el toque en «Cambiar foto» da la activación de usuario
+**Dos `<input type=file>`, no uno.** En Android, el de sólo
+`accept="image/*"` abre el selector de fotos del sistema, que **no ofrece la
+cámara**: Adrián lo vio en su móvil el 2026-11-30, con sólo la galería. El
+otro lleva `capture="user"` y abre la cámara directamente, en frontal, que es
+la de un avatar. En el ordenador `capture` no hace nada y los dos abren el
+explorador de ficheros.
+
+El selector se abre con `.click()` **después** de la respuesta del
+diálogo: vale porque el toque en la opción da la activación de usuario
 que el navegador exige, y la promesa se resuelve dentro de ese mismo toque.
 Si algún día el diálogo esperase algo más (una petición), el selector dejaría
 de abrirse en Safari sin dar error.

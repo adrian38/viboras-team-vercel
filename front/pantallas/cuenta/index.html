@@ -199,6 +199,9 @@
             <span class="ms notranslate" translate="no" aria-hidden="true">edit_note</span>
           </span>
         </button>
+        <!-- Dos campos: el de capture abre la camara frontal; el otro, la
+             galeria. En Android uno solo no ofrece la camara. -->
+        <input type="file" accept="image/*" capture="user" id="pFotoCamara" hidden>
         <input type="file" accept="image/*" id="pFotoFichero" hidden>
         <div class="vt-grow">
           <!-- Sin rotulo encima del nombre: la pestana «Perfil» ya esta
