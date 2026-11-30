@@ -25,13 +25,8 @@
 
 .controls{display:flex;gap:var(--vt-md);flex-wrap:wrap}
 .controls label{font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted);gap:var(--vt-xs)}
-.filter-box{
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
-  padding:var(--vt-md);
-  margin-bottom:var(--vt-md);
-}
+/* .vt-panel (theme.css); aqui su sitio. */
+.filter-box{margin-bottom:var(--vt-md)}
 
 /* La barra es .vt-segmentos (theme.css); aqui solo su sitio. */
 #tournamentViewToggle{margin:var(--vt-md) 0 var(--vt-sm)}
@@ -127,7 +122,7 @@
   </header>
 
   <div class="vt-card vt-card--accent">
-    <div class="filter-box">
+    <div class="vt-panel filter-box">
       <div class="controls" role="toolbar" aria-label="Filtros">
         <label style="display:flex;flex-direction:column;min-width:220px;flex:1">
           Torneo

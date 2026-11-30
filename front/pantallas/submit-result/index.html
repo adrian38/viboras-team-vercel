@@ -35,12 +35,6 @@
    su ancho y su sitio. */
 
 .teams{display:flex;flex-direction:column;gap:var(--vt-md);margin-top:var(--vt-md)}
-.team-card{
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
-  padding:var(--vt-md);
-}
 .team-title{
   display:flex;align-items:center;gap:var(--vt-sm);
   margin-bottom:var(--vt-md);
@@ -123,7 +117,7 @@
 
     <div class="teams">
 
-      <div class="team-card team-1">
+      <div class="vt-panel team-card team-1">
         <div class="team-title">Equipo 1</div>
         <div class="players">
           <select id="p1a" class="vt-select"></select>
@@ -131,7 +125,7 @@
         </div>
       </div>
 
-      <div class="team-card team-2">
+      <div class="vt-panel team-card team-2">
         <div class="team-title">Equipo 2</div>
         <div class="players">
           <select id="p2a" class="vt-select"></select>
@@ -139,7 +133,7 @@
         </div>
       </div>
 
-      <div class="team-card team-3" style="padding-bottom:16px">
+      <div class="vt-panel team-card team-3" style="padding-bottom:16px">
         <div class="team-title">Marcador</div>
         <div class="sets-head vt-label" style="margin-bottom:10px;display:grid;grid-template-columns:110px repeat(3,1fr);gap:8px;align-items:center">
           <div></div>

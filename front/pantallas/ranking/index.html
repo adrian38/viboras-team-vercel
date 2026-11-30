@@ -26,10 +26,8 @@
   align-items:center;
   gap:var(--vt-md);
   margin-bottom:var(--vt-md);
+  /* .vt-panel (theme.css), mas baja: es una barra de filtros. */
   padding:var(--vt-sm) var(--vt-md);
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
   font-size:13px;
   color:var(--vt-text);
 }
@@ -118,7 +116,7 @@ th.points-col{text-align:center}
   <div class="vt-card vt-card--accent">
 
     <!-- Header con el Checkbox -->
-    <div class="controls">
+    <div class="vt-panel controls">
       <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
         <input type="checkbox" id="toggleDetail" onchange="toggleColumns()">
         <span>Ver detalle</span>

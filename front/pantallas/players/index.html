@@ -26,13 +26,6 @@
        encoge la funcion, que esta perdonada en tools/code-size.mjs y solo
        puede encoger. */
 
-    .card {
-      background: var(--vt-surface);
-      border: 1px solid var(--vt-border);
-      border-radius: var(--vt-r-xl);
-      box-shadow: var(--vt-shadow-card);
-      padding: var(--vt-lg);
-    }
 
     .toolbar {
       display: flex;
@@ -87,11 +80,8 @@
     @media (hover:hover){.range-label:hover{ border-color: var(--vt-gold); color: var(--vt-gold-light); }}
     .range-label:active{border-color: var(--vt-gold); color: var(--vt-gold-light);transition-duration:0s}
 
+    /* .vt-well (theme.css); aqui su desplazamiento y su alto. */
     .chart-shell {
-      background: var(--vt-surface-deep);
-      border: 1px solid var(--vt-border);
-      border-radius: var(--vt-r-lg);
-      padding: var(--vt-md);
       overflow: auto;
       min-height: 300px;
     }
@@ -120,12 +110,9 @@
 
     .muted { color: var(--vt-muted); }
 
+    /* .vt-panel (theme.css); aqui su sitio y su letra. */
     .summary {
       margin-top: var(--vt-md);
-      background: var(--vt-surface-3);
-      border: 1px solid var(--vt-border);
-      border-radius: var(--vt-r);
-      padding: var(--vt-md);
       font-weight: 600;
       color: var(--vt-text);
     }
@@ -203,7 +190,6 @@
     }
 
     @media (max-width: 720px) {
-      .card { padding: var(--vt-md); }
       .page-header { align-items: flex-start; }
       .toolbar { align-items: stretch; }
       #playerSelect { width: 100%; min-width: 0; }
@@ -259,7 +245,7 @@
     </header>
     <script src="/front/comun/vt-volver.js"></script>
 
-    <div class="card">
+    <div class="vt-card">
 
       <div class="toolbar">
         <label>
@@ -273,11 +259,11 @@
         <button id="nextWindowBtn" class="vt-btn vt-btn--ghost vt-btn--icon" type="button" aria-label="Siguiente"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_forward</span></button>
       </div>
 
-      <div class="chart-shell">
+      <div class="vt-well chart-shell">
         <svg id="ratingChart" viewBox="0 0 820 310" preserveAspectRatio="none" aria-label="Evolución del rating"></svg>
       </div>
 
-      <div id="summary" class="summary muted">Selecciona un punto para ver el detalle del día.</div>
+      <div id="summary" class="vt-panel summary muted">Selecciona un punto para ver el detalle del día.</div>
       <div id="matchList" class="match-list"></div>
 
     </div>

@@ -125,7 +125,7 @@ async function enviar(ids, pregunta, elegidos) {
 }
 
 function pintarPregunta(ids, pregunta, otros) {
-  const caja = el('div', `pregunta pregunta--${pregunta.campo}`);
+  const caja = el('div', `vt-card pregunta pregunta--${pregunta.campo}`);
   const titulo = el('div', 'pregunta__titulo');
   titulo.appendChild(el('span', 'pregunta__marca'));
   titulo.appendChild(el('h4', '', pregunta.titulo));
@@ -171,7 +171,7 @@ function marcadorDelPartido(p) {
 }
 
 function pintarResumen(partidos, total) {
-  const resumen = el('div', 'resumen');
+  const resumen = el('div', 'vt-card resumen');
   partidos.forEach((p) => {
     const cabecera = el('div', 'partido');
     const meta = el('div', 'partido__meta');

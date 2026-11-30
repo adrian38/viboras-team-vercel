@@ -30,13 +30,8 @@
   color:var(--vt-muted);
   gap:var(--vt-xs);
 }
-.filter-box{
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
-  padding:var(--vt-md);
-  margin-bottom:var(--vt-md);
-}
+/* .vt-panel (theme.css); aqui su sitio. */
+.filter-box{margin-bottom:var(--vt-md)}
 
 /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
    su ancho y su sitio. */
@@ -215,7 +210,7 @@ td:nth-child(4) button + button{margin-left:6px}
   </header>
 
   <div class="vt-card vt-card--accent">
-    <div class="filter-box">
+    <div class="vt-panel filter-box">
       <div class="controls" role="toolbar" aria-label="Filtros">
       <label style="display:flex;flex-direction:column">
         Año

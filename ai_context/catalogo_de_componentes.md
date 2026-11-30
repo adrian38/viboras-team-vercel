@@ -40,7 +40,9 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | **Filtrar una lista, con su cuenta** («Todos (12)», «Drive») | `.vt-filtros` + `.vt-filtro` con `aria-pressed`; cuántos salen depende de los datos, se reparten la fila y saltan de línea si no caben | `/partidos`, `/comunidad`, `/tablon` |
 | **Cabecera de pantalla** | `<header class="vt-cabecera">` con `h1.vt-gold` (el nombre de la pantalla) y `.vt-label` opcional. Sin logo: sólo lo lleva la portada | todas menos `/portada`, `/cuenta` y `/comunidad` |
 | **Volver atrás** | `.vt-volver` dentro de la cabecera, con `data-volver` (la pantalla madre) y `front/comun/vt-volver.js` justo detrás. Se esconde solo cuando el destino es una pestaña de la barra: ver [[boton_atras_y_parametro_volver]] | `/pozo-info`, `/pozo-nuevo`, `/ranking-info`, `/rating-info`, `/inscripcion`; y con `?volver=` en otras |
-| Bloque de contenido | `.vt-card`, `.vt-card--accent` (filo dorado arriba) | todas |
+| Bloque de contenido | `.vt-card`, `.vt-card--accent` (filo dorado arriba), `.vt-card--glow` | todas; desde el 2026-11-30 también las tarjetas de la portada, `/players`, `/rating-test` y `/valorar`, que eran copias con otro nombre |
+| **Caja dentro de una tarjeta** (filtros de arriba de una lista, el equipo de un marcador, el resultado de un cálculo) | `.vt-panel`; para una barra de filtros baja, la página le pone `padding:var(--vt-sm) var(--vt-md)` | historial, torneos, ranking, rating, enviar resultado, jugadores, rating-test |
+| **Caja hundida de datos o gráficas** | `.vt-well` | cuenta, jugador, la gráfica de `/players` |
 | Etiqueta de categoría o estado | `.vt-badge` | tablón, buzón, cuenta, jugador |
 | Dato corto al lado de un título | `.vt-chip`, `.vt-chip--gold` | cuenta, jugador, comunidad, pozo |
 | Campo de formulario | `.vt-input`, `.vt-select`, `.vt-textarea`, con su `<label>` en `.vt-field` cuando lo lleva. Ocupan todo el ancho: un campo en línea con su rótulo pide `width:auto` en la página (`/rating`), y una variante como el marcador de `/submit-result` es `.vt-input` más su clase (`.score`) | todas desde el 2026-11-30; el fichero CSV del panel de la portada sigue nativo, no hay pieza para eso |
@@ -69,7 +71,6 @@ antes.
 
 | # | Qué | Dónde se pinta aparte | Pieza común |
 | --- | --- | --- | --- |
-| 7 | **Tarjetas propias**: `.card`, `.block`, `.team-card`, `.filter-box`, la caja de `.controls`, y `.resumen`/`.pregunta` de `/valorar` con radio de 20 px y sombra a mano | `/players`, `/portada`, `/rating-test`, `/submit-result`, `/history`, `/tournaments`, `/ranking`, `/rating`, `/valorar` | `.vt-card`, `.vt-well` o `.vt-panel` |
 | 8 | **Etiquetas pequeñas**: `.tag`, `.badge`, `.voto__nivel`, `.periodo`, `.chip-verde`, `.pos-badge` | `/history`, `/tournaments`, `/rating-info`, `/valorar`, `/ranking`, `/cuenta` | `.vt-badge` o `.vt-chip`; la de categoría de nivel sale en tres sitios con tres aspectos |
 | 9 | **Elegir con casillas o radios**: `.duracion` de `/partido-nuevo` es elegir una de pocas (va a `.vt-segmentos`); `.event-checkbox` de `/statistics`, `.opciones label` de `/inscripcion`, `.nivel` de `/partido-nuevo` y `.admin-format-option` de `/history` son casillas, cada una con su caja | `/partido-nuevo`, `/statistics`, `/inscripcion`, `/history` | `.vt-segmentos` para la primera; para las casillas no hay pieza, crear `.vt-casilla` |
 | 10 | **Títulos de sección con marca**: `.doc h2` con su barrita dorada está copiado igual en las 4 páginas de información; las marcas de otras secciones son un punto (`/submit-result`, `/rating`) o un cuadrado (`/valorar`) | `/group-normativa`, `/pozo-info`, `/ranking-info`, `/rating-info`, `/submit-result`, `/rating`, `/valorar` | no hay pieza: crear `.vt-doc` y una sola marca de sección |

@@ -33,10 +33,8 @@
   gap:var(--vt-md);
   flex-wrap:wrap;
   margin-bottom:var(--vt-md);
+  /* .vt-panel (theme.css), mas baja: es una barra de filtros. */
   padding:var(--vt-sm) var(--vt-md);
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
   font-size:13px;
   color:var(--vt-text);
 }
@@ -176,7 +174,7 @@ td.rating-col{
 
   <div class="vt-card vt-card--accent">
 
-    <div class="controls">
+    <div class="vt-panel controls">
       <label style="display: flex; align-items: center; gap: 8px;">
         <span>Fecha:</span>
         <select id="ratingDate" class="vt-select" onchange="handleFilterChange()">

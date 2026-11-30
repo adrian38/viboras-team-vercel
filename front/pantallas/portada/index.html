@@ -64,14 +64,11 @@
 .hero img{display:block;margin:var(--vt-lg) auto 0;mix-blend-mode:screen}
 
 /* Tarjeta de modulo. El resplandor dorado de la esquina es el del mockup. */
+/* Las tarjetas son .vt-card (theme.css); aqui su columna, su brillo y su
+   respuesta al dedo. */
 .block{
-  position:relative;
   display:flex;
   flex-direction:column;
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-xl);
-  padding:var(--vt-lg);
   overflow:hidden;
   transition:border-color .2s ease,box-shadow .2s ease;
 }
@@ -228,7 +225,7 @@ label.small{
   .block--buzon{ grid-area: buzon }
   .normativa{ grid-area: normativa }
 }
-@media(max-width:720px){.block{padding:var(--vt-md)}.block-title{font-size:25px}#days{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.register-input{min-width:0;width:100%}#adminOverlay > div{flex-direction:column}#adminOverlay > div > #adminMenuColumn{flex-basis:auto;width:100%}#adminOverlay > div > #adminMain{width:100%;max-width:100%}.pozo-form-grid{grid-template-columns:1fr !important}}
+@media(max-width:720px){.block-title{font-size:25px}#days{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.register-input{min-width:0;width:100%}#adminOverlay > div{flex-direction:column}#adminOverlay > div > #adminMenuColumn{flex-basis:auto;width:100%}#adminOverlay > div > #adminMain{width:100%;max-width:100%}.pozo-form-grid{grid-template-columns:1fr !important}}
 </style>
 </head>
 
@@ -263,7 +260,7 @@ label.small{
 
 <div class="site">
 
-  <div class="block block--upload">
+  <div class="vt-card block block--upload">
     <div class="block-head">
       <div>
         <span class="ms block-icon notranslate" translate="no">cloud_upload</span>
@@ -284,7 +281,7 @@ label.small{
       </div>
   </div>
 
-  <div class="block block--consult">
+  <div class="vt-card block block--consult">
     <div class="block-head">
       <div>
         <span class="ms block-icon notranslate" translate="no">history</span>
@@ -305,7 +302,7 @@ label.small{
     </div>
   </div>
 
-  <div class="block block--performance">
+  <div class="vt-card block block--performance">
     <div class="block-head">
       <div>
         <span class="ms block-icon notranslate" translate="no">query_stats</span>
@@ -328,7 +325,7 @@ label.small{
     </div>
   </div>
 
-  <div class="block block--buzon">
+  <div class="vt-card block block--buzon">
     <div class="block-head">
       <div>
         <span class="ms block-icon notranslate" translate="no">feedback</span>

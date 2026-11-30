@@ -22,7 +22,7 @@
 <style>
 .valorar-page{max-width:430px;padding-top:6px;gap:22px}
 .detalle{display:flex;flex-direction:column;gap:16px}
-.resumen,.pregunta{background:var(--vt-surface);border:1px solid var(--vt-border);border-radius:20px;padding:20px;box-shadow:0 8px 24px -4px rgba(0,0,0,.55)}
+/* El resumen y cada pregunta son .vt-card (theme.css). */
 .resumen{position:relative;overflow:hidden}
 .resumen::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--vt-gold),var(--vt-gold-light))}
 .partido{display:flex;flex-direction:column;gap:10px;padding-top:4px}
@@ -56,7 +56,7 @@
 .boton__flecha{width:16px;height:16px;flex:none;fill:none;stroke:currentColor}
 .lista a{display:block;padding:12px 0;border-bottom:1px solid var(--vt-border);color:var(--vt-text);overflow-wrap:anywhere}
 .lista a span{color:var(--vt-muted);font-size:13px}
-@media(max-width:359px){.resumen,.pregunta{padding:16px}.equipo{font-size:15px}}
+@media(max-width:359px){.equipo{font-size:15px}}
 </style>
 </head>
 

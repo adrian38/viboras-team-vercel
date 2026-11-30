@@ -330,10 +330,16 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
   padding:var(--vt-md);
 }
 
+/* Caja dentro de una tarjeta para agrupar: los filtros de arriba de una
+   lista, el equipo de un marcador, el resultado de un calculo. Era el mismo
+   aspecto copiado en siete paginas con siete nombres (.filter-box,
+   .team-card, .result-box, .controls...). La de datos y graficas, hundida, es
+   .vt-well. */
 .vt-panel{
-  background:var(--vt-surface-3);
-  border-radius:var(--vt-r);
-  padding:var(--vt-sm) var(--vt-md);
+  background:var(--vt-surface-2);
+  border:1px solid var(--vt-border);
+  border-radius:var(--vt-r-lg);
+  padding:var(--vt-md);
 }
 
 @media(max-width:720px){
