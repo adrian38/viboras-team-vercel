@@ -26,6 +26,9 @@
    ancho de su contenido, y con solo un partido jugado, que trae menos dentro,
    la tarjeta salia mas estrecha. Todo el ancho, siempre. */
 #lista{width:100%}
+/* El panel de «Apuntar a alguien» (vt-apuntar-a.js), dentro de su tarjeta. */
+.vt-partido__incorporar[hidden]{display:none}
+.vt-partido__incorporar .vt-field{margin-bottom:var(--vt-md)}
 /* Las pastillas de /comunidad, repartiendose el ancho de la fila. Si no
    caben, saltan de linea en vez de desplazarse, para que ninguna quede
    escondida fuera del borde. */
@@ -82,6 +85,8 @@
 
 <script src="/front/comun/vt-partido-tarjeta.js"></script>
 <script src="/front/comun/vt-partido-compartir.js"></script>
+<script src="/front/comun/vt-combo.js"></script>
+<script src="/front/comun/vt-apuntar-a.js"></script>
 <script src="/front/pantallas/partidos/partidos.js"></script>
 </body>
 </html>

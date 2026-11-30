@@ -57,71 +57,28 @@ const boton = (clase, accion, icono, texto) =>
 const menor = (accion, texto) =>
   `<button type="button" class="vt-enlace-accion" data-accion="${accion}">${texto}</button>`;
 
-// Las dos listas de este panel —a quien apuntar y a quien quitar— van con el
-// buscador de /submit-result (front/comun/vt-combo.js). Un <select> a pelo
-// abre en el movil la lista nativa del sistema, que se sale del diseno.
-//
-// vt-combo ensena como nombre el valor de cada <option>, asi que el id del
-// jugador va aparte, en data-id. Dos nombres no pueden chocar: players.name
-// es unico. El <select> lleva la clase de un campo de texto porque vt-combo
-// se la copia al campo que pinta; con vt-select saldria la flecha del
-// desplegable junto a la lupa.
-//
-// Un <div> y no un <label> alrededor: dentro de un <label>, el clic en un
-// nombre de la lista rebota al campo de texto y la vuelve a abrir.
-function panelElegir({ pregunta, idSelect, personas, confirmar, textoBoton }) {
-  const escapar = window.vtPartido.escapar;
-  const opciones = personas
-    .map((p) => `<option value="${escapar(p.nombre)}" data-id="${p.id}">${escapar(p.nombre)}</option>`).join('');
-  $('incorporar').innerHTML = `
-    <div class="vt-field">
-      <label for="${idSelect}Campo">${pregunta}</label>
-      <select class="vt-input" id="${idSelect}"><option value="">Escribe un nombre</option>${opciones}</select>
-    </div>
-    <div class="vt-partido__acciones">
-      <button type="button" class="vt-btn" data-accion="${confirmar}">${textoBoton}</button>
-      <button type="button" class="vt-btn vt-btn--ghost" data-accion="cerrar-incorporar">Cancelar</button>
-    </div>`;
-  $('incorporar').hidden = false;
-  const combo = window.vtCombo.montar($(idSelect));
-  $('incorporar').querySelector('.vt-combo__campo').id = `${idSelect}Campo`;
-  combo.abrir();
-}
-
-// Lo elegido en el buscador. Si aun no hay nadie, null, y el foco vuelve al
-// campo, que abre la lista: pulsar el boton sin elegir no hace otra cosa.
-function elegido(idSelect) {
-  const sel = $(idSelect);
-  if (!sel) return null;
-  const opcion = sel.options[sel.selectedIndex];
-  if (!opcion || !opcion.value) { sel.focus(); return null; }
-  return { id: Number(opcion.dataset.id), nombre: opcion.value };
-}
-
-// El organizador puede meter a quien ya ha quedado con el. La lista la da el
-// servidor y solo a el: activos, con cuenta y que no esten ya dentro.
+// Quien lo creo y cualquiera que ya juegue pueden meter a quien ya ha quedado
+// con ellos (`puedoApuntar`, que da el servidor con la regla de `apuntar-a`).
+// El panel y la llamada estan en front/comun/vt-apuntar-a.js, que comparte
+// con /partidos.
 //
 // Una lista en la pantalla y no un `prompt`: el navegador de una PWA
 // instalada puede no ensenarlo, y pedir «escribe el numero» en un movil es
 // una forma rara de elegir a una persona.
+let puedoApuntar = false;
+
 async function abrirIncorporar() {
-  const r = await window.vtPartido.llamar(`a-quien-apuntar&id=${idPartido}`);
-  if (!r.ok) { nota(r.mensaje, true); return; }
-  if (!r.datos.jugadores.length) { nota('No queda nadie a quien apuntar.', true); return; }
-  panelElegir({
-    pregunta: '¿A quién apuntas?', idSelect: 'aQuien', personas: r.datos.jugadores,
-    confirmar: 'confirmar-incorporar', textoBoton: 'Apuntar y avisarle'
-  });
+  const fallo = await window.vtApuntarA.abrir($('incorporar'), idPartido);
+  if (fallo) nota(fallo, true);
 }
 
-async function confirmarIncorporar() {
-  const quien = elegido('aQuien');
-  if (!quien) return;
-  const r = await window.vtPartido.llamar('apuntar-a', { id: idPartido, playerId: quien.id });
+async function confirmarIncorporar(compartir) {
+  const r = await window.vtApuntarA.confirmar(idPartido, compartir);
+  if (!r) return;
   $('incorporar').hidden = true;
   await recargar();
   if (!r.ok) { nota(r.mensaje, true); return; }
-  window.vtToast(`${quien.nombre} apuntado. Se lo decimos.`);
+  if (!compartir) window.vtToast(`${r.nombre} apuntado. Se lo decimos.`);
 }
 
 // Quien creo el partido y los administradores pueden quitar a alguien. A
@@ -139,14 +96,17 @@ function abrirQuitar() {
   const personas = aQuienQuitar().map((p) => ({
     id: p.playerId, nombre: p.playerId === yo.id ? `${p.nombre} (tú)` : p.nombre
   }));
-  panelElegir({
+  window.vtApuntarA.panel($('incorporar'), {
     pregunta: '¿A quién quitas del partido?', idSelect: 'aQuitar', personas,
-    confirmar: 'confirmar-quitar', textoBoton: 'Quitar y avisarle'
+    botones: `<div class="vt-partido__acciones">
+      <button type="button" class="vt-btn" data-accion="confirmar-quitar">Quitar y avisarle</button>
+      <button type="button" class="vt-btn vt-btn--ghost" data-accion="cerrar-incorporar">Cancelar</button>
+    </div>`
   });
 }
 
 async function confirmarQuitar() {
-  const quien = elegido('aQuitar');
+  const quien = window.vtApuntarA.elegido('aQuitar');
   if (!quien) return;
   const soyYo = quien.id === yo.id;
   const r = await window.vtPartido.llamar('sacar', { id: idPartido, playerId: quien.id });
@@ -177,7 +137,7 @@ function pintarBotones() {
   }
   if (partido.estoyDentro) {
     $('acciones').innerHTML = boton('vt-btn--whatsapp', 'compartir', 'share', window.vtCompartirPartido.etiqueta())
-      + (partido.soyElCreador && partido.libres > 0
+      + (puedoApuntar && partido.libres > 0
         ? boton('vt-btn--ghost', 'incorporar', 'person_add', 'Apuntar a alguien')
         : '')
       + boton('vt-btn--ghost', 'borrarme-avisar', '', 'Borrarme y avisar al grupo');
@@ -215,6 +175,7 @@ async function recargar() {
   partido = r.datos.partido;
   propuesto = r.datos.propuesto || null;
   puedoQuitar = Boolean(r.datos.puedoQuitar);
+  puedoApuntar = Boolean(r.datos.puedoApuntar);
   yo = { id: r.datos.yo, nombre: r.datos.yoSoy || 'Tú' };
   pintar();
   return true;
@@ -257,7 +218,8 @@ async function compartirLoQueHay(aviso) {
 const ACCIONES = {
   compartir: compartirLoQueHay,
   incorporar: abrirIncorporar,
-  'confirmar-incorporar': confirmarIncorporar,
+  'confirmar-incorporar': () => confirmarIncorporar(true),
+  'incorporar-sin-compartir': () => confirmarIncorporar(false),
   'cerrar-incorporar': () => { document.getElementById('incorporar').hidden = true; },
   quitar: abrirQuitar,
   'confirmar-quitar': confirmarQuitar,

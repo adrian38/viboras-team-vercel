@@ -27,6 +27,7 @@
 .menores{display:flex;justify-content:center;gap:var(--vt-md);flex-wrap:wrap}
 #incorporar[hidden]{display:none}
 #incorporar .vt-field{margin-bottom:var(--vt-md)}
+#incorporar .vt-partido__menores{justify-content:center}
 </style>
 </head>
 
@@ -56,8 +57,8 @@
     <span id="notaTexto"></span>
   </p>
 
-  <!-- El panel de «apuntar a alguien», solo para el organizador. Lo rellena
-       partido.js y nace vacio: sin lista no se pinta nada. -->
+  <!-- El panel de «apuntar a alguien» o «quitar a alguien». Lo rellena
+       vt-apuntar-a.js y nace vacio: sin lista no se pinta nada. -->
   <div class="vt-card" id="incorporar" hidden></div>
 
   <div class="acciones" id="acciones"></div>
@@ -68,6 +69,7 @@
 <script src="/front/comun/vt-partido-tarjeta.js"></script>
 <script src="/front/comun/vt-partido-compartir.js"></script>
 <script src="/front/comun/vt-combo.js"></script>
+<script src="/front/comun/vt-apuntar-a.js"></script>
 <script src="/front/pantallas/partido/partido.js"></script>
 </body>
 </html>

@@ -56,6 +56,11 @@
     if (aviso.tipo === 'alta') {
       return `Se ha apuntado ${aviso.nombre}, ya sois ${4 - partido.libres}.`;
     }
+    // Le ha apuntado otro (vt-apuntar-a.js). «Se ha apuntado» seria falso: no
+    // se apunto el, y el grupo tiene que saber quien lo ha hecho.
+    if (aviso.tipo === 'incorporado' && aviso.por) {
+      return `${aviso.por} ha apuntado a ${aviso.nombre}, ya sois ${4 - partido.libres}.`;
+    }
     if (aviso.tipo === 'baja') {
       const hueco = partido.libres === 1 ? 'queda 1 plaza' : `quedan ${partido.libres} plazas`;
       return `Se ha borrado ${aviso.nombre}, ${hueco}.`;

@@ -54,7 +54,36 @@ function accionesDe(partido) {
       </button>
       ${mia}
     </div>
-    <div class="vt-partido__menores">${propias}</div>`;
+    <div class="vt-partido__menores">${enlaceApuntar(partido)}${propias}</div>
+    <div class="vt-card vt-partido__incorporar" data-incorporar="${partido.id}" hidden></div>`;
+}
+
+// Apuntar a otro: quien lo creo y cualquiera que ya juegue, con hueco libre.
+// Es la misma regla que aplica `apuntar-a` en el servidor (decision de
+// Adrian, 2026-11-30). El panel lo pinta vt-apuntar-a.js en la caja
+// `data-incorporar` de esta tarjeta.
+function enlaceApuntar(partido) {
+  if (!(partido.soyElCreador || partido.estoyDentro) || partido.libres <= 0) return '';
+  return `<button type="button" class="vt-enlace-accion" data-accion="incorporar" data-id="${partido.id}">Apuntar a alguien</button>`;
+}
+
+const cajaApuntar = (id) => lista.querySelector(`[data-incorporar="${Number(id)}"]`);
+
+// Un panel abierto cada vez: abrir el de una tarjeta cierra el de otra.
+async function abrirApuntar(id) {
+  lista.querySelectorAll('[data-incorporar]').forEach((c) => { c.hidden = true; c.innerHTML = ''; });
+  const fallo = await window.vtApuntarA.abrir(cajaApuntar(id), Number(id));
+  if (fallo) window.vtToast(fallo);
+}
+
+// Con `compartir`, el mensaje sale ya con el nuevo dentro (vt-apuntar-a.js).
+// Despues se recarga la lista: lo pintado es lo que hay en la base.
+async function confirmarApuntar(id, compartir) {
+  const r = await window.vtApuntarA.confirmar(Number(id), compartir);
+  if (!r) return;
+  if (!r.ok) window.vtToast(r.mensaje);
+  else if (!compartir) window.vtToast(`${r.nombre} apuntado. Se lo decimos.`);
+  await cargar();
 }
 
 // Los filtros siguen a la pastilla de la tarjeta (`chipHtml` en
@@ -179,6 +208,10 @@ const ACCIONES = {
   borrarme,
   cancelar,
   resultado: meterResultado,
+  incorporar: abrirApuntar,
+  'confirmar-incorporar': (id) => confirmarApuntar(id, true),
+  'incorporar-sin-compartir': (id) => confirmarApuntar(id, false),
+  'cerrar-incorporar': (id) => { cajaApuntar(id).hidden = true; },
   editar: (id) => { window.location = `/partido-nuevo?id=${id}`; },
   'no-esperarme': async (id) => {
     await window.vtPartido.llamar('no-esperarme', { id: Number(id) });
