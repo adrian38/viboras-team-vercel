@@ -73,8 +73,10 @@ lo está, «✓ Procesada por X el …».
 ### Mensaje opcional al autor (desde el 2026-11-30)
 
 Lo pidió Adrián: al procesar, el administrador puede escribirle algo al autor
-y le llega en la misma notificación. «Marcar como procesada» ya no abre un
-`confirm()`: abre una caja con el texto opcional y «Procesar y avisar».
+y le llega en la misma notificación. Cada mensaje sin procesar lleva la caja
+del texto opcional **ya a la vista**, encima de «Marcar como procesada», que
+sigue pidiendo `confirm()`. La primera versión sólo enseñaba la caja al
+pulsar el botón, y Adrián no la encontró: veía el botón y nada más.
 
 - Columna `respuesta TEXT` (NULL si no escribió nada), con `ALTER` en
   `crearTablas`. `RESPUESTA_MAXIMA` = 500; más, 400.

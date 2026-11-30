@@ -91,7 +91,9 @@ function pintarMensaje(m) {
 }
 
 // Procesado: quien, cuando y lo que se le contesto, si se le contesto algo.
-// Sin procesar: el boton, que abre la caja del mensaje opcional al autor.
+// Sin procesar: la caja del mensaje opcional al autor, ya a la vista, y el
+// boton. Hasta el 2026-11-30 la caja salia al pulsar el boton y Adrian solo
+// veia el boton: no habia forma de saber que se podia escribir algo.
 function pieDeMensaje(m) {
   const pie = el('div', 'mensaje__pie');
   if (m.procesado) {
@@ -100,35 +102,23 @@ function pieDeMensaje(m) {
     if (m.respuesta) pie.appendChild(el('p', 'mensaje__respuesta', `Respuesta: «${m.respuesta}»`));
     return pie;
   }
+  pie.classList.add('mensaje__procesar');
+  const texto = el('textarea', 'vt-textarea mensaje__respuesta-caja');
+  texto.maxLength = 500;
+  texto.placeholder = `Mensaje para ${m.quien} (opcional): irá en su aviso de gracias`;
+  texto.setAttribute('aria-label', `Mensaje para ${m.quien}, opcional`);
   const boton = el('button', 'vt-btn vt-btn--ghost vt-btn--sm', 'Marcar como procesada');
   boton.type = 'button';
-  boton.addEventListener('click', () => pie.replaceWith(cajaDeProcesar(m)));
-  pie.appendChild(boton);
+  boton.addEventListener('click', () => procesar(m, texto.value.trim(), [boton, texto]));
+  pie.append(texto, boton);
   return pie;
 }
 
-// Sustituye al boton: el mensaje es opcional y el aviso de gracias sale
-// igual. El boton de la caja ya dice que avisa, asi que no hay confirm().
-function cajaDeProcesar(m) {
-  const caja = el('div', 'mensaje__pie mensaje__procesar');
-  const nota = el('p', 'mensaje__nota', `A ${m.quien} le llegará un aviso dándole las gracias. Si escribes algo, irá en el mismo aviso.`);
-  const texto = el('textarea', 'vt-textarea mensaje__respuesta-caja');
-  texto.maxLength = 500;
-  texto.placeholder = `Mensaje para ${m.quien} (opcional)`;
-  const enviar = el('button', 'vt-btn vt-btn--sm', 'Procesar y avisar');
-  enviar.type = 'button';
-  const cancelar = el('button', 'vt-btn vt-btn--ghost vt-btn--sm', 'Cancelar');
-  cancelar.type = 'button';
-  cancelar.addEventListener('click', () => caja.replaceWith(pieDeMensaje(m)));
-  enviar.addEventListener('click', () => procesar(m, texto.value.trim(), [enviar, cancelar, texto]));
-  const botones = el('div', 'mensaje__botones');
-  botones.append(enviar, cancelar);
-  caja.append(nota, texto, botones);
-  setTimeout(() => texto.focus(), 0);
-  return caja;
-}
-
+// El confirm() vuelve: con la caja siempre a la vista, el boton es lo unico
+// entre un toque sin querer y un aviso que sale en el acto.
 async function procesar(m, respuesta, controles) {
+  const con = respuesta ? ' con tu mensaje' : '';
+  if (!confirm(`¿Marcar como procesada? A ${m.quien} le llegará un aviso dándole las gracias${con}.`)) return;
   controles.forEach((c) => { c.disabled = true; });
   try {
     await pedir('/api/buzon?action=procesar', {
