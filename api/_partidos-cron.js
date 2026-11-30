@@ -7,7 +7,8 @@
 //
 // | clave       | cuando (hora peninsular)                                  |
 // | ----------- | --------------------------------------------------------- |
-// | 48h         | 10:00 del dia en que se abre la reserva, SIEMPRE           |
+// | 48h         | 10:00 del dia en que se abre la reserva, o las 18:00 del   |
+// |             | dia antes si el partido es a las 10:00 o antes             |
 // | reserva:1   | 30 min antes de abrirse la franja de la primera hora       |
 // | reserva:2   | solo en los de 2 h: 30 min antes de la segunda franja      |
 // | dia         | 10:00 del dia del partido, o las 18:00 del dia antes si    |
@@ -15,10 +16,9 @@
 // | 2h          | 2 h antes de empezar                                       |
 // | resultado   | 10:00 del dia siguiente, si nadie lo ha cerrado            |
 //
-// Con un partido temprano el `reserva:1` llega ANTES que el `48h`: partido el
-// jueves a las 8:00 -> reserva:1 el martes a las 7:30 y 48h el martes a las
-// 10:00. Es lo decidido, no un fallo, y por eso el texto del `48h` pregunta
-// «¿ya la teneis?» en vez de dar por hecho que nadie ha reservado.
+// El `48h` llega SIEMPRE antes de que se abra la primera franja, y antes que
+// el `reserva:1`. Hasta el 2026-11-30 salia a las 10:00 sin excepcion, y en un
+// partido a las 10:00 o antes llegaba con la reserva ya abierta.
 //
 // La hora local sale de AT TIME ZONE 'Europe/Madrid' EN LA CONSULTA, no del
 // horario del cron: Postgres conoce el cambio de hora y el cron solo decide
@@ -42,7 +42,9 @@ const VENTANA_HORAS = 6;
 // `empieza_at > now()`. No salia nunca.
 const INSTANTES = `
   CROSS JOIN LATERAL (VALUES
-    ('48h', ((date_trunc('day', (p.empieza_at - interval '48 hours') AT TIME ZONE 'Europe/Madrid') + time '10:00') AT TIME ZONE 'Europe/Madrid')),
+    ('48h', CASE WHEN (p.empieza_at AT TIME ZONE 'Europe/Madrid')::time <= time '10:00'
+        THEN ((date_trunc('day', (p.empieza_at - interval '48 hours') AT TIME ZONE 'Europe/Madrid') - interval '1 day' + time '18:00') AT TIME ZONE 'Europe/Madrid')
+        ELSE ((date_trunc('day', (p.empieza_at - interval '48 hours') AT TIME ZONE 'Europe/Madrid') + time '10:00') AT TIME ZONE 'Europe/Madrid') END),
     ('reserva:1', p.empieza_at - interval '48 hours 30 minutes'),
     ('reserva:2', CASE WHEN p.duracion_min >= 120 THEN p.empieza_at - interval '47 hours 30 minutes' ELSE NULL::timestamptz END),
     ('dia', CASE WHEN (p.empieza_at AT TIME ZONE 'Europe/Madrid')::time <= time '10:00'
@@ -100,10 +102,18 @@ const horaDe = (fila, desplazamiento) => new Date(
   new Date(fila.empieza_at).getTime() + desplazamiento
 ).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
 
+const DOS_DIAS = 48 * 3600000;
+
+// Si el instante cae hoy en hora peninsular, o si no (y entonces es manana:
+// los dos avisos que lo preguntan salen como mucho la tarde antes).
+const esHoy = (instante) => new Date(instante).toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' })
+  === new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
+
 // Cada aviso dice lo suyo y se sostiene aunque llegue fuera de orden.
 function textoDe(clave, fila) {
   if (clave === '48h') {
-    return `Hoy se abre la reserva de pista para vuestro partido del ${partidoDice(fila)}. ¿Ya la tenéis?`;
+    const apertura = new Date(fila.empieza_at).getTime() - DOS_DIAS;
+    return `${esHoy(apertura) ? 'Hoy' : 'Mañana'} a las ${horaDe(fila, -DOS_DIAS)} se abre la reserva de pista para vuestro partido del ${partidoDice(fila)}.`;
   }
   if (clave === 'reserva:1') {
     return `Dentro de 30 min se abre la reserva de la franja de las ${horaDe(fila, 0)} para vuestro partido del ${cuandoDice(fila)}.`;
@@ -111,11 +121,7 @@ function textoDe(clave, fila) {
   if (clave === 'reserva:2') {
     return `Dentro de 30 min se abre la segunda franja, la de las ${horaDe(fila, 3600000)}, de vuestro partido del ${cuandoDice(fila)}.`;
   }
-  if (clave === 'dia') {
-    const hoy = new Date(fila.empieza_at).toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' })
-      === new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
-    return `${hoy ? 'Hoy' : 'Mañana'} jugáis: ${partidoDice(fila)}.`;
-  }
+  if (clave === 'dia') return `${esHoy(fila.empieza_at) ? 'Hoy' : 'Mañana'} jugáis: ${partidoDice(fila)}.`;
   if (clave === '2h') return `En 2 horas: ${partidoDice(fila)}.`;
   return `¿Qué tal ayer? Meted el resultado del partido del ${partidoDice(fila)}.`;
 }

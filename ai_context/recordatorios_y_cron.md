@@ -8,7 +8,7 @@ instante exacto que es fácil perder.
 
 | Clave | Cuándo (hora peninsular) |
 | --- | --- |
-| `48h` | 10:00 del día en que se abre la reserva, **siempre** |
+| `48h` | 10:00 del día en que se abre la reserva; **si el partido es a las 10:00 o antes, el día antes a las 18:00** |
 | `reserva:1` | 30 min antes de abrirse la franja de la primera hora |
 | `reserva:2` | sólo en los de 2 h: 30 min antes de la segunda franja |
 | `dia` | 10:00 del día del partido; **si el partido es a las 10:00 o antes, el día antes a las 18:00** |
@@ -19,25 +19,38 @@ instante exacto que es fácil perder.
 reservar**: uno de 19:00 a 21:00 exige la franja de las 19:00 y la de las
 20:00, que se abren a las 19:00 y a las 20:00 de dos días antes.
 
-## El `reserva:1` puede llegar antes que el `48h`, y es lo decidido
+## El `48h` llega siempre antes de que se abra la reserva
 
-Partido el jueves a las 8:00 → `reserva:1` el martes a las **7:30** y `48h` el
-martes a las **10:00**. El aviso de «hoy se abre la reserva» llega dos horas y
-media después de que se abriera.
+Para un partido a las 11:00 o más tarde, el `48h` sale a las 10:00 del día en
+que se abre la reserva, que es antes de que se abra la primera franja y antes
+del `reserva:1`. Para uno a las 10:00 o antes, esas 10:00 caerían con la
+franja ya abierta, así que sale **el día antes a las 18:00**, la misma regla
+que el `dia`:
 
-Adrián lo eligió así: el `48h` sale **siempre** a las 10:00, sin excepción. Por
-eso su texto pregunta «¿ya la tenéis?» en vez de dar por hecho que nadie ha
-reservado. Si alguien lo lee como un fallo y «arregla» la hora, romperá lo
-pedido.
+| Partido | `48h` | `reserva:1` |
+| --- | --- | --- |
+| sáb 10:00 | **mié 18:00**, «Mañana a las 10:00 se abre la reserva…» | jue 09:30 |
+| jue 08:00 | **lun 18:00**, «Mañana a las 08:00 se abre la reserva…» | mar 07:30 |
+| jue 11:00 | mar 10:00, «Hoy a las 11:00 se abre la reserva…» | mar 10:30 |
 
-La regla de las 18:00 del día antes es **sólo del `dia`**, no del `48h`.
+Hasta el 2026-11-30 el `48h` salía a las 10:00 **sin excepción**, y con un
+partido temprano llegaba después del `reserva:1` y con la reserva abierta;
+por eso su texto preguntaba «¿ya la tenéis?». Adrián lo cambió ese día: el
+aviso de que se abre la reserva tiene que llegar antes. Ahora dice la hora de
+apertura y no pregunta nada.
 
-Las 10:00 en punto **entran** en esa regla. Hasta el 2026-11-30 la condición
-era «antes de las 10:00» y un partido a las 10:00 tenía el `dia` a las 10:00,
-la misma hora de empezar; el cron sólo manda los avisos previos de un partido
-que **aún no ha empezado**, así que ese aviso no salía nunca. La prueba de los
-casos límite incluía las 10:00 y no lo cazó, porque imprimía los instantes y
-no miraba si alguno caía en el inicio.
+La hora del texto es la de 48 horas exactas antes del partido, la misma que
+usa el `reserva:1`. El fin de semana del cambio de hora no coincide con la
+hora de empezar: un partido el lunes 30/03/2026 a las 10:00 dice «a las
+09:00».
+
+Las 10:00 en punto **entran** en la regla de las 18:00, en el `48h` y en el
+`dia`. Hasta el 2026-11-30 la condición del `dia` era «antes de las 10:00» y
+un partido a las 10:00 tenía el `dia` a las 10:00, la misma hora de empezar;
+el cron sólo manda los avisos previos de un partido que **aún no ha
+empezado**, así que ese aviso no salía nunca. La prueba de los casos límite
+incluía las 10:00 y no lo cazó, porque imprimía los instantes y no miraba si
+alguno caía en el inicio.
 
 ## La zona horaria se resuelve en la consulta
 

@@ -194,8 +194,8 @@ que hay.
   identidad exacta de la fila antes de borrarla.
 - `recordatorios_y_cron.md`: los seis avisos de un partido convocado y el
   primer cron del proyecto; por qué los de dos horas llevan dos avisos de
-  reserva, por qué con un partido temprano el aviso de «30 min» llega antes
-  que el de «hoy se abre» y es lo decidido, las tres reglas que evitan mandar
+  reserva, por qué el aviso de «se abre la reserva» va la tarde antes en los
+  partidos de las 10:00 o antes, las tres reglas que evitan mandar
   veinte pushes de golpe, por qué `vercel.json` no tiene `crons`, y por qué
   el reloj es cron-job.org y no el `schedule` de GitHub, que corrió cada
   ocho horas en vez de cada cinco minutos.
