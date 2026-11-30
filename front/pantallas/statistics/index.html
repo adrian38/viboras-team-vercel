@@ -55,21 +55,37 @@ tbody tr:last-child td{border-bottom:none}
   padding:0 !important;
 }
 
-.view-toggle{display:flex;gap:var(--vt-sm);flex-wrap:wrap}
-.view-btn{
-  padding:8px 16px;
+/* Las tres vistas son una sola barra que ocupa todo el ancho, con tres
+   partes iguales y la activa en dorado: se lee como «tres vistas de lo mismo,
+   estas en esta». Antes eran tres pildoras sueltas de distinto ancho y con un
+   hueco a la derecha. El texto no parte linea; si una letra grande del movil
+   no cabe, se corta con puntos suspensivos en vez de desbordar. */
+.view-toggle{
+  display:flex;flex:1 1 100%;gap:4px;padding:4px;
   background:var(--vt-surface-3);
   border:1px solid var(--vt-border-strong);
   border-radius:var(--vt-r-full);
+}
+.view-btn{
+  flex:1 1 0;min-width:0;
+  padding:9px 4px;
+  background:transparent;
+  border:0;
+  border-radius:var(--vt-r-full);
   color:var(--vt-muted);
   font-family:var(--vt-font-body);
-  font-size:13px;font-weight:600;
+  font-size:14px;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   cursor:pointer;
-  transition:background .15s ease,color .15s ease,border-color .15s ease;
+  transition:background .15s ease,color .15s ease;
 }
-@media (hover:hover){.view-btn:hover{color:var(--vt-text);border-color:var(--vt-gold-dark)}}
-.view-btn:active{color:var(--vt-text);border-color:var(--vt-gold-dark);transition-duration:0s}
-.view-btn.active{background:var(--vt-gold);color:var(--vt-bg);border-color:var(--vt-gold);font-weight:700}
+@media (hover:hover){.view-btn:hover{color:var(--vt-text)}}
+.view-btn:active{color:var(--vt-text);transition-duration:0s}
+.view-btn:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+.view-btn.active{background:var(--vt-gold);color:var(--vt-bg);font-weight:700}
+/* «Por parejas» mide 76 px a 14 px y en un movil de 375 cada parte deja 92:
+   en pantallas mas estrechas baja un punto para no cortarse. */
+@media(max-width:360px){.view-btn{font-size:13px}}
 
 .event-type-filter{display:flex;gap:var(--vt-sm);flex-wrap:wrap;align-items:center;padding:var(--vt-sm) 0 var(--vt-md)}
 .event-checkbox{
@@ -179,7 +195,6 @@ td.td-name{background:var(--card)}
         <button type="button" class="view-btn" data-view="teams">Por parejas</button>
         <button type="button" class="view-btn" data-view="graficas">Gráficas</button>
       </div>
-      <div style="flex:1"></div>
     </div>
 
     <div class="event-type-filter" aria-label="Tipos de partidos incluidos">
