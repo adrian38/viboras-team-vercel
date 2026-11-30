@@ -69,7 +69,9 @@
 .inscripcion-estado a{color:var(--vt-gold-light);font-weight:600}
 .inscripcion-estado.hecho{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
 .enlace{background:none;border:0;padding:4px 0;color:var(--vt-gold-light);font:inherit;font-size:13px;cursor:pointer;align-self:center;text-decoration:underline}
-.pendiente .vt-select{width:auto;min-height:0;padding-top:6px;padding-bottom:6px;font-size:13px}
+/* Sin font-size propio: por debajo de 16 px el iPhone amplia la pagina al
+   tocarlo (theme.css, .vt-input). */
+.pendiente .vt-select{width:auto;min-height:0;padding-top:6px;padding-bottom:6px}
 
 /* El perfil (la columna, las tarjetas, las cifras, los medidores) es
    front/comun/vt-perfil.css, compartido con /jugador. Aqui, lo que solo

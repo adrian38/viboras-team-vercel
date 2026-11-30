@@ -955,6 +955,11 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 .vt-field{display:flex;flex-direction:column;gap:var(--vt-xs)}
 .vt-field > label{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted)}
 
+/* 16 px y no menos: Safari en iPhone amplia la pagina al tocar un campo con
+   letra mas pequena, y la deja ampliada al salir. Con 15 px pasaba en el
+   buscador de «Apuntar a alguien» y la pantalla quedaba cortada por la
+   derecha, barra de abajo incluida (2026-11-30). Ninguna pagina debe bajarlo.
+   El alto no cambia: lo fija line-height. */
 .vt-input,.vt-select,.vt-textarea{
   width:100%;
   padding:10px 12px;
@@ -963,7 +968,7 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
   border-radius:var(--vt-r);
   color:var(--vt-text);
   font-family:var(--vt-font-body);
-  font-size:15px;
+  font-size:16px;
   line-height:22px;
 }
 .vt-input::placeholder,.vt-textarea::placeholder{color:var(--vt-faint)}
