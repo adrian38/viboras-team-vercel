@@ -32,21 +32,8 @@
   margin-bottom:var(--vt-md);
 }
 
-.view-toggle{display:flex;gap:var(--vt-sm);flex-wrap:wrap;margin:var(--vt-md) 0 var(--vt-sm)}
-.view-btn{
-  padding:8px 16px;
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r-full);
-  color:var(--vt-muted);
-  font-family:var(--vt-font-body);
-  font-size:13px;font-weight:600;
-  cursor:pointer;
-  transition:background .15s ease,color .15s ease,border-color .15s ease;
-}
-@media (hover:hover){.view-btn:hover{color:var(--vt-text);border-color:var(--vt-gold-dark)}}
-.view-btn:active{color:var(--vt-text);border-color:var(--vt-gold-dark);transition-duration:0s}
-.view-btn.active{background:var(--vt-gold);color:var(--vt-bg);border-color:var(--vt-gold);font-weight:700}
+/* La barra es .vt-segmentos (theme.css); aqui solo su sitio. */
+#tournamentViewToggle{margin:var(--vt-md) 0 var(--vt-sm)}
 
 .select{
   padding:9px 30px 9px 12px;
@@ -205,9 +192,9 @@ tbody tr:last-child td{border-bottom:none}
 
     <div id="summary" class="muted" style="margin-top:8px"></div>
 
-    <div id="tournamentViewToggle" class="view-toggle" role="tablist" aria-label="Vista del torneo" style="display:none">
-      <button type="button" class="view-btn active" data-view="rating">Clasificación</button>
-      <button type="button" class="view-btn" data-view="results">Resultados</button>
+    <div id="tournamentViewToggle" class="vt-segmentos" role="tablist" aria-label="Vista del torneo" style="display:none">
+      <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="rating">Clasificación</button>
+      <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="results">Resultados</button>
     </div>
 
     <div id="ratingContainer" class="table-wrap" style="margin-top:6px"></div>

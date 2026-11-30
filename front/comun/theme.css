@@ -769,6 +769,47 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 /* Para apilar acciones a lo ancho de una tarjeta en un movil estrecho. */
 .vt-btn--ancho{width:100%}
 
+/* ------------------------------------------------------------ segmentos -- */
+
+/* Elegir una de entre 2 y 4 opciones fijas: las vistas de /statistics y de
+ * /tournaments, las categorias de /ranking, Entrar/Crear cuenta, el lado de
+ * pista, Queja/Sugerencia. Una sola barra a todo el ancho, partes iguales y
+ * la elegida en dorado. Hasta el 2026-11-30 cada pantalla pintaba la suya, y
+ * habia seis aspectos distintos para la misma pregunta.
+ *
+ * La elegida se marca con ARIA, no con una clase: `aria-selected="true"` si
+ * son pestanas (role="tab", cambian lo que se ve) y `aria-pressed="true"` si
+ * es un valor que se guarda. El texto no parte linea; si no cabe, se corta con
+ * puntos suspensivos en vez de desbordar. Con mas de cuatro opciones o con un
+ * numero que cambia, no es esto: son filtros. Catalogo completo en
+ * ai_context/catalogo_de_componentes.md. */
+.vt-segmentos{
+  display:flex;gap:4px;padding:4px;width:100%;
+  background:var(--vt-surface-3);
+  border:1px solid var(--vt-border-strong);
+  border-radius:var(--vt-r-full);
+}
+.vt-segmentos__opcion{
+  flex:1 1 0;min-width:0;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 4px;
+  background:transparent;border:0;border-radius:var(--vt-r-full);
+  color:var(--vt-muted);
+  font-family:var(--vt-font-body);font-size:14px;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  cursor:pointer;
+  transition:background .15s ease,color .15s ease;
+}
+@media (hover:hover){.vt-segmentos__opcion:hover{color:var(--vt-text)}}
+.vt-segmentos__opcion:active{color:var(--vt-text);transition-duration:0s}
+.vt-segmentos__opcion:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+.vt-segmentos__opcion[aria-selected="true"],
+.vt-segmentos__opcion[aria-pressed="true"]{background:var(--vt-gold);color:var(--vt-bg);font-weight:700}
+.vt-segmentos__opcion[disabled]{opacity:.6;cursor:default}
+/* En 375 px cada parte de tres deja 92 px y «Por parejas» mide 76 a 14 px;
+ * por debajo de 360 baja un punto para no cortarse. */
+@media(max-width:360px){.vt-segmentos__opcion{font-size:13px}}
+
 /* ------------------------------------------------------------ formulario -- */
 
 .vt-field{display:flex;flex-direction:column;gap:var(--vt-xs)}

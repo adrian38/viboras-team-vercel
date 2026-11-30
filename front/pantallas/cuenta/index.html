@@ -40,24 +40,8 @@
 }
 
 
-/* Las dos pestanas. Es el unico control que theme.css no tiene. */
-.pestanas{display:flex;gap:var(--vt-sm);margin-bottom:var(--vt-lg)}
-.pestana{
-  flex:1;
-  padding:10px 12px;
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r);
-  background:transparent;
-  color:var(--vt-muted);
-  font-family:var(--vt-font-body);
-  font-size:13px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;
-  cursor:pointer;
-}
-.pestana[aria-selected="true"]{
-  border-color:var(--vt-border-gold);
-  background:var(--vt-surface-3);
-  color:var(--vt-gold);
-}
+/* Entrar / Crear cuenta: .vt-segmentos (theme.css); aqui solo su sitio. */
+.pestanas{margin-bottom:var(--vt-lg)}
 
 .campos{display:flex;flex-direction:column;gap:var(--vt-md)}
 
@@ -163,25 +147,8 @@ body{padding-inline:0}
    el diseno lo distingue de ella. */
 .pie-tarjeta .ms{font-size:14px;color:var(--vt-gold-dark)}
 
-/* Las tres opciones del lado de pista, como un interruptor de tres. */
-.lado{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:var(--vt-xs);
-  padding:var(--vt-xs);margin:var(--vt-sm) 0;
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border);border-radius:var(--vt-r-md);
-}
-.lado__op{
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  padding:10px 4px;border:0;border-radius:var(--vt-r);
-  background:var(--vt-surface-2);color:var(--vt-muted);
-  font-family:var(--vt-font-head);font-size:14px;font-weight:700;
-  letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;
-  transition:background .15s ease,color .15s ease;
-}
-@media (hover:hover){.lado__op:hover{color:var(--vt-text-strong)}}
-.lado__op:active{color:var(--vt-text-strong);transition-duration:0s}
-.lado__op[aria-pressed="true"]{background:var(--vt-gold);color:var(--vt-surface-deep)}
-.lado__op[disabled]{opacity:.6;cursor:default}
+/* El lado de pista: .vt-segmentos (theme.css); aqui solo su sitio. */
+.lado{margin:var(--vt-sm) 0}
 
 .rating-cifra{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--vt-sm);margin-top:var(--vt-xs)}
 .rating-cifra .vt-score{font-size:48px;line-height:48px}
@@ -295,7 +262,6 @@ body{padding-inline:0}
    375 ahora cabe. */
 @media(max-width:356px){
   .medidor__nombre{width:92px}
-  .lado__op{font-size:12px;letter-spacing:0.02em}
   /* Cinco estrellas de 28 mas la cifra piden 227px y en un telefono de 320
      la caja tiene 224. A 24 caben. */
   .estrellas svg{width:24px;height:24px}
@@ -406,14 +372,14 @@ body{padding-inline:0}
         ¿Dónde juegas mejor? Lo verá el grupo en <a href="/comunidad">Comunidad</a>,
         y quien monte un pozo lo verá al repartir las parejas.
       </p>
-      <div class="lado" role="group" aria-label="Lado de pista">
-        <button type="button" class="lado__op" data-lado="drive" aria-pressed="false">
+      <div class="vt-segmentos lado" role="group" aria-label="Lado de pista">
+        <button type="button" class="vt-segmentos__opcion lado__op" data-lado="drive" aria-pressed="false">
           <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">sports_tennis</span>Drive
         </button>
-        <button type="button" class="lado__op" data-lado="reves" aria-pressed="false">
+        <button type="button" class="vt-segmentos__opcion lado__op" data-lado="reves" aria-pressed="false">
           <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">sports_tennis</span>Revés
         </button>
-        <button type="button" class="lado__op" data-lado="ambos" aria-pressed="false">
+        <button type="button" class="vt-segmentos__opcion lado__op" data-lado="ambos" aria-pressed="false">
           <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">sync_alt</span>Los dos
         </button>
       </div>
@@ -582,9 +548,9 @@ body{padding-inline:0}
   </div>
 
   <section id="panelAcceso" class="vt-card vt-card--accent oculto">
-    <div class="pestanas" role="tablist">
-      <button class="pestana" id="tabEntrar" role="tab" aria-selected="true" aria-controls="formEntrar">Entrar</button>
-      <button class="pestana" id="tabAlta" role="tab" aria-selected="false" aria-controls="formAlta">Crear cuenta</button>
+    <div class="vt-segmentos pestanas" role="tablist">
+      <button class="vt-segmentos__opcion pestana" type="button" id="tabEntrar" role="tab" aria-selected="true" aria-controls="formEntrar">Entrar</button>
+      <button class="vt-segmentos__opcion pestana" type="button" id="tabAlta" role="tab" aria-selected="false" aria-controls="formAlta">Crear cuenta</button>
     </div>
 
     <form id="formEntrar" class="campos" autocomplete="on">

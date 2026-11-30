@@ -478,7 +478,7 @@ function renderTable(statsArr){
 // lee sortState.
 function switchView(view){
   document.querySelectorAll('.view-btn').forEach(btn=>{
-    btn.classList.toggle('active', btn.getAttribute('data-view') === view)
+    btn.setAttribute('aria-selected', String(btn.getAttribute('data-view') === view))
   })
   const graficas = view === 'graficas'
   document.querySelector('.event-type-filter').hidden = graficas

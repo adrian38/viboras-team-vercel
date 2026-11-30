@@ -61,7 +61,7 @@ function setTournamentView(view){
   const buttons = document.querySelectorAll('.view-btn[data-view]')
   buttons.forEach((btn) => {
     const isActive = btn.getAttribute('data-view') === nextView
-    btn.classList.toggle('active', isActive)
+    btn.setAttribute('aria-selected', String(isActive))
   })
 
   const ratingContainer = document.getElementById('ratingContainer')

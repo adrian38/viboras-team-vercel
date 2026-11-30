@@ -210,6 +210,19 @@ motivo.
   la única vía y nadie vigila que su color base siga pegado a su token.
 - Detalle: `ai_context/sistema_visual_viper_strike.md`.
 
+## Invariante: la misma pregunta, el mismo control
+
+La app se ve igual en todas sus pantallas. Un control que ya existe en
+`front/comun/theme.css` —botones, segmentos para elegir una opción, tarjetas,
+campos, diálogo, visor de fotos— **se usa, no se vuelve a pintar en la
+página**. Y uno nuevo nace en `theme.css`, no en la página que lo estrena.
+
+- Antes de maquetar: `ai_context/catalogo_de_componentes.md`, la tabla de qué
+  clase va con cada necesidad y lo que queda pendiente de unificar.
+- En la página solo queda el sitio del control (márgenes), nunca su aspecto.
+- Pieza nueva o cambiada: su línea en el catálogo en el mismo commit.
+- Ninguna guarda lo vigila: lo único que lo sostiene es mirar el catálogo.
+
 ## Invariante: el icono tiene que estar en la lista de glifos
 
 La fuente de iconos viene recortada a los nombres del `icon_names=` del

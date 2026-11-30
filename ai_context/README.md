@@ -19,6 +19,11 @@ que hay.
   total, cómo el baseline perdona lo que ya existía y sólo encoge, y qué no ve
   la guarda.
 
+- `catalogo_de_componentes.md`: **leer antes de maquetar un control.** Qué
+  clase de `theme.css` usar para cada cosa (botones, segmentos, tarjetas,
+  campos, diálogo, visor…), la regla de que la misma pregunta lleva el mismo
+  control en toda la app, y lo que queda pendiente de unificar.
+
 - `sistema_visual_viper_strike.md`: `theme.css` es la única copia de los
   tokens del tema oscuro y por qué no se tomaron de las maquetas, que se
   contradicen entre sí; qué trae la exportación de Stitch que se descartó a

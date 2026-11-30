@@ -20,14 +20,8 @@
 <meta name="theme-color" content="#121316">
 
 <style>
-.tipos{display:flex;gap:var(--vt-xs);margin-bottom:var(--vt-md)}
-.tipo{
-  flex:1 1 0;min-width:0;padding:10px 8px;
-  background:var(--vt-surface-3);color:var(--vt-text);
-  border:1px solid var(--vt-border-strong);border-radius:var(--vt-r);
-  font-family:var(--vt-font-body);font-size:15px;cursor:pointer;
-}
-.tipo[aria-pressed="true"]{background:var(--vt-gold);border-color:var(--vt-gold);color:var(--vt-bg);font-weight:700}
+/* Queja / Sugerencia: .vt-segmentos (theme.css); aqui solo su sitio. */
+.tipos{margin-bottom:var(--vt-md)}
 .vt-textarea{min-height:140px;resize:vertical}
 .cuenta-letras{font-size:12px;color:var(--vt-faint);text-align:right;margin-top:4px}
 .estado{margin-top:var(--vt-sm);font-size:14px;color:var(--vt-muted);min-height:20px}
@@ -65,9 +59,9 @@
 
   <div class="vt-card vt-card--accent">
     <p class="aviso">Lo que escribas aquí solo lo leen los administradores, y verán tu nombre.</p>
-    <div class="tipos" role="group" aria-label="Tipo de mensaje">
-      <button class="tipo" type="button" data-tipo="queja" aria-pressed="false">Queja</button>
-      <button class="tipo" type="button" data-tipo="sugerencia" aria-pressed="false">Sugerencia</button>
+    <div class="vt-segmentos tipos" role="group" aria-label="Tipo de mensaje">
+      <button class="vt-segmentos__opcion tipo" type="button" data-tipo="queja" aria-pressed="false">Queja</button>
+      <button class="vt-segmentos__opcion tipo" type="button" data-tipo="sugerencia" aria-pressed="false">Sugerencia</button>
     </div>
     <div class="vt-field">
       <label for="texto">Tu mensaje</label>
