@@ -49,7 +49,7 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | Ver una foto o gráfica a pantalla completa con zoom | `vtVisor.enlazar(img)` (`vt-visor.js`) | tablón, gráficas |
 | Confirmar que algo se hizo | `vtToast('…')` (`pwa.js`) | |
 | Esperar mientras carga | `vtCargando.arranque(fn, 'texto')` | ver [[pantalla_de_carga]] |
-| Tabla de datos | `.vt-table-wrap` + `.vt-table` | ver [[tabla_de_rating_en_movil]] |
+| Tabla de datos | `.vt-table` (y `.vt-table-wrap` si va en su caja con borde). Sus reglas van en `:where()`: son la base y la página ajusta sus columnas (`.rank-col{text-align:center}`) sin `!important`. En la página, solo columnas, anchos y su sitio; ver [[tabla_de_rating_en_movil]] | todas las tablas desde el 2026-11-30: pozo, ranking, rating, estadísticas, historial, torneos, ranking-info, rating-test |
 | Tarjeta de un partido | `vtPartido` (`vt-partido-tarjeta.js`) | partido, partidos, partidos abiertos, partido nuevo |
 | Nota de aviso o error dentro de una tarjeta | `.vt-nota-aviso`, `.vt-nota-aviso--error` | partido, partidos abiertos |
 
@@ -67,7 +67,6 @@ antes.
 
 | # | Qué | Dónde se pinta aparte | Pieza común |
 | --- | --- | --- | --- |
-| 4 | **Tablas propias**: cada una con su `th`/`td` (cabecera de 10 u 11 px, relleno de 8 a 12 px, espaciado .06 u .08) | `/history`, `/ranking`, `/ranking-info`, `/rating`, `/rating-test`, `/statistics`, `/tournaments` | `.vt-table-wrap` + `.vt-table`, que hoy solo usan las tres del pozo. Ojo con `/rating` y `/statistics`: [[tabla_de_rating_en_movil]] |
 | 5 | **Desplegables y campos propios**: `.select`, `select` a pelo, `.register-input`, `.input`, `.score`, `textarea`, cada uno con su flecha, fondo y foco | `/history`, `/tournaments`, `/players`, `/rating`, `/submit-result`, `/portada` (panel de admin), `/rating-test` | `.vt-select`, `.vt-input`, `.vt-textarea` dentro de `.vt-field` |
 | 6 | **Mensajes**: el texto gris de estado (`.estado` en 5 pantallas, `.graficas__estado`), la lista vacía (`.vacio`, `.empty-state`) y la caja de error (`.aviso` copiada igual en `/cuenta` y `/submit-result`, `#aviso` en los dos del pozo, `.error` en `/inscripcion`) | `/buzon`, `/comunidad`, `/jugador`, `/tablon`, `/valorar`, `/statistics`, `/partidos`, `/partidos-abiertos`, `/rating-test`, `/cuenta`, `/submit-result`, `/pozo`, `/pozo-nuevo`, `/inscripcion` | error: `.vt-nota-aviso--error`. Estado y vacío: no hay pieza; crear `.vt-estado` y `.vt-vacio` |
 | 7 | **Tarjetas propias**: `.card`, `.block`, `.team-card`, `.filter-box`, la caja de `.controls`, y `.resumen`/`.pregunta` de `/valorar` con radio de 20 px y sombra a mano | `/players`, `/portada`, `/rating-test`, `/submit-result`, `/history`, `/tournaments`, `/ranking`, `/rating`, `/valorar` | `.vt-card`, `.vt-well` o `.vt-panel` |

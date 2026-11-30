@@ -199,7 +199,7 @@ function renderTable(rows) {
           <span>${tier.title}</span>
           <span class="tier-subtitle">${tier.rangeText}</span>
         </div>
-        <table aria-label="Rating ${tier.title}">
+        <table class="vt-table" aria-label="Rating ${tier.title}">
           <thead>
             <tr>
               <th class="rank-col">Pos</th>

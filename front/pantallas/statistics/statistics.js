@@ -367,7 +367,7 @@ function renderTable(statsArr){
 
   sortStats(statsArr)
 
-  const table = document.createElement('table')
+  const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')
   const nameLabel = currentView === 'teams' ? 'Pareja' : 'Jugador'
   thead.innerHTML = '<tr>'+

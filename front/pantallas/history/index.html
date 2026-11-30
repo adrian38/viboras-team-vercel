@@ -62,19 +62,10 @@ select.select{
    que al llevar overflow:hidden la recortaba. Que scrollee dentro, como ya
    hacen torneos y ranking con sus tablas. */
 #tableContainer{overflow-x:auto}
-table{width:100%;border-collapse:collapse;margin-top:var(--vt-sm)}
-th{
-  padding:10px 12px;
-  background:var(--vt-surface-3);
-  color:var(--vt-muted);
-  font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
-  text-align:left;
-  border-bottom:1px solid var(--vt-border-strong);
-}
+/* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
+   solo lo de esta tabla: sus columnas y su sitio. */
+.vt-table{margin-top:var(--vt-sm)}
 th:last-child{text-align:right}
-td{padding:10px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text)}
-tbody tr:last-child td{border-bottom:none}
-@media (hover:hover){tbody tr:hover td{background:var(--vt-surface-2)}}
 /* El marcador es el dato que se busca de un vistazo: oro y condensada. */
 td:nth-child(3){
   text-align:right;

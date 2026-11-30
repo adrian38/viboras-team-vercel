@@ -125,7 +125,7 @@ function renderTable(matches){
   const container = document.getElementById('tableContainer')
   if(matches.length===0){ container.innerHTML = '<div class="muted">No hay resultados para los filtros introducidos</div>'; return }
 
-  const table = document.createElement('table')
+  const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')
   thead.innerHTML = '<tr><th><span class="th-full">Fecha</span><span class="th-day">Día</span></th><th>Jugadores</th><th><span class="th-full-res">Marcador</span></th>' + (isAdmin || matches.some(juegaEn) ? '<th>Acciones</th>' : '') + '</tr>'
   table.appendChild(thead)

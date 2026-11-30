@@ -913,8 +913,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 
 .vt-table-wrap{overflow-x:auto;border-radius:var(--vt-r-lg);border:1px solid var(--vt-border)}
 
+/* Las reglas van dentro de :where(), que les quita peso: son la base, y una
+   regla de la pagina como .rank-col{text-align:center} tiene que ganarle a
+   .vt-table th sin !important. */
 .vt-table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
-.vt-table th{
+:where(.vt-table) th{
   position:sticky;top:0;
   background:var(--vt-surface-3);
   color:var(--vt-muted);
@@ -927,9 +930,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   white-space:nowrap;
   border-bottom:1px solid var(--vt-border-strong);
 }
-.vt-table td{padding:10px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text)}
-.vt-table tbody tr:last-child td{border-bottom:0}
-@media (hover:hover){.vt-table tbody tr:hover td{background:var(--vt-surface-2)}}
+:where(.vt-table) td{padding:10px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text);vertical-align:middle}
+:where(.vt-table) tbody tr:last-child td{border-bottom:0}
+@media (hover:hover){:where(.vt-table) tbody tr:hover td{background:var(--vt-surface-2)}}
 /* Centrada, no a la derecha: en la clasificacion del pozo la columna «Dif»
    mezcla +2, -2 y 0, y alineada a la derecha el cero quedaba desplazado
    respecto a los que llevan signo. Es tambien lo que hace /ranking. Las

@@ -27,22 +27,13 @@
 
 .controls{display:flex;gap:var(--vt-md);flex-wrap:wrap;align-items:center;margin-bottom:var(--vt-sm)}
 
-table{width:100%;border-collapse:collapse;margin-top:var(--vt-sm)}
-th{
-  padding:10px 12px;
-  background:var(--vt-surface-3);
-  color:var(--vt-muted);
-  font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
-  text-align:left;
-  white-space:nowrap;
-  border-bottom:1px solid var(--vt-border-strong);
-  cursor:pointer;user-select:none;
-}
+/* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
+   solo lo de esta tabla: sus columnas y su sitio. */
+.vt-table{margin-top:var(--vt-sm)}
+/* La cabecera se pulsa para ordenar. */
+th{cursor:pointer;user-select:none}
 @media (hover:hover){th:hover{color:var(--vt-gold-light)}}
 th:active{color:var(--vt-gold-light);transition-duration:0s}
-td{padding:8px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text);font-size:14px}
-tbody tr:last-child td{border-bottom:none}
-@media (hover:hover){tbody tr:hover td{background:var(--vt-surface-3)}}
 .muted{color:var(--vt-muted)}
 .sortable-ind{margin-left:6px;color:var(--vt-muted);opacity:.65;font-size:15px;vertical-align:middle}
 
@@ -118,7 +109,8 @@ td.td-name{background:var(--card)}
 .grafica__pie{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);font-size:13px;color:var(--vt-muted)}
 
 @media(max-width:720px){
-  th,td{padding:8px 8px;font-size:13px}
+  th,td{padding:8px 8px}
+  td{font-size:13px}
   .metric-col{min-width:104px}
   .event-type-filter{gap:var(--vt-xs)}
   .event-checkbox{font-size:12px;padding:6px 10px}

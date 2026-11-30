@@ -407,7 +407,7 @@ function renderTable(rows) {
   }
 
   const html = [
-    '<table aria-label="Resultado del rating test">',
+    '<table class="vt-table" aria-label="Resultado del rating test">',
     '<thead><tr><th>Jugador</th><th>Rating</th><th>RD</th></tr></thead>',
     '<tbody>'
   ];

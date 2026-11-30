@@ -55,18 +55,9 @@
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;margin-top:var(--vt-sm)}
-th{
-  padding:10px 12px;
-  background:var(--vt-surface-3);
-  color:var(--vt-muted);
-  font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
-  text-align:left;white-space:nowrap;
-  border-bottom:1px solid var(--vt-border-strong);
-}
-td{padding:10px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text)}
-tbody tr:last-child td{border-bottom:none}
-@media (hover:hover){tbody tr:hover td{background:var(--vt-surface-2)}}
+/* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
+   solo lo de esta tabla: sus columnas y su sitio. */
+.vt-table{margin-top:var(--vt-sm)}
 .muted{color:var(--vt-muted)}
 
 /* La tabla de resultados vive en #tableContainer y tiene dos columnas: la

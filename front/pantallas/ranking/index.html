@@ -34,23 +34,8 @@
   color:var(--vt-text);
 }
 
-.table-container{
-  border-radius:var(--vt-r-lg);
-  border:1px solid var(--vt-border);
-  overflow-x:auto;
-}
-table{width:100%;border-collapse:collapse;margin:0}
-th{
-  padding:10px;
-  background:var(--vt-surface-3);
-  color:var(--vt-muted);
-  font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
-  text-align:left;white-space:nowrap;
-  border-bottom:1px solid var(--vt-border-strong);
-}
-td{padding:9px 10px;border-bottom:1px solid var(--vt-border);color:var(--vt-text);vertical-align:middle}
-tr:last-child td{border-bottom:none}
-@media (hover:hover){tbody tr:hover td{background:var(--vt-surface-2)}}
+/* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
+   solo lo de esta tabla: sus columnas y su sitio. */
 
 .rank-col{width:64px;text-align:center}
 .name-col{font-weight:500;color:var(--vt-text)}
@@ -104,7 +89,8 @@ th.points-col{text-align:center}
 }
 
 @media(max-width:720px){
-  th,td{padding:8px 6px;font-size:13px}
+  th,td{padding:8px 6px}
+  td{font-size:13px}
   td.points-col{font-size:16px;width:70px}
   .rank-col{width:44px}
   .pos-badge{width:26px;height:26px;font-size:14px}
@@ -152,8 +138,8 @@ th.points-col{text-align:center}
     </div>
 
     <!-- Contenedor del Ranking -->
-    <div class="table-container">
-      <table id="rankingTable" class="hide-detail" aria-label="Ranking">
+    <div class="vt-table-wrap">
+      <table id="rankingTable" class="vt-table hide-detail" aria-label="Ranking">
         <thead id="rankingHead"></thead>
         <tbody id="rankingBody">
           <tr><td colspan="5" class="muted" style="text-align:center; padding: 24px;">Cargando ranking…</td></tr>

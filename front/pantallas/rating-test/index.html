@@ -85,29 +85,8 @@ textarea:focus { outline: none; border-color: var(--vt-gold); }
   padding: var(--vt-md);
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th {
-  padding: 10px 8px;
-  color: var(--vt-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: left;
-  border-bottom: 1px solid var(--vt-border-strong);
-}
-
-td {
-  padding: 9px 8px;
-  border-bottom: 1px solid var(--vt-border);
-  color: var(--vt-text);
-  text-align: left;
-}
-tbody tr:last-child td { border-bottom: none; }
+/* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
+   solo lo de esta tabla: sus columnas y su sitio. */
 
 td:nth-child(2), th:nth-child(2) { text-align: center; }
 /* Centrada igual que la de rating, y que las demas columnas numericas de la

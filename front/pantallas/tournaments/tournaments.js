@@ -326,7 +326,7 @@ function renderRating(matches, eventType = '', eventId = ''){
   const rating = computeRating(matches || [], eventType)
   if(!rating || rating.length === 0){ container.innerHTML = '<div class="muted">Sin clasificación para mostrar.</div>'; return }
 
-  const table = document.createElement('table')
+  const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')
   thead.innerHTML = '<tr><th>Jugador</th><th>Victorias</th><th>Juegos</th></tr>'
   table.appendChild(thead)
@@ -373,7 +373,7 @@ function renderTable(matches, eventType){
 
   // helper to render a list of matches into a table element
   function buildTableForMatches(list){
-    const table = document.createElement('table')
+    const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
     const thead = document.createElement('thead')
     thead.innerHTML = '<tr><th>Jugadores</th><th><span class="th-full-res">Marcador</span></th></tr>'
     table.appendChild(thead)
