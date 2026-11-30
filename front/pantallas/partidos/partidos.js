@@ -65,20 +65,25 @@ const FILTROS = [
   ['por-jugar', 'Por jugar', (p) => !p.jugado],
   ['jugados', 'Jugados', (p) => p.jugado]
 ];
-// Sin filtro marcado se ven todos: no hay boton «Todos», se vuelve a la
-// lista entera desmarcando el que este puesto.
-let filtro = null;
+// Se entra con «Por jugar» marcado (decision de Adrian, 2026-11-30). Sin
+// filtro marcado se ven todos: no hay boton «Todos», se vuelve a la lista
+// entera desmarcando el que este puesto.
+let filtro = 'por-jugar';
 
 // Solo sale un filtro si separa algo: ni uno vacio, que enseñaria una lista
 // vacia sin decir por que, ni uno que los coge todos, que no filtra nada.
+// Devuelve el filtro que se aplica: el marcado si esta en la barra y, si no,
+// ninguno. `filtro` no se toca, para que «Por jugar» siga siendo el de
+// entrada si la barra aparece despues.
 function pintarFiltros() {
   const caja = document.getElementById('filtros');
   const utiles = FILTROS.map(([clave, nombre, pasa]) => [clave, nombre, partidos.filter(pasa).length])
     .filter(([, , n]) => n > 0 && n < partidos.length);
-  if (!utiles.some(([clave]) => clave === filtro)) filtro = null;
+  const activo = utiles.some(([clave]) => clave === filtro) ? filtro : null;
   caja.innerHTML = utiles.map(([clave, nombre, n]) => `
-    <button type="button" class="filtro" data-filtro="${clave}" aria-pressed="${clave === filtro}">
+    <button type="button" class="filtro" data-filtro="${clave}" aria-pressed="${clave === activo}">
       ${nombre} (${n})</button>`).join('');
+  return activo;
 }
 
 document.getElementById('filtros').addEventListener('click', (ev) => {
@@ -89,12 +94,12 @@ document.getElementById('filtros').addEventListener('click', (ev) => {
 });
 
 function pintar() {
-  pintarFiltros();
+  const activo = pintarFiltros();
   if (!partidos.length) {
     lista.innerHTML = '<p class="vacio">No tienes ningún partido pendiente. Crea uno o mira los que hay abiertos.</p>';
     return;
   }
-  const elegido = FILTROS.find(([clave]) => clave === filtro);
+  const elegido = FILTROS.find(([clave]) => clave === activo);
   const pasa = elegido ? elegido[2] : () => true;
   lista.innerHTML = partidos.filter(pasa).map((p) => `
     <article class="vt-card vt-partido" data-partido="${p.id}">
