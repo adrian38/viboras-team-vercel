@@ -148,9 +148,22 @@ function vigilarMarcador(){
 }
 vigilarMarcador()
 
+// En iPhone el campo de un nombre puede seguir con el foco al pulsar
+// Guardar, y entonces lo escrito no ha pasado al <select>. Se fija aqui con
+// valorFirme (vt-combo.js); si lo escrito no cuadra con nadie, el jugador
+// queda vacio y lo dice la validacion, en vez de guardarse el que estaba
+// elegido antes de escribir encima.
+function fijarJugadores(){
+  for(const id of ['p1a','p1b','p2a','p2b']){
+    const sel = document.getElementById(id)
+    if(sel && sel.vtCombo) sel.value = sel.vtCombo.valorFirme()
+  }
+}
+
 async function submitResult(){
   if (submitInFlight) return
   limpiarAviso()
+  fijarJugadores()
 
   // basic required
   const required = ['p1a','p1b','p2a','p2b','s11','s21']
