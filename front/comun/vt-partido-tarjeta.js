@@ -47,12 +47,22 @@
   const nivelHtml = (plaza, o) => (o.rejilla && plaza.categoria
     ? `<span class="vt-plaza__nivel">${escapar(plaza.categoria)}</span>` : '');
 
+  // Quien va «sin guardar» en este hueco: yo al apuntarme (`propuestaEn`,
+  // con mi nombre), o los elegidos en «Apuntar a alguien» (`propuestas`,
+  // [{ puesto, nombre }]). Null si nadie.
+  function propuestoEn(plaza, o) {
+    if (plaza.playerId) return null;
+    if (o.propuestas) {
+      const p = o.propuestas.find((x) => x.puesto === plaza.puesto);
+      return p ? p.nombre : null;
+    }
+    return o.propuestaEn === plaza.puesto ? o.yoSoy : null;
+  }
+
   function plazaHtml(plaza, partido, opciones) {
-    const propuesta = opciones.propuestaEn === plaza.puesto && !plaza.playerId;
+    const quien = propuestoEn(plaza, opciones);
     const lado = ladoHtml(plaza, opciones);
-    if (propuesta) {
-      // Yo al apuntarme, u otro al elegirlo en «Apuntar a alguien».
-      const quien = opciones.propuestoNombre || opciones.yoSoy;
+    if (quien) {
       return `<div class="vt-plaza vt-plaza--propuesta">${lado}
         <span class="vt-plaza__ficha">${escapar(iniciales(quien))}</span>
         <span class="vt-plaza__nombre">${escapar(quien)}</span>

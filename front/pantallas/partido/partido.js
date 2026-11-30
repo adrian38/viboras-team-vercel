@@ -61,12 +61,13 @@ const menor = (accion, texto) =>
 // instalada puede no ensenarlo, y pedir «escribe el numero» en un movil es
 // una forma rara de elegir a una persona.
 let puedoApuntar = false;
-// A quien se esta eligiendo en «Apuntar a alguien», pintado «sin guardar» en
-// el hueco que le daria el servidor. Null fuera del panel.
+// A quienes se esta eligiendo en «Apuntar a alguien» ([{ puesto, nombre }]),
+// pintados «sin guardar» en el hueco que les daria el servidor. Null fuera
+// del panel o sin nadie elegido.
 let vistaPrevia = null;
 
-function previsualizar(persona) {
-  vistaPrevia = persona && persona.puesto ? persona : null;
+function previsualizar(elegidos) {
+  vistaPrevia = elegidos && elegidos.length ? elegidos : null;
   pintarTarjeta();
 }
 
@@ -80,13 +81,13 @@ function cerrarPanel() {
   previsualizar(null);
 }
 
+// Si no entra nadie, el panel sigue abierto con el motivo en su nota.
 async function confirmarIncorporar(compartir) {
   const r = await window.vtApuntarA.confirmar(idPartido, compartir);
   if (!r) return;
   cerrarPanel();
   await recargar();
-  if (!r.ok) { nota(r.mensaje, true); return; }
-  if (!compartir) window.vtToast(`${r.nombre} apuntado. Se lo decimos.`);
+  if (!compartir) window.vtToast(r.hecho);
 }
 
 // Quien creo el partido y los administradores pueden quitar a alguien. A
@@ -163,8 +164,7 @@ function pintarBotones() {
 function pintarTarjeta() {
   $('tarjeta').innerHTML = window.vtPartido.cuerpo(partido, {
     miId: yo.id, rejilla: true, yoSoy: yo.nombre,
-    propuestaEn: vistaPrevia ? vistaPrevia.puesto : puestoPropuesto(),
-    propuestoNombre: vistaPrevia ? vistaPrevia.nombre : null,
+    propuestaEn: puestoPropuesto(), propuestas: vistaPrevia,
     // Los huecos se pueden pulsar solo si ya estoy dentro: moverse es cambiar
     // de sitio, no entrar. Si no estoy, el boton de apuntarme es el camino.
     puedoMoverme: partido.estoyDentro && !partido.cancelado && !partido.jugado

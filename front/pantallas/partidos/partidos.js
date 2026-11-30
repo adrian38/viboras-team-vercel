@@ -69,16 +69,16 @@ function enlaceApuntar(partido) {
 
 const cajaApuntar = (id) => lista.querySelector(`[data-incorporar="${Number(id)}"]`);
 
-// Al elegir a alguien en el panel, la tarjeta lo pinta «sin guardar» en el
-// hueco que le daria el servidor. Solo se cambian las plazas de esa tarjeta:
-// el panel, que esta debajo, sigue abierto con lo elegido.
-function previsualizar(id, persona) {
+// Al elegir a alguien en el panel, la tarjeta pinta a los elegidos «sin
+// guardar» en el hueco que les daria el servidor. Solo se cambian las plazas
+// de esa tarjeta: el panel, que esta debajo, sigue abierto con lo elegido.
+function previsualizar(id, elegidos) {
   const tarjeta = lista.querySelector(`[data-partido="${Number(id)}"]`);
   const partido = buscar(id);
   if (!tarjeta || !partido) return;
   const molde = document.createElement('div');
   molde.innerHTML = window.vtPartido.cuerpo(partido, {
-    miId, propuestaEn: persona && persona.puesto, propuestoNombre: persona && persona.nombre
+    miId, propuestas: elegidos && elegidos.length ? elegidos : null
   });
   tarjeta.querySelector('.vt-partido__plazas').replaceWith(molde.querySelector('.vt-partido__plazas'));
 }
@@ -94,17 +94,17 @@ async function abrirApuntar(id) {
     if (!c.hidden) previsualizar(c.dataset.incorporar, null);
     c.hidden = true; c.innerHTML = '';
   });
-  const fallo = await window.vtApuntarA.abrir(cajaApuntar(id), Number(id), (p) => previsualizar(id, p));
-  if (fallo) window.vtToast(fallo);
+  const fallo = await window.vtApuntarA.abrir(cajaApuntar(id), Number(id), (e) => previsualizar(id, e));
+  if (fallo) window.vtDialogo.avisar(fallo);
 }
 
-// Con `compartir`, el mensaje sale ya con el nuevo dentro (vt-apuntar-a.js).
-// Despues se recarga la lista: lo pintado es lo que hay en la base.
+// Con `compartir`, el mensaje sale ya con los nuevos dentro (vt-apuntar-a.js).
+// Despues se recarga la lista: lo pintado es lo que hay en la base. Si no
+// entra nadie, el panel sigue abierto con el motivo en su nota.
 async function confirmarApuntar(id, compartir) {
   const r = await window.vtApuntarA.confirmar(Number(id), compartir);
   if (!r) return;
-  if (!r.ok) window.vtToast(r.mensaje);
-  else if (!compartir) window.vtToast(`${r.nombre} apuntado. Se lo decimos.`);
+  if (!compartir) window.vtToast(r.hecho);
   await cargar();
 }
 

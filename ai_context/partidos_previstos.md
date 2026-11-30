@@ -268,6 +268,17 @@ Y salen **dos avisos distintos**: al incorporado, «te ha apuntado»; a los
 demás, «ha apuntado a Marta». Uno solo con el texto de «se ha apuntado»
 sería falso para el incorporado, que no se apuntó.
 
+**Varios de una vez (2026-11-30, decisión de Adrián).** El buscador sigue
+abierto tras cada elección hasta llenar los huecos; cada elegido sale como
+chip con su ✕ y la tarjeta lo pinta «sin guardar» en su hueco. El hueco del
+segundo depende de dónde entra el primero, así que `a-quien-apuntar` acepta
+`&ya=12,7` y calcula los huecos en cadena en el servidor (`huecosEnCadena`),
+para no copiar la regla del lado en la pantalla. `apuntar-a` recibe
+`playerIds` (hasta tres) y los apunta de uno en uno en ese orden, con las
+reglas de siempre: si uno no entra, los demás sí, y la pantalla avisa de
+quién faltó y por qué. Avisos: cada incorporado, su «te ha apuntado»; los que
+ya estaban, **uno** con todos los nombres («ha apuntado a Oti y a Dani»).
+
 Se ofrece sólo a quien tiene cuenta activa: sin cuenta no hay a quién avisar,
 y apuntar a alguien que no se va a enterar es peor que no apuntarlo.
 

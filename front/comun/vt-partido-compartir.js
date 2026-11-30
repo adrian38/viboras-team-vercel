@@ -51,15 +51,22 @@
   //
   // La cuenta sale de `libres`, que viene del servidor con el partido ya
   // cambiado. No se compone con lo que esta pintado ni se suma aqui.
+  // «a Oti», «a Oti y a Dani», «a Oti, a Dani y a Alvaro».
+  function conA(nombres) {
+    const con = nombres.map((n) => `a ${n}`);
+    return con.length < 2 ? con[0] : `${con.slice(0, -1).join(', ')} y ${con[con.length - 1]}`;
+  }
+
   function avisoTexto(partido, aviso) {
+    // Les ha apuntado otro (vt-apuntar-a.js), uno o varios. «Se ha apuntado»
+    // seria falso: no se apuntaron ellos, y el grupo tiene que saber quien
+    // lo ha hecho.
+    if (aviso && aviso.tipo === 'incorporado' && aviso.por && aviso.nombres && aviso.nombres.length) {
+      return `${aviso.por} ha apuntado ${conA(aviso.nombres)}, ya sois ${4 - partido.libres}.`;
+    }
     if (!aviso || !aviso.nombre) return '';
     if (aviso.tipo === 'alta') {
       return `Se ha apuntado ${aviso.nombre}, ya sois ${4 - partido.libres}.`;
-    }
-    // Le ha apuntado otro (vt-apuntar-a.js). «Se ha apuntado» seria falso: no
-    // se apunto el, y el grupo tiene que saber quien lo ha hecho.
-    if (aviso.tipo === 'incorporado' && aviso.por) {
-      return `${aviso.por} ha apuntado a ${aviso.nombre}, ya sois ${4 - partido.libres}.`;
     }
     if (aviso.tipo === 'baja') {
       const hueco = partido.libres === 1 ? 'queda 1 plaza' : `quedan ${partido.libres} plazas`;

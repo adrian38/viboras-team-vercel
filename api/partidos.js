@@ -15,7 +15,7 @@ import {
   jugadorIncorporable, incorporables, cambiarDePlaza, ladoDe, ladoNormal, puestoQueTomaria, apuntadoEn
 } from './_partidos.js';
 import { misPartidos, partidosAbiertos, unPartido } from './_partidos-lista.js';
-import { avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporado, avisarQuitado } from './_partidos-avisos.js';
+import { avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado } from './_partidos-avisos.js';
 import { categoriaDe } from './_rating.js';
 import {
   editarPartido, recalcularAvisos, olvidarSegundaFranja, avisarCambio,
@@ -269,24 +269,69 @@ async function puedeApuntarA(partido, playerId) {
 
 const NO_PUEDE_APUNTAR = 'Solo pueden apuntar a otros quien creó el partido y los que ya juegan en él.';
 
+// Uno de los que se incorporan, con las mismas reglas que si se apuntara el.
+// Devuelve { jugador, puesto } si entro, o { fallo: [codigo, estado, texto] }.
+async function incorporarUno(partido, playerId) {
+  const jugador = await jugadorIncorporable(playerId);
+  if (!jugador) return { fallo: ['not_found', 404, 'Ese jugador no está disponible.'] };
+  if (await partidoQueSePisa(jugador.id, partido.empieza_at, partido.duracion_min, partido.id)) {
+    return { fallo: ['overlap', 409, `${jugador.name} ya tiene otro partido a esa hora.`] };
+  }
+  const falta = await nivelQueFalta(partido, jugador.id);
+  if (falta) return { fallo: ['bad_level', 403, falta.replace('tu nivel ahora es', `el nivel de ${jugador.name} es`)] };
+  const puesto = await tomarPlaza(partido.id, jugador.id);
+  if (puesto === 'full') return { fallo: ['full', 409, `Ya no quedaba plaza para ${jugador.name}.`] };
+  if (puesto === 'already_in') return { fallo: ['already_in', 409, `${jugador.name} ya estaba apuntado.`] };
+  return { jugador, puesto };
+}
+
+// `playerIds`, hasta tres, o el `playerId` de siempre. Sin repetidos.
+function idsAIncorporar(data) {
+  const crudos = Array.isArray(data?.playerIds) ? data.playerIds : [data?.playerId];
+  const ids = [...new Set(crudos.map(toInt).filter((n) => n > 0))];
+  return ids.length >= 1 && ids.length <= 3 ? ids : null;
+}
+
+// Varios de una vez (2026-11-30): se apuntan de uno en uno y en el orden
+// elegido, que es el que uso `a-quien-apuntar` para pintar sus huecos. Si uno
+// no entra, los demas si: la respuesta trae `apuntados` y `fallos`, y solo es
+// un error si no entra ninguno.
 async function apuntarA(req, res, user) {
   if (!exigirFicha(res, user)) return;
   const data = await readBody(req);
+  const ids = idsAIncorporar(data);
+  if (!ids) return error(res, 'bad_request', 400, 'Elige de una a tres personas.');
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');
   if (!await puedeApuntarA(partido, user.player_id)) return error(res, 'forbidden', 403, NO_PUEDE_APUNTAR);
-  const jugador = await jugadorIncorporable(toInt(data?.playerId));
-  if (!jugador) return error(res, 'not_found', 404, 'Ese jugador no está disponible.');
-  if (await partidoQueSePisa(jugador.id, partido.empieza_at, partido.duracion_min, partido.id)) {
-    return error(res, 'overlap', 409, `${jugador.name} ya tiene otro partido a esa hora.`);
+  const apuntados = [];
+  const fallos = [];
+  for (const id of ids) {
+    const r = await incorporarUno(partido, id);
+    if (r.fallo) fallos.push(r.fallo);
+    else apuntados.push({ id: r.jugador.id, nombre: r.jugador.name, puesto: r.puesto });
   }
-  const falta = await nivelQueFalta(partido, jugador.id);
-  if (falta) return error(res, 'bad_level', 403, falta.replace('tu nivel ahora es', `el nivel de ${jugador.name} es`));
-  const puesto = await tomarPlaza(partido.id, jugador.id);
-  if (puesto === 'full') return error(res, 'full', 409, 'Ya no quedan plazas.');
-  if (puesto === 'already_in') return error(res, 'already_in', 409, `${jugador.name} ya estaba apuntado.`);
-  await avisarIncorporado(partido, quienEs(user), { id: jugador.id, nombre: jugador.name }, await jugadoresDe(partido.id));
-  res.status(200).json({ ok: true, puesto });
+  if (!apuntados.length) return error(res, fallos[0][0], fallos[0][1], fallos.map((f) => f[2]).join(' '));
+  await avisarIncorporados(partido, quienEs(user), apuntados, await jugadoresDe(partido.id));
+  res.status(200).json({ ok: true, apuntados, fallos: fallos.map((f) => f[2]) });
+}
+
+// Los huecos de los ya elegidos, en el orden en que se eligieron, y luego el
+// de cada candidato que queda: `puestoQueTomaria` en cadena, igual que los
+// ira apuntando `apuntar-a`. Un elegido que ya no es candidato se descarta.
+function huecosEnCadena(plazasDeAhora, ya, candidatos) {
+  let plazas = plazasDeAhora;
+  const elegidos = [];
+  for (const id of ya) {
+    const c = candidatos.find((j) => j.id === id);
+    const puesto = c && puestoQueTomaria(plazas, ladoNormal(c.lado));
+    if (!puesto) continue;
+    plazas = plazas.map((p) => (p.puesto === puesto ? { ...p, playerId: id } : p));
+    elegidos.push({ id, nombre: c.nombre, puesto });
+  }
+  const jugadores = candidatos.filter((j) => !elegidos.some((e) => e.id === j.id))
+    .map((j) => ({ id: j.id, nombre: j.nombre, puesto: puestoQueTomaria(plazas, ladoNormal(j.lado)) }));
+  return { elegidos, jugadores, quedan: plazas.filter((p) => !p.playerId).length };
 }
 
 // A quien se puede incorporar: activos, con cuenta y que no esten ya dentro.
@@ -295,16 +340,16 @@ async function apuntarA(req, res, user) {
 // Con cada uno va el `puesto` en el que entraria, con su lado de pista: la
 // pantalla le pinta ahi «sin guardar» al elegirlo, y tiene que ser el mismo
 // sitio en el que luego le pone `tomarPlaza`. Es la regla de `propuesto` en
-// `uno`, aplicada al otro en vez de a mi.
+// `uno`, aplicada al otro en vez de a mi. `ya` son los elegidos hasta ahora
+// («&ya=12,7»): ocupan su hueco antes de calcular el de los demas.
 async function aQuienApuntar(req, res, user) {
   if (!exigirFicha(res, user)) return;
   const partido = await partidoVivo(toInt(req.query?.id));
   if (!partido) return error(res, 'not_found', 404, 'Ese partido ya no existe.');
   if (!await puedeApuntarA(partido, user.player_id)) return error(res, 'forbidden', 403, NO_PUEDE_APUNTAR);
+  const ya = String(req.query?.ya || '').split(',').map(toInt).filter((n) => n > 0).slice(0, 3);
   const { plazas } = await unPartido(partido.id, user.player_id);
-  const jugadores = (await incorporables(partido.id)).map(({ lado, ...j }) => (
-    { ...j, puesto: puestoQueTomaria(plazas, ladoNormal(lado)) }));
-  res.status(200).json({ ok: true, jugadores });
+  res.status(200).json({ ok: true, ...huecosEnCadena(plazas, ya, await incorporables(partido.id)) });
 }
 
 // Editar no toca las plazas. El solape se mira para los cuatro apuntados y

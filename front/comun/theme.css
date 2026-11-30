@@ -407,6 +407,16 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
   letter-spacing:0.05em;
 }
 .vt-chip--gold{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
+/* Algo elegido que se quita tocandolo: la persona en «Apuntar a alguien».
+   Es un <button> con el nombre y la ✕ (icono close) detras. Van juntos en
+   .vt-chips, que los pone en fila y los deja saltar de linea. */
+.vt-chips{display:flex;flex-wrap:wrap;gap:var(--vt-xs)}
+.vt-chip--quitar{
+  border-color:var(--vt-border-gold);color:var(--vt-gold-light);
+  font-family:inherit;cursor:pointer;min-height:32px;padding:4px 6px 4px 10px;
+}
+.vt-chip--quitar .ms{font-size:16px}
+.vt-chip--quitar:hover,.vt-chip--quitar:focus-visible{background:var(--vt-surface-4);color:var(--vt-text-strong)}
 /* Ganado, perdido, empate (los nombres de /history y /tournaments) y «al
    dia» (/cuenta): el color es el dato. El verde y el rojo son los de las
    victorias y derrotas de toda la app. */

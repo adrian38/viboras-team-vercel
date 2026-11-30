@@ -62,13 +62,27 @@ export async function avisarApuntado(fila, quien, jugadores) {
 // no se ha enterado por su cuenta— y a los demas, quien ha entrado. Uno solo
 // con el texto de «se ha apuntado» seria falso para el incorporado, que no
 // se apunto.
-export async function avisarIncorporado(fila, quien, aQuien, jugadores) {
+//
+// Desde el 2026-11-30 pueden ser varios de una vez. Cada incorporado recibe
+// su «te ha apuntado»; los demas, UN aviso con todos los nombres («ha
+// apuntado a Oti y a Dani»), no uno por persona. El cierre (plazas que
+// quedan) es el del partido despues de entrar todos.
+export async function avisarIncorporados(fila, quien, aQuienes, jugadores) {
+  if (!aQuienes.length) return;
   const libres = 4 - jugadores.length;
   const cierre = libres <= 0 ? 'El partido está completo.' : plazasDice(libres);
-  await crearAviso([aQuien.id], `${quien.nombre} te ha apuntado al partido del ${partidoDice(fila)}. ${cierre}`, enlaceDe(fila.id));
-  const otros = jugadores.filter((id) => id !== quien.id && id !== aQuien.id);
-  const texto = `${quien.nombre} ha apuntado a ${aQuien.nombre} al partido del ${partidoDice(fila)}. ${cierre}`;
+  const dice = partidoDice(fila);
+  await crearAviso(aQuienes.map((a) => a.id), `${quien.nombre} te ha apuntado al partido del ${dice}. ${cierre}`, enlaceDe(fila.id));
+  const nuevos = new Set(aQuienes.map((a) => a.id));
+  const otros = jugadores.filter((id) => id !== quien.id && !nuevos.has(id));
+  const texto = `${quien.nombre} ha apuntado ${conA(aQuienes.map((a) => a.nombre))} al partido del ${dice}. ${cierre}`;
   await crearAviso(otros, texto, enlaceDe(fila.id));
+}
+
+// «a Oti», «a Oti y a Dani», «a Oti, a Dani y a Alvaro».
+function conA(nombres) {
+  const con = nombres.map((n) => `a ${n}`);
+  return con.length < 2 ? con[0] : `${con.slice(0, -1).join(', ')} y ${con[con.length - 1]}`;
 }
 
 // Alguien suelta su plaza: lo saben los que quedan. Si no queda nadie no hay
