@@ -51,3 +51,6 @@ miembro -> {"17:00":["Davidmen"],"19:00":["Davidmen"]}
   nadie más.
 - Un usuario sin jugador enlazado (`player_id` nulo) recibe un objeto vacío,
   que es lo correcto: no tiene disponibilidad ninguna.
+- `/day` normalmente se abre desde el perfil con `?date=AAAA-MM-DD`. Si se
+  entra escribiendo la URL o la fecha no existe, usa el día local de hoy: no
+  intenta hacer `split` sobre `null` ni manda `date=null` al API.

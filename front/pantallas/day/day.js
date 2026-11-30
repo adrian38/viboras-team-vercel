@@ -5,9 +5,28 @@
 // sitio y sin defer, para que el orden de ejecucion no cambie.
 
 const params = new URLSearchParams(window.location.search)
-const date = params.get("date")
 
-const selectedDate = new Date(date)
+function fechaLocalDeHoy(){
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function fechaValidaOHoy(value){
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''))
+  if(!match) return fechaLocalDeHoy()
+  const parsed = new Date(+match[1], +match[2] - 1, +match[3])
+  const valid = parsed.getFullYear() === +match[1]
+    && parsed.getMonth() === +match[2] - 1 && parsed.getDate() === +match[3]
+  return valid ? value : fechaLocalDeHoy()
+}
+
+const date = fechaValidaOHoy(params.get("date"))
+const parts = date.split("-")
+
+const selectedDate = new Date(+parts[0], +parts[1] - 1, +parts[2])
 const today = new Date()
 
 const diffTime = selectedDate - today
@@ -23,7 +42,6 @@ const readonly = params.get("readonly") === "1"
 // perfil o desde un enlace del grupo, y lo que uno comprueba es si es el
 // sabado o el martes, no el numero. La fecha sigue, en pequeno, porque
 // «Sabado» a secas no distingue dos sabados.
-const parts = date.split("-")
 const formatted = `${parts[2]}/${parts[1]}/${parts[0]}`
 const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 // Con los numeros del texto y no con el Date de arriba: `new Date("2026-10-31")`
