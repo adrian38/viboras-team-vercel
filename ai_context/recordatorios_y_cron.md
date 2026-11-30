@@ -179,8 +179,8 @@ Lo que eso hizo con los partidos, contrastado contra `partido_avisos`,
   no coinciden casi nunca; con uno de ocho horas, siempre.
 
 El 2026-11-30 se dejó cron-job.org solo: el workflow se desactivó con
-`gh workflow disable` (sigue en `viboras` hasta el próximo merge, que lo
-borra) y se borraron sus secretos de GitHub, `CRON_SECRET` y
+`gh workflow disable`, se borró del repositorio y se borraron sus secretos
+de GitHub, `CRON_SECRET` y
 `CRON_SECRET_DEV`. **No hay respaldo**: si cron-job.org se para, no sale
 ningún recordatorio. Por eso el trabajo tiene que tener activado el aviso
 por correo cuando una ejecución falla (pestaña «Notificaciones»): es la única
@@ -193,18 +193,21 @@ trabajo de cron-job.org, o el endpoint contestará 401 cada cinco minutos:
 
 | Entorno | Vercel | cron-job.org |
 | --- | --- | --- |
-| Producción | `CRON_SECRET` en **Production** | aún no hay trabajo |
+| Producción | `CRON_SECRET` en **Production** | trabajo «Viboras prod» |
 | `dev` | `CRON_SECRET` en **Preview (dev)** | trabajo «Viboras dev» |
 
-**Al llevar `partidos` a `viboras`, crear el trabajo de producción** contra
-`https://viboras-team-vercel.vercel.app/api/cron-partidos`, o el grupo real se
-quedará sin recordatorios. Nadie ha comprobado nunca el valor del
-`CRON_SECRET` de Production: lo más corto es generar uno nuevo, ponerlo con
-`vercel env update` y en el trabajo, redesplegar y exigir `{"ok":true}` en el
-«Test run».
+Los dos secretos se regeneraron el 2026-11-30. El de Production, justo antes
+del merge que llevó `partidos` a `viboras`; el «Test run» del trabajo «Viboras
+prod» contra `https://viboras-team-vercel.vercel.app/api/cron-partidos` dio
+`200` con `{"ok":true}`.
 
-El de `dev` se regeneró el 2026-11-30. Ninguno se puede volver a leer en
-Vercel: si se duda de que coincidan, se genera uno nuevo, se pone en los dos
+Ese merge tenía una trampa: `viboras` tenía el workflow de GitHub y `dev` lo
+había borrado, y el merge automático **lo dejaba vivo** (lo añadía un lado
+después de la base común y el otro no lo tenía). Se quitó a mano en el commit
+del merge. Ante un fichero que una rama borró, comprobar el árbol resultante
+con `git merge-tree --write-tree` antes de dar el merge por bueno.
+
+Ningún secreto se puede volver a leer en Vercel: si se duda de que coincidan, se genera uno nuevo, se pone en los dos
 sitios y se redespliega (cambiar una variable de Vercel no afecta al
 despliegue que ya está sirviendo). En Vercel se cambia con
 `vercel env update`, no con `rm` + `add`: el CLI se niega a borrar una
