@@ -217,8 +217,14 @@ La app se ve igual en todas sus pantallas. Un control que ya existe en
 campos, diálogo, visor de fotos— **se usa, no se vuelve a pintar en la
 página**. Y uno nuevo nace en `theme.css`, no en la página que lo estrena.
 
-- Antes de maquetar: `ai_context/catalogo_de_componentes.md`, la tabla de qué
-  clase va con cada necesidad y lo que queda pendiente de unificar.
+- **Siempre, antes de tocar algo que se vea**, se lee
+  `ai_context/catalogo_de_componentes.md`, la tabla de qué clase va con cada
+  necesidad. No sólo al maquetar una pantalla: también al añadir un botón, un
+  mensaje de error, un aviso, un estado de carga o un texto que sale desde el
+  JavaScript. Un `vtToast` donde el catálogo pide una `.vt-nota-aviso--error`
+  es el mismo fallo que un botón pintado en la página. Decisión de Adrián,
+  2026-11-30.
+- La entrega dice qué filas del catálogo se usaron y si se añadió alguna.
 - En la página solo queda el sitio del control (márgenes), nunca su aspecto.
 - Pieza nueva o cambiada: su línea en el catálogo en el mismo commit.
 - Ninguna guarda lo vigila: lo único que lo sostiene es mirar el catálogo.

@@ -1,6 +1,9 @@
 # Catálogo de componentes: qué usar para cada cosa
 
-Fecha: 2026-11-30. **Leer antes de maquetar cualquier control.**
+Fecha: 2026-11-30. **Leer antes de cualquier cambio que se vea**: un control,
+pero también un mensaje de error, un aviso, un estado de carga o un texto que
+pinta el JavaScript. Es regla siempre, no sólo al maquetar (Adrián,
+2026-11-30), y la entrega dice qué filas se usaron.
 
 ## La regla
 

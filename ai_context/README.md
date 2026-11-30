@@ -19,7 +19,8 @@ que hay.
   total, cómo el baseline perdona lo que ya existía y sólo encoge, y qué no ve
   la guarda.
 
-- `catalogo_de_componentes.md`: **leer antes de maquetar un control.** Qué
+- `catalogo_de_componentes.md`: **leer antes de cualquier cambio que se vea**,
+  también un mensaje, un aviso o un estado, no sólo al maquetar. Qué
   clase de `theme.css` usar para cada cosa (botones, segmentos, tarjetas,
   campos, diálogo, visor…), la regla de que la misma pregunta lleva el mismo
   control en toda la app, y lo que queda pendiente de unificar.

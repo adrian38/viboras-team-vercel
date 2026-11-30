@@ -6,6 +6,13 @@ Las reglas de trabajo están en `AGENTS.md`. Aquí sólo lo que depende de **est
 equipo**: cómo se llama el proyecto en el índice, cómo se levanta el entorno y
 cómo desatascar `codebase-memory-mcp` cuando falla.
 
+## Antes de tocar algo que se vea: el catálogo
+
+Cualquier cambio que se vea en pantalla —un control, un mensaje, un aviso, un
+estado— empieza leyendo `ai_context/catalogo_de_componentes.md`, y la entrega
+dice qué filas se usaron. Es regla siempre, no sólo al maquetar. Detalle en
+`AGENTS.md`, «la misma pregunta, el mismo control».
+
 ## Nombre del índice en este equipo
 
 La herramienta lo deriva de la ruta, así que cambia de equipo: confirmar con
