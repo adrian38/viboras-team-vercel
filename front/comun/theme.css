@@ -815,6 +815,12 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 .vt-segmentos__opcion[aria-selected="true"],
 .vt-segmentos__opcion[aria-pressed="true"]{background:var(--vt-gold);color:var(--vt-bg);font-weight:700}
 .vt-segmentos__opcion[disabled]{opacity:.6;cursor:default}
+/* Con radios de verdad: <input type=radio> escondido y su <label
+   class="vt-segmentos__opcion"> detras. Funcionan el teclado, el lector de
+   pantalla y el formulario sin llevar el estado a mano (/partido-nuevo). */
+.vt-segmentos > input[type=radio]{position:absolute;opacity:0;width:0;height:0}
+.vt-segmentos > input:checked + .vt-segmentos__opcion{background:var(--vt-gold);color:var(--vt-bg);font-weight:700}
+.vt-segmentos > input:focus-visible + .vt-segmentos__opcion{outline:2px solid var(--vt-gold-light);outline-offset:2px}
 /* En 375 px cada parte de tres deja 92 px y «Por parejas» mide 76 a 14 px;
  * por debajo de 360 baja un punto para no cortarse. */
 @media(max-width:360px){.vt-segmentos__opcion{font-size:13px}}
@@ -825,6 +831,26 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
   flex-direction:column;gap:2px;padding:6px 4px;min-height:44px;
   white-space:normal;line-height:1.15;text-align:center;
 }
+
+/* -------------------------------------------------------------- casillas -- */
+
+/* Marcar o desmarcar cosas sueltas: los tipos de partido de /statistics,
+ * los niveles que pueden venir a un partido, el «stb en 3er set» del
+ * historial, las respuestas de /inscripcion. Un <label class="vt-casilla">
+ * con su <input type=checkbox|radio> dentro; marcada, el borde va en oro.
+ * Si es elegir una de pocas con una ya elegida, no es esto: es
+ * .vt-segmentos. */
+.vt-casilla{
+  display:inline-flex;align-items:center;gap:var(--vt-sm);
+  padding:8px 12px;border-radius:var(--vt-r);
+  background:var(--vt-surface-2);border:1px solid var(--vt-border-strong);
+  color:var(--vt-text);font-size:14px;line-height:20px;
+  cursor:pointer;transition:border-color .15s ease;
+}
+.vt-casilla input{margin:0}
+@media (hover:hover){.vt-casilla:hover{border-color:var(--vt-gold-dark)}}
+.vt-casilla:active{border-color:var(--vt-gold-dark);transition-duration:0s}
+.vt-casilla:has(input:checked){border-color:var(--vt-gold);color:var(--vt-text-strong)}
 
 /* -------------------------------------------------------------- filtros -- */
 

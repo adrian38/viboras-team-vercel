@@ -42,7 +42,7 @@ function pintarHoras(actual) {
 // servidor se le manda una lista vacia, que guarda NULL.
 function pintarNiveles(lista) {
   $('niveles').innerHTML = lista.map((n) => `
-    <label class="nivel">
+    <label class="vt-casilla">
       <input type="checkbox" class="nivel__casilla" value="${n.clave}">
       <span>${n.nombre}</span>
     </label>`).join('');

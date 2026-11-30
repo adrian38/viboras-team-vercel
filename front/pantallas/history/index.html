@@ -73,21 +73,14 @@ td:nth-child(4) button + button{margin-left:6px}
 #adminPanel{background:var(--vt-surface-2) !important;border:1px dashed var(--vt-border-strong) !important}
 .admin-match-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--vt-sm)}
 .admin-match-grid > input{width:100%;min-width:0;box-sizing:border-box}
-.admin-format-option{
-  display:flex;align-items:center;gap:var(--vt-sm);
-  margin-top:var(--vt-sm);padding:6px 10px;
-  border-radius:var(--vt-r);
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border);
-  font-size:13px;color:var(--vt-text);
-}
-.admin-format-option input{margin:0}
+/* .vt-casilla (theme.css); aqui su sitio. */
+.admin-format-option{margin-top:var(--vt-sm)}
 
 /* Ganada, perdida, empatada: el color del nombre es el resultado, con
    .vt-chip--verde, --rojo y --apagado (theme.css). */
 td .vt-chip{margin-right:6px}
 
-@media(max-width:720px){.admin-match-grid{grid-template-columns:1fr}.admin-format-option{font-size:12px}}
+@media(max-width:720px){.admin-match-grid{grid-template-columns:1fr}.admin-format-option{font-size:13px}}
 .set-list{display:flex;gap:6px;flex-wrap:wrap}
 .set-item{display:inline-block}
 .set-item:not(:last-child)::after{content:", "}
@@ -234,7 +227,7 @@ td .vt-chip{margin-right:6px}
         <input id="a_s13" class="vt-input" placeholder="s13" />
         <input id="a_s23" class="vt-input" placeholder="s23" />
       </div>
-      <label class="admin-format-option" for="a_stb">
+      <label class="vt-casilla admin-format-option" for="a_stb">
         <input id="a_stb" type="checkbox" />
         <span>stb en 3er set</span>
       </label>

@@ -49,19 +49,6 @@ th:active{color:var(--vt-gold-light);transition-duration:0s}
 
 
 .event-type-filter{display:flex;gap:var(--vt-sm);flex-wrap:wrap;align-items:center;padding:var(--vt-sm) 0 var(--vt-md)}
-.event-checkbox{
-  display:inline-flex;align-items:center;gap:var(--vt-sm);
-  padding:7px 12px;
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r-full);
-  color:var(--vt-text);
-  font-size:13px;
-  cursor:pointer;
-}
-@media (hover:hover){.event-checkbox:hover{border-color:var(--vt-gold-dark)}}
-.event-checkbox:active{border-color:var(--vt-gold-dark);transition-duration:0s}
-.event-checkbox input{margin:0}
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 #refreshStatsBtn{min-width:120px}
@@ -112,7 +99,7 @@ td.td-name{background:var(--card)}
   td{font-size:13px}
   .metric-col{min-width:104px}
   .event-type-filter{gap:var(--vt-xs)}
-  .event-checkbox{font-size:12px;padding:6px 10px}
+  .event-type-filter .vt-casilla{font-size:12px;padding:6px 10px}
   #refreshStatsBtn{flex:1}
 }
 </style>
@@ -146,11 +133,11 @@ td.td-name{background:var(--card)}
     </div>
 
     <div class="event-type-filter" aria-label="Tipos de partidos incluidos">
-      <label class="event-checkbox"><input type="checkbox" value="ranked" checked> Partidos</label>
-      <label class="event-checkbox"><input type="checkbox" value="grupo_liga" checked> Ligas</label>
-      <label class="event-checkbox"><input type="checkbox" value="pozo,compas,doble_ko" checked> Torneos</label>
-      <label class="event-checkbox"><input type="checkbox" id="includePreToggle" value="legacy"> Incluir pre-09/2026</label>
-      <label class="event-checkbox"><input type="checkbox" id="includeInactiveCheckbox"> Incluir no activos</label>
+      <label class="vt-casilla event-checkbox"><input type="checkbox" value="ranked" checked> Partidos</label>
+      <label class="vt-casilla event-checkbox"><input type="checkbox" value="grupo_liga" checked> Ligas</label>
+      <label class="vt-casilla event-checkbox"><input type="checkbox" value="pozo,compas,doble_ko" checked> Torneos</label>
+      <label class="vt-casilla event-checkbox"><input type="checkbox" id="includePreToggle" value="legacy"> Incluir pre-09/2026</label>
+      <label class="vt-casilla event-checkbox"><input type="checkbox" id="includeInactiveCheckbox"> Incluir no activos</label>
       <button type="button" class="vt-btn" id="refreshStatsBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">tune</span>Aplicar</button>
     </div>
 

@@ -30,30 +30,13 @@
   letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted);
 }
 
-/* Duracion: dos opciones y ninguna mas. Son <input type=radio> de verdad
-   escondidos bajo sus etiquetas, para que funcione el teclado y el lector de
-   pantalla; pintarlo con botones obligaria a llevar el estado a mano. */
-.duracion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--vt-sm)}
-.duracion input{position:absolute;opacity:0;width:0;height:0}
-.duracion label{
-  display:flex;align-items:center;justify-content:center;gap:var(--vt-sm);
-  padding:12px;border-radius:var(--vt-r);
-  background:var(--vt-surface-3);border:1px solid var(--vt-border-strong);
-  color:var(--vt-text);font-size:14px;font-weight:700;cursor:pointer;
-}
-.duracion input:checked + label{background:var(--vt-gold);border-color:var(--vt-gold);color:var(--vt-bg)}
-.duracion input:focus-visible + label{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+/* Duracion: dos opciones, una siempre elegida. Es .vt-segmentos con sus
+   <input type=radio> de verdad (theme.css). */
 
 .niveles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--vt-sm);margin-top:var(--vt-sm)}
 .niveles[hidden]{display:none}
-.nivel{
-  display:flex;align-items:center;gap:var(--vt-sm);
-  padding:10px 12px;border-radius:var(--vt-r);
-  background:var(--vt-surface-2);border:1px solid var(--vt-border-strong);
-  color:var(--vt-text);font-size:14px;cursor:pointer;
-}
-.nivel--todos{background:var(--vt-surface-3)}
-.nivel:has(input:checked){border-color:var(--vt-gold);color:var(--vt-text-strong)}
+/* Las casillas de nivel son .vt-casilla (theme.css); «Todos» va a lo ancho. */
+fieldset > .vt-casilla{display:flex}
 .pie-nota{font-size:13px;color:var(--vt-muted);text-align:center;margin:0}
 #campoSedeLibre[hidden]{display:none}
 </style>
@@ -107,11 +90,11 @@
 
       <fieldset>
         <legend>Duración</legend>
-        <div class="duracion">
+        <div class="vt-segmentos duracion">
           <input type="radio" name="duracion" id="dur60" value="60" checked>
-          <label for="dur60"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">schedule</span>1 hora</label>
+          <label class="vt-segmentos__opcion" for="dur60"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">schedule</span>1 hora</label>
           <input type="radio" name="duracion" id="dur120" value="120">
-          <label for="dur120"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">schedule</span>2 horas</label>
+          <label class="vt-segmentos__opcion" for="dur120"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">schedule</span>2 horas</label>
         </div>
       </fieldset>
 
@@ -129,7 +112,7 @@
 
       <fieldset>
         <legend>Niveles que pueden venir</legend>
-        <label class="nivel nivel--todos">
+        <label class="vt-casilla">
           <input type="checkbox" id="todosLosNiveles" checked>
           <span>Todos los niveles</span>
         </label>
