@@ -412,10 +412,21 @@ async function submitVote(req, res, user) {
     const data = await readBody(req);
     const date = data && data.date ? String(data.date) : '';
     const name = data && data.name ? String(data.name) : '';
-    const slots = Array.isArray(data && data.slots) ? data.slots : [];
+    const slots = Array.isArray(data && data.slots)
+      ? [...new Set(data.slots.map((slot) => String(slot || '').trim()))]
+      : [];
 
     if (!date || !name) {
       res.status(400).send('missing data');
+      return;
+    }
+    const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+    const fecha = partes && new Date(Date.UTC(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3])));
+    const fechaValida = fecha && fecha.getUTCFullYear() === Number(partes[1])
+      && fecha.getUTCMonth() === Number(partes[2]) - 1 && fecha.getUTCDate() === Number(partes[3]);
+    const horasValidas = new Set(Array.from({ length: 13 }, (_, i) => `${i + 9}:00`));
+    if (!fechaValida || slots.some((hora) => !horasValidas.has(hora))) {
+      res.status(400).send('invalid availability');
       return;
     }
 
@@ -432,15 +443,15 @@ async function submitVote(req, res, user) {
       return;
     }
 
-    await sql`DELETE FROM availability WHERE player_id = ${playerId} AND date = ${date}`;
-
-    for (const slot of slots) {
-      const hour = String(slot || '').trim();
-      if (!hour) continue;
-      await sql`INSERT INTO availability (player_id, date, hour)
-        VALUES (${playerId}, ${date}, ${hour})
-        ON CONFLICT (player_id, date, hour) DO NOTHING`;
-    }
+    // Borrar lo anterior y guardar la nueva selección es una sola sentencia:
+    // un fallo no puede dejar sólo una parte de las horas marcadas.
+    await sql`
+      WITH borradas AS (
+        DELETE FROM availability WHERE player_id = ${playerId} AND date = ${date}
+      )
+      INSERT INTO availability (player_id, date, hour)
+      SELECT ${playerId}, ${date}, hour FROM unnest(${slots}::text[]) AS horas(hour)
+      ON CONFLICT (player_id, date, hour) DO NOTHING`;
 
     res.status(200).send('ok');
   } catch (err) {
@@ -450,6 +461,11 @@ async function submitVote(req, res, user) {
 }
 
 export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.setHeader('allow', 'POST');
+    res.status(405).json({ ok: false, error: 'method_not_allowed' });
+    return;
+  }
   // Desde el 2026-10-16 ninguna escritura es anonima:
   // ai_context/cuentas_y_sesiones.md
   const user = await exigirSesion(req, res);

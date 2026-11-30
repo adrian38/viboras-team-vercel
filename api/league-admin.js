@@ -334,6 +334,11 @@ async function updateLeagueSubstitutions(req, res) {
 }
 
 export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.setHeader('allow', 'POST');
+    res.status(405).json({ ok: false, error: 'method_not_allowed' });
+    return;
+  }
   const user = await exigirSesion(req, res);
   if (!user) return;
   // Ligas y torneos los crean solo los administradores (2026-10-17). El panel
