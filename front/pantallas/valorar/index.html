@@ -16,17 +16,14 @@
 <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
 <script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-api.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
 <style>
 .valorar-page{max-width:430px;padding-top:6px;gap:22px}
-.valorar-cabecera{text-align:center;margin-bottom:0}
-.valorar-cabecera img{width:96px;height:96px;border:2px solid rgba(245,158,11,.55);box-shadow:0 0 24px rgba(245,158,11,.2)}
-.valorar-cabecera h3{margin:12px 0 1px;font-size:29px;line-height:34px;font-weight:800;letter-spacing:.055em}
-.valorar-cabecera .vt-label{font-size:15px;letter-spacing:.12em;color:var(--vt-muted)}
 .detalle{display:flex;flex-direction:column;gap:16px}
-.resumen,.pregunta{background:var(--vt-surface);border:1px solid var(--vt-border);border-radius:20px;padding:20px;box-shadow:0 8px 24px -4px rgba(0,0,0,.55)}
+/* El resumen y cada pregunta son .vt-card (theme.css). */
 .resumen{position:relative;overflow:hidden}
 .resumen::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--vt-gold),var(--vt-gold-light))}
 .partido{display:flex;flex-direction:column;gap:10px;padding-top:4px}
@@ -43,9 +40,8 @@
 .privacidad__texto{display:flex;align-items:center;gap:8px;min-width:0}
 .privacidad__candado{width:14px;height:14px;flex:none;color:var(--vt-gold-light);fill:currentColor}
 .privacidad__total{color:var(--vt-gold-light);white-space:nowrap}
-.pregunta{padding:20px}
-.pregunta__titulo{display:flex;align-items:center;gap:10px}
-.pregunta__marca{width:12px;height:12px;border-radius:2px;background:var(--vt-gold);flex:0 0 auto}
+/* El titulo de cada pregunta es .vt-sec-title (theme.css). */
+.pregunta .vt-sec-title{margin-bottom:0}
 .pregunta h4{margin:0;color:var(--vt-gold);font-size:23px;line-height:27px;font-weight:800;letter-spacing:.025em}
 .pregunta>p{margin:1px 0 16px;color:var(--vt-muted);font-size:14px}
 .voto{display:flex;flex-direction:column;gap:9px;padding:17px 0;border-top:1px solid var(--vt-border)}
@@ -53,26 +49,13 @@
 .voto:last-child{padding-bottom:0}
 .voto__cabecera{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .voto__nombre{font-weight:700;font-size:16px;color:var(--vt-text-strong)}
-.voto__nivel{padding:3px 9px;border:1px solid rgba(245,158,11,.55);border-radius:7px;background:rgba(245,158,11,.08);color:var(--vt-gold);font-family:var(--vt-font-head);font-size:11px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
-.opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.opcion{
-  min-width:0;height:48px;padding:4px 3px;background:var(--vt-surface-2);color:var(--vt-text-strong);
-  border:1px solid var(--vt-border);border-radius:13px;font-family:var(--vt-font-body);
-  font-size:11px;font-weight:600;line-height:1.1;cursor:pointer;white-space:normal;
-}
-.pregunta--nivel .opcion{height:44px;font-size:12px}
-.opcion__icono{display:block;margin-bottom:2px;font-size:14px}
-.opcion[aria-pressed="true"]{background:linear-gradient(135deg,var(--vt-gold),var(--vt-gold-dark));border-color:var(--vt-gold);color:var(--vt-surface-deep);font-weight:700;box-shadow:0 7px 17px rgba(245,158,11,.36)}
+/* Las tres respuestas de cada compañero son .vt-segmentos--apilado
+   (theme.css): la misma barra que el resto de la app para elegir una. */
 .enviar-valoracion{width:100%;min-height:48px;margin-top:8px;border-radius:12px;font-family:var(--vt-font-head);font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 7px 20px rgba(245,158,11,.38)}
 .boton__flecha{width:16px;height:16px;flex:none;fill:none;stroke:currentColor}
-.acciones-volver{margin-top:-12px}
-.volver-valoracion{width:100%;min-height:44px;border-radius:12px;font-family:var(--vt-font-head);font-size:14px;font-weight:800;letter-spacing:.045em;text-transform:uppercase;text-decoration:none}
-.volver-valoracion .boton__flecha{color:var(--vt-muted)}
-.estado{margin-top:var(--vt-sm);font-size:14px;color:var(--vt-muted)}
-.estado:empty{display:none}
 .lista a{display:block;padding:12px 0;border-bottom:1px solid var(--vt-border);color:var(--vt-text);overflow-wrap:anywhere}
 .lista a span{color:var(--vt-muted);font-size:13px}
-@media(max-width:359px){.resumen,.pregunta{padding:16px}.opciones{gap:5px}.opcion{padding-inline:2px;font-size:11px}.equipo{font-size:15px}}
+@media(max-width:359px){.equipo{font-size:15px}}
 </style>
 </head>
 
@@ -80,8 +63,8 @@
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad" aria-current="page"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
@@ -89,18 +72,14 @@
 
 <div class="vt-page valorar-page">
 
-  <div class="valorar-cabecera">
-    <img src="/image.png" alt="Víboras Team" width="80" height="80" style="border-radius:var(--vt-r-lg)">
-    <h3 class="vt-gold">Víboras Team</h3>
-    <span class="vt-label">Valorar partido</span>
-  </div>
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Valorar partido</h1>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
 
   <div class="vt-card vt-card--accent" id="contenido">
-    <p class="estado">Cargando…</p>
-  </div>
-
-  <div class="acciones-volver">
-    <a class="vt-btn vt-btn--ghost volver-valoracion" href="/" id="volverInicio">Volver al inicio</a>
+    <p class="vt-estado">Cargando…</p>
   </div>
 </div>
 

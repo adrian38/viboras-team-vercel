@@ -3,8 +3,11 @@
 // votado y sus dispositivos.
 //
 // Todo de uno mismo: ninguna consulta recibe un id de jugador de fuera, el de
-// la sesion y ya. De escritura hay una sola accion, el lado de pista, y
-// tambien sobre la ficha propia.
+// la sesion y ya. La excepcion es action=jugador, el perfil publico de otro
+// jugador, que solo lee y deja fuera todo lo personal (ver jugadorPublico).
+// De escritura hay tres acciones, el lado de pista, la ficha de inscripcion y
+// la foto (api/_foto.js), y las tres sobre la ficha propia. action=foto por
+// GET es la otra lectura de otro jugador: la imagen de su circulo.
 //
 // Lo que la pagina ensena y aqui no esta es el rating, que lo calcula el
 // navegador a partir del historico. El motor ya esta triplicado
@@ -17,11 +20,12 @@
 // de romper la consulta.
 import { sql } from '@vercel/postgres';
 import { exigirSesion, sinCache } from './_auth.js';
-import { ensureSchema, readBody } from './_db.js';
+import { ensureSchema, readBody, EVENTOS_DE_TORNEO } from './_db.js';
 import { ensureAvisosSchema, partidosParaValorar } from './_avisos.js';
 import { describirInscripcion, validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { ensurePushSchema } from './_push.js';
 import { ensureBuzonSchema } from './_buzon.js';
+import { ensureFotoSchema, versionDeFoto, guardarFoto, servirFoto } from './_foto.js';
 
 // Donde juega cada uno. La lista manda: lo que no este aqui se rechaza,
 // aunque la pagina lo deje. Misma regla que las opciones de _inscripcion.js.
@@ -29,6 +33,10 @@ const LADOS = ['drive', 'reves', 'ambos'];
 
 // Los partidos del jugador con el equipo en el que jugo y los sets de cada
 // pareja ya contados. La base de casi todo lo que sigue.
+//
+// Sin los de torneo: regla de Adrian (2026-11-27), igual que no dan rating
+// (ai_context/los_torneos_no_puntuan_para_el_rating.md). Una derrota en el
+// pozo cortaba la racha sin salir en el historico de partidos.
 function partidosDe(playerId) {
   return sql`
     WITH mios AS (
@@ -40,6 +48,10 @@ function partidosDe(playerId) {
         END AS dia
       FROM matches m
       WHERE ${playerId} IN (m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id)
+        AND NOT EXISTS (
+          SELECT 1 FROM events e
+          WHERE e.id = m.event_id AND e.type = ANY(${EVENTOS_DE_TORNEO})
+        )
     )
     SELECT id, dia, equipo,
       player1a_id, player1b_id, player2a_id, player2b_id,
@@ -99,10 +111,15 @@ async function masFrecuente(mapa) {
     if (!mejor || r.veces > mejor.veces) mejor = { id, ...r };
   }
   if (!mejor) return null;
-  const { rows } = await sql`SELECT name FROM players WHERE id = ${mejor.id}`;
+  const { rows } = await sql`
+    SELECT p.name, f.updated_at AS foto_at
+    FROM players p LEFT JOIN player_photos f ON f.player_id = p.id
+    WHERE p.id = ${mejor.id}`;
   if (!rows.length) return null;
   return {
+    id: mejor.id,
     nombre: rows[0].name,
+    foto: versionDeFoto(rows[0].foto_at),
     veces: mejor.veces,
     porcentaje: Math.round((mejor.ganados / mejor.veces) * 100)
   };
@@ -157,9 +174,11 @@ async function partidos(playerId) {
 // Asi que de aqui salen las opiniones en crudo y la cuenta la echa
 // cuenta-perfil.js cuando cuenta-rating.js le pasa el RD.
 
-// Lo que le han votado a uno. Mismo filtro que read.js (getNivelVotos): solo
-// cuentan los votos entre jugadores que siguen en el partido.
-async function valoraciones(playerId) {
+// Lo que le han votado a uno, agregado: nunca dice quien voto que. Lo
+// comparten /cuenta y el perfil publico (/jugador). Mismo filtro que read.js
+// (getNivelVotos): solo cuentan los votos entre jugadores que siguen en el
+// partido.
+async function opiniones(playerId) {
   const { rows } = await sql`
     SELECT
       count(*) FILTER (WHERE f.actitud = 'buen_rollo')::int AS buen_rollo,
@@ -171,12 +190,6 @@ async function valoraciones(playerId) {
     FROM match_feedback_por_dia f
     WHERE f.rated_player_id = ${playerId}`;
   const v = rows[0];
-  // El filtro no sobra: partidosParaValorar() devuelve TODOS los partidos
-  // recientes con lo que falta de cada uno, no solo los que tienen algo
-  // pendiente. Sin el, un jugador al dia veia «te faltan 8 valoraciones»
-  // teniendo las ocho hechas. Mismo filtro que la campanita (_avisos.js:132).
-  const pendientes = (await partidosParaValorar(playerId))
-    .filter((p) => p.faltanActitud > 0 || p.faltanNivel > 0);
   const votos = v.buen_rollo + v.neutro + v.mejorable;
   return {
     votos,
@@ -184,9 +197,19 @@ async function valoraciones(playerId) {
     // todavia no le ha votado nadie, que no es lo mismo que un cero.
     buenRollo: votos ? v.buen_rollo / votos : null,
     nivelVotos: v.nivel_votos,
-    nivelNeto: v.nivel_neto,
-    pendientes: pendientes.length
+    nivelNeto: v.nivel_neto
   };
+}
+
+async function valoraciones(playerId) {
+  const v = await opiniones(playerId);
+  // El filtro no sobra: partidosParaValorar() devuelve TODOS los partidos
+  // recientes con lo que falta de cada uno, no solo los que tienen algo
+  // pendiente. Sin el, un jugador al dia veia «te faltan 8 valoraciones»
+  // teniendo las ocho hechas. Mismo filtro que la campanita (_avisos.js:132).
+  const pendientes = (await partidosParaValorar(playerId))
+    .filter((p) => p.faltanActitud > 0 || p.faltanNivel > 0);
+  return { ...v, pendientes: pendientes.length };
 }
 
 // Las franjas votadas que quedan por delante. Las pasadas no estan: getSlots
@@ -246,12 +269,17 @@ function ficha(form) {
 async function cuenta(userId) {
   const { rows } = await sql`
     SELECT u.email, u.role, u.status, u.created_at, u.email_verified_at, u.signup_form,
-           p.name AS player_name, p.initial_rating, p.court_side
+           u.player_id, p.name AS player_name, p.initial_rating, p.court_side,
+           f.updated_at AS foto_at
     FROM users u LEFT JOIN players p ON p.id = u.player_id
+    LEFT JOIN player_photos f ON f.player_id = u.player_id
     WHERE u.id = ${userId}`;
   const u = rows[0] || {};
   return {
     nombre: u.player_name || null,
+    // Sin jugador no hay donde colgar la foto: la pagina esconde el boton.
+    jugador: u.player_id || null,
+    foto: versionDeFoto(u.foto_at),
     correo: u.email,
     correoVerificado: Boolean(u.email_verified_at),
     alta: u.created_at,
@@ -277,6 +305,48 @@ async function todo(req, res, user) {
     datos.disponibilidad = await disponibilidad(user.player_id);
   }
   res.status(200).json(datos);
+}
+
+// El perfil de OTRO jugador, el que se abre tocando su tarjeta en /comunidad
+// (/jugador?id=N). Solo lectura y solo lo que el grupo ya ve o puede ver:
+// nombre, lado, horarios generales (los mismos de /comunidad), salida del
+// rating, partidos y las opiniones agregadas. Fuera, a proposito: correo,
+// telefono, nombre y apellidos y el resto de la ficha de inscripcion (son de
+// los administradores), las horas votadas en /day (privadas,
+// ai_context/disponibilidad_quien_la_ve.md), dispositivos y pendientes.
+// Los de baja no salen, igual que en /comunidad.
+async function jugadorPublico(req, res) {
+  const id = Number(req.query?.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ ok: false, error: 'bad_id' });
+    return;
+  }
+  const { rows } = await sql`
+    SELECT p.id, p.name, p.court_side, p.initial_rating,
+      (SELECT u.signup_form->>'availability' FROM users u
+        WHERE u.player_id = p.id AND u.status = 'active' ORDER BY u.id LIMIT 1) AS horarios,
+      (SELECT f.updated_at FROM player_photos f WHERE f.player_id = p.id) AS foto_at
+    FROM players p WHERE p.id = ${id} AND p.active = TRUE`;
+  if (!rows.length) {
+    res.status(404).json({ ok: false, error: 'not_found', message: 'Ese jugador no está en el grupo.' });
+    return;
+  }
+  const p = rows[0];
+  const textos = Object.fromEntries(describirInscripcion().flatMap((c) => c.opciones || []));
+  await ensureAvisosSchema();
+  res.status(200).json({
+    ok: true,
+    jugador: {
+      id: p.id,
+      nombre: p.name,
+      foto: versionDeFoto(p.foto_at),
+      lado: LADOS.includes(p.court_side) ? p.court_side : 'ambos',
+      horarios: textos[p.horarios] || null,
+      salida: p.initial_rating === null ? null : Number(p.initial_rating)
+    },
+    partidos: await partidos(p.id),
+    valoraciones: await opiniones(p.id)
+  });
 }
 
 // Lo unico que se escribe desde aqui, y solo sobre la ficha de uno mismo.
@@ -331,17 +401,22 @@ export default async function handler(req, res) {
   const user = await exigirSesion(req, res);
   if (!user) return;
   const accion = String(req.query?.action || '');
-  const escribe = req.method === 'POST' && (accion === 'lado' || accion === 'ficha');
+  const escribe = req.method === 'POST' && ['lado', 'ficha', 'foto'].includes(accion);
   if (req.method !== 'GET' && !escribe) {
     res.setHeader('allow', 'GET, POST');
     res.status(405).json({ ok: false, error: 'method_not_allowed' });
     return;
   }
-  sinCache(res);
   try {
     await ensureSchema();
-    if (accion === 'lado' && escribe) await guardarLado(req, res, user);
+    await ensureFotoSchema();
+    // La imagen lleva su propia cache: sinCache se la quitaria.
+    if (accion === 'foto' && !escribe) { await servirFoto(req, res); return; }
+    sinCache(res);
+    if (accion === 'foto') await guardarFoto(res, user, await readBody(req));
+    else if (accion === 'lado' && escribe) await guardarLado(req, res, user);
     else if (escribe) await guardarFicha(req, res, user);
+    else if (accion === 'jugador') await jugadorPublico(req, res);
     else await todo(req, res, user);
   } catch (err) {
     console.error('perfil error', err);

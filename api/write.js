@@ -4,6 +4,7 @@ import { validateBo3Score } from './_score.js';
 import { exigirSesion, cerrarSesionesDe } from './_auth.js';
 import { validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avisos.js';
+import { recalcularSinRuido } from './_rating.js';
 import { createPozo, editPozoPlayers, submitPozoResult } from './_pozo-api.js';
 
 // Dar de alta jugadores es de administradores desde el 2026-10-17: la pagina
@@ -137,6 +138,7 @@ async function editado(resultado, user, jugadores, m) {
   const cambioElResultado = sets.some(([antes, ahora]) => String(antes ?? '') !== String(ahora ?? ''));
   const juegaEl = Boolean(user.player_id) && jugadores.slice(0, 4).includes(user.player_id);
   if (cambioElResultado && juegaEl) await avisarEdicion(user, jugadores, m.date);
+  if (cambioElResultado) await recalcularSinRuido('resultado editado');
   return a.id;
 }
 
@@ -179,11 +181,33 @@ function problemaDelPartido(m) {
 
 // Los dos avisos de un partido recien insertado: «compruébalo» (igual que una
 // edicion posterior) y el push de valorar a los companeros.
+// Devuelve el id del partido insertado: /submit-result lo usa para enlazar
+// el partido previsto que acaba de cerrar con el resultado que lo cerro
+// (partidos_previstos.match_id).
 async function avisarAltaDePartido(user, m) {
   const nuevo = await insertMatch(m);
   const jugadores = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id];
   await avisarResultadoNuevo(user, jugadores, m.date);
   await avisarPartidoNuevo(user, jugadores, m.date, nuevo);
+  return nuevo;
+}
+
+// El cuerpo de la peticion convertido en la fila que se va a guardar. Los
+// nombres se cambian por ids aqui y no mas adelante: un nombre que no esta
+// en `players` sale como null y lo caza `problemaDelPartido`, que es quien
+// decide si el partido vale.
+async function partidoDelCuerpo(data) {
+  return {
+    date: String(data.date || '').trim(),
+    format: (String(data.format || '').trim() === 'bo3_stb') ? 'bo3_stb' : 'bo3_regular',
+    p1a_id: await getPlayerId(data.p1a),
+    p1b_id: await getPlayerId(data.p1b),
+    p2a_id: await getPlayerId(data.p2a),
+    p2b_id: await getPlayerId(data.p2b),
+    s11: toInt(data.s11), s21: toInt(data.s21),
+    s12: toInt(data.s12), s22: toInt(data.s22),
+    s13: toInt(data.s13), s23: toInt(data.s23)
+  };
 }
 
 async function submitResult(req, res, user) {
@@ -203,17 +227,7 @@ async function submitResult(req, res, user) {
       return;
     }
 
-    const m = {
-      date: String(data.date || '').trim(),
-      format: (String(data.format || '').trim() === 'bo3_stb') ? 'bo3_stb' : 'bo3_regular',
-      p1a_id: await getPlayerId(data.p1a),
-      p1b_id: await getPlayerId(data.p1b),
-      p2a_id: await getPlayerId(data.p2a),
-      p2b_id: await getPlayerId(data.p2b),
-      s11: toInt(data.s11), s21: toInt(data.s21),
-      s12: toInt(data.s12), s22: toInt(data.s22),
-      s13: toInt(data.s13), s23: toInt(data.s23)
-    };
+    const m = await partidoDelCuerpo(data);
     const problema = problemaDelPartido(m);
     if (problema) {
       res.status(400).json({ ok: false, error: 'bad_match', message: problema });
@@ -239,8 +253,9 @@ async function submitResult(req, res, user) {
       return;
     }
 
-    await avisarAltaDePartido(user, m);
-    res.status(200).json({ ok: true });
+    const matchId = await avisarAltaDePartido(user, m);
+    await recalcularSinRuido('resultado nuevo');
+    res.status(200).json({ ok: true, matchId });
   } catch (err) {
     console.error('write:submitResult error', err);
     res.status(500).json({ ok: false, error: 'server_error' });
@@ -278,6 +293,7 @@ async function deleteResult(req, res, user) {
       res.status(409).json({ ok: false, error: 'conflict', message: 'Ese partido ha cambiado o ya no existe. Recarga y vuelve a intentarlo.' });
       return;
     }
+    await recalcularSinRuido('resultado borrado');
     res.status(200).json({ ok: true });
   } catch (err) {
     console.error('write:deleteResult error', err);
@@ -396,10 +412,21 @@ async function submitVote(req, res, user) {
     const data = await readBody(req);
     const date = data && data.date ? String(data.date) : '';
     const name = data && data.name ? String(data.name) : '';
-    const slots = Array.isArray(data && data.slots) ? data.slots : [];
+    const slots = Array.isArray(data && data.slots)
+      ? [...new Set(data.slots.map((slot) => String(slot || '').trim()))]
+      : [];
 
     if (!date || !name) {
       res.status(400).send('missing data');
+      return;
+    }
+    const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+    const fecha = partes && new Date(Date.UTC(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3])));
+    const fechaValida = fecha && fecha.getUTCFullYear() === Number(partes[1])
+      && fecha.getUTCMonth() === Number(partes[2]) - 1 && fecha.getUTCDate() === Number(partes[3]);
+    const horasValidas = new Set(Array.from({ length: 13 }, (_, i) => `${i + 9}:00`));
+    if (!fechaValida || slots.some((hora) => !horasValidas.has(hora))) {
+      res.status(400).send('invalid availability');
       return;
     }
 
@@ -416,15 +443,15 @@ async function submitVote(req, res, user) {
       return;
     }
 
-    await sql`DELETE FROM availability WHERE player_id = ${playerId} AND date = ${date}`;
-
-    for (const slot of slots) {
-      const hour = String(slot || '').trim();
-      if (!hour) continue;
-      await sql`INSERT INTO availability (player_id, date, hour)
-        VALUES (${playerId}, ${date}, ${hour})
-        ON CONFLICT (player_id, date, hour) DO NOTHING`;
-    }
+    // Borrar lo anterior y guardar la nueva selección es una sola sentencia:
+    // un fallo no puede dejar sólo una parte de las horas marcadas.
+    await sql`
+      WITH borradas AS (
+        DELETE FROM availability WHERE player_id = ${playerId} AND date = ${date}
+      )
+      INSERT INTO availability (player_id, date, hour)
+      SELECT ${playerId}, ${date}, hour FROM unnest(${slots}::text[]) AS horas(hour)
+      ON CONFLICT (player_id, date, hour) DO NOTHING`;
 
     res.status(200).send('ok');
   } catch (err) {
@@ -434,6 +461,11 @@ async function submitVote(req, res, user) {
 }
 
 export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.setHeader('allow', 'POST');
+    res.status(405).json({ ok: false, error: 'method_not_allowed' });
+    return;
+  }
   // Desde el 2026-10-16 ninguna escritura es anonima:
   // ai_context/cuentas_y_sesiones.md
   const user = await exigirSesion(req, res);

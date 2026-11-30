@@ -1,0 +1,50 @@
+/* La lista de resultados: la pintan /history (partidos) y /tournaments
+   (torneos) con el mismo renderTable() copiado, que reparte .vt-chip con el
+   color del resultado, alterna .desktop-only con .mobile-only y .th-full con
+   .th-day segun el ancho. Hasta el 2026-11-30 estas reglas estaban copiadas
+   en las dos paginas: cambiar una dejaba la otra atras.
+
+   Cada pagina carga esta hoja detras de theme.css y antes de su <style>, que
+   es donde queda lo suyo: sus columnas, la ficha del movil de /history, la
+   clasificacion de /tournaments. Todo lo de cada pagina que pisa algo de aqui
+   esta en sus media queries, que van despues: el orden no cambia nada. */
+
+/* Los filtros de arriba: la caja es .vt-panel (theme.css). */
+.controls{display:flex;gap:var(--vt-md);flex-wrap:wrap}
+.controls label{display:flex;flex-direction:column;font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted);gap:var(--vt-xs)}
+.filter-box{margin-bottom:var(--vt-md)}
+
+/* La tabla es .vt-table (theme.css); aqui solo su sitio. */
+.vt-table{margin-top:var(--vt-sm)}
+.muted{color:var(--vt-muted)}
+
+/* El nombre de cada jugador, coloreado por el resultado con .vt-chip--verde,
+   --rojo y --apagado (theme.css). */
+td .vt-chip{margin-right:6px}
+
+/* Los sets de un partido, separados por coma. */
+.set-list{display:flex;gap:6px;flex-wrap:wrap}
+.set-item{display:inline-block}
+.set-item:not(:last-child)::after{content:", "}
+
+/* La fecha entera y la cabecera larga en escritorio; el dia a secas en el
+   movil (abajo). */
+.date-day{display:none}
+.date-full{display:inline}
+.th-day{display:none}
+.th-full{display:inline}
+
+/* En escritorio cada jugador lleva su propia etiqueta; en el movil las dos de
+   cada pareja se juntan en una sola, que es lo que pinta renderTable(). */
+.desktop-only{display:inline}
+.mobile-only{display:none}
+/* El «VS» entre las dos parejas, solo en escritorio. */
+.vs{margin:0 8px}
+
+@media(max-width:720px){
+  .date-day{display:inline}
+  .date-full{display:none}
+  .set-item:not(:last-child)::after{content:""}
+  .desktop-only{display:none}
+  td .vt-chip{font-weight:400}
+}

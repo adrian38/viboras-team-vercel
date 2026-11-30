@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Partidos abiertos</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/front/comun/theme.css">
+<link rel="icon" href="/image.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials">
+<script src="/front/comun/splash.js"></script>
+<script src="/front/comun/pwa.js" defer></script>
+<script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-cargando.js"></script>
+<meta name="apple-mobile-web-app-title" content="Viboras">
+<meta name="theme-color" content="#121316">
+
+<style>
+/* #lista es una .vt-page dentro de otra: su `margin:0 auto` la encoge al
+   ancho de su contenido. Todo el ancho, siempre (igual que en /partidos). */
+#lista{width:100%}
+</style>
+</head>
+
+<body>
+<nav class="vt-nav" aria-label="Navegación principal">
+<div class="vt-nav__lista">
+<a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
+<a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos" aria-current="page"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
+<a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
+<a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
+</div>
+</nav>
+
+<div class="vt-page vt-page--narrow">
+
+
+  <header class="vt-cabecera">
+    <h1 class="vt-gold">Partidos abiertos</h1>
+    <span class="vt-label">Los que ha creado el grupo y aún tienen sitio</span>
+  </header>
+
+  <!-- Aqui pinta partidos.js una tarjeta por partido. Vacio hasta que
+       responde el API: no hay maqueta de relleno que ensenar. -->
+  <div id="lista" class="vt-page"></div>
+
+</div>
+
+<script src="/front/comun/vt-partido-tarjeta.js"></script>
+<script src="/front/comun/vt-partido-compartir.js"></script>
+<script src="/front/pantallas/partidos-abiertos/partidos-abiertos.js"></script>
+</body>
+</html>

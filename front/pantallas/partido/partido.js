@@ -1,0 +1,317 @@
+// La pantalla del enlace: un partido y nada mas.
+//
+// Es a donde lleva el enlace que sale por WhatsApp y a donde lleva cada aviso
+// y cada push. Quien aterriza aqui puede no tener ni idea de que es esto, asi
+// que la pantalla se explica sola y ofrece una sola cosa que hacer.
+//
+// La idea entera esta en dos botones:
+//
+//   - Si hay hueco y no estas dentro, tu nombre aparece YA puesto en el
+//     hueco que te daria el servidor (`propuesto`, por tu lado de pista),
+//     marcado «sin guardar», y el boton es «Guardar y
+//     compartir en WhatsApp». Eso no es inventarse un dato: no se ensena
+//     como lo que hay, se ensena como lo que va a haber si pulsas.
+//   - Si ya estas dentro, puedes «Borrarte y avisar al grupo», que publica el
+//     mensaje actualizado, ya sin ti y con la plaza libre.
+//
+// En los dos casos manda el servidor y WhatsApp va despues: si el servidor
+// dice que no, no se abre nada. Mandar al grupo un mensaje diciendo que vas
+// cuando no te han apuntado es justo lo que no puede pasar.
+const $ = (id) => document.getElementById(id);
+const parametros = new URLSearchParams(location.search);
+const idPartido = Number(parametros.get('id')) || 0;
+
+let partido = null;
+let yo = { id: null, nombre: '' };
+
+function nota(texto, esError) {
+  $('notaTexto').textContent = texto || '';
+  $('nota').hidden = !texto;
+  $('nota').classList.toggle('vt-nota-aviso--error', Boolean(esError));
+}
+
+// El puesto en el que se propone meterme. Lo calcula el servidor con mi lado
+// de pista (`propuesto` en la respuesta de `uno`), que es la misma regla con
+// la que luego me da la plaza: elegirlo aqui, el hueco mas bajo, ponia a
+// quien juega al reves en un sitio y el servidor le metia en otro.
+// Null si no hay hueco o si ya estoy dentro.
+let propuesto = null;
+// Si puedo quitar a otros: lo dice el servidor con la misma regla que aplica
+// al hacerlo (quien lo creo o un administrador).
+let puedoQuitar = false;
+
+function puestoPropuesto() {
+  if (!partido || partido.estoyDentro || partido.cancelado || partido.jugado) return null;
+  return propuesto;
+}
+
+const boton = (clase, accion, icono, texto) =>
+  `<button type="button" class="vt-btn ${clase} vt-btn--ancho" data-accion="${accion}">`
+  + (icono ? `<span class="ms ms--sm notranslate" translate="no" aria-hidden="true">${icono}</span>` : '')
+  + `${texto}</button>`;
+
+const menor = (accion, texto) =>
+  `<button type="button" class="vt-enlace-accion" data-accion="${accion}">${texto}</button>`;
+
+// Quien lo creo y cualquiera que ya juegue pueden meter a quien ya ha quedado
+// con ellos (`puedoApuntar`, que da el servidor con la regla de `apuntar-a`).
+// El panel y la llamada estan en front/comun/vt-apuntar-a.js, que comparte
+// con /partidos.
+//
+// Una lista en la pantalla y no un `prompt`: el navegador de una PWA
+// instalada puede no ensenarlo, y pedir «escribe el numero» en un movil es
+// una forma rara de elegir a una persona.
+let puedoApuntar = false;
+// A quienes se esta eligiendo en «Apuntar a alguien» ([{ puesto, nombre }]),
+// pintados «sin guardar» en el hueco que les daria el servidor. Null fuera
+// del panel o sin nadie elegido.
+let vistaPrevia = null;
+
+function previsualizar(elegidos) {
+  vistaPrevia = elegidos && elegidos.length ? elegidos : null;
+  pintarTarjeta();
+}
+
+async function abrirIncorporar() {
+  const fallo = await window.vtApuntarA.abrir($('incorporar'), idPartido, previsualizar);
+  if (fallo) nota(fallo, true);
+}
+
+function cerrarPanel() {
+  $('incorporar').hidden = true;
+  previsualizar(null);
+}
+
+// Si no entra nadie, el panel sigue abierto con el motivo en su nota.
+async function confirmarIncorporar(compartir) {
+  const r = await window.vtApuntarA.confirmar(idPartido, compartir);
+  if (!r) return;
+  cerrarPanel();
+  await recargar();
+  if (!compartir) window.vtToast(r.hecho);
+}
+
+// Quien creo el partido y los administradores pueden quitar a alguien. A
+// quien: a cualquiera de los apuntados, yo incluido, que quitarse uno mismo
+// siempre se puede y el servidor lo trata como una baja. La lista sale de
+// las plazas que ya estan pintadas; si entre tanto se ha ido, el servidor lo
+// dice y la recarga lo ensena. Va en el mismo panel que «Apuntar a
+// alguien»: nunca estan abiertos los dos a la vez.
+function aQuienQuitar() {
+  if (!puedoQuitar || partido.cancelado || partido.jugado) return [];
+  return partido.plazas.filter((p) => p.playerId);
+}
+
+function abrirQuitar() {
+  previsualizar(null);
+  const personas = aQuienQuitar().map((p) => ({
+    id: p.playerId, nombre: p.playerId === yo.id ? `${p.nombre} (tú)` : p.nombre
+  }));
+  window.vtApuntarA.panel($('incorporar'), {
+    pregunta: '¿A quién quitas del partido?', idSelect: 'aQuitar', personas,
+    botones: `<div class="vt-partido__acciones">
+      <button type="button" class="vt-btn" data-accion="confirmar-quitar">Quitar y avisarle</button>
+      <button type="button" class="vt-btn vt-btn--ghost" data-accion="cerrar-incorporar">Cancelar</button>
+    </div>`
+  });
+}
+
+async function confirmarQuitar() {
+  const quien = window.vtApuntarA.elegido('aQuitar');
+  if (!quien) return;
+  const soyYo = quien.id === yo.id;
+  if (soyYo && !await antesDeIrme()) return;
+  const r = await window.vtPartido.llamar('sacar', { id: idPartido, playerId: quien.id });
+  cerrarPanel();
+  await recargar();
+  if (!r.ok) { nota(r.mensaje, true); return; }
+  if (soyYo) { window.vtToast(hechoDeBaja(r.datos)); return; }
+  const fin = r.datos.cancelado ? ' No queda nadie, así que el partido se ha cancelado.' : ' Se lo decimos.';
+  window.vtToast(`${quien.nombre} ya no está en el partido.${fin}`);
+}
+
+const enlaceQuitar = () => (aQuienQuitar().length ? menor('quitar', 'Quitar a alguien') : '');
+
+function pintarAcciones() {
+  pintarBotones();
+  $('menores').insertAdjacentHTML('beforeend', enlaceQuitar());
+}
+
+function pintarBotones() {
+  const propuesto = puestoPropuesto();
+  if (partido.cancelado) {
+    $('acciones').innerHTML = '';
+    $('menores').innerHTML = '';
+    return;
+  }
+  if (propuesto) {
+    $('acciones').innerHTML = boton('vt-btn--whatsapp', 'guardar-compartir', 'share', window.vtCompartirPartido.etiqueta('Guardar'));
+    $('menores').innerHTML = menor('apuntarme', 'Apuntarme sin compartir');
+    return;
+  }
+  if (partido.estoyDentro) {
+    $('acciones').innerHTML = boton('vt-btn--whatsapp', 'compartir', 'share', window.vtCompartirPartido.etiqueta())
+      + (puedoApuntar && partido.libres > 0
+        ? boton('vt-btn--ghost', 'incorporar', 'person_add', 'Apuntar a alguien')
+        : '')
+      + boton('vt-btn--ghost', 'borrarme-avisar', '', 'Borrarme y avisar al grupo');
+    $('menores').innerHTML = menor('borrarme', 'Borrarme sin avisar');
+    return;
+  }
+  // Completo y fuera: lo unico que queda es esperar o pasar el mensaje.
+  $('acciones').innerHTML = boton('vt-btn--whatsapp', 'compartir', 'share', window.vtCompartirPartido.etiqueta());
+  $('menores').innerHTML = partido.enEspera
+    ? menor('no-esperarme', 'Salir de la lista de espera')
+    : menor('esperarme', 'Avísame si queda plaza');
+}
+
+function pintarTarjeta() {
+  $('tarjeta').innerHTML = window.vtPartido.cuerpo(partido, {
+    miId: yo.id, rejilla: true, yoSoy: yo.nombre,
+    propuestaEn: puestoPropuesto(), propuestas: vistaPrevia,
+    // Los huecos se pueden pulsar solo si ya estoy dentro: moverse es cambiar
+    // de sitio, no entrar. Si no estoy, el boton de apuntarme es el camino.
+    puedoMoverme: partido.estoyDentro && !partido.cancelado && !partido.jugado
+  });
+}
+
+function pintar() {
+  pintarTarjeta();
+  pintarAcciones();
+  if (partido.cancelado) nota('Este partido se canceló.');
+  else if (partido.enEspera && !partido.estoyDentro) nota('Te avisamos si queda plaza. No estás apuntado.');
+  else nota('');
+}
+
+async function recargar() {
+  const r = await window.vtPartido.llamar(`uno&id=${idPartido}`);
+  if (!r.ok) {
+    $('tarjeta').innerHTML = `<p class="vt-estado vt-centro">${window.vtPartido.escapar(r.mensaje)}</p>`;
+    $('acciones').innerHTML = '';
+    $('menores').innerHTML = '';
+    return false;
+  }
+  partido = r.datos.partido;
+  propuesto = r.datos.propuesto || null;
+  puedoQuitar = Boolean(r.datos.puedoQuitar);
+  puedoApuntar = Boolean(r.datos.puedoApuntar);
+  yo = { id: r.datos.yo, nombre: r.datos.yoSoy || 'Tú' };
+  pintar();
+  return true;
+}
+
+// Toma la plaza. Devuelve true solo si el servidor la dio: de eso depende que
+// se abra WhatsApp o no.
+async function apuntar() {
+  const r = await window.vtPartido.llamar('apuntarme', { id: idPartido });
+  if (!r.ok) {
+    await recargar();
+    nota(r.mensaje, true);
+    return false;
+  }
+  return true;
+}
+
+// Si organizo, irme cambia el partido para los demas, y se dice antes:
+// organizara otro de los apuntados, o se cancelara si no queda nadie. Al resto
+// no se le pregunta, como hasta ahora. Devuelve si sigue adelante.
+async function antesDeIrme() {
+  if (!partido.soyElCreador) return true;
+  const otros = partido.plazas.filter((p) => p.playerId && p.playerId !== yo.id).length;
+  const texto = otros
+    ? 'Organizas tú: organizará otro de los apuntados, elegido al azar. Se lo diremos.'
+    : 'No queda nadie más apuntado, así que el partido se cancelará.';
+  return window.vtDialogo.confirmar({
+    titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true
+  });
+}
+
+// Lo hecho al irse, con lo que paso por ello: quien organiza ahora, o que el
+// partido se cancelo por quedarse vacio. Lo dice el servidor.
+function hechoDeBaja(datos) {
+  if (datos.cancelado) return 'Te has borrado. Como no quedaba nadie, el partido se ha cancelado.';
+  return datos.nuevoOrganizador ? `Te has borrado. Ahora organiza ${datos.nuevoOrganizador}.` : 'Te has borrado.';
+}
+
+// Devuelve lo que contesto el servidor, o null si dijo que no (o si me
+// arrepenti al ver lo que pasaria).
+async function soltar() {
+  if (!await antesDeIrme()) return null;
+  const r = await window.vtPartido.llamar('borrarme', { id: idPartido });
+  if (!r.ok) {
+    await recargar();
+    nota(r.mensaje, true);
+    return null;
+  }
+  return r.datos;
+}
+
+// Siempre se comparte el partido que acaba de devolver el servidor, nunca el
+// que esta pintado: entre pintar y pulsar pueden haber entrado dos personas.
+//
+// `aviso` es la primera linea del mensaje —«Se ha apuntado X, ya sois 3»— y
+// solo la ponen las dos acciones que acaban de cambiar algo. Compartir a
+// secas no la lleva: ahi no se ha movido nadie y decirlo seria mentir.
+async function compartirLoQueHay(aviso) {
+  const r = await window.vtPartido.llamar(`uno&id=${idPartido}`);
+  if (!r.ok) { nota(r.mensaje, true); return; }
+  await window.vtCompartirPartido.compartir(r.datos.partido, aviso);
+}
+
+const ACCIONES = {
+  compartir: compartirLoQueHay,
+  incorporar: abrirIncorporar,
+  'confirmar-incorporar': () => confirmarIncorporar(true),
+  'incorporar-sin-compartir': () => confirmarIncorporar(false),
+  'cerrar-incorporar': cerrarPanel,
+  quitar: abrirQuitar,
+  'confirmar-quitar': confirmarQuitar,
+  'guardar-compartir': async () => {
+    if (!await apuntar()) return;
+    await recargar();
+    await compartirLoQueHay({ tipo: 'alta', nombre: yo.nombre });
+  },
+  apuntarme: async () => {
+    if (await apuntar()) { await recargar(); window.vtToast('Apuntado.'); }
+  },
+  // Si el partido se cancelo por quedarse vacio no hay nada que mandar.
+  'borrarme-avisar': async () => {
+    const quien = yo.nombre;
+    const r = await soltar();
+    if (!r) return;
+    await recargar();
+    if (r.cancelado) { window.vtToast(hechoDeBaja(r)); return; }
+    await compartirLoQueHay({ tipo: 'baja', nombre: quien, organiza: r.nuevoOrganizador });
+  },
+  borrarme: async () => {
+    const r = await soltar();
+    if (r) { await recargar(); window.vtToast(hechoDeBaja(r)); }
+  },
+  esperarme: async () => {
+    const r = await window.vtPartido.llamar('esperarme', { id: idPartido });
+    if (!r.ok) { nota(r.mensaje, true); return; }
+    await recargar();
+  },
+  'no-esperarme': async () => {
+    await window.vtPartido.llamar('no-esperarme', { id: idPartido });
+    await recargar();
+  },
+  // Cambiarme de hueco. No avisa al grupo ni abre WhatsApp: no cambia quien
+  // juega. Si otro ha pillado ese sitio entre pintar y pulsar, el servidor
+  // dice que no y la recarga enseña la tarjeta como esta de verdad.
+  moverme: async (boton) => {
+    const puesto = Number(boton.dataset.puesto);
+    const r = await window.vtPartido.llamar('moverme', { id: idPartido, puesto });
+    await recargar();
+    if (!r.ok) nota(r.mensaje, true);
+  }
+};
+
+document.body.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-accion]');
+  if (!b) return;
+  const fn = ACCIONES[b.dataset.accion];
+  if (fn) fn(b);
+});
+
+window.vtCargando.arranque(recargar, 'Cargando el partido');

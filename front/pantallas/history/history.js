@@ -23,7 +23,7 @@ function anadirValorar(td, m){
   const id = m.id
   if(!valorables.has(id)) return
   const b = document.createElement('button')
-  b.className = 'small-btn'
+  b.className = 'vt-btn vt-btn--ghost vt-btn--sm'
   b.innerText = 'Valorar'
   // Con ?volver=: el «Atrás» de /valorar vuelve aqui, no a la portada.
   b.addEventListener('click', ()=>{ location.href = '/valorar?partido=' + id + '&volver=%2Fhistory' })
@@ -86,15 +86,7 @@ function setupSelectors(matches){
 
 async function loadPlayerNames(){
   try{
-    const res = await fetch('/api/read?action=getNames&ts=' + Date.now())
-    const j = await res.json()
-    const sel = document.getElementById('player')
-    sel.innerHTML = ''
-    const opt = document.createElement('option')
-    opt.value = ''
-    opt.innerText = 'Todos'
-    sel.appendChild(opt)
-    ;(j.names || []).forEach(n=>{ const o=document.createElement('option'); o.value = n; o.innerText = n; sel.appendChild(o) })
+    await vtResultados.cargarNombres(document.getElementById('player'))
   }catch(e){ console.error('Could not load player names', e) }
 }
 
@@ -123,9 +115,9 @@ function applyFilter(){
 
 function renderTable(matches){
   const container = document.getElementById('tableContainer')
-  if(matches.length===0){ container.innerHTML = '<div class="muted">No hay resultados para los filtros introducidos</div>'; return }
+  if(matches.length===0){ container.innerHTML = '<p class="vt-vacio">No hay resultados para los filtros introducidos</p>'; return }
 
-  const table = document.createElement('table')
+  const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')
   thead.innerHTML = '<tr><th><span class="th-full">Fecha</span><span class="th-day">Día</span></th><th>Jugadores</th><th><span class="th-full-res">Marcador</span></th>' + (isAdmin || matches.some(juegaEn) ? '<th>Acciones</th>' : '') + '</tr>'
   table.appendChild(thead)
@@ -164,23 +156,12 @@ function renderTable(matches){
     if(team1Sets>=2 && team1Sets>team2Sets) resultType = 'team1'
     else if(team2Sets>=2 && team2Sets>team1Sets) resultType = 'team2'
 
-    function makeTag(name, team){
-      const span = document.createElement('span')
-      span.className = 'tag'
-      if(resultType==='tie') span.classList.add('tie')
-      else if(resultType==='team1' && team===1) span.classList.add('win')
-      else if(resultType==='team2' && team===2) span.classList.add('win')
-      else span.classList.add('lose')
-      span.innerText = name
-      return span
-    }
-
     // Desktop: individual tags and VS
-    const p1aTag = makeTag(m.p1a || '',1); p1aTag.classList.add('desktop-only')
-    const p1bTag = makeTag(m.p1b || '',1); p1bTag.classList.add('desktop-only')
-    const vs = document.createElement('strong'); vs.className = 'desktop-only'; vs.style.margin = '0 8px'; vs.innerText = 'VS'
-    const p2aTag = makeTag(m.p2a || '',2); p2aTag.classList.add('desktop-only')
-    const p2bTag = makeTag(m.p2b || '',2); p2bTag.classList.add('desktop-only')
+    const p1aTag = vtResultados.crearChip(m.p1a || '', 1, resultType, 'desktop-only')
+    const p1bTag = vtResultados.crearChip(m.p1b || '', 1, resultType, 'desktop-only')
+    const vs = document.createElement('strong'); vs.className = 'desktop-only vs'; vs.innerText = 'VS'
+    const p2aTag = vtResultados.crearChip(m.p2a || '', 2, resultType, 'desktop-only')
+    const p2bTag = vtResultados.crearChip(m.p2b || '', 2, resultType, 'desktop-only')
     tdPlayers.appendChild(p1aTag)
     tdPlayers.appendChild(p1bTag)
     tdPlayers.appendChild(vs)
@@ -188,23 +169,8 @@ function renderTable(matches){
     tdPlayers.appendChild(p2bTag)
 
     // Mobile: single tag per pair with slash, stacked
-    const mobileTeam1 = document.createElement('span')
-    mobileTeam1.className = 'tag mobile-only'
-    mobileTeam1.innerText = `${(m.p1a||'').trim()} / ${(m.p1b||'').trim()}`
-    const mobileTeam2 = document.createElement('span')
-    mobileTeam2.className = 'tag mobile-only'
-    mobileTeam2.innerText = `${(m.p2a||'').trim()} / ${(m.p2b||'').trim()}`
-    // color mobile pair tags by result
-    if(resultType==='team1'){
-      mobileTeam1.classList.add('win')
-      mobileTeam2.classList.add('lose')
-    }else if(resultType==='team2'){
-      mobileTeam1.classList.add('lose')
-      mobileTeam2.classList.add('win')
-    }else{
-      mobileTeam1.classList.add('tie')
-      mobileTeam2.classList.add('tie')
-    }
+    const mobileTeam1 = vtResultados.crearChip(`${(m.p1a||'').trim()} / ${(m.p1b||'').trim()}`, 1, resultType, 'mobile-only')
+    const mobileTeam2 = vtResultados.crearChip(`${(m.p2a||'').trim()} / ${(m.p2b||'').trim()}`, 2, resultType, 'mobile-only')
     tdPlayers.appendChild(mobileTeam1)
     tdPlayers.appendChild(mobileTeam2)
 
@@ -235,12 +201,12 @@ function renderTable(matches){
     if(isAdmin || juegaEn(m)){
       const tdAct = document.createElement('td')
       const editBtn = document.createElement('button')
-      editBtn.className = 'small-btn'
+      editBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
       editBtn.innerText = 'Editar'
       editBtn.addEventListener('click',()=> startEditRow(tr,m))
 
       const delBtn = document.createElement('button')
-      delBtn.className = 'small-btn'
+      delBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
       delBtn.innerText = 'Eliminar'
       delBtn.addEventListener('click',()=> deleteMatch(m))
 
@@ -267,10 +233,15 @@ vtCargando.arranque(loadData, 'Cargando el historial')
 function toggleAdmin(on){
   isAdmin = !!on
   const panel = document.getElementById('adminPanel')
-  if(panel) panel.style.display = isAdmin ? 'block' : 'none'
+  if(panel) panel.hidden = !isAdmin
   const btn = document.getElementById('adminBtn')
   if(btn) btn.innerText = isAdmin ? 'Salir admin' : 'Administración'
   renderTable(lastFiltered)
+}
+
+function normalizeDateInput(value){
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''))
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : value
 }
 
 // Admin handling
@@ -281,13 +252,13 @@ document.getElementById('adminBtn').addEventListener('click', ()=>{
   }
   window.vtMe.then(me=>{
     if(me && me.role === 'admin') toggleAdmin(true)
-    else alert('Solo para administradores')
+    else vtDialogo.avisar('Solo para administradores')
   })
 })
 
 document.getElementById('adminAddBtn').addEventListener('click', async ()=>{
   const payload = {
-    date: document.getElementById('a_date').value.trim(),
+    date: normalizeDateInput(document.getElementById('a_date').value.trim()),
     p1a: document.getElementById('a_p1a').value.trim(),
     p1b: document.getElementById('a_p1b').value.trim(),
     p2a: document.getElementById('a_p2a').value.trim(),
@@ -314,7 +285,7 @@ document.getElementById('adminAddBtn').addEventListener('click', async ()=>{
     loadData()
   } catch (e) {
     console.error(e)
-    alert('Error al agregar')
+    vtDialogo.avisar('Error al agregar')
   }
 })
 
@@ -322,21 +293,21 @@ document.getElementById('adminAddBtn').addEventListener('click', async ()=>{
 // pagina recargaba la tabla como si se hubiera guardado.
 async function saved(res){
   const json = await res.json().catch(()=>({}))
-  if(json && json.error === 'invalid_score'){ alert(json.message || 'El partido no está terminado'); return false }
-  if(json && (json.error === 'forbidden' || json.error === 'bad_match')){ alert(json.message); return false }
-  if(json && json.error === 'conflict'){ alert(json.message); loadData(); return false }
-  if(!res.ok || !json.ok){ alert('Error al guardar'); return false }
+  if(json && json.error === 'invalid_score'){ vtDialogo.avisar(json.message || 'El partido no está terminado'); return false }
+  if(json && (json.error === 'forbidden' || json.error === 'bad_match')){ vtDialogo.avisar(json.message); return false }
+  if(json && json.error === 'conflict'){ vtDialogo.avisar(json.message); loadData(); return false }
+  if(!res.ok || !json.ok){ vtDialogo.avisar('Error al guardar'); return false }
   window.vtToast('Resultado guardado')
   return true
 }
 
 async function deleteMatch(m){
-  if(!confirm('¿Eliminar este partido?')) return
+  if(!await vtDialogo.confirmar({ titulo: '¿Eliminar este partido?', aceptar: 'Eliminar', peligro: true })) return
   try{
     const res = await fetch('/api/write?action=deleteResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,date:m.date,p1a:m.p1a,p1b:m.p1b,p2a:m.p2a,p2b:m.p2b})})
-    if(!res.ok){ const j = await res.json().catch(()=>({})); alert(j.message || 'No se pudo eliminar') }
+    if(!res.ok){ const j = await res.json().catch(()=>({})); vtDialogo.avisar(j.message || 'No se pudo eliminar') }
     loadData()
-  }catch(e){ console.error(e); alert('Error al eliminar') }
+  }catch(e){ console.error(e); vtDialogo.avisar('Error al eliminar') }
 }
 
 // Descargar Excel de resultados (botón central); el .xlsx lo hace excel-export.js
@@ -349,7 +320,7 @@ async function downloadCSV(){
   const db = await res.json()
 
   if(!db.matches || db.matches.length===0){
-    alert("No hay resultados")
+    vtDialogo.avisar("No hay resultados")
     return
   }
 
@@ -412,35 +383,32 @@ function startEditRow(tr,m){
   const tdDate = document.createElement('td')
   const inDate = document.createElement('input')
   inDate.value = m.date || ''
-  inDate.className = 'select'
+  inDate.className = 'vt-input'
   tdDate.appendChild(inDate)
 
   const tdPlayers = document.createElement('td')
-  const inP1a = document.createElement('input'); inP1a.className='select'; inP1a.value=m.p1a||''
-  const inP1b = document.createElement('input'); inP1b.className='select'; inP1b.value=m.p1b||''
-  const inP2a = document.createElement('input'); inP2a.className='select'; inP2a.value=m.p2a||''
-  const inP2b = document.createElement('input'); inP2b.className='select'; inP2b.value=m.p2b||''
+  const inP1a = document.createElement('input'); inP1a.className='vt-input'; inP1a.value=m.p1a||''
+  const inP1b = document.createElement('input'); inP1b.className='vt-input'; inP1b.value=m.p1b||''
+  const inP2a = document.createElement('input'); inP2a.className='vt-input'; inP2a.value=m.p2a||''
+  const inP2b = document.createElement('input'); inP2b.className='vt-input'; inP2b.value=m.p2b||''
   tdPlayers.appendChild(inP1a); tdPlayers.appendChild(inP1b); tdPlayers.appendChild(document.createElement('br'))
   tdPlayers.appendChild(inP2a); tdPlayers.appendChild(inP2b)
 
   const tdScore = document.createElement('td')
-  const inS11=document.createElement('input'); inS11.className='select'; inS11.value = m.s11||''
-  const inS21=document.createElement('input'); inS21.className='select'; inS21.value = m.s21||''
-  const inS12=document.createElement('input'); inS12.className='select'; inS12.value = m.s12||''
-  const inS22=document.createElement('input'); inS22.className='select'; inS22.value = m.s22||''
-  const inS13=document.createElement('input'); inS13.className='select'; inS13.value = m.s13||''
-  const inS23=document.createElement('input'); inS23.className='select'; inS23.value = m.s23||''
-  const scoreWrap=document.createElement('div')
-  scoreWrap.style.display='grid'
-  scoreWrap.style.gridTemplateColumns='repeat(3,1fr)'
-  scoreWrap.style.gap='6px'
+  const inS11=document.createElement('input'); inS11.className='vt-input'; inS11.value = m.s11||''
+  const inS21=document.createElement('input'); inS21.className='vt-input'; inS21.value = m.s21||''
+  const inS12=document.createElement('input'); inS12.className='vt-input'; inS12.value = m.s12||''
+  const inS22=document.createElement('input'); inS22.className='vt-input'; inS22.value = m.s22||''
+  const inS13=document.createElement('input'); inS13.className='vt-input'; inS13.value = m.s13||''
+  const inS23=document.createElement('input'); inS23.className='vt-input'; inS23.value = m.s23||''
+  const scoreWrap=Object.assign(document.createElement('div'), { className: 'marcador-sets' })
   scoreWrap.appendChild(inS11); scoreWrap.appendChild(inS12); scoreWrap.appendChild(inS13)
   scoreWrap.appendChild(inS21); scoreWrap.appendChild(inS22); scoreWrap.appendChild(inS23)
   tdScore.appendChild(scoreWrap)
 
   const tdAct = document.createElement('td')
-  const saveBtn = document.createElement('button'); saveBtn.className='btn'; saveBtn.innerText='Guardar'
-  const cancelBtn = document.createElement('button'); cancelBtn.className='small-btn'; cancelBtn.innerText='Cancelar'
+  const saveBtn = document.createElement('button'); saveBtn.className='vt-btn vt-btn--sm'; saveBtn.innerText='Guardar'
+  const cancelBtn = document.createElement('button'); cancelBtn.className='vt-btn vt-btn--ghost vt-btn--sm'; cancelBtn.innerText='Cancelar'
 
   saveBtn.addEventListener('click', async ()=>{
     const payload = {
@@ -454,7 +422,7 @@ function startEditRow(tr,m){
       const res = await fetch('/api/write?action=submitResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
       if(!(await saved(res))) return
       loadData()
-    }catch(e){ console.error(e); alert('Error al guardar') }
+    }catch(e){ console.error(e); vtDialogo.avisar('Error al guardar') }
   })
 
   cancelBtn.addEventListener('click', ()=>{

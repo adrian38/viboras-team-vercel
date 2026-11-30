@@ -21,37 +21,31 @@
 <style>
 /* Sin maqueta propia: se deriva del documento largo, igual que la normativa
    de la liga. Medida corta y la barra dorada en cada titulo. */
-.doc{line-height:1.65}
-.doc > ul,.doc > ol,.doc > p{max-width:72ch}
-.doc h2{display:flex;align-items:center;gap:var(--vt-sm);margin:var(--vt-xl) 0 var(--vt-md)}
-.doc h2::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
-.doc ul ul{margin-top:var(--vt-sm)}
-.doc strong{color:var(--vt-text-strong);font-weight:600}
+/* El texto es .vt-doc (theme.css); aqui solo lo de esta pagina. */
 </style>
 </head>
 <body>
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
 </nav>
 
 <div class="vt-page vt-page--narrow">
-  <div class="vt-card vt-card--accent vt-card--glow doc">
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Normativa del grupo</h1>
+    <span class="vt-label">Reglamento oficial</span>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
 
-    <header class="vt-header">
-      <div class="vt-header__logo"><img src="/image.png" alt="Víboras Team"></div>
-      <div class="vt-header__text">
-        <span class="vt-badge"><span class="vt-badge__dot"></span>Reglamento oficial</span>
-        <h1 style="margin-top:var(--vt-sm)">Normativa del <span class="vt-gold">grupo</span></h1>
-      </div>
-    </header>
+  <div class="vt-card vt-card--accent vt-card--glow vt-doc">
 
-    <ul style="margin-top:var(--vt-xl)">
+    <ul class="vt-mt-xl">
       <li><strong>A dónde queremos llegar:</strong> Aspiramos a ser un grupo activo, dinámico y con buen rollo, donde todos los miembros podamos conocernos y disfrutemos jugando juntos.</li>
       <li><strong>Respeto y puntualidad:</strong> No hay espacio para insultos, gestos de menosprecio o actitudes antideportivas, ni con los compañeros ni con los rivales. Respetar a los demás también es respetar su tiempo, así que pedimos cierta puntualidad. Tanto las faltas de respeto como los retrasos frecuentes (5-10 minutos) podrán llevar a que la organización tome medidas.</li>
       <li><strong>Compromiso:</strong> Apuntarse a una liga, un torneo o un evento es comprometerse a jugarlo. Si alguien falla varias veces, le avisaremos, y si sigue ocurriendo, la organización tomará las medidas que considere oportunas. ¿Te surge un imprevisto y no puedes ir o terminar un evento? Ningún problema, pero avísanos cuanto antes, por favor.</li>
@@ -69,14 +63,9 @@
       <li><strong>Avisa por privado.</strong> Escribe por privado a cualquier administrador y cuéntale un poco sobre esa persona: nivel estimado e interés en participar en partidos y eventos.</li>
     </ol>
 
-    <div style="margin-top:var(--vt-xl);padding-top:var(--vt-lg);border-top:1px solid var(--vt-border)">
-      <button class="vt-btn vt-btn--ghost" type="button" onclick="volverAtras()"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Volver</button>
-    </div>
-
   </div>
 </div>
 
-<script src="/front/pantallas/group-normativa/group-normativa.js"></script>
 
 </body>
 </html>

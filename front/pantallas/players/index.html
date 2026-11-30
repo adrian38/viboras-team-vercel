@@ -10,6 +10,7 @@
   <script src="/front/comun/splash.js"></script>
   <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
 <script src="/front/comun/vt-glicko.js"></script>
   <meta name="apple-mobile-web-app-title" content="Viboras">
@@ -25,13 +26,6 @@
        encoge la funcion, que esta perdonada en tools/code-size.mjs y solo
        puede encoger. */
 
-    .card {
-      background: var(--vt-surface);
-      border: 1px solid var(--vt-border);
-      border-radius: var(--vt-r-xl);
-      box-shadow: var(--vt-shadow-card);
-      padding: var(--vt-lg);
-    }
 
     .toolbar {
       display: flex;
@@ -52,50 +46,11 @@
       color: var(--vt-muted);
     }
 
-    select, .btn, .nav-btn { font: inherit; }
+    /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+       su ancho y su sitio. */
+    #playerSelect { min-width: 220px; }
 
-    select {
-      min-width: 220px;
-      padding: 10px 34px 10px 12px;
-      border-radius: var(--vt-r);
-      border: 1px solid var(--vt-border-strong);
-      background: var(--vt-surface-deep);
-      color: var(--vt-text);
-      font-size: 15px;
-      font-weight: 600;
-      appearance: none;
-      cursor: pointer;
-      background-image: linear-gradient(45deg, transparent 50%, var(--vt-muted) 50%), linear-gradient(135deg, var(--vt-muted) 50%, transparent 50%);
-      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
-      background-size: 5px 5px, 5px 5px;
-      background-repeat: no-repeat;
-    }
-    select:focus { outline: none; border-color: var(--vt-gold); }
-    select option { background: var(--vt-surface-2); }
-
-    .btn {
-      padding: 10px 18px;
-      border-radius: var(--vt-r);
-      border: none;
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--vt-bg);
-      background: var(--vt-gold);
-    }
-    @media (hover:hover){.btn:hover{ background: var(--vt-yellow); }}
-    .btn:active{background: var(--vt-yellow);transition-duration:0s}
-
-    .back-btn {
-      padding: 9px 16px;
-      background: transparent;
-      color: var(--vt-text);
-      border: 1px solid var(--vt-border-strong);
-      border-radius: var(--vt-r);
-      cursor: pointer;
-      font-weight: 700;
-    }
-    @media (hover:hover){.back-btn:hover{ border-color: var(--vt-gold); color: var(--vt-gold-light); }}
-    .back-btn:active{border-color: var(--vt-gold); color: var(--vt-gold-light);transition-duration:0s}
+    /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
     .chart-toolbar {
       display: flex;
@@ -105,38 +60,6 @@
       margin: 10px 0 8px;
     }
 
-    .nav-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--vt-r);
-      border: 1px solid var(--vt-border-strong);
-      background: var(--vt-surface-3);
-      color: var(--vt-text);
-      cursor: pointer;
-      font-size: 1.2rem;
-      font-weight: 700;
-      transition: all 0.15s ease;
-    }
-
-    @media (hover:hover) {
-      .nav-btn:hover:not(:disabled) {
-        background: var(--vt-surface-4);
-        border-color: var(--vt-gold);
-        color: var(--vt-gold-light);
-      }
-    }
-
-    .nav-btn:active:not(:disabled) {
-      background: var(--vt-surface-4);
-      border-color: var(--vt-gold);
-      color: var(--vt-gold-light);
-      transition-duration: 0s;
-    }
-
-    .nav-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
 
     .range-label {
       flex: 1;
@@ -157,11 +80,8 @@
     @media (hover:hover){.range-label:hover{ border-color: var(--vt-gold); color: var(--vt-gold-light); }}
     .range-label:active{border-color: var(--vt-gold); color: var(--vt-gold-light);transition-duration:0s}
 
+    /* .vt-well (theme.css); aqui su desplazamiento y su alto. */
     .chart-shell {
-      background: var(--vt-surface-deep);
-      border: 1px solid var(--vt-border);
-      border-radius: var(--vt-r-lg);
-      padding: var(--vt-md);
       overflow: auto;
       min-height: 300px;
     }
@@ -190,12 +110,9 @@
 
     .muted { color: var(--vt-muted); }
 
+    /* .vt-panel (theme.css); aqui su sitio y su letra. */
     .summary {
       margin-top: var(--vt-md);
-      background: var(--vt-surface-3);
-      border: 1px solid var(--vt-border);
-      border-radius: var(--vt-r);
-      padding: var(--vt-md);
       font-weight: 600;
       color: var(--vt-text);
     }
@@ -206,13 +123,9 @@
       font-weight: 700;
       letter-spacing: 0.02em;
     }
-
-    .page-footer {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 14px;
-      padding-top: 4px;
-    }
+    .summary-delta--up { color: var(--vt-win); }
+    .summary-delta--down { color: var(--vt-loss); }
+    .chart-point { cursor: pointer; }
 
     .match-list {
       margin-top: 14px;
@@ -280,10 +193,9 @@
     }
 
     @media (max-width: 720px) {
-      .card { padding: var(--vt-md); }
       .page-header { align-items: flex-start; }
       .toolbar { align-items: stretch; }
-      select { width: 100%; min-width: 0; }
+      #playerSelect { width: 100%; min-width: 0; }
       .chart-shell { padding: 8px; }
       svg { min-width: 620px; }
 
@@ -321,44 +233,42 @@
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
 </nav>
   <div class="vt-page">
 
-    <div style="text-align:center">
-      <img src="/image.png" alt="Víboras Team" width="88" height="88" style="border-radius:var(--vt-r-lg);filter:drop-shadow(0 4px 16px rgba(245,158,11,0.25))">
-      <h1 class="vt-gold" style="margin-top:var(--vt-sm)">Jugadores</h1>
+    <header class="vt-cabecera">
+      <button class="vt-volver" type="button" data-volver="/"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+      <h1 class="vt-gold">Jugadores</h1>
       <span class="vt-label">Evolución del rating · Víboras Pádel</span>
-    </div>
+    </header>
+    <script src="/front/comun/vt-volver.js"></script>
 
-    <div class="card">
+    <div class="vt-card">
 
       <div class="toolbar">
         <label>
-          <select id="playerSelect"></select>
+          <select id="playerSelect" class="vt-select"></select>
         </label>
       </div>
 
       <div class="chart-toolbar">
-        <button id="prevWindowBtn" class="nav-btn" type="button" aria-label="Anterior"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
+        <button id="prevWindowBtn" class="vt-btn vt-btn--ghost vt-btn--icon" type="button" aria-label="Anterior"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
         <button id="rangeLabel" class="range-label" type="button">Cargando…</button>
-        <button id="nextWindowBtn" class="nav-btn" type="button" aria-label="Siguiente"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_forward</span></button>
+        <button id="nextWindowBtn" class="vt-btn vt-btn--ghost vt-btn--icon" type="button" aria-label="Siguiente"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_forward</span></button>
       </div>
 
-      <div class="chart-shell">
+      <div class="vt-well chart-shell">
         <svg id="ratingChart" viewBox="0 0 820 310" preserveAspectRatio="none" aria-label="Evolución del rating"></svg>
       </div>
 
-      <div id="summary" class="summary muted">Selecciona un punto para ver el detalle del día.</div>
+      <div id="summary" class="vt-panel summary muted">Selecciona un punto para ver el detalle del día.</div>
       <div id="matchList" class="match-list"></div>
 
-      <div class="page-footer">
-        <button class="back-btn" type="button" onclick="window.location='/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
-      </div>
     </div>
   </div>
 

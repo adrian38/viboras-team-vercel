@@ -19,8 +19,9 @@
 
   var CSS = '' +
     '.aj-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}' +
-    '.aj-filtros input,.aj-filtros select,.aj-form input,.aj-form select{background:var(--vt-surface-deep);color:var(--vt-text);border:1px solid var(--vt-border-strong);border-radius:var(--vt-r);padding:8px 10px;font:inherit;font-size:14px;min-width:0;width:100%;box-sizing:border-box}' +
+    '.aj-filtros input,.aj-filtros select,.aj-form input,.aj-form select{min-width:0}' +
     '.aj-filtros input{flex:1 1 160px;width:auto}.aj-filtros select{flex:0 1 auto;width:auto}' +
+    '.aj-lista{display:flex;flex-direction:column;gap:8px}.aj-editar{min-width:90px}' +
     '.aj-cuenta{font-size:12px;color:var(--vt-muted)}' +
     '.aj-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:var(--vt-surface-deep);border:1px solid var(--vt-border);border-left:4px solid var(--aj-color)}' +
     '.aj-nombre{color:var(--vt-text);font-weight:600;overflow-wrap:anywhere}' +
@@ -55,14 +56,14 @@
   function el(tag, props, hijos) {
     var n = document.createElement(tag);
     Object.keys(props || {}).forEach(function (k) {
-      if (k === 'style') n.style.cssText = props[k]; else n[k] = props[k];
+      n[k] = props[k];
     });
     (hijos || []).forEach(function (h) { if (h) n.appendChild(typeof h === 'string' ? document.createTextNode(h) : h); });
     return n;
   }
 
   function selector(pares, valor) {
-    var s = el('select');
+    var s = el('select', { className: 'vt-select' });
     pares.forEach(function (p) { s.appendChild(el('option', { value: p[0], textContent: p[1] })); });
     s.value = valor;
     return s;
@@ -78,14 +79,10 @@
 
   // Cabecera del panel: la comparte con las otras entradas de index.html.
   function cabecera(titulo, volver) {
-    var menu = document.getElementById('adminMenuColumn');
-    var main = document.getElementById('adminMain');
-    if (menu) menu.style.display = 'none';
-    if (main) main.style.display = 'flex';
+    window.verAdmin(false);
     document.getElementById('adminHeaderTitle').innerText = titulo;
     document.getElementById('adminHeaderButton').onclick = volver;
     var caja = document.getElementById('adminContent');
-    caja.style.display = 'flex';
     caja.textContent = '';
     caja.scrollTop = 0;
     return caja;
@@ -104,7 +101,7 @@
   function fila(f) {
     var a = ambienteDe(f);
     var sub = [f.email, f.userId ? ROLES[f.role] : null, a ? resumenAmbiente(a) : null].filter(Boolean).join(' · ');
-    var editar = el('button', { className: 'btn ghost', textContent: 'Editar', style: 'min-width:90px' });
+    var editar = el('button', { className: 'vt-btn vt-btn--ghost aj-editar', textContent: 'Editar' });
     editar.onclick = function () { pantallaEditar(f); };
     var caja = el('div', { className: 'aj-fila' }, [
       el('div', {}, [
@@ -132,7 +129,7 @@
     var pares = [['', 'Todos los estados']].concat(Object.keys(COLORES).filter(function (e) { return cuantos[e]; })
       .map(function (e) { return [e, e + ' (' + cuantos[e] + ')']; }));
     if (!cuantos[estado.filtro]) estado.filtro = '';
-    var buscar = el('input', { type: 'search', placeholder: 'Buscar nombre, correo o teléfono', value: estado.texto });
+    var buscar = el('input', { className: 'vt-input', type: 'search', placeholder: 'Buscar nombre, correo o teléfono', value: estado.texto });
     var cual = selector(pares, estado.filtro);
     buscar.oninput = function () { estado.texto = buscar.value; pintarLista(); };
     cual.onchange = function () { estado.filtro = cual.value; pintarLista(); };
@@ -166,7 +163,7 @@
     estilos();
     var caja = cabecera('Jugadores', function () { window.showAdminMenu(); });
     estado.caja = caja;
-    caja.appendChild(el('div', { className: 'aj-lista', style: 'display:flex;flex-direction:column;gap:8px', textContent: 'Cargando…' }));
+    caja.appendChild(el('div', { className: 'aj-lista', textContent: 'Cargando…' }));
     try {
       await cargar();
       caja.insertBefore(filtros(), caja.firstChild);
@@ -185,7 +182,7 @@
   function seccionFicha(f, form, campos) {
     if (!f.playerId) return;
     form.appendChild(el('h3', { className: 'aj-seccion', textContent: 'Jugador' }));
-    campos.name = el('input', { type: 'text', value: f.name, maxLength: 60 });
+    campos.name = el('input', { className: 'vt-input', type: 'text', value: f.name, maxLength: 60 });
     campos.active = selector([['si', 'En activo'], ['no', 'Dado de baja']], f.playerActive === false ? 'no' : 'si');
     form.appendChild(el('label', { className: 'aj-ancho' }, ['Nombre en las tablas', campos.name]));
     form.appendChild(el('label', {}, ['Situación', campos.active]));
@@ -252,7 +249,7 @@
       var valor = (f.form || {})[p.campo] || '';
       var control = p.opciones
         ? selector([['', '—']].concat(p.opciones), valor)
-        : el('input', { type: p.campo === 'phone' ? 'tel' : 'text', value: valor, maxLength: 100 });
+        : el('input', { className: 'vt-input', type: p.campo === 'phone' ? 'tel' : 'text', value: valor, maxLength: 100 });
       campos.form[p.campo] = control;
       form.appendChild(el('label', { className: p.campo === 'fullName' ? 'aj-ancho' : '' }, [p.titulo, control]));
     });
@@ -269,8 +266,8 @@
     seccionAmbiente(f, form);
     seccionCuenta(f, form, campos);
     seccionInscripcion(f, form, campos);
-    var guardar = el('button', { className: 'btn secondary-green', textContent: 'Guardar' });
-    var volver = el('button', { className: 'btn ghost', textContent: 'Volver a la lista' });
+    var guardar = el('button', { className: 'vt-btn', textContent: 'Guardar' });
+    var volver = el('button', { className: 'vt-btn vt-btn--ghost', textContent: 'Volver a la lista' });
     guardar.onclick = function () { enviar(f, campos, guardar); };
     volver.onclick = abrir;
     form.appendChild(el('div', { className: 'aj-botones' }, [volver, guardar]));
@@ -322,7 +319,7 @@
       await abrir();
       window.vtToast('Jugador guardado');
     } catch (err) {
-      alert('No se pudo guardar: ' + err.message);
+      vtDialogo.avisar('No se pudo guardar: ' + err.message);
       boton.disabled = false;
     }
   }

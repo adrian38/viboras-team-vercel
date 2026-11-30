@@ -1,0 +1,419 @@
+# Partidos previstos: convocar antes de jugar
+
+Hasta el 2026-11-21 la app sólo sabía de partidos **ya jugados**:
+`/submit-result` los registra y `/history` los lista. Organizarlos pasaba
+entero fuera, en el grupo de WhatsApp, y la app no se enteraba. Lo único que
+existía era un botón «Compartir partido» en `/results` que abría
+`https://wa.me/?text=…` con un texto compuesto a mano: no guardaba nada, no
+llevaba ningún enlace de vuelta, y a esa pantalla ya no enlazaba nadie.
+
+`partidos_previstos` es lo contrario: la convocatoria vive en la base, se
+comparte con un enlace que vuelve a la app, y quien se apunta empieza a
+recibir avisos.
+
+## Por qué una tabla propia y no `matches`
+
+Es la decisión de diseño más importante y la que más fácil sería deshacer por
+parecer un atajo.
+
+`matches` tiene los `set*_team*` nulables, así que una fila sin marcador «ya
+funciona» como partido sin jugar — el pozo lo hace. **Y es una trampa**:
+`ai_context/contar_partidos_de_un_jugador.md` cuenta que seis de los
+veintiséis partidos del jugador 43 eran partidos organizados y sin jugar
+guardados a 0-0, y que contarlos le bajaba el porcentaje de victorias del 70 %
+al 54 %. Esa trampa la pagan hoy cinco lecturas distintas (perfil, comunidad,
+ranking, rating, estadísticas), cada una con su propio `sets1+sets2 > 0`.
+
+Meter aquí las convocatorias habría multiplicado el problema: un partido que
+quizá no se juegue, con jugadores que pueden cambiar hasta el último minuto.
+Con tabla propia, `matches` no recibe ni una fila nueva sin resultado y nada
+de lo que ya cuenta sobre `matches` se entera de que esto existe.
+
+El puente entre las dos es `partidos_previstos.match_id`, que se rellena
+**sólo** cuando el resultado se mete de verdad.
+
+## `TIMESTAMPTZ`, y no el `TEXT` de `matches.date`
+
+`matches.date` arrastra dos formatos conviviendo, `DD/MM/YYYY` y
+`YYYY-MM-DD` — `seValoraTodavia` en `api/_avisos.js` prueba las dos
+expresiones—, y así ni ordena ni compara. Aquí hace falta exactamente eso:
+`empieza_at > now()` para «aún no jugado», orden cronológico en la lista y
+aritmética de intervalos para los recordatorios. Es tabla nueva y no hay
+herencia que respetar.
+
+Se guarda el **instante absoluto**, calculado desde la hora de pared
+peninsular al insertar:
+
+```sql
+((${fecha}::date + ${hora}::time) AT TIME ZONE 'Europe/Madrid')
+```
+
+y el puente a `matches` al cerrar vuelve a `DD/MM/YYYY` con
+`to_char(empieza_at AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY')`.
+
+## Los niveles, y los mismos cuatro nombres en tres sitios
+
+Lo que el convocante declara es **qué niveles pueden venir**. Ahí había un
+campo de comentario libre y lo sustituyó, porque el comentario era «para
+cualquier cosa» y esto es la condición que de verdad importa al mirar un
+partido del grupo.
+
+**No hay escala nueva.** Son los mismos cuatro nombres que la aplicación ya
+usa: Iniciación, Intermedio, Avanzado y Entreno. Y ahí está la trampa: esos
+cuatro nombres viven ya en **dos** sitios que no son el mismo dato.
+
+| Dónde | Qué es |
+| --- | --- |
+| `TIER_DEFINITIONS` (`front/comun/vt-categorias.js`) | la categoría que sale del **rating de hoy** |
+| `RATING_DE_PARTIDA` (`api/_inscripcion.js`) | el nivel de la prueba de **Bilbao Kirolak**, declarado al darse de alta |
+| `NIVELES` (`api/_partidos.js`) | los que el convocante **deja venir** a su partido |
+
+Hoy el tercero es **una declaración, no un filtro**: nadie comprueba el nivel
+de quien se apunta, igual que nadie comprueba nada al apuntarse. Si algún día
+filtra de verdad, lo primero que hay que decidir es **cuál de los dos
+primeros manda**, porque un jugador puede ser Intermedio por rating y haber
+declarado Avanzado en el alta, o al revés.
+
+`niveles` a NULL quiere decir «todos», y es lo normal. Hay **una sola** forma
+de decirlo: marcar los cuatro guarda NULL igual que no marcar ninguno, para
+que no convivan dos representaciones de lo mismo.
+
+En la pantalla, «Todos los niveles» no es una casilla más: es la ausencia de
+filtro, y por eso **esconde** las otras cuatro en vez de marcarlas.
+Destildarla y no marcar ninguna no es «ningún nivel», es no haber terminado
+de elegir, y se dice en vez de guardar un partido al que no puede venir
+nadie.
+
+El nivel se enseña **siempre** en la tarjeta y en el mensaje de WhatsApp,
+también cuando es «todos»: un hueco donde a veces hay algo y a veces no se
+lee como que ese partido no tiene nivel, no como que admite a cualquiera.
+
+## La hora es en punto, y por eso es una lista
+
+Las pistas se reservan **por franja horaria**, así que las y veinte no son una
+hora rara: son una hora que no se puede reservar. El servidor lo exige
+(`/^([01]\d|2[0-3]):00$/`) y la página ofrece un `<select>` de 07:00 a 23:00,
+con 19:00 por defecto.
+
+Era un `<input type="time">` y dio dos problemas a la vez. El primero es que
+dejaba poner las 19:20. El segundo lo vio Adrián en su móvil: en Android ese
+campo abre **el reloj del sistema**, un diálogo que la página no puede
+maquetar, y ahí el botón «Establecer» salía cortado por el borde. No hay CSS
+que arregle eso; lo que lo arregla es no abrir ese diálogo.
+
+Al editar, una hora que no esté en la lista **se añade a la lista** en vez de
+perderse: tocar el comentario de un partido viejo no puede moverle la hora
+por la espalda.
+
+## La asimetría de las fechas, que no es un error
+
+**En esta pantalla no se puede crear un partido en el pasado**: el servidor
+exige `empieza_at >= now() + interval '15 minutes'` al crear y al editar.
+
+**En el resto de la app las fechas pasadas siguen valiendo**, y tienen que
+seguir valiendo. `isValidDateDDMMYYYY` en `submit-result.js` comprueba que la
+fecha *exista*, no que sea futura, y la precarga desde `/partido` depende de
+ello: el resultado que se mete es siempre el de un partido ya jugado.
+
+No es una incoherencia que arreglar. `matches` registra lo que ya pasó;
+`partidos_previstos` convoca lo que va a pasar. Un partido previsto con fecha
+pasada no es un dato histórico: es un partido al que nadie puede apuntarse y
+cuyos recordatorios nacen todos vencidos.
+
+Los 15 minutos no son 0 ni una hora. Para dentro de diez minutos no da tiempo
+a que nadie vea el aviso y se apunte, que es para lo que existe la pantalla;
+pero «hoy más tarde» es el caso normal del grupo —alguien monta a mediodía el
+partido de esa tarde— y prohibirlo devolvería a WhatsApp. Además absorbe el
+desfase de reloj entre el móvil, que valida el formulario, y Neon, que valida
+de verdad: sin margen, un reloj adelantado un minuto daría un 400
+inexplicable.
+
+## Las sedes
+
+`SEDES` en `api/_partidos.js` es la **única copia**. La página no escribe los
+`<option>` en su HTML: los construye con lo que venga en la respuesta del API.
+No cabe un fichero compartido entre `front/` y `api/` sin bundler, porque
+`api/` es ESM y las páginas cargan `<script>` planos.
+
+Son los polideportivos de Bilbao Kirolak con pista de pádel, comprobados ficha
+a ficha en `bilbaokirolak.eus` el 2026-11-21: **San Inazio** (8 cubiertas, el
+valor por defecto), **Artxanda** (4 cubiertas y 2 descubiertas) y **Zorrotza**
+(2 cubiertas). De los once polideportivos, son los tres únicos que listan
+pistas de pádel.
+
+Atxuri, San Mamés, Miribilla y La Peña **mencionan «pádel»** en el texto
+genérico de accesibilidad de su ficha, pero no en su listado específico de
+instalaciones. Se dejaron fuera a propósito; si alguien confirma que las
+tienen, añadirlas es una línea y ninguna migración.
+
+`otro` existe porque el grupo también juega fuera de Bilbao Kirolak, y una
+lista cerrada que no cubre un caso real acaba con la sede verdadera escrita en
+el comentario, donde ni se filtra ni sale en el mensaje de WhatsApp. Obliga a
+`sede_libre`, que tiene que ser NULL en cualquier otra sede.
+
+El número de pistas **no se guarda**: es texto de la constante, para pintar
+«San Inazio · 8 pistas cubiertas». No es un dato del partido.
+
+## El esquema no está en `ensureSchema()`
+
+`api/_db.js:ensureSchema` está clavado en 122 líneas en
+`tools/code-size-baseline.json` y el trinquete no deja que crezca. Las cuatro
+tablas se crean en `ensurePartidosSchema()`, memoizado, igual que ya hacen
+`avisos`, `buzon`, `tablon` y `push_subscriptions`.
+
+Los topes (`duracion_min` de 60 o 120, la sede en la lista, el comentario)
+**no son `CHECK`**: `CREATE TABLE IF NOT EXISTS` no migraría un `CHECK` nuevo
+sobre una tabla que ya existe, la misma razón por la que `tipo` en `_buzon.js`
+y `categoria` en `_tablon.js` tampoco lo tienen. Los valida la función.
+
+## La carrera de las plazas la arbitra el índice
+
+El proyecto **no usa transacciones en ningún sitio**: el `sql` de
+`@vercel/postgres` es una sentencia suelta y no hay ni un `BEGIN` ni un
+`FOR UPDATE` en todo `api/`. Así que apuntarse es una sola sentencia que toma
+la plaza libre más baja, y la clave primaria `(partido_id, puesto)` hace de
+candado: si dos se apuntan a la vez, el segundo choca con un **23505**, se
+reintenta una vez y, si vuelve a chocar, es que ya no hay sitio.
+
+Es la misma lectura de `err.code === '23505'` que ya hacen
+`api/league-admin.js` y `api/_pozo-api.js`.
+
+## Los cuatro puestos son dos parejas y dos lados (2026-11-22)
+
+Los puestos **1 y 2 son el Equipo 1**, y el **3 y 4 el Equipo 2**. Dentro de
+cada pareja, el impar es el **drive** y el par el **revés**. Eso es lo que
+rotula la tarjeta (`front/comun/vt-partido-tarjeta.js`, `LADOS` y `EQUIPOS`)
+y lo que mira el servidor al dar una plaza.
+
+**Hasta el 2026-11-22 el puesto no significaba nada**: era el hueco libre más
+bajo, y el convocante caía siempre en el 1. Ahora:
+
+- **Al entrar, se busca primero una plaza del lado del jugador.** El lado es
+  `players.court_side`, el que eligió en `/cuenta`. Es la misma columna que
+  hasta ahora sólo leían `/comunidad` y `/pozo-nuevo`.
+- **Es una preferencia, no una regla.** Si no queda ninguna de su lado, entra
+  en la libre más baja: el lado no puede dejar a nadie fuera de un partido
+  con hueco. Con `ambos` —o NULL, o cualquier otro valor— todas empatan y
+  gana la más baja, que es lo de siempre.
+- **El convocante tampoco va fijo al 1.** `crearPartido` llama a
+  `intentarPlaza`, así que quien juega al revés empieza en el 2 de su propio
+  partido.
+- **Y cualquiera puede moverse** a un hueco libre del mismo partido, con la
+  acción `moverme`. Un partido se monta entre cuatro conocidos: el que quiera
+  cambiar de lado o de pareja tiene que poder hacerlo sin borrarse y volver a
+  apuntarse, que además le haría perder la plaza si entra alguien.
+
+`moverme` es un `UPDATE` sobre la fila que ya es tuya, con el destino libre
+comprobado en la misma sentencia; la misma clave primaria arbitra la carrera.
+Pero aquí **no se reintenta**: en `tomarPlaza` el destino es «cualquier
+hueco» y otro intento encuentra otro, mientras que aquí el destino lo ha
+elegido una persona, y moverla a un sitio distinto del que tocó sería peor
+que contestarle `taken`.
+
+`moverme` **no avisa al grupo**. Apuntarse y borrarse cambian quién juega;
+cambiarse de hueco no, y un push por cada baile de sitio sería ruido.
+
+**La regla del lado está escrita dos veces.** Una en el `ORDER BY` de
+`intentarPlaza`, que es la que da la plaza, y otra en `puestoQueTomaria`, que
+la acción `uno` devuelve como `propuesto` para que `/partido` pinte el nombre
+«sin guardar» en ese hueco. Hasta el 2026-11-27 la pantalla elegía ella el
+hueco más bajo, y a quien juega al revés le enseñaba un sitio y el servidor le
+metía en otro. Si se toca una de las dos, se toca la otra.
+
+Desde el 2026-11-30 `puestoQueTomaria` también da el hueco de **cada
+candidato** de `a-quien-apuntar`, con el lado de ese jugador: al elegir a
+alguien en «Apuntar a alguien», `/partido` y `/partidos` le pintan «sin
+guardar» en ese hueco antes de pulsar (decisión de Adrián). Sigue siendo la
+misma copia de la regla, no una tercera.
+
+Dos cosas que el rótulo **no** dice, y conviene no leer de más: las plazas de
+los que ya estaban apuntados antes de este cambio siguen donde las dejó el
+orden de llegada, y a quien tiene `ambos` el rótulo le sale igual aunque no
+haya elegido nada. La pareja tampoco se guarda en ninguna parte: son dos
+filas con puestos contiguos, no una entidad.
+
+## Apuntar a otro: quien lo creó y los que ya juegan (2026-11-22, ampliado 2026-11-30)
+
+Quien convoca suele haber quedado ya con alguien. `apuntar-a` le deja meterlo
+sin esperar a que entre por el enlace, y al incorporado le llega un aviso
+diciéndole que le han apuntado.
+
+**Desde el 2026-11-30 también puede cualquiera que ya tenga plaza** en el
+partido, no sólo quien lo creó (decisión de Adrián): el que juega también
+queda con gente. La regla es `puedeApuntarA` en `api/partidos.js`, la misma
+para la lista (`a-quien-apuntar`), para la acción y para lo que ofrece la
+pantalla (`puedoApuntar` en `uno`; en `/partidos` se deduce de
+`soyElCreador || estoyDentro`).
+
+Es **una acción aparte** y no un parámetro de `apuntarme`, a propósito: así
+sigue siendo imposible apuntar a otro por descuido o añadiendo un campo al
+cuerpo de la petición. **Los administradores, por serlo, no**: lo que esta
+acción dice es «he quedado con éste», y eso lo sabe quien está en el
+partido, no quien lo modera. Un admin que juega en él sí, como cualquier
+apuntado.
+
+Al incorporado se le aplican **las mismas reglas** que si se apuntara él: el
+solape con otro partido suyo y el filtro de nivel. No es burocracia — quien
+le apunta no sabe si el otro ya tiene partido a esa hora, y el filtro no se
+lo salta nadie.
+
+Se hace desde `/partido` y desde cada tarjeta de `/partidos`, con el mismo
+panel (`front/comun/vt-apuntar-a.js`). El botón principal es «Apuntar y
+compartir en WhatsApp»: el mensaje sale del partido que devuelve el servidor
+**después** de apuntar, y empieza por «Silvia ha apuntado a Oti, ya sois 3»,
+no por «Se ha apuntado Oti», que sería falso. Hay «Apuntar sin compartir»
+para cuando no hace falta.
+
+Y salen **dos avisos distintos**: al incorporado, «te ha apuntado»; a los
+demás, «ha apuntado a Marta». Uno solo con el texto de «se ha apuntado»
+sería falso para el incorporado, que no se apuntó.
+
+**Varios de una vez (2026-11-30, decisión de Adrián).** El buscador sigue
+abierto tras cada elección hasta llenar los huecos; cada elegido sale como
+chip con su ✕ y la tarjeta lo pinta «sin guardar» en su hueco. El hueco del
+segundo depende de dónde entra el primero, así que `a-quien-apuntar` acepta
+`&ya=12,7` y calcula los huecos en cadena en el servidor (`huecosEnCadena`),
+para no copiar la regla del lado en la pantalla. `apuntar-a` recibe
+`playerIds` (hasta cuatro: si quien organiza no tiene plaza, caben los cuatro) y los apunta de uno en uno en ese orden, con las
+reglas de siempre: si uno no entra, los demás sí, y la pantalla avisa de
+quién faltó y por qué. Avisos: cada incorporado, su «te ha apuntado»; los que
+ya estaban, **uno** con todos los nombres («ha apuntado a Oti y a Dani»).
+
+Se ofrece sólo a quien tiene cuenta activa: sin cuenta no hay a quién avisar,
+y apuntar a alguien que no se va a enterar es peor que no apuntarlo.
+
+**Fuera de ahí, apuntar a otro sigue siendo imposible por construcción**: la acción no acepta ningún
+parámetro de jugador, el `player_id` sale siempre de la sesión. No añadir ese
+parámetro «por comodidad».
+
+## Quitar a alguien: quien lo creó y los administradores (2026-11-27)
+
+Hasta aquí nadie podía sacar a otro: si alguien se apuntaba por error, o no
+iba a venir y no se borraba, la plaza quedaba ocupada hasta que él quisiera.
+La acción `sacar` lo deja hacer a **quien creó el partido y a los
+administradores**. Decisión de Adrián.
+
+La asimetría con `apuntar-a` es a propósito: incorporar dice «he quedado con
+éste», y eso sólo lo sabe quien convocó; quitar es poner orden, que es lo que
+hace un administrador.
+
+- **Uno mismo siempre puede quitarse**, también desde aquí y sin ser quien lo
+  creó ni administrador: `sacar` con tu propio `playerId` es una baja, con el
+  aviso de «se ha borrado» y no el de «te ha quitado». La lista de la
+  pantalla te incluye, marcado «(tú)».
+- **La plaza queda libre**, y si el partido estaba lleno se avisa a la lista
+  de espera igual que en una baja.
+- **Dos avisos**: al quitado, «te ha quitado del partido»; a los que quedan,
+  «ha quitado a Marta». A quien lo hace, ninguno.
+- La pantalla pregunta al servidor si puede (`puedoQuitar` en `uno`), con la
+  misma regla que aplica `sacar`, y elige a quién entre las plazas pintadas.
+- **También desde «Editar partido»** (2026-11-30, a petición de Adrián: Dani,
+  organizando desde «Mis partidos», no encontró cómo quitar a alguien que
+  había apuntado por error). Sección «Jugadores» con un chip con ✕ por
+  apuntado, menos uno mismo; la ✕ solo lo aparta y `sacar` corre al pulsar
+  «Guardar cambios», **antes** de `editar`, para que un cambio de hora no
+  choque con el partido de quien ya no va a estar. Salir sin guardar no
+  quita a nadie.
+- **El administrador está por encima** (Adrián, 2026-11-30): «Editar» y
+  «Cancelar partido» de «Mis partidos» salen a quien lo creó **y a los
+  administradores**, la misma regla que ya aplicaban `editar`, `sacar` y
+  `cancelar` en el servidor. Hasta entonces solo salían al creador, y un
+  administrador no podía quitar a nadie desde un partido de otro.
+- Al editar, el botón es **«Guardar cambios y compartir en WhatsApp»**, y es
+  el único: **no hay «Guardar sin compartir»**. Se puso y se quitó el mismo
+  2026-11-30 (Adrián y Silvia): un cambio que no se manda deja en el grupo de
+  WhatsApp un mensaje del partido desactualizado, y no se le da a nadie ese
+  margen. Si se cierra la hoja de compartir, lo guardado se queda guardado. El mensaje empieza por
+  lo que de verdad cambió: las frases de `cambios()` que `editar` devuelve,
+  las mismas del aviso («ha cambiado el partido: ahora es el …»), y a quién
+  se quitó. Si no cambió nada que contar, va sin cabecera.
+
+## Si se va el organizador, organiza otro (2026-11-30)
+
+Lo decidió el grupo en WhatsApp, a raíz de uno que abrió partido, entraron
+dos y se fue del grupo: el partido se quedaba sin nadie que lo llevara.
+
+- **Si el organizador se borra** y queda alguien apuntado, la organización
+  pasa a **uno de los que quedan, al azar** (`pasarOrganizacion` en
+  `api/_partidos.js`, que cambia `creador_player_id`).
+- **Si no queda nadie, el partido se cancela solo** (`cancelarSiVacio` en
+  `api/partidos.js`, Adrián, 2026-11-30): antes se quedaba ahí y había que
+  eliminarlo a mano. Pasa al borrarse el último o al quitarle. Quien
+  esperaba plaza recibe «se ha cancelado: no queda nadie apuntado», sin
+  decir que nadie lo canceló. La respuesta lleva `cancelado: true` y las
+  pantallas lo dicen; antes de irse, el organizador lo ve en la confirmación.
+- **Un administrador puede quitar al organizador**, y pasa lo mismo. Nadie
+  más puede: los que no lo crearon no quitan a nadie, y el organizador
+  quitándose a sí mismo es una baja.
+- **Al nuevo, un aviso**: «Ahora eres el organizador del partido del …:
+  Adrián C se ha borrado» (o «Silvia ha quitado a Adrián C»). Ese aviso
+  sustituye para él al de «se ha borrado» o «ha quitado», que reciben los
+  demás. Las plazas de esos avisos se cuentan con todos (`excepto` en
+  `avisarBaja` y `avisarQuitado`): sacarle de la lista restaría una.
+- **Antes de irse se dice**: al organizador, «Borrarme» le pregunta en las
+  dos pantallas (y también «Quitar a alguien» eligiéndose a sí mismo) y le
+  dice que organizará otro, o que se cancelará. Al terminar, el toast dice
+  quién organiza (`nuevoOrganizador` en la respuesta de `borrarme`), y el
+  mensaje de «Borrarme y avisar al grupo» lo añade: «Ahora organiza Silvia».
+- En «Editar», la ✕ de un jugador pide confirmación (Silvia: faltaba aceptar o
+  volver), y si es quien organiza dice lo que pasará.
+
+## El que pasó sin los cuatro: a mano o solo (2026-11-27)
+
+Un partido que ya terminó con menos de cuatro no se jugó y no tiene
+resultado que meter. En «Mis partidos» sale con «Se quedó sin los cuatro» y
+dos salidas:
+
+- **A mano**, «Quitarlo de aquí»: es `cancelar`. Para uno así, además de
+  quien lo creó y los administradores, lo puede quitar **cualquiera de los
+  apuntados** (decisión de Adrián); a uno futuro, no. `mios` manda
+  `soyAdmin` para que la pantalla aplique la misma regla. `cancelar` lo
+  acepta con `partidoPasadoIncompleto`, porque `partidoVivo` rechaza todo lo
+  que ya empezó. **Hasta el 7ae4f17 el botón siempre
+  contestaba «Ese partido ya no existe»** por eso. No manda aviso.
+- **Solo**: a las 24 h de terminar, `misPartidos` deja de devolverlo. Sólo
+  se oculta, la fila sigue sin `cancelado_at`. Las 24 h son a ojo.
+
+Un completo ya jugado no entra en ninguna de las dos: se cierra metiendo el
+resultado.
+
+## El `sql` no compone fragmentos
+
+En `_partidos-lista.js` la lista de columnas está repetida en las tres
+consultas. No es descuido: el `sql` de `@vercel/postgres` convierte cada `${}`
+en un parámetro, así que una constante con el trozo de SELECT dentro no
+pegaría texto, pasaría una cadena como valor y rompería la consulta. Para
+componer hay que bajar a `sql.query(texto, valores)`, que sólo se usa en
+`api/_partidos-cron.js` y por un motivo que su nota explica
+(`ai_context/recordatorios_y_cron.md`).
+
+## Desde el PC el mensaje se copia, no se manda (2026-11-22)
+
+Los emojis **no llegan a WhatsApp desde Windows por ninguna vía automática**.
+Comprobado con el mismo chat abierto en el mismo WhatsApp: el mensaje mandado
+desde el móvil pinta los seis emojis y el mandado desde el PC los pinta como
+rombos. Y no es el traspaso a la aplicación: la propia página de
+`api.whatsapp.com` a la que redirige `wa.me` ya los enseña rotos, antes de
+entregar nada.
+
+Así que `compartir` se bifurca por dispositivo:
+
+| Dónde | Qué hace | Por qué |
+| --- | --- | --- |
+| Móvil | `navigator.share` | La hoja del sistema lleva al grupo, y los emojis llegan |
+| Escritorio | Copia al portapapeles y avisa | Pegado va por el camino de un mensaje escrito y se ve bien |
+
+Dos detalles que cuestan de encontrar:
+
+- **`navigator.clipboard.writeText` no basta.** Se niega en cuanto el
+  documento no tiene el foco, y entonces hace falta el `<textarea>` oculto
+  con `document.execCommand('copy')`, que está obsoleto y es el que funciona.
+  Con los dos puestos, el respaldo final sigue siendo `wa.me`: con los emojis
+  rotos, pero con algo.
+- **El botón cambia de texto**, no sólo de comportamiento: en escritorio dice
+  «Copiar para WhatsApp». Un botón que dice «Compartir por WhatsApp» y lo que
+  hace es copiar promete lo que no hace.
+
+`navigator.share` existe también en Edge y Chrome de Windows, pero lo que abre
+es la hoja del sistema, donde WhatsApp no aparece aunque esté instalado. Y
+como la promesa se resuelve bien, el respaldo no llegaba a correr nunca.

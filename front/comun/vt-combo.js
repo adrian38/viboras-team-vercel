@@ -179,17 +179,36 @@ window.vtCombo = (function () {
     marcar(c, siguiente, true);
   }
 
-  // Al salir del campo, lo escrito a medias no es un nombre. Si solo cuadra
-  // con uno se elige ese —escribir «adri» y salir es elegir a Adrián—; si
-  // cuadra con varios o con ninguno, el campo vuelve a lo que diga el select.
-  function alSalir(c) {
+  // Lo escrito a medias no es un nombre. Si es un nombre entero, o solo
+  // cuadra con uno —escribir «adri» es elegir a Adrián—, se elige ese.
+  // Devuelve si eligio a alguien.
+  function resolver(c) {
     var escrito = c.campo.value.trim();
-    if (escrito !== '' && escrito !== c.select.value) {
-      var candidatas = coincidencias(c, escrito);
-      if (candidatas.length === 1) { elegir(c, candidatas[0]); return; }
-    }
+    if (escrito === '' || escrito === c.select.value) return false;
+    var plano = normalizar(escrito);
+    var exacto = c.nombres.filter(function (n) { return normalizar(n) === plano; });
+    var candidatas = exacto.length ? exacto : coincidencias(c, escrito);
+    if (candidatas.length !== 1) return false;
+    elegir(c, candidatas[0]);
+    return true;
+  }
+
+  // Al salir del campo, si lo escrito cuadra con varios o con ninguno, el
+  // campo vuelve a lo que diga el select.
+  function alSalir(c) {
+    if (resolver(c)) return;
     cerrar(c);
     c.campo.value = c.select.value;
+  }
+
+  // El valor que hay que usar AHORA, con el campo quiza todavia con el foco.
+  // En el iPhone tocar un boton no le quita el foco al campo, asi que alSalir
+  // no ha corrido: sin esto, escribir «Oti» y pulsar «Apuntar» leia un select
+  // vacio y no pasaba nada. Y si el campo dice otra cosa que el select —se
+  // eligio a Oti y luego se escribio encima—, no vale ninguno de los dos.
+  function valorFirme(c) {
+    resolver(c);
+    return c.campo.value.trim() === c.select.value ? c.select.value : '';
   }
 
   function enTecla(c, ev) {
@@ -235,7 +254,8 @@ window.vtCombo = (function () {
     c.campo.value = select.value;
     select.vtCombo = {
       refrescar: function () { c.nombres = nombresDe(select); c.campo.value = select.value; },
-      abrir: function () { abrir(c); }
+      abrir: function () { abrir(c); },
+      valorFirme: function () { return valorFirme(c); }
     };
     // El select oculto no puede recibir el foco: submitResult() hace
     // el.focus() sobre el campo que falta y el navegador no haria nada. Se

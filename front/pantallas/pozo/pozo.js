@@ -144,7 +144,7 @@ function botonesDelEditor(partido, campo1, campo2, empatan) {
   if (partido.juegos1 !== null) {
     botones.push(el('button', {
       type: 'button', class: 'vt-btn vt-btn--danger vt-btn--sm',
-      onclick: () => { if (confirm('¿Borrar el resultado de esta pista?')) enviar(partido, { borrar: true }); }
+      onclick: async () => { if (await vtDialogo.confirmar({ titulo: '¿Borrar el resultado de esta pista?', aceptar: 'Borrar', peligro: true })) enviar(partido, { borrar: true }); }
     }, 'Borrar'));
   }
   if (estado.editando === partido.id) {
@@ -202,7 +202,7 @@ function pintarCabecera() {
 
   caja.append(
     el('span', { class: 'vt-label vt-gold', texto: 'Pozo americano' }),
-    el('h2', { style: 'margin-top:2px', texto: ev.nombre }),
+    el('h2', { class: 'pozo__titulo', texto: ev.nombre }),
     el('p', { class: 'vt-muted', texto: `${ev.fecha} · ${ev.pistas} pistas · ${ev.siembra ? ev.siembra.length : ev.pistas * 4} jugadores` })
   );
   if (!ultima) return;
@@ -307,7 +307,7 @@ function pintarClasificacion() {
           el('th', { class: 'vt-num', texto: 'Pts' }),
           el('th', { class: 'vt-num', texto: 'Dif' }))),
         cuerpo)),
-    el('p', { class: 'vt-muted', style: 'margin-top:var(--vt-sm);font-size:13px',
+    el('p', { class: 'vt-small pozo__nota',
       texto: 'Orden: partidos ganados → puntos → diferencia de juegos.' }));
 }
 
@@ -419,7 +419,11 @@ async function guardarJugadores() {
   const aviso = document.getElementById('avisoJugadores');
   const boton = document.getElementById('guardarJugadores');
   aviso.textContent = '';
-  if (hayResultados() && !confirm('Este torneo ya tiene resultados. Las pistas cuyos cuatro jugadores cambien los pierden y las rondas siguientes se vuelven a formar. ¿Cambiar los jugadores?')) return;
+  if (hayResultados() && !await vtDialogo.confirmar({
+    titulo: '¿Cambiar los jugadores?',
+    texto: 'Este torneo ya tiene resultados. Las pistas cuyos cuatro jugadores cambien los pierden y las rondas siguientes se vuelven a formar.',
+    aceptar: 'Cambiar jugadores', peligro: true
+  })) return;
   boton.disabled = true;
   const { ok, cuerpo } = await pedir('/api/write?action=editPozoPlayers', {
     method: 'POST',
@@ -483,15 +487,6 @@ async function arrancar() {
   if (esAdmin) await cargarNombres().catch(() => { estado.nombres = []; });
   pintar();
 }
-
-// «Atrás» vuelve a donde estabas. Si no hay a donde volver —la app abierta
-// de cero justo en esta pagina, que en el movil instalado pasa— lleva a la
-// portada, porque un boton que no hace nada es peor que uno que hace algo
-// razonable.
-document.getElementById('atrasBtn').addEventListener('click', () => {
-  if (window.history.length > 1) window.history.back();
-  else window.location.href = '/';
-});
 
 document.getElementById('pozoSelect').addEventListener('change', async (ev) => {
   estado.editando = null;

@@ -8,33 +8,17 @@
 // administrador, y el servidor lo vuelve a comprobar (403 a los demas).
 // Detalle: ai_context/buzon_de_quejas.md
 const TIPOS = { queja: 'Queja', sugerencia: 'Sugerencia' };
-let tipoElegido = null;
-
-// A dónde vuelve el botón del pie: lo dice quien trajo aquí, con ?volver= (lo
-// pone /cuenta, que enlaza al buzón desde dos sitios). Sólo rutas de este
-// sitio —una que empiece por // o por http sería un redirect abierto—, la
-// misma regla que `goBack()` en day.html. Sin ese parámetro, a la portada; y
-// la etiqueta cambia, porque «Volver al inicio» sería mentira si no va allí.
-(function volverA() {
-  const v = new URLSearchParams(location.search).get('volver');
-  if (!v || !v.startsWith('/') || v.startsWith('//')) return;
-  const boton = document.getElementById('volver');
-  boton.href = v;
-  boton.textContent = 'Volver';
-})();
+// La barra sale con una elegida (regla de .vt-segmentos, theme.css): sin
+// ninguna, el primer «Enviar» acababa en «Elige si es una sugerencia o una
+// queja». Sugerencia, porque es la que menos pesa si no se cambia; y va a la
+// izquierda, porque la elegida por defecto va siempre la primera.
+let tipoElegido = 'sugerencia';
 
 function el(tag, clase, texto) {
   const n = document.createElement(tag);
   if (clase) n.className = clase;
   if (texto !== undefined) n.textContent = texto;
   return n;
-}
-
-async function pedir(url, opciones) {
-  const res = await fetch(url, opciones);
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || !json.ok) throw new Error(json.message || 'No se pudo completar. Inténtalo otra vez.');
-  return json;
 }
 
 function elegirTipo(boton) {
@@ -46,13 +30,13 @@ async function enviar() {
   const estado = document.getElementById('estado');
   const caja = document.getElementById('texto');
   const texto = caja.value.trim();
-  if (!tipoElegido) { estado.textContent = 'Elige si es una queja o una sugerencia.'; return; }
+  if (!tipoElegido) { estado.textContent = 'Elige si es una sugerencia o una queja.'; return; }
   if (texto.length < 5) { estado.textContent = 'Escribe un poco más.'; caja.focus(); return; }
   const boton = document.getElementById('enviar');
   boton.disabled = true;
   estado.textContent = 'Enviando…';
   try {
-    await pedir('/api/buzon?action=enviar', {
+    await vtApi.pedir('/api/buzon?action=enviar', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tipo: tipoElegido, texto })
     });
@@ -87,13 +71,14 @@ function pintarMensaje(m) {
   return fila;
 }
 
-// Procesado: quien y cuando. Sin procesar: el boton, que da las gracias al
-// autor por la campanita y por push (api/_buzon.js, marcarProcesado).
+// Procesado: quien, cuando y lo que se le contesto, si se le contesto algo.
+// Sin procesar: el boton, que abre el dialogo del mensaje opcional al autor.
 function pieDeMensaje(m) {
   const pie = el('div', 'mensaje__pie');
   if (m.procesado) {
     const quien = m.procesadoPor ? ` por ${m.procesadoPor}` : '';
     pie.appendChild(el('span', 'mensaje__procesado', `✓ Procesada${quien} el ${fecha(m.procesado)}`));
+    if (m.respuesta) pie.appendChild(el('p', 'mensaje__respuesta', `Respuesta: «${m.respuesta}»`));
     return pie;
   }
   const boton = el('button', 'vt-btn vt-btn--ghost vt-btn--sm', 'Marcar como procesada');
@@ -103,16 +88,48 @@ function pieDeMensaje(m) {
   return pie;
 }
 
+// El dialogo de procesar: .vt-dialogo, el mismo cuadro que el de borrar un
+// torneo (portada.js). Lo pidio Adrian el 2026-11-30 tras probar la caja
+// siempre a la vista bajo cada mensaje. Devuelve el texto (vacio si no
+// escribio nada) al confirmar, o null con Cancelar o Esc.
+function preguntarRespuesta(m) {
+  return new Promise((resolve) => {
+    const dialogo = el('dialog', 'vt-dialogo');
+    const texto = el('textarea', 'vt-textarea mensaje__respuesta-caja');
+    texto.maxLength = 500;
+    texto.placeholder = 'Mensaje (opcional)';
+    texto.setAttribute('aria-label', `Mensaje para ${m.quien}, opcional`);
+    const cerrar = (valor) => { dialogo.close(); dialogo.remove(); resolve(valor); };
+    const cancelar = el('button', 'vt-btn vt-btn--quiet', 'Cancelar');
+    cancelar.type = 'button';
+    cancelar.addEventListener('click', () => cerrar(null));
+    const confirmar = el('button', 'vt-btn', 'Confirmar');
+    confirmar.type = 'button';
+    confirmar.addEventListener('click', () => cerrar(texto.value.trim()));
+    const botones = el('div', 'vt-dialogo__botones');
+    botones.append(cancelar, confirmar);
+    dialogo.append(el('h2', '', '¿Marcar como procesada?'),
+      el('p', '', `A ${m.quien} le llegará un aviso dándole las gracias. Si escribes algo, irá en el mismo aviso.`),
+      texto, botones);
+    dialogo.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(null); });
+    document.body.appendChild(dialogo);
+    dialogo.showModal();
+    texto.focus();
+  });
+}
+
 async function procesar(m, boton) {
-  if (!confirm(`¿Marcar como procesada? A ${m.quien} le llegará un aviso dándole las gracias.`)) return;
+  const respuesta = await preguntarRespuesta(m);
+  if (respuesta === null) return;
   boton.disabled = true;
   try {
-    await pedir('/api/buzon?action=procesar', {
+    await vtApi.pedir('/api/buzon?action=procesar', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: m.id })
+      body: JSON.stringify({ id: m.id, respuesta })
     });
+    window.vtToast(`Procesada. ${m.quien} ya tiene el aviso.`);
   } catch (e) {
-    alert(e.message);
+    vtDialogo.avisar(e.message);
   }
   pintarRecibidos();
 }
@@ -122,19 +139,19 @@ async function pintarRecibidos() {
   document.getElementById('recibidos').hidden = false;
   const lista = document.getElementById('lista');
   try {
-    const { mensajes } = await pedir('/api/buzon?action=lista');
+    const { mensajes } = await vtApi.pedir('/api/buzon?action=lista');
     lista.textContent = '';
-    if (!mensajes.length) { lista.appendChild(el('p', 'estado', 'Todavía no ha llegado nada.')); return; }
+    if (!mensajes.length) { lista.appendChild(el('p', 'vt-vacio', 'Todavía no ha llegado nada.')); return; }
     mensajes.forEach((m) => lista.appendChild(pintarMensaje(m)));
     if (mensajes.some((m) => m.nuevo)) {
-      await pedir('/api/buzon?action=leidos', {
+      await vtApi.pedir('/api/buzon?action=leidos', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hasta: Math.max(...mensajes.map((m) => m.id)) })
       });
     }
   } catch (e) {
     lista.textContent = '';
-    lista.appendChild(el('p', 'estado', e.message));
+    lista.appendChild(el('p', 'vt-estado', e.message));
   }
 }
 

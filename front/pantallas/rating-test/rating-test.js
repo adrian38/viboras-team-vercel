@@ -44,6 +44,11 @@ window.vtGlicko.usarAjustePorNivel(() => {});
 // El bucle de dias tambien vive en /front/vt-glicko.js: era el mismo en las dos
 // paginas salvo tres lineas, que ahora son dos ganchos y un parametro.
 const calculateEngineRatings = window.vtGlicko.calcularRatings;
+const {
+  getDateBoundsFromMatches,
+  filterMatchesForCutoff,
+  loadNames
+} = window.vtRatingDatos;
 
 // ============================================================================
 // DATA FETCHING & UI RENDER (copia literal de rating.html)
@@ -51,97 +56,6 @@ const calculateEngineRatings = window.vtGlicko.calcularRatings;
 
 // Leer los partidos del API tambien vive en /front/vt-glicko.js.
 const fetchMatches = window.vtGlicko.leerPartidos;
-
-function buildDateOptionsFromMatches(matches) {
-  const isoToday = new Date().toISOString().split('T')[0];
-  if (!matches || matches.length === 0) return [isoToday];
-
-  const dates = Array.from(new Set(
-    (matches || []).map(m => m && m.date).filter(Boolean)
-  )).filter(date => date <= isoToday).sort();
-
-  if (dates.length === 0) return [isoToday];
-
-  const first = dates[0];
-  let last = dates[dates.length - 1];
-  if (last < isoToday) last = isoToday;
-
-  const [y1,m1,d1] = first.split('-').map(Number);
-  const [y2,m2,d2] = last.split('-').map(Number);
-  let cur = Date.UTC(y1, m1 - 1, d1);
-  const end = Date.UTC(y2, m2 - 1, d2);
-  const ONE_DAY = 24 * 60 * 60 * 1000;
-  const temp = [];
-  while (cur <= end) {
-    const dt = new Date(cur);
-    const yyyy = dt.getUTCFullYear();
-    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
-    const dd = String(dt.getUTCDate()).padStart(2, '0');
-    temp.push(`${yyyy}-${mm}-${dd}`);
-    cur += ONE_DAY;
-  }
-  return temp.reverse();
-}
-
-function populateDateDropdown(matches) {
-  const sel = document.getElementById('ratingDate');
-  if (!sel) return;
-  const opts = buildDateOptionsFromMatches(matches);
-  sel.innerHTML = '';
-  const isoToday = new Date().toISOString().split('T')[0];
-  const threshold = '2026-09-01';
-  for (const v of opts) {
-    const o = document.createElement('option');
-    o.value = v;
-    const parts = v.split('-');
-    const display = `${parts[2]}/${parts[1]}/${parts[0]}`;
-    let label = display;
-    if (v === isoToday) label += ' (Actual)';
-    if (v === threshold) label += ' (Nuevo comienzo)';
-    o.textContent = label;
-    sel.appendChild(o);
-  }
-  if (opts.includes(isoToday)) sel.value = isoToday;
-  else if (opts.length > 0) sel.value = opts[0];
-}
-
-function filterMatchesForCutoff(allMatches, cutoffIso) {
-  if (!allMatches) return [];
-  let cutoff = cutoffIso;
-  if (!cutoff) {
-    const dates = allMatches.map(m => m.date).filter(Boolean).sort();
-    cutoff = dates.length ? dates[dates.length - 1] : new Date().toISOString().split('T')[0];
-  }
-
-  const threshold = '2026-09-01';
-
-  return allMatches.filter(m => {
-    if (!m || !m.date) return false;
-    if (m.date > cutoff) return false;
-
-    const et = (m.event_type || '').toString().toLowerCase();
-    const eid = (m.event_id !== undefined && m.event_id !== null) ? Number(m.event_id) : null;
-
-    if (cutoff >= threshold) {
-      if (!['ranked','grupo_liga','pozo','compas','doble_ko'].includes(et)) return false;
-      if (eid === 23 || eid === 24) return false;
-      return true;
-    } else {
-      if (et === 'legacy') return true;
-      if (et === 'pozo') return (eid === 23 || eid === 24);
-      if (['ranked','grupo_liga','compas','doble_ko'].includes(et)) return true;
-      return false;
-    }
-  });
-}
-
-function loadNames(){
-  const url = '/api/read?action=getNames';
-  return fetch(url)
-    .then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-    .then(db => { return (db && db.names) ? db.names : []; })
-    .catch(e => { return []; });
-}
 
 // ============================================================================
 // PARSER + UI PARA EL TEST
@@ -363,24 +277,13 @@ function buildRealImportText(matches) {
   return lines.join('\n');
 }
 
-function populateImportDateDropdown(matches) {
-  const sel = document.getElementById('importDate');
-  if (!sel || typeof sel.appendChild !== 'function') return;
-
-  const opts = buildDateOptionsFromMatches(matches || []);
-  sel.innerHTML = '';
-
-  for (const v of opts) {
-    const o = document.createElement('option');
-    o.value = v;
-    const [y, m, d] = v.split('-');
-    o.textContent = `${d}/${m}/${y}`;
-    sel.appendChild(o);
-  }
-
-  if (opts.length > 0) {
-    sel.value = opts[0];
-  }
+function configureImportDateInput(matches) {
+  const input = document.getElementById('importDate');
+  if (!input) return;
+  const bounds = getDateBoundsFromMatches(matches || []);
+  input.min = bounds.min;
+  input.max = bounds.max;
+  input.value = bounds.max;
 }
 
 function handleImportReal() {
@@ -402,12 +305,12 @@ function renderTable(rows) {
   if (!box) return;
 
   if (!rows || rows.length === 0) {
-    box.innerHTML = '<p class="empty-state">No hay jugadores con resultados válidos.</p>';
+    box.innerHTML = '<p class="vt-vacio">No hay jugadores con resultados válidos.</p>';
     return;
   }
 
   const html = [
-    '<table aria-label="Resultado del rating test">',
+    '<table class="vt-table" aria-label="Resultado del rating test">',
     '<thead><tr><th>Jugador</th><th>Rating</th><th>RD</th></tr></thead>',
     '<tbody>'
   ];
@@ -455,7 +358,7 @@ async function loadRealImportData() {
   try {
     const allMatches = await fetchMatches();
     window._allMatches = allMatches || [];
-    populateImportDateDropdown(window._allMatches);
+    configureImportDateInput(window._allMatches);
 
     const dateSelect = document.getElementById('importDate');
     const selected = dateSelect ? dateSelect.value : 'latest';

@@ -10,8 +10,10 @@
 <script src="/front/comun/splash.js"></script>
 <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
 <script src="/front/comun/vt-glicko.js"></script>
+<script src="/front/comun/vt-rating-datos.js"></script>
 <script src="/front/comun/vt-categorias.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
@@ -32,29 +34,14 @@
   gap:var(--vt-md);
   flex-wrap:wrap;
   margin-bottom:var(--vt-md);
+  /* .vt-panel (theme.css), mas baja: es una barra de filtros. */
   padding:var(--vt-sm) var(--vt-md);
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
   font-size:13px;
   color:var(--vt-text);
 }
-.controls select{
-  padding:6px 28px 6px 10px;
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:inherit;
-  font-size:13px;
-  outline:none;cursor:pointer;
-  appearance:none;
-  background-image:linear-gradient(45deg,transparent 50%,var(--vt-muted) 50%),linear-gradient(135deg,var(--vt-muted) 50%,transparent 50%);
-  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;
-  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
-}
-.controls select:focus{border-color:var(--vt-gold)}
-.controls select option{background:var(--vt-surface-2)}
+/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+   su ancho y su sitio. */
+.controls .vt-select{width:auto}
 
 /* Banda de categoria: el degradado ambar del mockup, con el punto dorado
    a la izquierda y el rango a la derecha. */
@@ -78,12 +65,8 @@
   letter-spacing:0.06em;
   text-transform:uppercase;
 }
-.tier-title > span:first-child{display:flex;align-items:center;gap:var(--vt-sm)}
-.tier-title > span:first-child::before{
-  content:'';
-  width:7px;height:7px;border-radius:var(--vt-r-full);
-  background:currentColor;
-}
+/* El nombre de la categoria lleva la marca de seccion (.vt-sec-title). */
+.tier-title .vt-sec-title{margin:0}
 .tier-subtitle{
   font-family:var(--vt-font-body);
   font-size:11px;
@@ -102,18 +85,9 @@
 .tier-intermedio .tier-title{background:linear-gradient(90deg,rgba(245,158,11,0.14),transparent 70%);color:var(--vt-gold-soft)}
 .tier-iniciacion .tier-title{background:linear-gradient(90deg,rgba(245,158,11,0.06),transparent 70%);color:var(--vt-gold-soft)}
 
-table{width:100%;border-collapse:collapse;margin-top:0;table-layout:fixed}
-th{
-  padding:8px 10px;
-  background:var(--vt-surface-3);
-  color:var(--vt-muted);
-  font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
-  text-align:left;
-  border-bottom:1px solid var(--vt-border-strong);
-}
-td{padding:9px 10px;border-bottom:1px solid var(--vt-border);color:var(--vt-text);vertical-align:middle}
-tbody tr:last-child td{border-bottom:none}
-@media (hover:hover){tbody tr:hover td{background:var(--vt-surface-3)}}
+/* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
+   solo lo de esta tabla: sus columnas y su sitio. */
+.vt-table{table-layout:fixed}
 
 .rank-col{width:72px;text-align:center}
 td.rank-col{color:var(--vt-muted);font-variant-numeric:tabular-nums}
@@ -132,13 +106,8 @@ td.rating-col{
 .name-col a:active{color:var(--vt-gold-light);transition-duration:0s}
 .muted{color:var(--vt-muted)}
 
-/* Cinco segmentos de fiabilidad. El color lo pone getFiabilidadConfig(), con
-   el mismo rojo -> verde que explican las insignias de rating-info.html:
-   --vt-loss, --vt-orange, --vt-yellow, --vt-lime y --vt-win. El segmento
-   apagado y la cifra de RD tambien se escriben desde el script, en
-   --vt-border-strong y --vt-muted. No se comenta ahi porque
-   getFiabilidadConfig vive dentro de renderTable, que esta en el baseline de
-   tools/code-size.mjs y solo puede encoger. */
+/* Cinco segmentos de fiabilidad. getFiabilidadConfig() elige el nivel y el
+   script pone su modificador; todos los colores y la cifra de RD viven aqui. */
 .progress-segmented{
   display:inline-flex;
   align-items:center;
@@ -151,23 +120,17 @@ td.rating-col{
 .progress-segment{
   width:7px;height:11px;
   border-radius:2px;
+  background:var(--vt-border-strong);
   transition:background-color .2s ease;
 }
+.progress-segment--loss{background:var(--vt-loss)}
+.progress-segment--orange{background:var(--vt-orange)}
+.progress-segment--yellow{background:var(--vt-yellow)}
+.progress-segment--lime{background:var(--vt-lime)}
+.progress-segment--win{background:var(--vt-win)}
+.reliability-number{color:var(--vt-muted);font-weight:400;font-variant-numeric:tabular-nums}
 
-.info-btn{
-  padding:9px 16px;
-  background:transparent;
-  border:1px solid var(--vt-border-gold);
-  border-radius:var(--vt-r);
-  color:var(--vt-gold-light);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;
-  cursor:pointer;
-  transition:background .15s ease,border-color .15s ease;
-}
-@media (hover:hover){.info-btn:hover{background:rgba(245,158,11,0.12);border-color:var(--vt-gold)}}
-.info-btn:active{background:rgba(245,158,11,0.12);border-color:var(--vt-gold);transition-duration:0s}
-.info-btn[hidden]{display:none}
+/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
 /* Movil: los anchos fijos de arriba no caben en 375px, se reducen aqui.
    Detalle en ai_context/tabla_de_rating_en_movil.md */
@@ -183,19 +146,19 @@ td.rating-col{
   .progress-segment{width:5px;height:10px}
   .controls{font-size:12px;gap:var(--vt-sm);padding:var(--vt-sm)}
 }
-/* A 320 px el selector de fecha no cabe junto a su etiqueta y se salia 13 px
+/* A 320 px el calendario no cabe junto a su etiqueta y se salia 13 px
    de la tarjeta, que al llevar overflow:hidden lo cortaba en vez de
-   desbordar. Que la etiqueta envuelva y el selector pueda encoger. */
-.controls label{min-width:0;flex-wrap:wrap}
-.controls select{max-width:100%;min-width:0}
+   desbordar. Que la etiqueta envuelva y el campo pueda encoger. */
+.controls label{display:flex;align-items:center;gap:var(--vt-sm);min-width:0;flex-wrap:wrap}
+.controls :is(select,input[type=date]){max-width:100%;min-width:0}
 </style>
 </head>
 <body>
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
@@ -203,31 +166,27 @@ td.rating-col{
 
 <div class="vt-page">
 
-  <div class="vt-cabecera">
-    <button class="vt-volver" type="button" onclick="volverAtras()"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
-    <img src="/image.png" alt="Víboras Team" width="88" height="88" style="border-radius:var(--vt-r-lg);filter:drop-shadow(0 4px 16px rgba(245,158,11,0.25))">
-    <h1 class="vt-gold" style="margin-top:var(--vt-sm)">Rating</h1>
+  <header class="vt-cabecera">
+    <h1 class="vt-gold">Rating</h1>
     <span class="vt-label">Víboras Ranking Circuit</span>
-  </div>
+  </header>
 
   <div class="vt-card vt-card--accent">
 
-    <div class="controls">
-      <label style="display: flex; align-items: center; gap: 8px;">
+    <div class="vt-panel controls">
+      <label>
         <span>Fecha:</span>
-        <select id="ratingDate" onchange="handleFilterChange()">
-          <option value="latest">Última disponible</option>
-        </select>
+        <input id="ratingDate" class="vt-input" type="date" onchange="handleFilterChange()">
       </label>
 
-      <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+      <label class="vt-casilla">
         <input type="checkbox" id="toggleInactive" onchange="handleFilterChange()">
         <span>Incluir jugadores no activos</span>
       </label>
 
-      <label style="display: flex; align-items: center; gap: 8px;">
+      <label>
         <span>Fiabilidad mínima:</span>
-        <select id="minReliability" onchange="handleFilterChange()">
+        <select id="minReliability" class="vt-select" onchange="handleFilterChange()">
           <option value="any" selected>Cualquiera</option>
           <option value="very_low">Muy baja</option>
           <option value="low">Baja</option>
@@ -236,7 +195,7 @@ td.rating-col{
         </select>
       </label>
 
-      <label style="display: flex; align-items: center; gap: 8px;">
+      <label class="vt-casilla">
         <input type="checkbox" id="toggleShowRD" onchange="handleFilterChange()">
         <span>Ver RD</span>
       </label>
@@ -247,11 +206,11 @@ td.rating-col{
     </div>
 
     <div class="vt-acciones">
-      <button class="info-btn" onclick="window.location.href='/rating-info'">
+      <button class="vt-btn vt-btn--quiet" onclick="window.location.href='/rating-info'">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">lightbulb</span>¿Cómo funciona el rating?
       </button>
       <!-- Sólo administradores; lo muestra rating-export.js. -->
-      <button class="info-btn" id="exportPlayersBtn" type="button" hidden>
+      <button class="vt-btn vt-btn--quiet" id="exportPlayersBtn" type="button" hidden>
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Exportar jugadores
       </button>
     </div>

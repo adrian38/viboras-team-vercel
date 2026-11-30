@@ -19,6 +19,12 @@ que hay.
   total, cómo el baseline perdona lo que ya existía y sólo encoge, y qué no ve
   la guarda.
 
+- `catalogo_de_componentes.md`: **leer antes de cualquier cambio que se vea**,
+  también un mensaje, un aviso o un estado, no sólo al maquetar. Qué
+  clase de `theme.css` usar para cada cosa (botones, segmentos, tarjetas,
+  campos, diálogo, visor…), la regla de que la misma pregunta lleva el mismo
+  control en toda la app, y lo que queda pendiente de unificar.
+
 - `sistema_visual_viper_strike.md`: `theme.css` es la única copia de los
   tokens del tema oscuro y por qué no se tomaron de las maquetas, que se
   contradicen entre sí; qué trae la exportación de Stitch que se descartó a
@@ -71,6 +77,11 @@ que hay.
   puntos), por qué el filtro está en `calcularRatings` y no al pedir los
   partidos, por qué `/players` tiene el suyo, y qué sigue sin estar arreglado
   en los votos de nivel.
+- `rating_en_el_servidor.md`: el rating, que sólo existía mientras una
+  pantalla lo calculaba, ahora también se guarda; cómo el servidor corre el
+  MISMO motor en un `vm` sin que haya un segundo motor, las tres cosas que
+  hacen que el número coincida con el de `/rating` y es fácil romper, y el
+  filtro de nivel de los partidos.
 - `rating_de_partida.md`: las altas nuevas arrancan en el rating de su nivel BK
   (Entreno en 2000,01, no 2000), sólo si no tenían partidos, y por qué un alta
   sin partidos no sale en `/rating` por defecto.
@@ -111,7 +122,8 @@ que hay.
   resultados, por qué los torneos quedan fuera y qué pasa con lo ya guardado.
 - `disponibilidad_quien_la_ve.md`: quién ha votado cada hora sólo lo ve un
   administrador; la restricción está en `getSlots` (`api/read.js`), no en el
-  HTML, y por eso `/results` ya no se enlaza desde `/day`.
+  HTML; y por qué `/results`, que dejó de enlazarse desde `/day`, acabó
+  borrada.
 - `contar_partidos_de_un_jugador.md`: por qué `count(*)` sobre `matches` da un
   número equivocado: en los torneos las columnas de marcador son juegos y no
   sets, y un partido organizado y sin jugar está ahí con 0-0, que no es NULL.
@@ -147,7 +159,8 @@ que hay.
   miraban a la raíz y habrían pasado verde vigilando la nada.
 - `entorno_local_docker_y_proxies_neon.md`: los dos proxies que imitan a Neon en
   local, la trampa del `-pooler.` en la cadena de conexión y por qué un fichero
-  estático nuevo da 404 hasta reconstruir la imagen.
+  estático nuevo da 404 hasta reconstruir la imagen; y cómo probar en local los
+  flujos destructivos de administración con `tools/admin-flujos-local.mjs`.
 - `rama_viboras_es_produccion.md`: qué publica Vercel (todo lo versionado,
   salvo `.vercelignore`) y cómo comprobarlo tras desplegar;
   `viboras` es la rama por defecto y un push
@@ -186,6 +199,18 @@ que hay.
 - `borrado_de_partidos.md`: por qué pueden eliminar un partido sus cuatro
   participantes y los administradores, y cómo la API comprueba la sesión y la
   identidad exacta de la fila antes de borrarla.
+- `recordatorios_y_cron.md`: los seis avisos de un partido convocado y el
+  primer cron del proyecto; por qué los de dos horas llevan dos avisos de
+  reserva, por qué el aviso de «se abre la reserva» va la tarde antes en los
+  partidos de las 10:00 o antes, las tres reglas que evitan mandar
+  veinte pushes de golpe, por qué `vercel.json` no tiene `crons`, y por qué
+  el reloj es cron-job.org y no el `schedule` de GitHub, que corrió cada
+  ocho horas en vez de cada cinco minutos.
+- `partidos_previstos.md`: convocar un partido antes de jugarlo; por qué va en
+  tabla propia y no en `matches` a 0-0, por qué la fecha es `TIMESTAMPTZ`, por
+  qué aquí no se puede crear en el pasado y en el resto de la app sí, de dónde
+  salen las tres sedes de Bilbao Kirolak, y por qué la carrera de las plazas la
+  arbitra el índice y no el código.
 
 ## Lo que lee el grupo
 
@@ -196,6 +221,19 @@ que hay.
 - `comunidad_de_jugadores.md`: el directorio de `/comunidad`; de dónde sale
   cada casilla de la tarjeta, qué tres datos de admin se abrieron al grupo y
   qué no (las horas de `/day`), y por qué no enseña rating ni estrellas.
+- `perfil_publico_de_jugador.md`: `/jugador`, el perfil de solo lectura que
+  abre la tarjeta de `/comunidad`; qué sale y qué no (contactos y ficha fuera),
+  por qué el clic de la tarjeta es JavaScript y no un `::after`, y por qué sus
+  `id` tienen que seguir siendo los de `/cuenta`.
+- `fotos_de_jugador.md`: la foto del círculo de `/cuenta`, `/jugador` y
+  `/comunidad`; por qué va en su propia tabla y no en `players`, por qué se
+  sirve en bytes con `&v=` y caché de un año, por qué vive en `api/perfil.js`
+  (el cupo de 12 funciones) y qué no hace todavía (moderar, otras pantallas).
+- `graficas_de_estadisticas.md`: la pestaña «Gráficas» de `/statistics`,
+  imágenes que suben los administradores y se abren con el visor del tablón;
+  por qué sus acciones viven en `api/tablon.js` (el cupo de 12 funciones),
+  por qué un fichero que cabe se sube sin recodificar, el lote al revés para
+  que salga en orden y por qué subir no avisa al grupo.
 
 ---
 

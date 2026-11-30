@@ -1,0 +1,119 @@
+/* El perfil de un jugador: lo pintan /cuenta (el tuyo) y /jugador (el de
+   otro, tocando su tarjeta en /comunidad), con los mismos ficheros
+   (cuenta-perfil.js, cuenta-rating.js) y los mismos id. Hasta el 2026-11-30
+   estas reglas estaban copiadas en las dos paginas: cambiar una dejaba la
+   otra atras. Cada pagina carga esta hoja detras de theme.css y antes de su
+   <style>, que es donde queda lo suyo: .identidad, el tamano de los chips,
+   .oculto (que tiene que ir el ultimo) y, en /cuenta, todo lo de entrar.
+   Detalle: ai_context/perfil_publico_de_jugador.md */
+
+/* La columna de esta pagina. El diseno deja las tarjetas a 16px del borde de
+   la pantalla, y aqui se sumaban los 12px laterales del body de theme.css y
+   los 16 de la columna: 28, con lo que en un telefono de 375 la tarjeta se
+   quedaba en 319px y los chips de la cabecera y el dato del companero no
+   cabian en su linea. Se le quita el lateral al body —solo en esta pagina— y los
+   16px los pone la columna. Con un margin-inline negativo habria valido
+   igual, pero pisa el `margin:0 auto` de .vt-page y la descentra en una
+   pantalla ancha. Arriba la columna no pone nada: los 16px del body ya son
+   la separacion que el diseno deja sobre la cabecera. */
+body{padding-inline:0}
+.vt-page{
+  padding:0 var(--vt-md) var(--vt-lg);
+  gap:var(--vt-md);
+}
+
+/* El perfil de quien ha entrado. Todo con las variables de theme.css: lo que
+   no tiene pieza alli son la cuadricula de cifras, los medidores, la lista de
+   la ficha y la semana. */
+.perfil{display:flex;flex-direction:column;gap:var(--vt-md)}
+
+.inicial{
+  flex:0 0 auto;width:56px;height:56px;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--vt-gold);border-radius:var(--vt-r-full);
+  background:var(--vt-surface-3);
+  font-family:var(--vt-font-head);font-size:24px;font-weight:800;color:var(--vt-gold);
+}
+.inicial--sm{width:28px;height:28px;font-size:12px;border-width:1px}
+.inicial--gris{border-color:var(--vt-border-strong);color:var(--vt-muted)}
+/* Los dos chips van en una sola linea, como en el diseno. En Inter no caben
+   en los 239px que deja la inicial; en la condensada de los titulos ocupan
+   unos 25px menos cada uno y entran de sobra. */
+.chips{display:flex;flex-wrap:wrap;gap:var(--vt-sm);margin-top:var(--vt-sm)}
+.pie-tarjeta{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:var(--vt-sm);margin:var(--vt-md) 0 0;padding-top:var(--vt-sm);
+  border-top:1px solid var(--vt-border);font-size:12px;color:var(--vt-muted);
+}
+/* El icono del pie mide 17px al lado de un texto de 12 y, aun centrado, le
+   saca la cabeza a la linea. Se baja a 14; de centrarlo ya se encarga el
+   `vertical-align:middle` de `.ms` en theme.css, asi que aqui no se repite.
+   Se queda en linea a proposito: con un flex en el <span> cada enlace y cada
+   hueco de dato de dentro se convierte en item suelto y le entra el gap, que
+   es como salia «Cuenta creada el» con dos espacios antes de la fecha. El
+   color es el oro apagado y no el gris del texto: el icono abre la frase y
+   el diseno lo distingue de ella. */
+.pie-tarjeta .ms{font-size:14px;color:var(--vt-gold-dark)}
+
+.rating-cifra{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--vt-sm);margin-top:var(--vt-xs)}
+.rating-cifra .vt-score{font-size:48px;line-height:48px}
+.trio{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  margin:var(--vt-md) 0;padding:var(--vt-sm) 0;
+  border-top:1px solid var(--vt-border);border-bottom:1px solid var(--vt-border);
+  text-align:center;
+}
+.trio > div + div{border-left:1px solid var(--vt-border)}
+.trio b{display:block;font-family:var(--vt-font-head);font-size:16px;font-weight:700;letter-spacing:0.03em}
+.spark{display:block;width:100%;height:48px;overflow:visible}
+
+.cifras{display:grid;grid-template-columns:1fr 1fr;gap:var(--vt-sm)}
+.cifras .vt-well{padding:var(--vt-sm) var(--vt-md)}
+.cifras b{
+  display:block;font-family:var(--vt-font-head);font-size:26px;line-height:30px;
+  font-weight:800;color:var(--vt-text-strong);
+}
+
+.barra{height:8px;border-radius:var(--vt-r-full);background:var(--vt-surface-4);overflow:hidden}
+.barra--fina{height:6px;background:var(--vt-surface-2)}
+.barra > span{display:block;height:100%;border-radius:var(--vt-r-full);background:var(--vt-gold)}
+
+.persona{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);padding:6px 0}
+.persona__id{display:flex;align-items:center;gap:var(--vt-sm);min-width:0}
+.persona__id .vt-label,.persona__id b{display:block}
+.persona__id b{font-size:13px}
+/* La fila es de 309px y en Inter pide 373: el rotulo y el dato se partian en
+   dos lineas cada uno. En la condensada piden 304 y entran los dos de una.
+   Son los nombres del grupo y pueden ser mas largos, asi que si no cabe
+   sigue partiendo, pero con los de hoy no hace falta. */
+.persona .vt-label{font-family:var(--vt-font-head);letter-spacing:0.04em}
+.persona > b{font-family:var(--vt-font-head);font-size:15px}
+
+.nota{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-md);padding-bottom:var(--vt-sm);border-bottom:1px solid var(--vt-border)}
+.estrellas{display:flex;gap:2px;color:var(--vt-gold-light)}
+.estrellas svg{width:28px;height:28px;flex:0 0 auto}
+.nota__cifra{text-align:right;line-height:1}
+.nota__cifra b{font-family:var(--vt-font-head);font-size:38px;font-weight:800;color:var(--vt-text-strong)}
+
+.medidor{display:flex;align-items:center;gap:var(--vt-sm);font-size:13px}
+/* Sin ancho fijo: «Fiabilidad del rating» pide 135px y en 120 se partia en
+   dos lineas. Lo que sobra se lo lleva la barra, que no tiene medida propia. */
+.medidor__nombre{display:flex;align-items:center;gap:var(--vt-xs);flex:0 0 auto}
+.medidor__nombre span:last-child{
+  font-family:var(--vt-font-head);font-size:12px;font-weight:700;
+  letter-spacing:0.06em;text-transform:uppercase;color:var(--vt-text-strong);
+}
+.medidor .barra{flex:1;min-width:0}
+/* Sin ancho fijo: aqui no siempre va una cifra de tres caracteres, tambien
+   va «Media» o «Alta», y en una caja de 28px se salia por la derecha. */
+.medidor__valor{min-width:28px;text-align:right;font-family:var(--vt-font-head);font-size:15px;font-weight:700;color:var(--vt-gold-light)}
+
+/* El umbral baja de 380 a 356 porque la columna gano 24px al dejar de sumar
+   el padding del body y el suyo: lo que antes se apretaba en un telefono de
+   375 ahora cabe. */
+@media(max-width:356px){
+  .medidor__nombre{width:92px}
+  /* Cinco estrellas de 28 mas la cifra piden 227px y en un telefono de 320
+     la caja tiene 224. A 24 caben. */
+  .estrellas svg{width:24px;height:24px}
+}

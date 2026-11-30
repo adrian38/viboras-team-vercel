@@ -10,7 +10,9 @@
 <script src="/front/comun/splash.js"></script>
 <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-resultados.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
@@ -18,62 +20,32 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/front/comun/theme.css">
+<link rel="stylesheet" href="/front/comun/vt-resultados.css">
 <style>
-/* renderTable() reparte las clases .tag/.win/.lose/.tie, .desktop-only y
+/* renderTable() reparte .vt-chip y su color de resultado, .desktop-only y
    .mobile-only, y los th alternan .th-full / .th-day segun el ancho. Todas
-   se conservan: aqui solo cambian sus reglas. */
+   se conservan. Lo que comparte con /tournaments esta en
+   front/comun/vt-resultados.css; aqui, lo de esta pagina. */
 
-.controls{display:flex;gap:var(--vt-md);flex-wrap:wrap}
-.controls label{
-  font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;
-  color:var(--vt-muted);
-  gap:var(--vt-xs);
+/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+   su ancho y su sitio. */
+/* La fila en edicion, en escritorio: 11em para fecha y nombres y 4,5 para
+   cada juego. Con el ancho por defecto de un input (224 px cada uno) la tabla
+   se salia 459 px de su caja a 1100; asi cabe entera. En el movil la fila se
+   apila y cada campo va a todo el ancho (media query de abajo). */
+@media(min-width:721px){
+  tbody .vt-input{width:11em}
+  tbody td > div .vt-input{width:4.5em}
 }
-.filter-box{
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
-  padding:var(--vt-md);
-  margin-bottom:var(--vt-md);
-}
-
-.select{
-  padding:9px 30px 9px 12px;
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  font-size:14px;
-}
-select.select{
-  appearance:none;cursor:pointer;
-  background-image:linear-gradient(45deg,transparent 50%,var(--vt-muted) 50%),linear-gradient(135deg,var(--vt-muted) 50%,transparent 50%);
-  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;
-  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
-}
-.select:focus{outline:none;border-color:var(--vt-gold)}
-.select::placeholder{color:var(--vt-faint)}
-.select option{background:var(--vt-surface-2)}
 
 /* En modo administracion la tabla gana una cuarta columna, "Acciones", con
    Guardar y Cancelar, y deja de caber: a 390 px se salia 63 px de la tarjeta,
    que al llevar overflow:hidden la recortaba. Que scrollee dentro, como ya
    hacen torneos y ranking con sus tablas. */
 #tableContainer{overflow-x:auto}
-table{width:100%;border-collapse:collapse;margin-top:var(--vt-sm)}
-th{
-  padding:10px 12px;
-  background:var(--vt-surface-3);
-  color:var(--vt-muted);
-  font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
-  text-align:left;
-  border-bottom:1px solid var(--vt-border-strong);
-}
+/* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
+   solo lo de esta tabla: sus columnas y su sitio. */
 th:last-child{text-align:right}
-td{padding:10px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text)}
-tbody tr:last-child td{border-bottom:none}
-@media (hover:hover){tbody tr:hover td{background:var(--vt-surface-2)}}
 /* El marcador es el dato que se busca de un vistazo: oro y condensada. */
 td:nth-child(3){
   text-align:right;
@@ -87,99 +59,19 @@ td:nth-child(3){
    cada boton, que en el movil se sumaba al gap y los escalonaba. */
 td:nth-child(4) button + button{margin-left:6px}
 
-.muted{color:var(--vt-muted)}
 
-.btn{
-  padding:9px 16px;
-  background:var(--vt-gold);
-  border:1px solid transparent;
-  border-radius:var(--vt-r);
-  color:var(--vt-bg);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;letter-spacing:0.02em;
-  cursor:pointer;
-  transition:background .15s ease,box-shadow .15s ease;
-}
-@media (hover:hover){.btn:hover{background:var(--vt-yellow);box-shadow:0 0 18px -2px rgba(250,204,21,0.45)}}
-.btn:active{background:var(--vt-yellow);box-shadow:0 0 18px -2px rgba(250,204,21,0.45);transition-duration:0s}
-.back-btn{
-  padding:9px 16px;
-  background:transparent;
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;
-  cursor:pointer;
-}
-@media (hover:hover){.back-btn:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
-.back-btn:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
-/* Administracion escribe en la base sin pedir nada: se queda en rojo. */
-.admin-bottom{
-  padding:9px 16px;
-  background:var(--vt-error-bg);
-  border:1px solid rgba(255,180,171,0.35);
-  border-radius:var(--vt-r);
-  color:var(--vt-error);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;
-  cursor:pointer;
-}
-@media (hover:hover){.admin-bottom:hover{background:rgba(147,0,10,0.3)}}
-.admin-bottom:active{background:rgba(147,0,10,0.3);transition-duration:0s}
-.admin-btn,.small-btn{
-  padding:6px 10px;
-  background:transparent;
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r-sm);
-  color:var(--vt-text);
-  font-size:13px;
-  cursor:pointer;
-}
-@media (hover:hover){.small-btn:hover,.admin-btn:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
-.small-btn:active,.admin-btn:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
+/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
-#adminPanel{background:var(--vt-surface-2) !important;border:1px dashed var(--vt-border-strong) !important}
+#adminPanel{margin-top:12px;padding:10px;border-radius:var(--vt-r);border:1px dashed var(--vt-border-strong);background:var(--vt-surface-2)}
+/* Los seis juegos de la fila en edicion, en tres columnas. */
+.marcador-sets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .admin-match-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--vt-sm)}
 .admin-match-grid > input{width:100%;min-width:0;box-sizing:border-box}
-.admin-format-option{
-  display:flex;align-items:center;gap:var(--vt-sm);
-  margin-top:var(--vt-sm);padding:6px 10px;
-  border-radius:var(--vt-r);
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border);
-  font-size:13px;color:var(--vt-text);
-}
-.admin-format-option input{margin:0}
+/* .vt-casilla (theme.css); aqui su sitio. */
+.admin-format-option{margin-top:var(--vt-sm)}
 
-/* Ganada, perdida, empatada: el color del nombre es el resultado. */
-.tag{
-  display:inline-block;
-  padding:3px 10px;
-  margin-right:6px;
-  border-radius:var(--vt-r-full);
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border-strong);
-  color:var(--vt-text);
-  font-size:13px;
-  font-weight:600;
-}
-.tag.win{background:rgba(74,222,128,0.12);color:var(--vt-win);border-color:rgba(74,222,128,0.35)}
-.tag.lose{background:rgba(248,113,113,0.10);color:var(--vt-loss);border-color:rgba(248,113,113,0.30)}
-.tag.tie{background:var(--vt-surface-3);color:var(--vt-muted);border-color:var(--vt-border-strong)}
 
-@media(max-width:720px){.admin-match-grid{grid-template-columns:1fr}.admin-format-option{font-size:12px}}
-.set-list{display:flex;gap:6px;flex-wrap:wrap}
-.set-item{display:inline-block}
-.set-item:not(:last-child)::after{content:", "}
-.date-day{display:none}
-.date-full{display:inline}
-.th-day{display:none}
-.th-full{display:inline}
-/* En escritorio cada jugador lleva su propia etiqueta; en el movil las dos de
-   cada pareja se juntan en una sola, que es lo que pinta renderTable(). */
-.desktop-only{display:inline}
-.mobile-only{display:none}
+@media(max-width:720px){.admin-match-grid{grid-template-columns:1fr}.admin-format-option{font-size:13px}}
 
 /* En el movil la fila deja de ser una fila y pasa a ser una ficha.
  *
@@ -223,8 +115,6 @@ td:nth-child(4) button + button{margin-left:6px}
      dicen el mes y el ano, y los 45 px que ahorra son los que le faltaban a
      «Guillermo P / Diego Gonzalez» para no partirse (medido en 375 px). */
   td:nth-child(1){grid-area:1 / 1;font-size:13px;color:var(--vt-muted)}
-  .date-day{display:inline}
-  .date-full{display:none}
   td:nth-child(2){grid-area:1 / 2}
   td:nth-child(3){grid-area:1 / 3;font-size:17px}
   /* Acciones: la linea de abajo, entera, y la separacion por gap, que el
@@ -236,14 +126,11 @@ td:nth-child(4) button + button{margin-left:6px}
   td:nth-child(4) button + button{margin-left:0}
   .set-list{display:flex;justify-content:flex-end;gap:6px}
   .set-item{display:inline}
-  .set-item:not(:last-child)::after{content:""}
   /* La fila en edicion no es una ficha, son once campos: en la rejilla de tres
      columnas los cuatro de jugadores se quedaban en 44 px de ancho, porque el
      marcador, que son seis casillas, se llevaba 239. Se apila entera. */
   tbody tr:has(input){display:block}
   tbody tr:has(input) td{margin-bottom:6px}
-  .desktop-only{display:none}
-  .tag{font-weight:400;font-size:0.75rem}
   .mobile-only{
     display:block;
     /* Las dos pildoras de un partido se tocaban casi: 4 px entre dos bordes de
@@ -256,7 +143,7 @@ td:nth-child(4) button + button{margin-left:6px}
   .mobile-only:last-child{margin-bottom:0}
   .controls{gap:var(--vt-sm)}
   .controls label{flex:1;min-width:120px}
-  .select{width:100%}
+  tbody .vt-input{width:100%}
 }
 </style>
 </head>
@@ -264,8 +151,8 @@ td:nth-child(4) button + button{margin-left:6px}
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history" aria-current="page"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
@@ -273,64 +160,62 @@ td:nth-child(4) button + button{margin-left:6px}
 
 <div class="vt-page">
 
-  <div style="text-align:center">
-    <img src="/image.png" alt="Víboras Team" width="88" height="88" style="border-radius:var(--vt-r-lg);filter:drop-shadow(0 4px 16px rgba(245,158,11,0.25))">
-    <h1 class="vt-gold" style="margin-top:var(--vt-sm)">Historial de partidos</h1>
+  <header class="vt-cabecera">
+    <h1 class="vt-gold">Historial de partidos</h1>
     <span class="vt-label">Registro oficial · Víboras Pádel</span>
-  </div>
+  </header>
 
   <div class="vt-card vt-card--accent">
-    <div class="filter-box">
+    <div class="vt-panel filter-box">
       <div class="controls" role="toolbar" aria-label="Filtros">
-      <label style="display:flex;flex-direction:column">
+      <label>
         Año
-        <select id="year" class="select"></select>
+        <select id="year" class="vt-select"></select>
       </label>
 
-      <label style="display:flex;flex-direction:column">
+      <label>
         Mes
-        <select id="month" class="select"></select>
+        <select id="month" class="vt-select"></select>
       </label>
 
-      <label style="display:flex;flex-direction:column;flex:1">
+      <label class="vt-grow">
         Jugador
-        <select id="player" class="select"></select>
+        <select id="player" class="vt-select"></select>
       </label>
       </div>
     </div>
 
     <div id="summary" class="muted"></div>
 
-    <div id="adminPanel" style="display:none;margin-top:12px;padding:10px;border-radius:8px;border:1px dashed var(--vt-border);background:var(--vt-surface-2)">
-      <div style="font-weight:700;margin-bottom:8px">Administración</div>
+    <div id="adminPanel" hidden>
+      <div class="vt-mb-sm"><strong>Administración</strong></div>
       <div class="admin-match-grid">
-        <input id="a_date" class="select" placeholder="DD/MM/YYYY" />
-        <input id="a_p1a" class="select" placeholder="P1A" />
-        <input id="a_p1b" class="select" placeholder="P1B" />
-        <input id="a_p2a" class="select" placeholder="P2A" />
-        <input id="a_p2b" class="select" placeholder="P2B" />
-        <input id="a_s11" class="select" placeholder="s11" />
-        <input id="a_s21" class="select" placeholder="s21" />
-        <input id="a_s12" class="select" placeholder="s12" />
-        <input id="a_s22" class="select" placeholder="s22" />
-        <input id="a_s13" class="select" placeholder="s13" />
-        <input id="a_s23" class="select" placeholder="s23" />
+        <input id="a_date" class="vt-input" type="date" aria-label="Fecha" />
+        <input id="a_p1a" class="vt-input" placeholder="P1A" />
+        <input id="a_p1b" class="vt-input" placeholder="P1B" />
+        <input id="a_p2a" class="vt-input" placeholder="P2A" />
+        <input id="a_p2b" class="vt-input" placeholder="P2B" />
+        <input id="a_s11" class="vt-input" placeholder="s11" />
+        <input id="a_s21" class="vt-input" placeholder="s21" />
+        <input id="a_s12" class="vt-input" placeholder="s12" />
+        <input id="a_s22" class="vt-input" placeholder="s22" />
+        <input id="a_s13" class="vt-input" placeholder="s13" />
+        <input id="a_s23" class="vt-input" placeholder="s23" />
       </div>
-      <label class="admin-format-option" for="a_stb">
+      <label class="vt-casilla admin-format-option" for="a_stb">
         <input id="a_stb" type="checkbox" />
         <span>stb en 3er set</span>
       </label>
-      <div style="margin-top:8px">
-        <button class="btn" id="adminAddBtn">Agregar partido</button>
+      <div class="vt-mt-sm">
+        <button class="vt-btn" id="adminAddBtn">Agregar partido</button>
       </div>
     </div>
 
     <div id="tableContainer"></div>
 
     <div class="vt-acciones">
-      <button class="admin-bottom" id="adminBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">admin_panel_settings</span>Administración</button>
-      <button class="btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>
-      <button class="back-btn" onclick="window.location='/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+      <button class="vt-btn vt-btn--danger" id="adminBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">admin_panel_settings</span>Administración</button>
+      <button class="vt-btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>
     </div>
 
   </div>

@@ -10,7 +10,9 @@
 <script src="/front/comun/splash.js"></script>
 <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-resultados.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
@@ -18,94 +20,29 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/front/comun/theme.css">
+<link rel="stylesheet" href="/front/comun/vt-resultados.css">
 <style>
-/* Mismas clases que el historial: renderTable() reparte .tag/.win/.lose/.tie
-   y alterna .desktop-only con .mobile-only. Se conservan todas. */
+/* Lo que comparte con /history (los filtros, los sets, la fecha, lo de
+   escritorio y lo del movil) esta en front/comun/vt-resultados.css; aqui, lo
+   de esta pagina. */
 
-.controls{display:flex;gap:var(--vt-md);flex-wrap:wrap}
-.controls label{font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted);gap:var(--vt-xs)}
-.filter-box{
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
-  padding:var(--vt-md);
-  margin-bottom:var(--vt-md);
-}
 
-.view-toggle{display:flex;gap:var(--vt-sm);flex-wrap:wrap;margin:var(--vt-md) 0 var(--vt-sm)}
-.view-btn{
-  padding:8px 16px;
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r-full);
-  color:var(--vt-muted);
-  font-family:var(--vt-font-body);
-  font-size:13px;font-weight:600;
-  cursor:pointer;
-  transition:background .15s ease,color .15s ease,border-color .15s ease;
-}
-@media (hover:hover){.view-btn:hover{color:var(--vt-text);border-color:var(--vt-gold-dark)}}
-.view-btn:active{color:var(--vt-text);border-color:var(--vt-gold-dark);transition-duration:0s}
-.view-btn.active{background:var(--vt-gold);color:var(--vt-bg);border-color:var(--vt-gold);font-weight:700}
+/* La barra es .vt-segmentos (theme.css); aqui solo su sitio. */
+#tournamentViewToggle{margin:var(--vt-md) 0 var(--vt-sm)}
+.controls label{flex:1;min-width:220px}
+/* El boton que lleva a la clasificacion propia de un pozo, y el rotulo de
+   cada ronda en los resultados. */
+#ratingContainer .vt-btn{margin-top:10px}
+.ronda{font-weight:700;margin:8px 0}
 
-.select{
-  padding:9px 30px 9px 12px;
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  font-size:14px;
-  appearance:none;cursor:pointer;
-  background-image:linear-gradient(45deg,transparent 50%,var(--vt-muted) 50%),linear-gradient(135deg,var(--vt-muted) 50%,transparent 50%);
-  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;
-  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
-}
-.select:focus{outline:none;border-color:var(--vt-gold)}
-.select option{background:var(--vt-surface-2)}
+/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+   su ancho y su sitio. */
 
-.small-btn{padding:6px 10px;background:transparent;border:1px solid var(--vt-border-strong);border-radius:var(--vt-r-sm);color:var(--vt-text);font-size:13px;cursor:pointer}
-@media (hover:hover){.small-btn:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
-.small-btn:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
-.btn{
-  padding:9px 16px;
-  background:var(--vt-gold);
-  border:none;border-radius:var(--vt-r);
-  color:var(--vt-bg);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;letter-spacing:0.02em;
-  cursor:pointer;
-  transition:background .15s ease,box-shadow .15s ease;
-}
-@media (hover:hover){.btn:hover{background:var(--vt-yellow);box-shadow:0 0 18px -2px rgba(250,204,21,0.45)}}
-.btn:active{background:var(--vt-yellow);box-shadow:0 0 18px -2px rgba(250,204,21,0.45);transition-duration:0s}
-.back-btn{
-  padding:9px 16px;
-  background:transparent;
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;
-  cursor:pointer;
-}
-@media (hover:hover){.back-btn:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
-.back-btn:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
+/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;margin-top:var(--vt-sm)}
-th{
-  padding:10px 12px;
-  background:var(--vt-surface-3);
-  color:var(--vt-muted);
-  font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
-  text-align:left;white-space:nowrap;
-  border-bottom:1px solid var(--vt-border-strong);
-}
-td{padding:10px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text)}
-tbody tr:last-child td{border-bottom:none}
-@media (hover:hover){tbody tr:hover td{background:var(--vt-surface-2)}}
-.muted{color:var(--vt-muted)}
+/* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
+   solo lo de esta tabla: sus columnas y su sitio. */
 
 /* La tabla de resultados vive en #tableContainer y tiene dos columnas: la
    segunda es el marcador. La clasificacion va aparte, en #ratingContainer,
@@ -117,55 +54,18 @@ tbody tr:last-child td{border-bottom:none}
   white-space:nowrap;
 }
 
-.tag{
-  display:inline-block;
-  padding:3px 10px;margin-right:6px;
-  border-radius:var(--vt-r-full);
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border-strong);
-  color:var(--vt-text);
-  font-size:13px;font-weight:600;
-}
-.tag.win{background:rgba(74,222,128,0.12);color:var(--vt-win);border-color:rgba(74,222,128,0.35)}
-.tag.lose{background:rgba(248,113,113,0.10);color:var(--vt-loss);border-color:rgba(248,113,113,0.30)}
-.tag.tie{background:var(--vt-surface-3);color:var(--vt-muted);border-color:var(--vt-border-strong)}
-.set-list{display:flex;gap:6px;flex-wrap:wrap}
-.set-item{display:inline-block}
-.set-item:not(:last-child)::after{content:", "}
-.date-day{display:none}
-.date-full{display:inline}
-.th-day{display:none}
-.th-full{display:inline}
-@media(max-width:720px){body{padding:16px}.table-wrap{overflow-x:auto}.set-list{display:block}.set-item{display:block;margin-bottom:6px}.set-item:not(:last-child)::after{content:""}.date-day{display:inline}.date-full{display:none}.th-day{display:inline}.th-full{display:none}.tag{font-weight:400;font-size:0.75rem}.team-break{display:none}.th-res{display:inline}.th-full-res{display:none}}
-.desktop-only{display:inline}
-.mobile-only{display:none}
-@media(max-width:720px){.desktop-only{display:none}.mobile-only{display:inline-block;margin-right:8px}}
+@media(max-width:720px){body{padding:16px}.table-wrap{overflow-x:auto}.set-list{display:block}.set-item{display:block;margin-bottom:6px}.th-day{display:inline}.th-full{display:none}.team-break{display:none}.th-res{display:inline}.th-full-res{display:none}}
+@media(max-width:720px){.mobile-only{display:inline-block;margin-right:8px}}
 @media(max-width:720px){.set-list{display:inline;font-size:calc(1rem - 3pt)}.set-item{display:inline;margin-right:8px}.team-break{display:block}.th-res{display:none}.th-full-res{display:inline}}
 @media(max-width:720px){.team-break{display:block}}
-/* Medallas del podio: oro, plata y bronce, los tres de DESIGN.md. El resto
-   de posiciones va en superficie neutra. */
-.pos-badge{
-  display:inline-flex;
-  width:34px;height:34px;
-  border-radius:var(--vt-r-full);
-  align-items:center;justify-content:center;
-  margin-right:10px;
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border-strong);
-  color:var(--vt-muted);
-  font-family:var(--vt-font-head);
-  font-size:17px;font-weight:700;
-}
+/* El puesto es .vt-puesto (theme.css); aqui su sitio. */
+.rating-name .vt-puesto{margin-right:10px}
 .rating-name{display:flex;align-items:center}
-.pos-badge.pos-1{background:var(--vt-gold);border-color:var(--vt-gold-light);color:var(--vt-bg);box-shadow:0 0 14px -2px rgba(245,158,11,0.5)}
-.pos-badge.pos-2{background:var(--vt-silver);border-color:var(--vt-text);color:var(--vt-bg)}
-.pos-badge.pos-3{background:var(--vt-bronze);border-color:var(--vt-gold-soft);color:var(--vt-bg)}
 
 @media(max-width:720px){
   th,td{padding:8px 6px}
   .controls label{flex:1;min-width:0 !important}
-  .select{width:100%}
-  .pos-badge{width:28px;height:28px;font-size:15px;margin-right:6px}
+  .rating-name .vt-puesto{margin-right:6px}
 }
 </style>
 </head>
@@ -173,8 +73,8 @@ tbody tr:last-child td{border-bottom:none}
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history" aria-current="page"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
@@ -182,40 +82,38 @@ tbody tr:last-child td{border-bottom:none}
 
 <div class="vt-page">
 
-  <div style="text-align:center">
-    <img src="/image.png" alt="Víboras Team" width="88" height="88" style="border-radius:var(--vt-r-lg);filter:drop-shadow(0 4px 16px rgba(245,158,11,0.25))">
-    <h1 class="vt-gold" style="margin-top:var(--vt-sm)">Torneos</h1>
+  <header class="vt-cabecera">
+    <h1 class="vt-gold">Torneos</h1>
     <span class="vt-label">Registro oficial · Víboras Pádel</span>
-  </div>
+  </header>
 
   <div class="vt-card vt-card--accent">
-    <div class="filter-box">
+    <div class="vt-panel filter-box">
       <div class="controls" role="toolbar" aria-label="Filtros">
-        <label style="display:flex;flex-direction:column;min-width:220px;flex:1">
+        <label>
           Torneo
-          <select id="eventSelect" class="select"></select>
+          <select id="eventSelect" class="vt-select"></select>
         </label>
 
-        <label style="display:flex;flex-direction:column;flex:1;min-width:220px">
+        <label>
           Jugador
-          <select id="player" class="select"></select>
+          <select id="player" class="vt-select"></select>
         </label>
       </div>
     </div>
 
-    <div id="summary" class="muted" style="margin-top:8px"></div>
+    <div id="summary" class="muted vt-mt-sm"></div>
 
-    <div id="tournamentViewToggle" class="view-toggle" role="tablist" aria-label="Vista del torneo" style="display:none">
-      <button type="button" class="view-btn active" data-view="rating">Clasificación</button>
-      <button type="button" class="view-btn" data-view="results">Resultados</button>
+    <div id="tournamentViewToggle" class="vt-segmentos" role="tablist" aria-label="Vista del torneo" hidden>
+      <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="rating">Clasificación</button>
+      <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="results">Resultados</button>
     </div>
 
-    <div id="ratingContainer" class="table-wrap" style="margin-top:6px"></div>
-    <div id="tableContainer" class="table-wrap" style="margin-top:12px"></div>
+    <div id="ratingContainer" class="table-wrap vt-mt-sm"></div>
+    <div id="tableContainer" class="table-wrap vt-mt-md"></div>
 
     <div class="vt-acciones">
-      <button class="btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>
-      <button class="back-btn" onclick="window.location='/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+      <button class="vt-btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>
     </div>
   </div>
 </div>

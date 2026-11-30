@@ -386,7 +386,7 @@
       const polyline = points.map((point) => `${point.x},${point.y}`).join(' ');
 
       const dayValueMarkup = points.map((point) => `
-        <g data-day="${point.date}" class="chart-point" style="cursor:pointer">
+        <g data-day="${point.date}" class="chart-point">
           <circle cx="${point.x}" cy="${point.y}" r="5.5" stroke-width="2" />
           <circle cx="${point.x}" cy="${point.y}" r="12" fill="transparent" data-day="${point.date}" />
         </g>
@@ -443,10 +443,9 @@
       return {
         diff,
         icon: diff > 0 ? '︽' : '︾',
-        color: diff > 0 ? 'var(--vt-win)' : 'var(--vt-loss)'
+        className: diff > 0 ? 'summary-delta--up' : 'summary-delta--down'
       };
     }
-
     function updateSelectedDayDetails(playerName, day) {
       if (!playerName) {
         document.getElementById('summary').textContent = 'Selecciona un jugador para ver su evolución.';
@@ -472,7 +471,7 @@
         summaryEl.textContent = baseText;
       } else {
         const deltaText = delta.icon + ' ' + formatRating(Math.abs(delta.diff));
-        summaryEl.innerHTML = `${baseText} <span class="summary-delta" style="color:${delta.color};">${deltaText}</span>`;
+        summaryEl.innerHTML = `${baseText} <span class="summary-delta ${delta.className}">${deltaText}</span>`;
       }
 
       const listEl = document.getElementById('matchList');
@@ -539,28 +538,24 @@
       select.value = exists ? requestedPlayer : '';
     }
 
-    function promptMonthSelection() {
-      const suggested = `${String(currentMonthDate.getUTCMonth() + 1).padStart(2, '0')}/${currentMonthDate.getUTCFullYear()}`;
-      const input = prompt('Introduce un mes (MM/YYYY):', suggested);
-      if (input === null) return;
-      const match = String(input).trim().match(/^(\d{1,2})\/(\d{4})$/);
-      if (!match) {
-        alert('Formato inválido. Usa MM/YYYY, por ejemplo 03/2026');
-        return;
-      }
-      const month = Number(match[1]);
-      const year = Number(match[2]);
-      if (month < 1 || month > 12) {
-        alert('El mes debe estar entre 01 y 12');
-        return;
-      }
+    // El mes, con vt-dialogo.js y un campo de mes (AAAA-MM); sin el, MM/AAAA.
+    const aMes = (d) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+
+    async function promptMonthSelection() {
       const minMonth = new Date('2026-09-01T00:00:00Z');
       const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
       const maxMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+      const input = await vtDialogo.pedir({ titulo: 'Elige un mes', tipo: 'month', valor: aMes(currentMonthDate), min: aMes(minMonth), max: aMes(maxMonth), aceptar: 'Ver' });
+      if (input === null) return;
+      const texto = String(input).trim();
+      const match = texto.match(/^(\d{4})-(\d{1,2})$/) || texto.match(/^(\d{1,2})\/(\d{4})$/);
+      if (!match) { vtDialogo.avisar('Formato inválido. Usa MM/AAAA, por ejemplo 03/2026.'); return; }
+      const year = Number(match[1].length === 4 ? match[1] : match[2]);
+      const month = Number(match[1].length === 4 ? match[2] : match[1]);
+      if (month < 1 || month > 12) { vtDialogo.avisar('El mes debe estar entre 01 y 12.'); return; }
       const candidate = new Date(Date.UTC(year, month - 1, 1));
       if (candidate < minMonth || candidate > maxMonth) {
-        alert('Solo se puede consultar desde Septiembre 2026 hasta el mes actual');
+        vtDialogo.avisar('Solo se puede consultar desde septiembre de 2026 hasta el mes actual.');
         return;
       }
       currentMonthDate = candidate;
@@ -620,4 +615,3 @@
       document.getElementById('rangeLabel').addEventListener('click', promptMonthSelection);
       await vtCargando.arranque(loadData, 'Cargando los jugadores');
     });
-  

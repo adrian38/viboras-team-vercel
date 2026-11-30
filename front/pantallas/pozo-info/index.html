@@ -22,14 +22,12 @@
 /* Mismo patrón que /ranking-info: medida corta y la barra dorada en cada
    título. Se copia en vez de compartirse porque las dos páginas son texto
    suelto y no hay más candidatas. */
-.doc{line-height:1.65}
-.doc > p,.doc > ul,.doc > ol{max-width:72ch}
-.doc h2{display:flex;align-items:center;gap:var(--vt-sm);margin:var(--vt-xl) 0 var(--vt-md)}
-.doc h2::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
-.doc li{margin-bottom:var(--vt-sm)}
+/* El texto es .vt-doc (theme.css); aqui solo lo de esta pagina. */
 /* Las tablas son estrechas y a la izquierda se quedaban descolgadas: centradas,
    y con aire debajo para que el párrafo siguiente no se les pegue. */
-.doc > .vt-table-wrap{margin:var(--vt-md) auto var(--vt-lg)}
+.vt-doc > .vt-table-wrap{margin:var(--vt-md) auto var(--vt-lg);width:fit-content;max-width:100%}
+.vt-doc > .pozo-tabla-salida{max-width:440px}
+.vt-doc > .pozo-tabla-puntos{max-width:380px}
 
 /* El dibujo del movimiento de pistas. Cuatro filas, cada una su pista. */
 .pistas{display:flex;flex-direction:column;gap:var(--vt-sm);margin:var(--vt-md) 0;max-width:560px}
@@ -57,8 +55,8 @@
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
@@ -66,18 +64,14 @@
 
 <div class="vt-page vt-page--narrow">
 
-  <header class="vt-between" style="padding-bottom:var(--vt-md);border-bottom:1px solid var(--vt-border)">
-    <div class="vt-row" style="gap:var(--vt-md)">
-      <div class="vt-header__logo" style="width:64px;height:64px"><img src="/image.png" alt="Víboras Team"></div>
-      <div>
-        <span class="vt-label vt-gold">Cómo se juega</span>
-        <h3 style="margin-top:2px">Pozo <span class="vt-gold-grad">americano</span></h3>
-      </div>
-    </div>
-    <button class="vt-btn vt-btn--quiet vt-btn--sm" onclick="window.location.href='/pozo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Volver al pozo</button>
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/pozo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Pozo americano</h1>
+    <span class="vt-label">Cómo se juega</span>
   </header>
+  <script src="/front/comun/vt-volver.js"></script>
 
-  <div class="vt-card vt-card--accent vt-card--glow doc">
+  <div class="vt-card vt-card--accent vt-card--glow vt-doc">
 
     <h1>El pozo, en <span class="vt-gold-grad">un minuto</span></h1>
     <p>Todo el mundo juega todas las rondas. En cada ronda <strong>cambias de compañero</strong>, y según ganes o pierdas <strong>subes o bajas de pista</strong>. Al final no gana una pareja: gana un jugador.</p>
@@ -87,7 +81,7 @@
       <li>Cada jugador inicia con una <strong>posición fija en la pista</strong>, drive (D) o revés (R), y se mantiene todo el torneo.</li>
       <li><strong>Composición de pistas y parejas de inicio</strong>: basándonos en el ranking a fecha del torneo, se emparejan <strong>1-4 contra 2-3</strong> en pistas de forma inversa, es decir:</li>
     </ul>
-    <div class="vt-table-wrap" style="max-width:440px;width:fit-content">
+    <div class="vt-table-wrap pozo-tabla-salida">
       <table class="vt-table">
         <thead><tr><th class="vt-num">Pista</th><th>Parejas de salida</th></tr></thead>
         <tbody>
@@ -140,7 +134,7 @@
          quedaban a 100 px de su cabecera. Encogiendo la caja a su contenido no
          sobra nada que repartir. El tope y el overflow siguen, para un movil
          estrecho. -->
-    <div class="vt-table-wrap" style="max-width:380px;width:fit-content">
+    <div class="vt-table-wrap pozo-tabla-puntos">
       <table class="vt-table">
         <thead><tr><th class="vt-num">Pista</th><th class="vt-num">Si ganas</th><th class="vt-num">Si pierdes</th></tr></thead>
         <tbody>

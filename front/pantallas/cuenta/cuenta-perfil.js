@@ -11,7 +11,7 @@
 //     historico. Aqui solo se ensena la salida inicial, que si esta en la
 //     base, y un enlace.
 //
-// Lo unico que escribe es el lado de pista.
+// Lo que escribe: el lado de pista, la ficha y la foto.
 ;(function(){
 
 const $ = (id) => document.getElementById(id)
@@ -53,6 +53,60 @@ function pintarCuenta(c){
   texto('pAlta', fecha(c.alta) || 'fecha desconocida')
   ver('pSalidaFrase', c.salida !== null)
   if(c.salida !== null) texto('pSalida', Math.round(c.salida) + ' pts')
+  pintarFoto(c)
+}
+
+/* --------------------------------------------------------------- foto -- */
+
+// La foto del circulo (vt-foto.js). Se cambia tocando el circulo, con el
+// lapiz en la esquina, que pregunta de donde sacarla: la camara o la
+// galeria, y quitarla si ya hay una. Dos <input> y no uno: en Android el de
+// solo `accept="image/*"` abre el selector de fotos del sistema, que no
+// ofrece la camara (visto en el movil de Adrian, 2026-11-30); el de
+// `capture="user"` la abre directamente, en frontal. Se guarda nada mas
+// elegirla, sin boton de guardar, igual que el lado de pista. Sin jugador no
+// hay donde colgarla y el circulo no hace nada.
+function pintarFoto(c){
+  window.vtFoto.pintar($('pInicial'), c.jugador, c.foto)
+  if(!c.jugador) return
+  let version = c.foto
+  const camara = $('pFotoCamara')
+  const fichero = $('pFotoFichero')
+  const boton = $('btnFoto')
+  boton.disabled = false
+  $('pFotoLapiz').hidden = false
+  const cambiar = async (sacarFoto) => {
+    boton.setAttribute('aria-busy', 'true')
+    texto('pFotoError', '')
+    try{
+      version = await window.vtFoto.guardar(await sacarFoto())
+      window.vtFoto.pintar($('pInicial'), c.jugador, version)
+      window.vtToast(version ? 'Foto guardada.' : 'Foto quitada.')
+    }catch(err){
+      texto('pFotoError', err.message)
+    }finally{
+      boton.removeAttribute('aria-busy')
+      camara.value = fichero.value = ''
+    }
+  }
+  boton.addEventListener('click', async () => {
+    if(boton.getAttribute('aria-busy')) return
+    const opciones = [{texto: 'Hacer foto', valor: camara}, {texto: 'Elegir de la galería', valor: fichero}]
+    if(version) opciones.push({texto: 'Quitar foto', valor: 'quitar', peligro: true})
+    const que = await window.vtDialogo.elegir({
+      titulo: 'Foto de perfil',
+      texto: 'La ve el grupo en Comunidad y en tu perfil de jugador.',
+      opciones
+    })
+    if(que === 'quitar') cambiar(async () => '')
+    else if(que) que.click()
+  })
+  for(const campo of [camara, fichero]){
+    campo.addEventListener('change', () => {
+      const elegido = campo.files[0]
+      if(elegido) cambiar(() => window.vtFoto.preparar(elegido))
+    })
+  }
 }
 
 // Que fila se puede cambiar y cual no lo dice el servidor (campo.editable),
@@ -257,6 +311,7 @@ function pintarPersona(id, dato, sufijo){
     : dato.veces + ' partidos')
   const ini = $(id + 'Ini')
   if(ini) ini.innerText = iniciales(dato.nombre)
+  window.vtFoto.pintar(ini, dato.id, dato.foto)
 }
 
 function pintarPartidos(p){
@@ -474,5 +529,10 @@ async function pintarPerfil(){
 
 window.pintarPerfil = pintarPerfil
 window.pintarCalificacion = pintarCalificacion
+// El perfil publico de otro jugador (/jugador) pinta las mismas tarjetas de
+// partidos y valoracion con estas dos, en vez de una copia. Lo que alli no
+// existe (pendientes, el boton de valorar) lo saltan ver() y texto(), que no
+// fallan si el nodo no esta.
+window.vtPerfil = {pintarPartidos, pintarValoracion}
 
 })()

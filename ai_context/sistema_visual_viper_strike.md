@@ -210,8 +210,8 @@ const recorta = (el) => {
 });
 ```
 
-Hay que correrlo a 320 px, no sólo a 375: ahí salió además el selector de fecha
-de `rating.html`, que se salía 13 px.
+Hay que correrlo a 320 px, no sólo a 375: ahí salió además el campo de fecha de
+`rating.html`, que se salía 13 px.
 
 Las filas de botones al pie de una tarjeta usan `.vt-acciones`, que envuelve y
 por debajo de 560 px apila a lo ancho completo.
@@ -234,7 +234,7 @@ Lo que de verdad se veía en pantalla:
   tres blancos y un verde `#13a36f` que no se parecía a nada.
 - **`history.html` tenía un panel blanco** (`background:#fff`) en una app
   oscura, con su borde en `rgba(15,23,42,0.06)`: invisible.
-- **`rating-test.html` tenía un botón y un desplegable de tema claro**, con una
+- **`rating-test.html` tenía un botón y un selector de tema claro**, con una
   etiqueta `#334155` que sobre carbono no se leía.
 
 Y dos tokens, `--vt-outline` y `--vt-outline-variant`, que **no existían**:
@@ -264,9 +264,13 @@ sepia. De ahí salía el color de los ejes de la gráfica.
 ### Las dos excepciones, y por qué
 
 - **El negro del splash** (`#000`, tres veces en `theme.css`): iguala el negro
-  de `splash.mp4`. Con `--vt-surface-deep` se vería el borde del vídeo.
-- **El verde de WhatsApp** en `results.html`: es información sobre a dónde
-  lleva el botón, no decoración.
+  del vídeo del splash. Con `--vt-surface-deep` se vería el borde del vídeo.
+- **El verde de WhatsApp** ya no es una excepción. Lo fue mientras el único
+  botón que llevaba al grupo vivía suelto en `results.html`; desde el
+  2026-11-21 son `--vt-whatsapp`, `--vt-whatsapp-dark` y `--vt-whatsapp-text`
+  en el `:root`, y hay un solo `.vt-btn--whatsapp` en toda la aplicación en
+  vez de tres botones parecidos. Sigue sin ser un color de la paleta: es
+  información sobre a dónde lleva el botón, como el azul de un enlace.
 
 ### El contraste, medido después
 
@@ -278,7 +282,7 @@ fondo compuesto. Quitar el sepia **sube** el contraste donde estaba peor y lo
 | --- | --- | --- |
 | `/rating-test`, etiqueta «Fecha» | 1,79 | 7,32 |
 | `/comunidad`, clave del dato | 1,88 | 6,53 |
-| `/results`, aviso de pocos jugadores | 3,42 | 10,94 |
+| `/results`, aviso de pocos jugadores (pantalla ya borrada) | 3,42 | 10,94 |
 | `/comunidad`, texto sobre oro | 4,58 | 8,65 |
 | `/rating`, categoría más baja | 5,59 | 11,62 |
 | `/comunidad`, nivel del jugador | 10,31 | 6,92 |
@@ -438,9 +442,109 @@ grep -l 'content="#000000"' *.html          # tiene que estar vacio
 `theme.css` también entró en el `PRECACHE` de `sw.js` (y con él, `CACHE` subió
 a `viboras-v2`): sin él la portada abre sin estilos cuando no hay cobertura.
 
+## El logo: solo en la portada desde el 2026-11-30
+
+**Hoy sólo la portada pinta el logo** (`.hero img`, en su propia hoja). Las
+demás pantallas lo perdieron el 2026-11-30 al unificar la cabecera
+([[catalogo_de_componentes]]): en una cabecera se veía pequeño y no dice en
+qué pantalla estás, que es lo que hace el título. Con él se fueron de
+`theme.css` `.vt-logo` y `.vt-header*`. Lo que sigue es la historia, y la
+explicación del recuadro, que vale para cualquier logo que vuelva.
+
+### Hasta el 2026-11-30: suelto y sin recuadro en todas
+
+Desde el 2026-11-27 todas las páginas pintan el logo como la portada: sin
+marco dorado, sin esquinas redondas y sin `drop-shadow`. Antes convivían tres
+versiones: la suelta de la portada, una imagen con esquinas redondas y halo
+dorado (diez páginas y `/valorar`) y `.vt-header__logo` con un marco degradado
+(`/cuenta`, `/pozo*`, `/rating-info`, `/ranking-info`, `/group-normativa`,
+`/inscripcion`). `/comunidad` lleva el suyo en la barra de arriba, a 32 px.
+
+### Desde el 2026-11-27: el logo de Navidad
+
+Las 21 páginas (y la portada) pintan **`logo_navidad.jpg`**: el mismo logo
+con gorro de Papá Noel, a 512×512 y 94 KB. Sale de `brand_christmas.jpeg`
+(1254×1254, 405 KB), que trajo Adrián. Se reduce porque el original pesa
+cuatro veces más y nada lo enseña a más de 200 px. Se rehace así:
+
+```bash
+python -c "from PIL import Image; Image.open('brand_christmas.jpeg').convert('RGB').resize((512,512),Image.LANCZOS).save('logo_navidad.jpg',quality=85,optimize=True,progressive=True)"
+```
+
+Está en el `PRECACHE` de `sw.js` para que la portada lo enseñe sin cobertura.
+Vive en la raíz y no está montado como volumen: tras cambiarlo, `--build`.
+
+El favicon y los iconos de la app instalada también son de Navidad, pero eso se
+hizo sobrescribiendo los ficheros: está en `iconos_pwa.md`. El logo de los
+correos (`api/_logo.js`) sigue siendo el de siempre.
+
+Para volver al logo normal, primero hay que devolver `image.png` e
+`icon-512.png` a su versión anterior (`iconos_pwa.md` dice cómo), porque hoy
+también son de Navidad. Después, el `src` del `<img>` de la portada vuelve a
+`/icon-512.png`; `rg -l logo_navidad front/` dice si queda alguno más.
+
+### Por qué no lleva recuadro
+
+La imagen es opaca con fondo negro (`#010101` en `image.png`, `#000` en la de
+Navidad). Ese cuadrado lo quita `mix-blend-mode:screen`, que funde el negro
+con lo que haya detrás, sea la página o una tarjeta. Por eso:
+
+- Sólo funciona sobre fondo oscuro. Sobre uno claro el cuadrado vuelve.
+- Nada de `drop-shadow` ni `box-shadow` en el logo: dibujan el cuadrado en luz.
+- Ni marco ni fondo en el contenedor: el logo se fundiría con el marco.
+
+Las piezas son `.vt-logo` (para un `<img>` suelto) y `.vt-header__logo img`,
+las dos en `theme.css`, y `.barra__logo` en `/comunidad`. Los tamaños no se
+tocaron: 200 en la portada, 88 en las páginas con el logo centrado, 96 en
+`/valorar` (lo fija su CSS, no el `width` del `<img>`), 80 en las cabeceras
+`.vt-header` en móvil y 64 en las cabeceras en fila. `/valorar` llevaba
+además un borde dorado y un halo en su propio `<style>`, que tampoco se veían
+desde `theme.css`: al buscar restos, mirar el CSS de cada página.
+
 ## La pantalla de bienvenida
 
-`splash.js` + las reglas `.vt-splash*` de `theme.css`. Desde el 2026-10-18 es
+`splash.js` + las reglas `.vt-splash*` de `theme.css`.
+
+### Desde el 2026-11-22: la versión de Navidad
+
+El vídeo que se sirve es **`splash_navidad.mp4`** (1024×576, 5,00 s, 1,04 MB):
+la misma víbora entre las dos palas, con gorro de Papá Noel, sobre un bosque
+nevado con un muñeco de nieve. Lo trajo Adrián ya montado; no se ha recortado
+ni recomprimido aquí.
+
+Cambiar de vídeo son **cuatro sitios**, y olvidar uno no da error:
+
+| Qué | Dónde |
+| --- | --- |
+| La ruta del vídeo | `front/comun/splash.js`, `crearEscena()` |
+| La ruta del fotograma quieto | `front/comun/splash.js`, rama `reducido` |
+| `aspect-ratio` y ancho máximo | `.vt-splash__escena` en `theme.css` |
+| El plazo de seguridad | `setTimeout(cerrar, …)` tras `playing` |
+
+El `aspect-ratio` es el del vídeo (16/9 ahora, 50/31 antes): si se queda el
+del anterior, el vídeo sale deformado o con bandas y nadie avisa. Y el plazo
+de seguridad tiene que quedar **por encima** de la duración (6,5 s para un
+vídeo de 5,00 s); con el 5000 que había para el vídeo de 4,2 s, el nuevo se
+cortaría en cada arranque.
+
+`splash_navidad-final.jpg` (79 KB) es su último fotograma, lo que se ve con
+«reducir movimiento». Se sacó con el `ffmpeg` del contenedor local, que no
+viene en la imagen y hay que instalar a mano para esto:
+
+```bash
+docker compose exec -T app sh -c "apk add --no-cache ffmpeg && cd /app && \
+  ffmpeg -y -sseof -0.1 -i splash_navidad.mp4 -frames:v 1 -q:v 3 /tmp/final.jpg"
+docker compose cp app:/tmp/final.jpg ./splash_navidad-final.jpg
+```
+
+El vídeo y el JPG viven en la raíz y **no están montados como volumen**: tras
+cambiarlos hay que `docker compose up -d --build` o el contenedor sigue
+sirviendo la copia vieja sin dar ningún error.
+
+### El vídeo anterior, que sigue en el repositorio
+
+`splash.mp4` y `splash-final.jpg` no se han borrado: para volver a ellos basta
+con deshacer los cuatro cambios de la tabla. Desde el 2026-10-18 era
 **el vídeo del grupo** (`splash.mp4`): dos palas, la víbora entra desde la
 izquierda y se levanta entre ellas, cae «VÍBORAS TEAM» en dorado y estalla en
 chispas. Lo pidió Adrián con el vídeo de WhatsApp de 5 s; sustituyó a la

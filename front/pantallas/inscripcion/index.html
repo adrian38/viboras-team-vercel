@@ -21,41 +21,35 @@
 <style>
 .campos{display:flex;flex-direction:column;gap:var(--vt-md);margin-top:var(--vt-lg)}
 .opciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
-.opciones label{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--vt-border);border-radius:var(--vt-r);background:var(--vt-surface-2);cursor:pointer;font-size:14px}
-.opciones label:has(input:checked){border-color:var(--vt-gold);color:var(--vt-gold-light)}
 .listo{display:none;margin-top:var(--vt-lg);padding:var(--vt-md);border:1px solid var(--vt-border-gold);border-radius:var(--vt-r);background:rgba(245,158,11,0.08)}
 .listo.visible{display:block}
-.error{display:none;margin-top:var(--vt-md);color:var(--vt-error)}
-.error.visible{display:block}
+#error{margin-top:var(--vt-md)}
 </style>
 </head>
 <body>
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
 </nav>
 
 <div class="vt-page vt-page--narrow">
+  <!-- El «Atrás» va a «Crear cuenta» (/cuenta?alta), no a /cuenta a secas,
+       que abre en «Entrar». Lo escrito en el alta lo recupera /cuenta de su
+       borrador. -->
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/cuenta?alta"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Formulario de inscripción</h1>
+    <span class="vt-label">Para crear tu cuenta</span>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
   <div class="vt-card vt-card--accent vt-card--glow">
 
-    <!-- A «Crear cuenta», no a /cuenta a secas, que abre en «Entrar». Lo
-         escrito en el alta lo recupera /cuenta de su borrador. -->
-    <a class="vt-btn vt-btn--ghost vt-btn--sm" href="/cuenta?alta" style="margin-bottom:var(--vt-md)"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Volver a crear cuenta</a>
-
-    <header class="vt-header">
-      <div class="vt-header__logo"><img src="/image.png" alt="Víboras Team"></div>
-      <div class="vt-header__text">
-        <span class="vt-badge"><span class="vt-badge__dot"></span>Para crear tu cuenta</span>
-        <h1 style="margin-top:var(--vt-sm)">Formulario de <span class="vt-gold">inscripción</span></h1>
-      </div>
-    </header>
-
-    <p class="vt-small vt-muted" style="margin-top:var(--vt-md)">
+    <p class="vt-small vt-muted vt-mt-md">
       Es obligatorio para crear la cuenta, también si ya jugabas en el grupo. Al
       guardarlo, vuelve a la pestaña de «Crear cuenta»: lo verá relleno.
     </p>
@@ -74,8 +68,8 @@
       <div class="vt-field">
         <span class="vt-label">¿Hiciste la prueba de nivel en BK?</span>
         <div class="opciones">
-          <label><input type="radio" name="bkTest" value="si" required> Sí</label>
-          <label><input type="radio" name="bkTest" value="no"> No</label>
+          <label class="vt-casilla"><input type="radio" name="bkTest" value="si" required> Sí</label>
+          <label class="vt-casilla"><input type="radio" name="bkTest" value="no"> No</label>
         </div>
       </div>
       <div class="vt-field">
@@ -91,24 +85,24 @@
       <div class="vt-field">
         <span class="vt-label">¿Te interesa jugar liga?</span>
         <div class="opciones">
-          <label><input type="radio" name="league" value="si" required> Sí</label>
-          <label><input type="radio" name="league" value="no"> No</label>
+          <label class="vt-casilla"><input type="radio" name="league" value="si" required> Sí</label>
+          <label class="vt-casilla"><input type="radio" name="league" value="no"> No</label>
         </div>
       </div>
       <div class="vt-field">
         <span class="vt-label">¿Te interesa jugar torneos?</span>
         <div class="opciones">
-          <label><input type="radio" name="tournaments" value="si" required> Sí</label>
-          <label><input type="radio" name="tournaments" value="no"> No</label>
+          <label class="vt-casilla"><input type="radio" name="tournaments" value="si" required> Sí</label>
+          <label class="vt-casilla"><input type="radio" name="tournaments" value="no"> No</label>
         </div>
       </div>
       <div class="vt-field">
         <span class="vt-label">¿Cuántos partidos de ranking jugarías a la semana?</span>
         <div class="opciones">
-          <label><input type="radio" name="rankingPerWeek" value="ninguno" required> Ninguno</label>
-          <label><input type="radio" name="rankingPerWeek" value="1-2"> 1-2</label>
-          <label><input type="radio" name="rankingPerWeek" value="3-4"> 3-4</label>
-          <label><input type="radio" name="rankingPerWeek" value="+4"> +4</label>
+          <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="ninguno" required> Ninguno</label>
+          <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="1-2"> 1-2</label>
+          <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="3-4"> 3-4</label>
+          <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="+4"> +4</label>
         </div>
       </div>
       <div class="vt-field">
@@ -127,7 +121,7 @@
       <button class="vt-btn" type="submit">Guardar formulario</button>
     </form>
 
-    <p class="error" id="error" role="alert">
+    <p class="vt-nota-aviso vt-nota-aviso--error" id="error" role="alert" hidden>
       Tu navegador no deja guardar el formulario (¿modo privado?). Ábrelo en una
       ventana normal para poder crear la cuenta.
     </p>
@@ -136,11 +130,11 @@
          importa es el paso siguiente, asi que encabeza con el. -->
     <div class="listo" id="listo" role="status">
       <strong>Falta terminar el alta.</strong>
-      <p class="vt-small" style="margin-top:6px">
+      <p class="vt-small vt-mt-sm">
         Vuelve a la pestaña de «Crear cuenta» y termina el alta. Si cierras esta
         pestaña no se pierde nada.
       </p>
-      <a class="vt-btn vt-btn--ghost" href="/cuenta?alta" style="margin-top:var(--vt-md)">Ir a crear cuenta</a>
+      <a class="vt-btn vt-btn--ghost vt-mt-md" href="/cuenta?alta">Ir a crear cuenta</a>
     </div>
 
   </div>

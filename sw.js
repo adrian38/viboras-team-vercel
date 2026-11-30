@@ -20,6 +20,7 @@ const PRECACHE = [
   '/index.html',
   '/front/comun/theme.css',
   '/image.png',
+  '/logo_navidad.jpg',
   '/icon-192.png',
   '/apple-touch-icon.png'
 ];
@@ -50,7 +51,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
-  // Los videos (splash.mp4) se piden por trozos: la respuesta es un 206 y la
+  // Los videos (el splash) se piden por trozos: la respuesta es un 206 y la
   // cache no admite respuestas parciales. Directos a la red.
   if (req.headers.has('range')) return;
 
@@ -142,10 +143,15 @@ self.addEventListener('push', (event) => {
   } catch (e) {
     d = { body: event.data ? event.data.text() : '' };
   }
+  // Con `tag`, un aviso que sustituye a otro de la bandeja entra en silencio
+  // salvo `renotify`. `vibrate` solo lo usa Chrome en Android; en Android 8+
+  // puede mandar el canal del sistema, y iOS y escritorio lo ignoran.
   const opciones = {
     body: d.body || '',
     icon: '/icon-192.png',
     tag: d.tag || undefined,
+    renotify: Boolean(d.tag),
+    vibrate: [200, 100, 200],
     data: { url: d.url || '/', receiptToken: d.receiptToken || null }
   };
   const recibido = confirmarPrueba(d.receiptToken, 'recibido');

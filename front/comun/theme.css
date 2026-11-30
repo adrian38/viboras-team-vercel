@@ -24,7 +24,7 @@
  * de 400 caracteres dieciseis veces: cambiar la lista es una linea. Cuesta un
  * viaje extra, que con font-display:block solo retrasa los iconos.
  */
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=admin_panel_settings,arrow_back,arrow_forward,calendar_month,campaign,chevron_right,close,cloud_upload,download,edit_note,emoji_events,emoji_symbols,error,fact_check,feedback,filter_alt,format_list_bulleted,gavel,group,history,home,info,install_mobile,leaderboard,lightbulb,lock,login,logout,menu_book,military_tech,monitoring,notifications,person,publish,query_stats,save,schedule,scoreboard,search,sort,shield_person,speed,sports_tennis,swap_vert,sync_alt,trending_up,trophy,tune,verified,verified_user,visibility,visibility_off,workspace_premium&display=block');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,admin_panel_settings,arrow_back,arrow_forward,calendar_month,campaign,chevron_right,close,cloud_upload,download,edit_note,emoji_events,emoji_symbols,error,fact_check,feedback,filter_alt,format_list_bulleted,gavel,group,history,home,hourglass_empty,info,install_mobile,leaderboard,lightbulb,location_on,lock,login,logout,menu_book,military_tech,monitoring,notifications,person,person_add,publish,query_stats,save,schedule,scoreboard,search,share,sort,shield_person,speed,sports_tennis,swap_vert,sync_alt,trending_up,trophy,tune,verified,verified_user,visibility,visibility_off,workspace_premium&display=block');
 
 :root{
   /* Superficies: negro carbono y sus elevaciones. */
@@ -52,6 +52,15 @@
   --vt-text-strong:#ffffff;
   --vt-muted:#9ca3af;
   --vt-faint:#64748b;
+
+  /* Verde de WhatsApp. No es de la paleta y no se usa como color de la app:
+   * es informacion sobre a donde lleva el boton, igual que el azul de un
+   * enlace. Esta aqui y no como excepcion de tools/palette.mjs para que haya
+   * un solo boton de WhatsApp en toda la aplicacion y no tres parecidos, que
+   * es lo que habia cuando el unico que existia vivia suelto en /results. */
+  --vt-whatsapp:#25d366;
+  --vt-whatsapp-dark:#1ebe5d;
+  --vt-whatsapp-text:#07301a;
 
   /* Semanticos. */
   --vt-error:#ffb4ab;
@@ -105,8 +114,21 @@
 
   /* Alto de la barra de pestanas inferior. Lo usan la barra, el hueco que le
    * deja el body y el toast, que si no queda detras de ella. Medido, no
-   * elegido: es lo que ocupa `.vt-nav` con sus cinco pestanas. */
-  --vt-nav-alto:60px;
+   * elegido: es lo que ocupa `.vt-nav` con sus cinco pestanas.
+   *
+   * Eran 60 hasta el 2026-11-21. La pestana central elevada mide 54 y sube
+   * 24 con un margen negativo, asi que aporta 30 a la altura de la fila
+   * donde las otras aportan 26: cuatro mas. Medido en el navegador, no
+   * calculado; si alguien cambia el tamano del circulo hay que volver a
+   * medirlo, porque con el numero corto el pie de la pagina se mete debajo
+   * de la barra y nadie avisa. */
+  --vt-nav-alto:64px;
+  /* Lo que el circulo de «Partidos» sobresale por encima de la barra.
+   * Medido en el navegador: el borde de arriba de la barra esta en y=748 y
+   * el del circulo en y=733. Lo usa cualquier capa que llegue «hasta la
+   * barra», porque llegar hasta la barra ya no es llegar hasta el contenido:
+   * desde el 2026-11-21 hay un trozo de barra que vive mas arriba. */
+  --vt-nav-saliente:16px;
 
   /* Profundidad. */
   --vt-shadow-card:0 8px 30px rgba(0,0,0,0.45);
@@ -121,6 +143,11 @@
 /* ---------------------------------------------------------------- base -- */
 
 *{box-sizing:border-box}
+
+/* `hidden` esconde siempre. Sin esto, cualquier pieza con su propio display
+   (flex, grid, inline-flex) le ganaba al del navegador y se seguia viendo:
+   habia una regla [hidden] suelta por cada pieza que lo sufrio. */
+[hidden]{display:none !important}
 
 html{color-scheme:dark}
 
@@ -268,8 +295,22 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 }
 
 /* Titulo de seccion con la barra dorada a la izquierda. */
+/* El titulo de una seccion lleva siempre la misma marca: la barrita dorada.
+   Hasta el 2026-11-30 habia un punto (/submit-result, /rating), un cuadrado
+   (/valorar) y la barrita copiada en las cuatro paginas de informacion. */
 .vt-sec-title{display:flex;align-items:center;gap:var(--vt-sm);margin-bottom:var(--vt-md)}
 .vt-sec-title::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
+
+/* Una pagina de texto largo: la normativa y las tres «Como funciona». Lineas
+   comodas de leer (72ch) y sus h2 con la marca de seccion. */
+.vt-doc{line-height:1.65}
+.vt-doc > p,.vt-doc > ul,.vt-doc > ol{max-width:72ch}
+.vt-doc h2{display:flex;align-items:center;gap:var(--vt-sm);margin:var(--vt-xl) 0 var(--vt-md)}
+.vt-doc h2::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
+.vt-doc h3{margin:var(--vt-lg) 0 var(--vt-sm);color:var(--vt-gold-soft)}
+.vt-doc li{margin-bottom:var(--vt-sm)}
+.vt-doc ul ul{margin-top:var(--vt-sm)}
+.vt-doc strong{color:var(--vt-text-strong);font-weight:600}
 
 /* -------------------------------------------------------------- layout -- */
 
@@ -308,10 +349,16 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
   padding:var(--vt-md);
 }
 
+/* Caja dentro de una tarjeta para agrupar: los filtros de arriba de una
+   lista, el equipo de un marcador, el resultado de un calculo. Era el mismo
+   aspecto copiado en siete paginas con siete nombres (.filter-box,
+   .team-card, .result-box, .controls...). La de datos y graficas, hundida, es
+   .vt-well. */
 .vt-panel{
-  background:var(--vt-surface-3);
-  border-radius:var(--vt-r);
-  padding:var(--vt-sm) var(--vt-md);
+  background:var(--vt-surface-2);
+  border:1px solid var(--vt-border);
+  border-radius:var(--vt-r-lg);
+  padding:var(--vt-md);
 }
 
 @media(max-width:720px){
@@ -321,30 +368,10 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 
 /* ------------------------------------------------------------ cabecera -- */
 
-.vt-header{
-  display:flex;
-  gap:var(--vt-lg);
-  align-items:flex-start;
-  padding-bottom:var(--vt-lg);
-  border-bottom:1px solid var(--vt-border);
-}
-
-.vt-header__logo{
-  flex:0 0 auto;
-  width:96px;height:96px;
-  border-radius:var(--vt-r-lg);
-  padding:2px;
-  background:linear-gradient(135deg,var(--vt-gold),var(--vt-gold-dark),var(--vt-surface-deep));
-  box-shadow:var(--vt-shadow-float);
-}
-.vt-header__logo img{width:100%;height:100%;object-fit:cover;border-radius:calc(var(--vt-r-lg) - 2px);display:block}
-
-.vt-header__text{flex:1;min-width:0}
-
-@media(max-width:720px){
-  .vt-header{flex-direction:column;align-items:center;text-align:center;gap:var(--vt-md)}
-  .vt-header__logo{width:80px;height:80px}
-}
+/* La cabecera de pantalla es .vt-cabecera, mas abajo junto a .vt-volver.
+   Hasta el 2026-11-30 aqui vivian .vt-header y .vt-logo, la cabecera con el
+   logo al lado del titulo: se fueron con el logo de todas las pantallas
+   menos la portada, que pinta el suyo en .hero. */
 
 /* ------------------------------------------------- distintivos y chips -- */
 
@@ -380,11 +407,41 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
   letter-spacing:0.05em;
 }
 .vt-chip--gold{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
+/* Algo elegido que se quita tocandolo: la persona en «Apuntar a alguien».
+   Es un <button> con el nombre y la ✕ (icono close) detras. Van juntos en
+   .vt-chips, que los pone en fila y los deja saltar de linea. */
+.vt-chips{display:flex;flex-wrap:wrap;gap:var(--vt-xs)}
+.vt-chip--quitar{
+  border-color:var(--vt-border-gold);color:var(--vt-gold-light);
+  font-family:inherit;cursor:pointer;min-height:32px;padding:4px 6px 4px 10px;
+}
+.vt-chip--quitar .ms{font-size:16px}
+.vt-chip--quitar:hover,.vt-chip--quitar:focus-visible{background:var(--vt-surface-4);color:var(--vt-text-strong)}
+/* Ganado, perdido, empate (los nombres de /history y /tournaments) y «al
+   dia» (/cuenta): el color es el dato. El verde y el rojo son los de las
+   victorias y derrotas de toda la app. */
+.vt-chip--verde{background:rgba(74,222,128,0.12);border-color:rgba(74,222,128,0.35);color:var(--vt-win)}
+.vt-chip--rojo{background:rgba(248,113,113,0.10);border-color:rgba(248,113,113,0.30);color:var(--vt-loss)}
+.vt-chip--apagado{border-color:var(--vt-border-strong);color:var(--vt-muted)}
+
+/* El puesto en una clasificacion: oro, plata y bronce en el podio y gris el
+   resto. Lo ponen /ranking y /tournaments; con empates hay dos segundos y
+   ningun tercero, asi que la clase sale del puesto, no de contar filas. */
+.vt-puesto{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:32px;height:32px;border-radius:var(--vt-r-full);
+  background:var(--vt-surface-3);border:1px solid var(--vt-border-strong);
+  color:var(--vt-muted);font-family:var(--vt-font-head);font-size:16px;font-weight:700;
+}
+.vt-puesto--1{background:var(--vt-gold);border-color:var(--vt-gold-light);color:var(--vt-bg);box-shadow:0 0 14px -2px rgba(245,158,11,0.5)}
+.vt-puesto--2{background:var(--vt-silver);border-color:var(--vt-text);color:var(--vt-bg)}
+.vt-puesto--3{background:var(--vt-bronze);border-color:var(--vt-gold-soft);color:var(--vt-bg)}
+@media(max-width:720px){.vt-puesto{width:28px;height:28px;font-size:15px}}
 
 /* Pantalla de bienvenida (splash.js). Hasta que la capa esta montada, el body
    no se pinta: si no, la pagina asomaria un instante antes del negro.
    Los tres #000 de aqui son el unico color literal que queda en la hoja, y a
-   proposito: igualan el negro de splash.mp4. Con --vt-surface-deep (#0d0e11)
+   proposito: igualan el negro del video del splash. Con --vt-surface-deep (#0d0e11)
    se veria el borde del video contra el fondo de la capa. */
 html.vt-splash{background:#000}
 html.vt-splash:not(.vt-splash--lista) body{visibility:hidden}
@@ -394,13 +451,14 @@ html.vt-splash:not(.vt-splash--lista) body{visibility:hidden}
   background:#000;cursor:pointer;transition:opacity .4s ease;
 }
 .vt-splash__capa--fuera{opacity:0}
-/* splash.mp4 (1000x620, recortado del video del grupo) o, con «reducir
-   movimiento», su ultimo fotograma. Cabe entero en cualquier pantalla y no se
-   estira por encima de su tamano. Espera transparente hasta que de verdad se
-   reproduce: arranca con las palas ya puestas y sin el fundido apareceria de
-   golpe. */
+/* splash_navidad.mp4 (1024x576) o, con «reducir movimiento», su ultimo
+   fotograma. Cabe entero en cualquier pantalla y no se estira por encima de
+   su tamano. Espera transparente hasta que de verdad se reproduce: arranca
+   con la escena ya puesta y sin el fundido apareceria de golpe.
+   El ancho y el `aspect-ratio` son los del video: al cambiarlo hay que
+   cambiarlos aqui, o saldria con bandas o deformado. */
 .vt-splash__escena{
-  display:block;width:min(100%,1000px);max-height:100%;aspect-ratio:50/31;
+  display:block;width:min(100%,1024px);max-height:100%;aspect-ratio:16/9;
   object-fit:contain;background:#000;opacity:0;transition:opacity .3s ease;
 }
 .vt-splash__capa--animando .vt-splash__escena{opacity:1}
@@ -443,9 +501,9 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
 /* La pregunta de la primera vez (avisos-push.js). <dialog> nativo: trae el
    fondo, el foco y el Esc hechos.
 
-   `.vt-dialogo` es el mismo cuadro sin el asunto de los avisos: lo usa el
-   aviso de antes de borrar un torneo (portada.js). Comparten reglas en vez de
-   copiarlas para que las dos preguntas de la app tengan la misma pinta. */
+   `.vt-dialogo` es el mismo cuadro sin el asunto de los avisos: lo pintan
+   todas las preguntas y avisos de la app (vt-dialogo.js). Comparten reglas en
+   vez de copiarlas para que todas tengan la misma pinta. */
 .vt-push-dialogo,
 .vt-dialogo{
   width:min(380px, calc(100vw - 32px));padding:var(--vt-lg);
@@ -459,10 +517,85 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
 .vt-dialogo h2{margin:0 0 var(--vt-sm);font-size:20px;line-height:26px}
 .vt-push-dialogo p,
 .vt-dialogo p{margin:0;color:var(--vt-muted);font-size:14px;line-height:21px}
+.vt-dialogo .vt-input{margin-top:var(--vt-md)}
 .vt-push-dialogo__no-recordar{display:flex;align-items:center;gap:var(--vt-sm);margin-top:var(--vt-lg);color:var(--vt-muted);font-size:13px;line-height:18px;cursor:pointer}
 .vt-push-dialogo__no-recordar input{width:18px;height:18px;margin:0;accent-color:var(--vt-gold)}
 .vt-push-dialogo__botones,
 .vt-dialogo__botones{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--vt-sm);margin-top:var(--vt-lg)}
+/* Con mas de dos salidas (vtDialogo.elegir) los botones van uno debajo de
+   otro y a lo ancho, la principal arriba y «Cancelar» abajo: la misma regla
+   que .vt-acciones en el movil. En fila se partian 2 + 1 con la principal
+   suelta a la derecha (visto en el movil de Adrian, 2026-11-30). */
+.vt-dialogo__botones--columna{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+.vt-dialogo__botones--columna > .vt-btn{width:100%}
+
+/* ------------------------------------------- visor de fotos con zoom -- */
+
+/* El visor entra y sale con un fundido corto: un <dialog> modal aparece de
+   golpe, y a pantalla completa el salto se nota. `display` y `overlay` solo
+   se animan con `allow-discrete`, y `@starting-style` da el primer fotograma;
+   donde no existan (Safari < 17.4) el visor abre igual, sin fundido. El
+   cierre lo retira `vtVisor.abrir()` (vt-visor.js) cuando el fundido ha
+   terminado. Lo usan /tablon y la pestana de graficas de /statistics. */
+.vt-visor{
+  width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;
+  margin:0;padding:0;border:0;background:transparent;overflow:hidden;
+  opacity:0;transform:scale(.97);
+  transition:opacity .18s ease,transform .18s ease,overlay .18s ease allow-discrete,display .18s ease allow-discrete;
+}
+.vt-visor[open]{opacity:1;transform:scale(1)}
+@starting-style{.vt-visor[open]{opacity:0;transform:scale(.97)}}
+.vt-visor::backdrop{
+  background:rgba(0,0,0,0);
+  transition:background .18s ease,overlay .18s ease allow-discrete,display .18s ease allow-discrete;
+}
+.vt-visor[open]::backdrop{background:rgba(0,0,0,0.92)}
+@starting-style{.vt-visor[open]::backdrop{background:rgba(0,0,0,0)}}
+/* `touch-action:none` porque el pellizco lo lleva `activarPellizco()`
+   (vt-visor.js): el navegador no hace zoom dentro de un <dialog> de la top layer, y sin esto
+   se queda a medias entre su gesto y el nuestro. */
+.vt-visor__foto{
+  width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-out;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+@media(prefers-reduced-motion:reduce){
+  .vt-visor,.vt-visor::backdrop{transition:none}
+}
+
+/* -------------------------------------------------- foto de jugador -- */
+
+/* La foto encima del circulo de iniciales, sea cual sea el circulo (.inicial
+   de vt-perfil.css, .jugador__iniciales de /comunidad). La pone
+   `vtFoto.pintar()` (vt-foto.js); las iniciales quedan debajo y se ven si la
+   imagen no llega. El circulo pone el tamano y el borde; esto solo recorta. */
+.vt-foto{position:relative;overflow:hidden}
+.vt-foto > img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;border-radius:inherit;display:block;
+}
+/* La foto propia se cambia tocando el circulo, con el lapiz en la esquina,
+   como en casi todas las apps (Adrian, 2026-11-30). El boton envuelve al
+   circulo de la pantalla; el lapiz es el mismo `edit_note` de la ficha. */
+.vt-foto-editar{
+  position:relative;flex:0 0 auto;
+  padding:0;border:0;background:none;color:inherit;font:inherit;
+  border-radius:var(--vt-r-full);cursor:pointer;
+}
+.vt-foto-editar:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+/* Sin jugador no hay foto que poner: el boton queda inerte y sin lapiz.
+   Mientras sube, aria-busy lo apaga. */
+.vt-foto-editar:disabled{cursor:default}
+.vt-foto-editar[aria-busy="true"]{cursor:progress;opacity:0.6}
+.vt-foto-editar__lapiz{
+  position:absolute;right:-4px;bottom:-4px;
+  width:24px;height:24px;border-radius:var(--vt-r-full);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--vt-gold);color:var(--vt-surface-deep);
+  border:2px solid var(--vt-surface);
+}
+.vt-foto-editar__lapiz .ms{font-size:14px}
+@media (hover:hover){.vt-foto-editar:hover .vt-foto-editar__lapiz{background:var(--vt-gold-light)}}
+.vt-foto-editar:active .vt-foto-editar__lapiz{background:var(--vt-gold-light);transition-duration:0s}
 
 /* ----------------------------------------------------- instalar la app -- */
 
@@ -548,10 +681,17 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 
 .vt-cargando{
   /* Se queda por encima de la barra de pestanas, no la tapa: la barra esta
-     en el marcado de las veinte paginas, asi que existe desde el primer
-     pintado y no hay ningun momento en que recortar aqui deje un hueco.
-     La rueda queda centrada en lo que se ve, 29 px mas arriba. */
-  position:fixed;inset:0 0 calc(var(--vt-nav-alto) + env(safe-area-inset-bottom,0px));
+     en el marcado de las paginas, asi que existe desde el primer pintado y
+     no hay ningun momento en que recortar aqui deje un hueco.
+     La rueda queda centrada en lo que se ve, 29 px mas arriba.
+
+     Para antes del circulo de «Partidos» y no en el borde de la barra. Con
+     el borde de la barra, el velo le pasaba por encima a los 16 px que
+     sobresalen: 82 % de negro y un desenfoque sobre su tapa, que no se ve
+     como «tapado» sino como un circulo CORTADO en plano, y justo en cada
+     cambio de pantalla. Lo que queda sin cubrir es una franja de 16 px sobre
+     la barra donde el contenido ya esta oculto, asi que no se nota. */
+  position:fixed;inset:0 0 calc(var(--vt-nav-alto) + var(--vt-nav-saliente) + env(safe-area-inset-bottom,0px));
   z-index:var(--vt-z-velo);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:var(--vt-md);
@@ -560,6 +700,8 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
   opacity:0;transition:opacity .18s ease;
 }
 .vt-cargando--visible{opacity:1}
+
+
 .vt-cargando__rueda{
   width:44px;height:44px;border-radius:var(--vt-r-full);
   border:3px solid var(--vt-surface-4);
@@ -673,6 +815,9 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 }
 .vt-btn:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
 .vt-btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+/* `display:inline-flex` gana al `hidden` del navegador: sin esto, un boton
+ * con el atributo `hidden` se sigue viendo. */
+.vt-btn[hidden]{display:none}
 
 /* Fantasma: la variante de la mayoria de acciones secundarias. */
 .vt-btn--ghost{background:var(--vt-surface-3);color:var(--vt-text);border-color:var(--vt-border-strong)}
@@ -687,14 +832,134 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 @media (hover:hover){.vt-btn--danger:hover{background:var(--vt-error-bg);box-shadow:none}}
 .vt-btn--danger:active{background:var(--vt-error-bg);border-color:var(--vt-error);box-shadow:inset 0 3px 8px rgba(0,0,0,0.5)}
 
+/* El unico boton de WhatsApp de la aplicacion. Verde siempre, aunque sea la
+ * accion principal de su pantalla: el oro es «lo importante de aqui» y el
+ * verde es «esto sale de la app y va al grupo». Lo que cambia entre pantallas
+ * es la etiqueta, no la forma. */
+.vt-btn--whatsapp{background:var(--vt-whatsapp);color:var(--vt-whatsapp-text)}
+@media (hover:hover){.vt-btn--whatsapp:hover{background:var(--vt-whatsapp-dark);box-shadow:none}}
+.vt-btn--whatsapp:active{background:var(--vt-whatsapp-dark);box-shadow:inset 0 3px 8px rgba(0,0,0,0.5)}
+
 .vt-btn--sm{padding:6px 14px;font-size:13px}
 .vt-btn--icon{padding:0;width:40px;height:40px}
+/* Para apilar acciones a lo ancho de una tarjeta en un movil estrecho. */
+.vt-btn--ancho{width:100%}
+
+/* ------------------------------------------------------------ segmentos -- */
+
+/* Elegir una de entre 2 y 4 opciones fijas: las vistas de /statistics y de
+ * /tournaments, las categorias de /ranking, Entrar/Crear cuenta, el lado de
+ * pista, Queja/Sugerencia. Una sola barra a todo el ancho, partes iguales y
+ * la elegida en dorado. Hasta el 2026-11-30 cada pantalla pintaba la suya, y
+ * habia seis aspectos distintos para la misma pregunta.
+ *
+ * La elegida se marca con ARIA, no con una clase: `aria-selected="true"` si
+ * son pestanas (role="tab", cambian lo que se ve) y `aria-pressed="true"` si
+ * es un valor que se guarda. **Siempre sale con una elegida** (Adrian,
+ * 2026-11-30): sin ninguna, lo primero que ve quien pulsa «Enviar» es un
+ * error. La unica excepcion es /valorar, donde no elegir es no votar y una
+ * elegida de partida seria un voto que nadie dio. El texto no parte linea; si no cabe, se corta con
+ * puntos suspensivos en vez de desbordar. Con mas de cuatro opciones o con un
+ * numero que cambia, no es esto: son filtros. Catalogo completo en
+ * ai_context/catalogo_de_componentes.md. */
+.vt-segmentos{
+  display:flex;gap:4px;padding:4px;width:100%;
+  background:var(--vt-surface-3);
+  border:1px solid var(--vt-border-strong);
+  border-radius:var(--vt-r-full);
+}
+.vt-segmentos__opcion{
+  flex:1 1 0;min-width:0;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 4px;
+  background:transparent;border:0;border-radius:var(--vt-r-full);
+  color:var(--vt-muted);
+  font-family:var(--vt-font-body);font-size:14px;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  cursor:pointer;
+  transition:background .15s ease,color .15s ease;
+}
+@media (hover:hover){.vt-segmentos__opcion:hover{color:var(--vt-text)}}
+.vt-segmentos__opcion:active{color:var(--vt-text);transition-duration:0s}
+.vt-segmentos__opcion:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+.vt-segmentos__opcion[aria-selected="true"],
+.vt-segmentos__opcion[aria-pressed="true"]{background:var(--vt-gold);color:var(--vt-bg);font-weight:700}
+.vt-segmentos__opcion[disabled]{opacity:.6;cursor:default}
+/* Con radios de verdad: <input type=radio> escondido y su <label
+   class="vt-segmentos__opcion"> detras. Funcionan el teclado, el lector de
+   pantalla y el formulario sin llevar el estado a mano (/partido-nuevo). */
+.vt-segmentos > input[type=radio]{position:absolute;opacity:0;width:0;height:0}
+.vt-segmentos > input:checked + .vt-segmentos__opcion{background:var(--vt-gold);color:var(--vt-bg);font-weight:700}
+.vt-segmentos > input:focus-visible + .vt-segmentos__opcion{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+/* En 375 px cada parte de tres deja 92 px y «Por parejas» mide 76 a 14 px;
+ * por debajo de 360 baja un punto para no cortarse. */
+@media(max-width:360px){.vt-segmentos__opcion{font-size:13px}}
+/* Apilado: icono encima del texto, y el texto puede partir en dos lineas.
+ * Para opciones que llevan icono y no caben en una fila, como las de
+ * /valorar («👍 Buen rollo» pide 99 px y cada parte deja 89). */
+.vt-segmentos--apilado .vt-segmentos__opcion{
+  flex-direction:column;gap:2px;padding:6px 4px;min-height:44px;
+  white-space:normal;line-height:1.15;text-align:center;
+}
+
+/* -------------------------------------------------------------- casillas -- */
+
+/* Marcar o desmarcar cosas sueltas: los tipos de partido de /statistics,
+ * los niveles que pueden venir a un partido, el «stb en 3er set» del
+ * historial, las respuestas de /inscripcion. Un <label class="vt-casilla">
+ * con su <input type=checkbox|radio> dentro; marcada, el borde va en oro.
+ * Si es elegir una de pocas con una ya elegida, no es esto: es
+ * .vt-segmentos. */
+.vt-casilla{
+  display:inline-flex;align-items:center;gap:var(--vt-sm);
+  padding:8px 12px;border-radius:var(--vt-r);
+  background:var(--vt-surface-2);border:1px solid var(--vt-border-strong);
+  color:var(--vt-text);font-size:14px;line-height:20px;
+  cursor:pointer;transition:border-color .15s ease;
+}
+.vt-casilla input{margin:0}
+@media (hover:hover){.vt-casilla:hover{border-color:var(--vt-gold-dark)}}
+.vt-casilla:active{border-color:var(--vt-gold-dark);transition-duration:0s}
+.vt-casilla:has(input:checked){border-color:var(--vt-gold);color:var(--vt-text-strong)}
+
+/* -------------------------------------------------------------- filtros -- */
+
+/* Filtrar una lista por lo que hay en ella, con su cuenta: «Todos (12)»,
+ * «Torneo (3)», «Drive». No son segmentos: cuantas salen depende de los datos
+ * y pueden ser seis o siete. Por eso se reparten el ancho de la fila y, si no
+ * caben, saltan de linea en vez de desplazarse de lado: ninguna se queda
+ * escondida fuera del borde. Las usan /partidos, /comunidad y /tablon; hasta
+ * el 2026-11-30 eran tres CSS distintos.
+ *
+ * El marcado es `<div class="vt-filtros" role="group">` con un
+ * `<button class="vt-filtro" aria-pressed="…">` por filtro. La caja vacia no
+ * ocupa sitio. */
+.vt-filtros{display:flex;flex-wrap:wrap;gap:6px}
+.vt-filtros:empty{display:none}
+.vt-filtro{
+  flex:1 0 auto;padding:7px 10px;
+  background:var(--vt-surface-3);color:var(--vt-muted);
+  border:0;border-radius:var(--vt-r-full);
+  font-family:var(--vt-font-head);font-size:13px;line-height:18px;font-weight:700;
+  letter-spacing:0.03em;text-transform:uppercase;
+  cursor:pointer;
+  transition:background .15s ease,color .15s ease;
+}
+@media (hover:hover){.vt-filtro:hover{color:var(--vt-text)}}
+.vt-filtro:active{color:var(--vt-text);transition-duration:0s}
+.vt-filtro:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+.vt-filtro[aria-pressed="true"]{background:var(--vt-gold);color:var(--vt-bg)}
 
 /* ------------------------------------------------------------ formulario -- */
 
 .vt-field{display:flex;flex-direction:column;gap:var(--vt-xs)}
 .vt-field > label{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted)}
 
+/* 16 px y no menos: Safari en iPhone amplia la pagina al tocar un campo con
+   letra mas pequena, y la deja ampliada al salir. Con 15 px pasaba en el
+   buscador de «Apuntar a alguien» y la pantalla quedaba cortada por la
+   derecha, barra de abajo incluida (2026-11-30). Ninguna pagina debe bajarlo.
+   El alto no cambia: lo fija line-height. */
 .vt-input,.vt-select,.vt-textarea{
   width:100%;
   padding:10px 12px;
@@ -703,7 +968,7 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
   border-radius:var(--vt-r);
   color:var(--vt-text);
   font-family:var(--vt-font-body);
-  font-size:15px;
+  font-size:16px;
   line-height:22px;
 }
 .vt-input::placeholder,.vt-textarea::placeholder{color:var(--vt-faint)}
@@ -720,6 +985,21 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
   cursor:pointer;
 }
 .vt-select option{background:var(--vt-surface-2);color:var(--vt-text)}
+/* El icono del calendario nativo es negro sobre negro. */
+.vt-input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55);cursor:pointer}
+/* En iPhone el selector de fecha trae un ancho minimo propio y, dentro de
+   .vt-field (una columna flex), no encogia al de la tarjeta: se salia unos
+   30 px por la derecha en «Editar partido» (2026-11-30). min-width:0 le deja
+   encoger como a los demas campos; /rating ya lo hacia en su pagina.
+   Solo en iOS (-webkit-touch-callout no existe en ningun otro), se le quita
+   la pinta nativa para que el texto vaya a la izquierda como en los demas
+   campos y no centrado, y se le fija la altura, que sin pinta nativa y sin
+   fecha se quedaria aplastado. */
+.vt-input[type=date]{min-width:0;max-width:100%}
+@supports (-webkit-touch-callout:none){
+  .vt-input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
+  .vt-input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+}
 
 input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;height:16px;cursor:pointer}
 
@@ -775,8 +1055,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 
 .vt-table-wrap{overflow-x:auto;border-radius:var(--vt-r-lg);border:1px solid var(--vt-border)}
 
+/* Las reglas van dentro de :where(), que les quita peso: son la base, y una
+   regla de la pagina como .rank-col{text-align:center} tiene que ganarle a
+   .vt-table th sin !important. */
 .vt-table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
-.vt-table th{
+:where(.vt-table) th{
   position:sticky;top:0;
   background:var(--vt-surface-3);
   color:var(--vt-muted);
@@ -789,9 +1072,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   white-space:nowrap;
   border-bottom:1px solid var(--vt-border-strong);
 }
-.vt-table td{padding:10px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text)}
-.vt-table tbody tr:last-child td{border-bottom:0}
-@media (hover:hover){.vt-table tbody tr:hover td{background:var(--vt-surface-2)}}
+:where(.vt-table) td{padding:10px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text);vertical-align:middle}
+:where(.vt-table) tbody tr:last-child td{border-bottom:0}
+@media (hover:hover){:where(.vt-table) tbody tr:hover td{background:var(--vt-surface-2)}}
 /* Centrada, no a la derecha: en la clasificacion del pozo la columna «Dif»
    mezcla +2, -2 y 0, y alineada a la derecha el cero quedaba desplazado
    respecto a los que llevan signo. Es tambien lo que hace /ranking. Las
@@ -825,18 +1108,29 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   .vt-acciones > *,.vt-acciones button{width:100%}
 }
 
-/* Cabecera con el "Atras" arriba a la derecha.
+/* Cabecera de pantalla: la misma en todas menos la portada.
  *
- * En las paginas de listado —ranking, rating, estadisticas— el unico "Atras"
- * estaba al pie de la tarjeta, debajo de toda la tabla: para salir habia que
- * bajar el listado entero. Aqui va absoluto sobre la cabecera, a la altura
- * del escudo, que esta centrado y deja libre ese hueco: no empuja el titulo
- * ni cambia la altura de la cabecera. A 320 px el escudo ocupa de 104 a 192
- * y el boton entra de 210 en adelante. */
-.vt-cabecera{position:relative;text-align:center}
+ *   <header class="vt-cabecera">
+ *     <button class="vt-volver" type="button" data-volver="/ranking">Atras</button>
+ *     <h1 class="vt-gold">Nombre de la pantalla</h1>
+ *     <span class="vt-label">Subtitulo, si hace falta</span>
+ *   </header>
+ *
+ * Tres reglas (Adrian, 2026-11-27 y 2026-11-30; ai_context/
+ * catalogo_de_componentes.md):
+ * - Sin logo. Solo la portada lo lleva: en una cabecera se veia pequeno y no
+ *   dice en que pantalla estas; el titulo si.
+ * - Las cinco pantallas de la barra de abajo no llevan «Atras».
+ * - Un «Atras» que lleva a una de esas cinco tampoco: la barra ya lo hace.
+ *   Lo decide vt-volver.js, que esconde el boton cuando el destino es una
+ *   pestana.
+ * El «Atras» va arriba a la izquierda, en su propia linea: absoluto encima
+ * de un titulo largo lo tapaba. */
+.vt-cabecera{display:flex;flex-direction:column;align-items:center;gap:var(--vt-xs);text-align:center}
+.vt-cabecera h1{margin:0;overflow-wrap:anywhere}
 .vt-volver{
-  position:absolute;
-  top:0;right:0;
+  align-self:flex-start;
+  margin-bottom:var(--vt-xs);
   display:inline-flex;
   align-items:center;
   gap:var(--vt-xs);
@@ -853,6 +1147,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 @media (hover:hover){.vt-volver:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
 .vt-volver:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
 .vt-volver:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+.vt-volver[hidden]{display:none}
 
 /* Confirmacion comun de guardados: superpuesta para no mover formularios. */
 .vt-toast{
@@ -909,6 +1204,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   font-size:10px;font-weight:600;line-height:12px;text-align:center;
   transition:color .15s ease;
 }
+/* Sin el recuadro gris del navegador al tocar.
+ *
+ * En Android, tocar un <a> pinta encima un rectangulo translucido. Sobre
+ * las cuatro pestanas planas apenas se ve, pero sobre el circulo de
+ * «Partidos» es un CUADRADO gris sobre algo redondo, y parece una sombra
+ * mal puesta. Lo que responde al dedo es el `:active` de aqui abajo, que ya
+ * esta pensado. */
+.vt-nav__item{-webkit-tap-highlight-color:transparent}
 @media (hover:hover){.vt-nav__item:hover{color:var(--vt-text)}}
 .vt-nav__item:active{color:var(--vt-text);transition-duration:0s}
 .vt-nav__item:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:-2px}
@@ -940,6 +1243,50 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 
 .vt-nav__texto{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* La pestana central, «Partidos», elevada en un circulo de oro que rompe la
+ * linea de arriba de la barra.
+ *
+ * Es la unica pestana que no solo lleva a una pantalla sino a algo que se
+ * hace —convocar y apuntarse—, y por eso se distingue. El circulo sale de la
+ * barra hacia arriba con un margen negativo y no con `position:absolute`:
+ * asi sigue ocupando su columna, las otras cuatro se reparten el resto como
+ * siempre y no hay nada que centrar a mano.
+ *
+ * `--vt-nav-alto` no cambia: lo que sobresale lo hace por encima del hueco
+ * que `body::after` le deja a la barra, no dentro, asi que el contenido de
+ * la pagina sigue acabando donde acababa. */
+.vt-nav__item--destacado .vt-nav__icono{
+  /* Instantanea propia para el fundido entre pantallas.
+   *
+   * `.vt-nav` tiene `view-transition-name`, asi que durante la transicion no
+   * se pinta la barra sino una IMAGEN suya del tamano de su caja: 375x64. El
+   * circulo sobresale 15 px por arriba, fuera de esa caja, asi que la imagen
+   * lo recortaba y al cambiar de pantalla se veia la tapa cortada.
+   *
+   * Con nombre propio el navegador lo saca de la instantanea de la barra y le
+   * da la suya, a la medida del circulo, que ya no recorta nada. Medido:
+   * ::view-transition-group(vt-barra) daba 375x64 en y=748 mientras el
+   * circulo empezaba en y=733. */
+  view-transition-name:vt-partidos;
+  width:54px;height:54px;
+  margin-top:-24px;
+  border-radius:var(--vt-r-full);
+  background:linear-gradient(135deg,var(--vt-gold-light),var(--vt-gold),var(--vt-gold-dark));
+  color:var(--vt-bg);
+  border:4px solid var(--vt-bg);
+  box-shadow:0 6px 24px rgba(245,158,11,0.35);
+}
+.vt-nav__item--destacado .vt-nav__icono .ms{font-size:28px}
+/* El icono ya es oro; encenderlo de oro sobre oro no se veria. Lo que marca
+ * que estas en ella es el texto y el punto de debajo. */
+.vt-nav__item--destacado[aria-current="page"] .vt-nav__icono{
+  border-color:var(--vt-gold-light);
+  box-shadow:0 6px 28px rgba(245,158,11,0.55);
+}
+.vt-nav__item--destacado[aria-current="page"] .vt-nav__icono::after{display:none}
+/* El numero vuelve al borde del circulo, que es mas grande que un icono. */
+.vt-nav__item--destacado .vt-nav__num{top:-2px;right:-2px;border-color:var(--vt-bg)}
+
 /* "Rendimiento" es la palabra larga y a 320 px no entra: medido, pide 60 px y
    le quedaban 57, asi que salia con puntos suspensivos. A 9 px pide 54 y
    entra; los puntos suspensivos se quedan de red. */
@@ -955,6 +1302,191 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-between{display:flex;gap:var(--vt-md);align-items:center;justify-content:space-between;flex-wrap:wrap}
 .vt-end{display:flex;justify-content:flex-end}
 .vt-grow{flex:1;min-width:0}
+
+/* Separacion vertical con los pasos de los tokens, en vez de
+   style="margin-top:…" en el marcado. Van detras de las piezas para
+   ganarles a su margen; la hoja de una pagina, que va despues, les gana a
+   ellas. */
+.vt-raya{margin-top:var(--vt-sm);padding-top:var(--vt-sm);border-top:1px solid var(--vt-border)}
+.vt-mt-0{margin-top:0}
+.vt-mt-xs{margin-top:var(--vt-xs)}
+.vt-mt-sm{margin-top:var(--vt-sm)}
+.vt-mt-md{margin-top:var(--vt-md)}
+.vt-mt-lg{margin-top:var(--vt-lg)}
+.vt-mt-xl{margin-top:var(--vt-xl)}
+.vt-mb-0{margin-bottom:0}
+.vt-mb-xs{margin-bottom:var(--vt-xs)}
+.vt-mb-sm{margin-bottom:var(--vt-sm)}
+.vt-centro{text-align:center}
+/* Para el lector de pantalla y no para la vista: un <label> que el diseno
+   no ensena, o el <svg> de los simbolos que usan las estrellas. */
+.vt-solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ------------------------------------------------ tarjeta de partido -- */
+
+/* La tarjeta de un partido previsto. Esta aqui y no en la pagina porque la
+ * pintan cuatro: /partidos, /partido, /partidos-abiertos y, al crear, la
+ * vista previa de /partido-nuevo. Duplicarla seria garantizar que diverjan.
+ *
+ * Una forma por papel, a proposito: un chip de estado, un tamano de avatar
+ * por sitio (fila en la tarjeta, rejilla en el detalle) y las acciones
+ * siempre al pie. */
+.vt-partido{display:flex;flex-direction:column;gap:var(--vt-md)}
+
+.vt-partido__cabeza{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--vt-sm)}
+.vt-partido__cuando{
+  font-family:var(--vt-font-head);
+  font-size:22px;line-height:26px;font-weight:700;letter-spacing:0.02em;
+  color:var(--vt-text-strong);text-transform:uppercase;margin:0;
+}
+.vt-partido__donde{display:flex;align-items:center;gap:var(--vt-xs);color:var(--vt-muted);font-size:14px}
+.vt-partido__donde .ms{font-size:18px;color:var(--vt-gold-soft)}
+.vt-partido__pistas{color:var(--vt-faint)}
+
+/* Las cuatro plazas en fila. No se envuelven, que partiria la pareja en dos
+ * lineas.
+ *
+ * Rejilla con `minmax(0,1fr)` y no flex: con flex, el tamano minimo de cada
+ * plaza lo fijaba su texto mas largo («ORGANIZA», un nombre sin espacios) y
+ * las cuatro juntas sacaban la tarjeta fuera de la pantalla —389 px de
+ * tarjeta en una columna de 351—. Una columna `minmax(0,1fr)` no puede
+ * crecer por su contenido, asi que el texto se recorta y la tarjeta cabe. */
+.vt-partido__plazas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--vt-sm)}
+.vt-partido__plazas--rejilla{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vt-plaza{
+  min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:var(--vt-sm);
+  border-radius:var(--vt-r-md);
+  background:var(--vt-surface-2);
+  border:1px solid var(--vt-border);
+}
+.vt-plaza__ficha{
+  width:44px;height:44px;border-radius:var(--vt-r-full);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--vt-surface-4);color:var(--vt-text);
+  font-family:var(--vt-font-head);font-size:16px;font-weight:700;letter-spacing:0.04em;
+}
+.vt-partido__plazas--rejilla .vt-plaza{padding:var(--vt-md)}
+.vt-partido__plazas--rejilla .vt-plaza__ficha{width:60px;height:60px;font-size:20px}
+/* `width:100%` y no `max-width`: con nowrap, el nombre largo fija el tamano
+ * minimo de su plaza y las cuatro juntas desbordaban la tarjeta en un movil
+ * (402 px de scroll en una pantalla de 375). Con el ancho atado al de la
+ * plaza, que si puede encoger, el nombre se recorta en vez de empujar. */
+.vt-plaza__nombre{
+  font-size:12px;font-weight:600;color:var(--vt-text);
+  width:100%;min-width:0;text-align:center;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.vt-plaza__pie{
+  font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--vt-faint);
+  width:100%;min-width:0;text-align:center;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* Las dos parejas, una debajo de otra, con su rotulo. El rotulo es del
+ * dibujo: dice que esa fila son dos de los cuatro, no que el partido guarde
+ * parejas. */
+.vt-partido__equipos{display:flex;flex-direction:column;gap:var(--vt-sm)}
+.vt-equipo__titulo{
+  margin:0 0 4px;
+  font-family:var(--vt-font-head);font-size:11px;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;color:var(--vt-muted);
+}
+
+/* El lado de pista: arriba de la plaza y en el tono mas apagado que hay, para
+ * que se lea como el rotulo de la posicion y no como un dato de la persona. */
+.vt-plaza__lado{
+  font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--vt-faint);
+  width:100%;min-width:0;text-align:center;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* El nivel del apuntado. Pegado al nombre, que es de quien habla. */
+.vt-plaza__nivel{
+  font-size:10px;font-weight:600;color:var(--vt-gold-light);
+  width:100%;min-width:0;text-align:center;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* Quien convoco. Un punto de oro sobre su ficha, no una corona de otro
+ * tamano: sale de creador_player_id y no es un rango. */
+.vt-plaza--organiza .vt-plaza__ficha{background:var(--vt-gold);color:var(--vt-bg)}
+.vt-plaza--yo{border-color:var(--vt-border-gold)}
+
+/* Plaza libre: el hueco se ve como hueco. */
+.vt-plaza--libre .vt-plaza__ficha{background:transparent;border:1px dashed var(--vt-border-strong);color:var(--vt-faint)}
+
+/* El hueco al que puedo moverme es un <button>, y hay que devolverle lo que
+   el navegador le quita: la fuente, el color y el ancho de la rejilla. Sin
+   `font:inherit` saldria con la del sistema y a 13 px. */
+.vt-plaza--mover{
+  font:inherit;color:inherit;text-align:center;width:100%;
+  cursor:pointer;transition:border-color .15s ease,background .15s ease;
+}
+.vt-plaza--mover:hover,.vt-plaza--mover:focus-visible{
+  border-color:var(--vt-border-gold);background:var(--vt-surface-3);
+}
+.vt-plaza--mover:hover .vt-plaza__pie,.vt-plaza--mover:focus-visible .vt-plaza__pie{color:var(--vt-gold-light)}
+.vt-plaza__ficha .ms{font-size:22px}
+.vt-plaza--libre .vt-plaza__nombre{color:var(--vt-muted)}
+
+/* La plaza que la pantalla del enlace propone y aun NO esta guardada. Tiene
+ * que distinguirse de una de verdad a simple vista: si no, seria ensenar
+ * como dato algo que no esta en la base. */
+.vt-plaza--propuesta{border:1px dashed var(--vt-gold);background:rgba(245,158,11,0.08)}
+.vt-plaza--propuesta .vt-plaza__ficha{background:rgba(245,158,11,0.18);color:var(--vt-gold-light)}
+/* «Sin guardar» se parte en dos lineas en vez de cortarse: en la tarjeta
+ * estrecha de /partidos, con cuatro plazas en fila, no cabe en una. */
+.vt-plaza--propuesta .vt-plaza__pie{color:var(--vt-gold-light);white-space:normal}
+
+.vt-partido__nota{
+  margin:0;padding:var(--vt-sm) var(--vt-md);
+  border-left:3px solid var(--vt-border-gold);
+  background:var(--vt-surface-2);border-radius:var(--vt-r);
+  color:var(--vt-text);font-size:14px;font-style:italic;
+}
+
+.vt-partido__acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
+.vt-partido__acciones .vt-btn{flex:1 1 10rem}
+/* La segunda fila de acciones: lo que no es la accion principal. */
+.vt-partido__menores{display:flex;flex-wrap:wrap;gap:var(--vt-md);align-items:center}
+.vt-enlace-accion{
+  background:none;border:0;padding:0;cursor:pointer;
+  font:inherit;font-size:13px;color:var(--vt-muted);
+  text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--vt-border);
+}
+@media (hover:hover){.vt-enlace-accion:hover{color:var(--vt-gold-light)}}
+.vt-enlace-accion:active{color:var(--vt-gold-light);transition-duration:0s}
+.vt-enlace-accion:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+
+/* Aviso dentro de una tarjeta o un formulario: lo que hay que saber antes de
+ * pulsar, no una confirmacion. Un toast se va y esto no. */
+.vt-nota-aviso{
+  display:flex;gap:var(--vt-sm);align-items:flex-start;
+  padding:var(--vt-md);border-radius:var(--vt-r-md);
+  background:rgba(245,158,11,0.08);border:1px solid var(--vt-border-gold);
+  color:var(--vt-text);font-size:14px;line-height:20px;
+}
+.vt-nota-aviso .ms{flex:0 0 auto;font-size:20px;color:var(--vt-gold-light)}
+.vt-nota-aviso[hidden]{display:none}
+.vt-nota-aviso--error{background:var(--vt-error-bg);border-color:rgba(255,180,171,0.3)}
+.vt-nota-aviso--error .ms{color:var(--vt-error)}
+/* Sin texto no ocupa sitio: el pozo la vacia en vez de esconderla. */
+.vt-nota-aviso:empty{display:none}
+
+/* Lo que dice una pantalla mientras carga, o el resultado de algo que acaba
+ * de pasar («Enviando…», «No se pudo cargar»): gris, sin caja. Si es un error
+ * que hay que leer antes de seguir, es .vt-nota-aviso--error. */
+.vt-estado{margin:0;font-size:14px;line-height:20px;color:var(--vt-muted)}
+/* Una lista que no tiene nada que ensenar: centrado y con aire. */
+.vt-vacio{margin:0;padding:var(--vt-lg) 0;text-align:center;font-size:15px;line-height:22px;color:var(--vt-muted)}
+
+@media(max-width:420px){
+  .vt-partido__cuando{font-size:19px;line-height:23px}
+  .vt-plaza{padding:6px var(--vt-xs)}
+  .vt-plaza__ficha{width:38px;height:38px;font-size:14px}
+}
 
 /* La barra de scroll clara desentona sobre el carbono. */
 *::-webkit-scrollbar{width:8px;height:8px}

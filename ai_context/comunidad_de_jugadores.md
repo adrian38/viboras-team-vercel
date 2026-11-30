@@ -77,9 +77,11 @@ un partido jugado. Para ganados y perdidos valen los cinco formatos
 - **El botón «Invitar» no está.** Lo pidió Adrián: no hay invitaciones en el
   proyecto. En la maqueta pintaba un *toast* de «convocatoria enviada» que no
   mandaba nada a ninguna parte.
-- **No hay fotos de jugador.** El proyecto no guarda ninguna; el círculo lleva
-  las iniciales, que es lo que la propia maqueta hacía en tres de sus cinco
-  tarjetas.
+- **El círculo lleva las iniciales, y la foto encima si el jugador la ha
+  subido** (desde el 2026-11-30, [[fotos_de_jugador]]). La lista sólo trae la
+  versión de la foto; la imagen la pide cada `<img>` aparte y el navegador la
+  guarda. Hasta entonces no había fotos y el círculo eran sólo las iniciales,
+  que es lo que la propia maqueta hacía en tres de sus cinco tarjetas.
 - **La consulta coge una sola cuenta por jugador** (`ORDER BY u.id LIMIT 1`
   dentro de la subconsulta): un jugador con dos cuentas activas duplicaría su
   fila con un `JOIN`.
@@ -88,11 +90,17 @@ un partido jugado. Para ganados y perdidos valen los cinco formatos
 
 ## La composición visual sí sigue la maqueta
 
-Desde el 2026-11-01 la página usa el esqueleto visual de Stitch: barra superior
-compacta, bloque «Directorio oficial», buscador, filtros horizontales y una
+Desde el 2026-11-01 la página usa el esqueleto visual de Stitch: bloque «Directorio oficial», buscador, filtros horizontales y una
 tarjeta independiente por jugador. Antes conservaba la cabecera antigua con el
 logo grande y envolvía todo el directorio en una sola `vt-card`, por eso no se
 parecía a la referencia aunque colores y datos fueran correctos.
+
+La maqueta traía además una barra superior fija con flecha de volver, logo y
+«VÍBORAS TEAM / COMUNIDAD». **Se quitó el 2026-11-27** a petición de Adrián,
+igual que la cabecera de `/cuenta`: las dos son pestañas de la barra de abajo
+([[barra_de_navegacion]]), que ya dice dónde estás y lleva a cualquier otra
+sección. Con ella se fue el `?volver=` que `/cuenta` ponía en su enlace a esta
+página, que sólo servía a esa flecha.
 
 Dentro de la ficha, la categoría va como subtítulo del nombre, el número del
 motor a la derecha con la etiqueta `FIABILIDAD` y la matriz queda en

@@ -5,16 +5,35 @@
 // sitio y sin defer, para que el orden de ejecucion no cambie.
 
 const params = new URLSearchParams(window.location.search)
-const date = params.get("date")
 
-const selectedDate = new Date(date)
+function fechaLocalDeHoy(){
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function fechaValidaOHoy(value){
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''))
+  if(!match) return fechaLocalDeHoy()
+  const parsed = new Date(+match[1], +match[2] - 1, +match[3])
+  const valid = parsed.getFullYear() === +match[1]
+    && parsed.getMonth() === +match[2] - 1 && parsed.getDate() === +match[3]
+  return valid ? value : fechaLocalDeHoy()
+}
+
+const date = fechaValidaOHoy(params.get("date"))
+const parts = date.split("-")
+
+const selectedDate = new Date(+parts[0], +parts[1] - 1, +parts[2])
 const today = new Date()
 
 const diffTime = selectedDate - today
 const diffDays = diffTime / (1000 * 60 * 60 * 24)
 
 if(diffDays < 2){
-  document.getElementById("warning").style.display = "block"
+  document.getElementById("warning").hidden = false
 }
 
 const readonly = params.get("readonly") === "1"
@@ -23,7 +42,6 @@ const readonly = params.get("readonly") === "1"
 // perfil o desde un enlace del grupo, y lo que uno comprueba es si es el
 // sabado o el martes, no el numero. La fecha sigue, en pequeno, porque
 // «Sabado» a secas no distingue dos sabados.
-const parts = date.split("-")
 const formatted = `${parts[2]}/${parts[1]}/${parts[0]}`
 const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 // Con los numeros del texto y no con el Date de arriba: `new Date("2026-10-31")`
@@ -75,7 +93,7 @@ async function loadSlots(){
     // y para ver los votos esta «Ver votos». En solo lectura, la hora que no
     // vota nadie no se ensena, que es para lo que sigue haciendo falta.
     const count = data[t]?.length || 0
-    if(count===0 && readonly) el.style.display="none"
+    if(count===0 && readonly) el.hidden = true
   })
   marcarMias()
 }
@@ -99,7 +117,7 @@ async function submitVote(){
     })
   })
   if(!res.ok){
-    alert(res.status === 403 ? "Solo puedes apuntar tu propia disponibilidad." : "No se pudo guardar. Elige tu nombre y vuelve a intentarlo.")
+    vtDialogo.avisar(res.status === 403 ? "Solo puedes apuntar tu propia disponibilidad." : "No se pudo guardar. Elige tu nombre y vuelve a intentarlo.")
     return
   }
 
@@ -109,15 +127,6 @@ async function submitVote(){
   await loadSlots()
   window.vtToast('Disponibilidad guardada')
 
-}
-
-// A donde se vuelve: lo dice quien trajo aqui, con ?volver=. Solo rutas de
-// este sitio —una que empiece por // o por http seria un redirect abierto—,
-// la misma regla que `destino()` en cuenta.html. Sin ese parametro, a la
-// portada, que es de donde se llega desde el enlace del grupo.
-function goBack(){
-  const v = params.get("volver") || "/"
-  window.location = (v.startsWith("/") && !v.startsWith("//")) ? v : "/"
 }
 
 vtCargando.arranque(loadSlots, 'Cargando el día')

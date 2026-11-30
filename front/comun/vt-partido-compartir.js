@@ -1,0 +1,220 @@
+// El mensaje de WhatsApp de un partido, y como sale de la app.
+//
+// Hereda el formato del boton que vivia en /results, que era lo unico que
+// habia: emojis, una linea por cosa y los cuatro jugadores. Lo que anade es
+// el enlace de vuelta, que es el motivo de todo esto: quien lo pulsa aterriza
+// en /partido?id=N y se apunta desde alli.
+//
+// No se puede mandar a un grupo concreto. WhatsApp solo deja prellenar texto
+// hacia un numero de telefono (wa.me/<numero>?text=); los grupos no tienen
+// URL a la que escribir, solo enlaces de invitacion para unirse. Lo mas cerca
+// que se llega es navigator.share(), que abre la hoja de compartir del movil
+// con los chats recientes dentro —el grupo suele estar ahi, a un toque—.
+//
+// En escritorio no hay via automatica que valga, y por dos motivos distintos:
+// navigator.share existe en Edge y Chrome de Windows pero abre la hoja del
+// sistema, donde WhatsApp no aparece aunque este instalado; y `wa.me/?text=`
+// si llega a WhatsApp, pero por el camino los emojis se convierten en rombos.
+// Asi que en escritorio el mensaje se copia al portapapeles y lo pega la
+// persona. Detalle en `enEscritorio`.
+//
+// El partido que se le pasa es SIEMPRE el que acaba de devolver el servidor,
+// nunca el que esta pintado: el mensaje dice quien va, y decir que vas cuando
+// el servidor no te ha metido seria mandarle una mentira al grupo.
+(function () {
+  // `jugador` es la vibora y no una pelota: el grupo es Viboras Team y el
+  // mensaje se lee de un vistazo por los iconos. `libre` sigue siendo el
+  // circulo vacio, que marca un hueco, no a alguien.
+  const EMOJI = { fecha: '\u{1F4C5}', sitio: '\u{1F3DF}\u{FE0F}', hora: '\u{23F0}', nivel: '\u{1F4CA}', jugador: '\u{1F40D}', libre: '\u{26AA}' };
+
+  function enHoraLocal(iso, opciones) {
+    return new Date(iso).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', ...opciones });
+  }
+
+  // «sábado 5 de diciembre», como lo escribia /results.
+  function diaLargo(iso) {
+    const dia = enHoraLocal(iso, { weekday: 'long' });
+    const numero = enHoraLocal(iso, { day: 'numeric' });
+    const mes = enHoraLocal(iso, { month: 'long' });
+    return `${dia} ${numero} de ${mes}`;
+  }
+
+  function soloHora(iso) {
+    return enHoraLocal(iso, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // La primera linea, cuando el mensaje sale de apuntarse o de borrarse.
+  // Sin ella el mensaje se repite entero en el grupo y no dice QUIEN se ha
+  // movido: hay que comparar con el mensaje anterior para enterarse, y nadie
+  // lo hace. Lo pidio el grupo con estas palabras: «se ha apuntado Oti, ya
+  // sois 4».
+  //
+  // La cuenta sale de `libres`, que viene del servidor con el partido ya
+  // cambiado. No se compone con lo que esta pintado ni se suma aqui.
+  // «a Oti», «a Oti y a Dani», «a Oti, a Dani y a Alvaro».
+  function conA(nombres) {
+    const con = nombres.map((n) => `a ${n}`);
+    return con.length < 2 ? con[0] : `${con.slice(0, -1).join(', ')} y ${con[con.length - 1]}`;
+  }
+
+  const plazasTexto = (libres) => (libres <= 0 ? 'ya sois 4'
+    : (libres === 1 ? 'queda 1 plaza' : `quedan ${libres} plazas`));
+
+  // «Guardar cambios y compartir» en «Editar partido»: lo que de verdad
+  // cambio. `cambios` son las frases del servidor (las mismas del aviso) y
+  // `quitados`, a quien se saco al guardar. Si no cambio nada que contar, sin
+  // cabecera: decir «ha cambiado» sin que cambie nada seria inventarlo.
+  function editadoTexto(partido, aviso) {
+    const lineas = [];
+    if (aviso.cambios && aviso.cambios.length) {
+      lineas.push(`${aviso.por} ha cambiado el partido: ${aviso.cambios.join(', ')}.`);
+    }
+    if (aviso.quitados && aviso.quitados.length) {
+      lineas.push(`${aviso.por} ha quitado ${conA(aviso.quitados)}, ${plazasTexto(partido.libres)}.`);
+    }
+    return lineas.join('\n');
+  }
+
+  function avisoTexto(partido, aviso) {
+    if (aviso && aviso.tipo === 'editado' && aviso.por) return editadoTexto(partido, aviso);
+    // Les ha apuntado otro (vt-apuntar-a.js), uno o varios. «Se ha apuntado»
+    // seria falso: no se apuntaron ellos, y el grupo tiene que saber quien
+    // lo ha hecho.
+    if (aviso && aviso.tipo === 'incorporado' && aviso.por && aviso.nombres && aviso.nombres.length) {
+      return `${aviso.por} ha apuntado ${conA(aviso.nombres)}, ya sois ${4 - partido.libres}.`;
+    }
+    if (!aviso || !aviso.nombre) return '';
+    if (aviso.tipo === 'alta') {
+      return `Se ha apuntado ${aviso.nombre}, ya sois ${4 - partido.libres}.`;
+    }
+    if (aviso.tipo === 'baja') {
+      const hueco = partido.libres === 1 ? 'queda 1 plaza' : `quedan ${partido.libres} plazas`;
+      // Si se fue quien organizaba, el grupo tiene que saber quien lleva ahora
+      // el partido (`nuevoOrganizador` de `borrarme`).
+      const organiza = aviso.organiza ? ` Ahora organiza ${aviso.organiza}.` : '';
+      return `Se ha borrado ${aviso.nombre}, ${hueco}.${organiza}`;
+    }
+    return '';
+  }
+
+  function texto(partido, aviso) {
+    const fin = new Date(new Date(partido.empieza).getTime() + partido.duracion * 60000).toISOString();
+    const sitio = partido.sedePistas ? `${partido.sedeNombre} (${partido.sedePistas})` : partido.sedeNombre;
+    const lineas = [
+      `${EMOJI.fecha}${diaLargo(partido.empieza)}`,
+      `${EMOJI.sitio}${sitio}`,
+      `${EMOJI.hora}Hora ${soloHora(partido.empieza)} a ${soloHora(fin)}`,
+      `${EMOJI.nivel}Nivel ${partido.nivelesTexto}`
+    ];
+    for (const plaza of partido.plazas) {
+      lineas.push(plaza.nombre ? `${EMOJI.jugador}${plaza.nombre}` : `${EMOJI.libre}Libre`);
+    }
+    lineas.push('', `${location.origin}/partido?id=${partido.id}`);
+    const cabecera = avisoTexto(partido, aviso);
+    return (cabecera ? [cabecera, ''] : []).concat(lineas).join('\n');
+  }
+
+  // En movil la hoja del sistema lleva a WhatsApp; en escritorio no. El dato
+  // fiable es userAgentData.mobile, que Chrome y Edge dan; Safari y Firefox
+  // no lo traen, y ahi se mira el userAgent.
+  function esMovil() {
+    if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
+      return navigator.userAgentData.mobile;
+    }
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  }
+
+  // En escritorio el mensaje se copia y lo pega la persona. No es un capricho:
+  // desde Windows los emojis NO llegan a WhatsApp por ninguna de las dos vias
+  // automaticas. Comprobado el 2026-11-22 con el mismo chat abierto en el
+  // mismo WhatsApp: el mensaje mandado desde el movil pinta los seis emojis y
+  // el mandado desde el PC los pinta como rombos, y la propia pagina de
+  // `api.whatsapp.com` ya los ensena rotos antes de entregar nada. Pasa con la
+  // hoja de compartir de Windows y pasa con `wa.me/?text=`.
+  //
+  // Pegado va por el camino de cualquier mensaje escrito y se ve bien. Es un
+  // paso mas, y es el unico que no entrega un mensaje roto al grupo.
+  //
+  // Si el portapapeles falla —el navegador lo niega fuera de HTTPS, o sin el
+  // permiso— se cae a `wa.me`: con los emojis rotos, pero con algo.
+  // El de siempre: un <textarea> fuera de la vista y `execCommand('copy')`.
+  // Esta obsoleto y hace falta igual, porque `navigator.clipboard` se niega
+  // en cuanto el documento no tiene el foco —pasa en un panel embebido, y
+  // pasa con la pestana en segundo plano— y entonces este si funciona.
+  function copiarALaVieja(mensaje) {
+    const caja = document.createElement('textarea');
+    caja.value = mensaje;
+    caja.setAttribute('readonly', '');
+    caja.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+    document.body.appendChild(caja);
+    caja.select();
+    let bien = false;
+    try { bien = document.execCommand('copy'); } catch (err) { bien = false; }
+    caja.remove();
+    return bien;
+  }
+
+  async function enEscritorio(mensaje) {
+    let copiado = false;
+    try {
+      await navigator.clipboard.writeText(mensaje);
+      copiado = true;
+    } catch (err) {
+      copiado = copiarALaVieja(mensaje);
+    }
+    if (copiado) {
+      if (window.vtToast) window.vtToast('Mensaje copiado. Pégalo en el grupo de WhatsApp.', 5000);
+      return true;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+    return true;
+  }
+
+  // navigator.share puede fallar porque el usuario cierre la hoja, y eso no
+  // es un error que ensenar: se distingue por el nombre AbortError. Cualquier
+  // otro fallo (un navegador que lo anuncia y no lo hace) cae a wa.me.
+  //
+  // NotAllowedError es otra cosa: Safari solo deja abrir la hoja poco despues
+  // de un toque, y entre el toque y aqui ha habido peticiones al servidor
+  // (guardar, apuntar, leer el partido). Entonces tampoco dejaria abrir wa.me,
+  // asi que se pide un toque nuevo con vtDialogo y se comparte desde el.
+  async function compartir(partido, aviso) {
+    const mensaje = texto(partido, aviso);
+    if (!esMovil()) return enEscritorio(mensaje);
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: mensaje });
+        return true;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return false;
+        if (err && err.name === 'NotAllowedError' && window.vtDialogo) return conOtroToque(mensaje);
+      }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+    return true;
+  }
+
+  async function conOtroToque(mensaje) {
+    const si = await window.vtDialogo.confirmar({
+      titulo: 'Listo para mandar', texto: 'Toca «Compartir» para pasarlo al grupo de WhatsApp.',
+      aceptar: 'Compartir', cancelar: 'Ahora no'
+    });
+    if (!si) return false;
+    try {
+      await navigator.share({ text: mensaje });
+      return true;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return false;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+    return true;
+  }
+
+  // `etiqueta` la usan las pantallas para el boton: en escritorio no abre
+  // WhatsApp, copia, y decir lo contrario seria prometer lo que no hace.
+  const etiqueta = (prefijo) => (esMovil()
+    ? (prefijo ? prefijo + ' y compartir en WhatsApp' : 'Compartir por WhatsApp')
+    : (prefijo ? prefijo + ' y copiar para WhatsApp' : 'Copiar para WhatsApp'));
+
+  window.vtCompartirPartido = { texto, compartir, esMovil, etiqueta };
+})();

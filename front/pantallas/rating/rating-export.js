@@ -40,12 +40,12 @@
     return valor ? String(valor).slice(0, 10) : '';
   }
 
-  // A la fecha más reciente del desplegable, que es la que la tabla enseña al
+  // A la fecha más reciente del calendario, que es la que la tabla enseña al
   // abrir, y sin sus filtros: la exportación es de todo el grupo. No vale
   // 'latest': calculateEngineRatings lo toma por fecha y devuelve todo a 1500.
   function ratingsPorNombre() {
-    var opcion = document.getElementById('ratingDate').options[0];
-    var corte = opcion ? opcion.value : undefined;
+    var calendario = document.getElementById('ratingDate');
+    var corte = calendario ? (calendario.max || calendario.value) : undefined;
     var partidos = filterMatchesForCutoff(window._allMatches || [], corte);
     var jugados = new Map();
     partidos.forEach(function (m) {
@@ -85,7 +85,7 @@
       filas.sort(function (a, b) { return String(a[0]).localeCompare(String(b[0]), 'es', { sensitivity: 'base' }); });
       vtExcel.descargar('jugadores-' + new Date().toISOString().slice(0, 10) + '.xlsx', 'Jugadores', [CABECERA].concat(filas));
     } catch (err) {
-      alert('No se pudo exportar: ' + err.message);
+      vtDialogo.avisar('No se pudo exportar: ' + err.message);
     } finally {
       boton.disabled = false;
     }

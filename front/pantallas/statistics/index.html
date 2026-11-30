@@ -10,7 +10,9 @@
 <script src="/front/comun/splash.js"></script>
 <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-api.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
@@ -26,79 +28,25 @@
 
 .controls{display:flex;gap:var(--vt-md);flex-wrap:wrap;align-items:center;margin-bottom:var(--vt-sm)}
 
-table{width:100%;border-collapse:collapse;margin-top:var(--vt-sm)}
-th{
-  padding:10px 12px;
-  background:var(--vt-surface-3);
-  color:var(--vt-muted);
-  font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
-  text-align:left;
-  white-space:nowrap;
-  border-bottom:1px solid var(--vt-border-strong);
-  cursor:pointer;user-select:none;
-}
+/* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
+   solo lo de esta tabla: sus columnas y su sitio. */
+.vt-table{margin-top:var(--vt-sm)}
+/* La cabecera se pulsa para ordenar. */
+th{cursor:pointer;user-select:none}
 @media (hover:hover){th:hover{color:var(--vt-gold-light)}}
 th:active{color:var(--vt-gold-light);transition-duration:0s}
-td{padding:8px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text);font-size:14px}
-tbody tr:last-child td{border-bottom:none}
-@media (hover:hover){tbody tr:hover td{background:var(--vt-surface-3)}}
 .muted{color:var(--vt-muted)}
 .sortable-ind{margin-left:6px;color:var(--vt-muted);opacity:.65;font-size:15px;vertical-align:middle}
 
-/* El panel que envuelve la tabla tambien se monta con estilos en linea: sus
-   valores claros se sobreescriben desde aqui. */
-#tableContainer > div{
-  background:var(--vt-surface-2) !important;
-  border:1px solid var(--vt-border) !important;
-  border-radius:var(--vt-r-lg) !important;
-  box-shadow:none !important;
-  padding:0 !important;
-}
+/* La caja de la tabla es .vt-table-wrap (theme.css), con el fondo de --card,
+   que es el mismo que lleva el nombre fijo al desplazarse de lado. */
+#tableContainer > .vt-table-wrap{background:var(--card)}
 
-.view-toggle{display:flex;gap:var(--vt-sm);flex-wrap:wrap}
-.view-btn{
-  padding:8px 16px;
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r-full);
-  color:var(--vt-muted);
-  font-family:var(--vt-font-body);
-  font-size:13px;font-weight:600;
-  cursor:pointer;
-  transition:background .15s ease,color .15s ease,border-color .15s ease;
-}
-@media (hover:hover){.view-btn:hover{color:var(--vt-text);border-color:var(--vt-gold-dark)}}
-.view-btn:active{color:var(--vt-text);border-color:var(--vt-gold-dark);transition-duration:0s}
-.view-btn.active{background:var(--vt-gold);color:var(--vt-bg);border-color:var(--vt-gold);font-weight:700}
 
 .event-type-filter{display:flex;gap:var(--vt-sm);flex-wrap:wrap;align-items:center;padding:var(--vt-sm) 0 var(--vt-md)}
-.event-checkbox{
-  display:inline-flex;align-items:center;gap:var(--vt-sm);
-  padding:7px 12px;
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r-full);
-  color:var(--vt-text);
-  font-size:13px;
-  cursor:pointer;
-}
-@media (hover:hover){.event-checkbox:hover{border-color:var(--vt-gold-dark)}}
-.event-checkbox:active{border-color:var(--vt-gold-dark);transition-duration:0s}
-.event-checkbox input{margin:0}
 
-.update-btn{
-  padding:8px 18px;
-  background:var(--vt-gold);
-  border:none;
-  border-radius:var(--vt-r);
-  color:var(--vt-bg);
-  font-family:var(--vt-font-body);
-  font-size:13px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;
-  cursor:pointer;
-  min-width:120px;
-}
-@media (hover:hover){.update-btn:hover{background:var(--vt-yellow);box-shadow:0 0 18px -2px rgba(250,204,21,0.45)}}
-.update-btn:active{background:var(--vt-yellow);box-shadow:0 0 18px -2px rgba(250,204,21,0.45);transition-duration:0s}
+/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
+#refreshStatsBtn{min-width:120px}
 
 /* Celda de metrica: la barra la colorea createMetricCell() mezclando
    --vt-loss y --vt-win segun el porcentaje. La rampa es el dato, asi que se
@@ -121,12 +69,33 @@ td.td-name{background:var(--card)}
 .metric-cell .label{position:relative;z-index:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--vt-text-strong)}
 .metric-cell.empty{color:var(--vt-muted);font-weight:600}
 
+/* Pestaña «Gráficas». Los filtros llevan display:flex y eso gana al atributo
+   hidden: switchView() los esconde con él, así que hace falta la regla. */
+.event-type-filter[hidden],.graficas[hidden],.graficas__admin[hidden]{display:none}
+.graficas{padding-top:var(--vt-sm)}
+.graficas__admin{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-sm);margin-bottom:var(--vt-md)}
+.graficas__admin label{cursor:pointer}
+.graficas__lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--vt-md);align-items:start}
+.graficas__lista > .vt-estado,.graficas__lista > .vt-vacio{grid-column:1/-1}
+.grafica{margin:0;display:flex;flex-direction:column;gap:var(--vt-xs)}
+/* Entera y sin recortar, como las fotos del tablón: una gráfica cortada
+   pierde el título o el eje. Mientras llega guarda un hueco de 4:5, la
+   proporción de una gráfica de móvil: con uno más bajo caben todas en
+   pantalla y el IntersectionObserver las pide todas de golpe. */
+.grafica__img{
+  width:100%;height:auto;display:block;cursor:zoom-in;
+  border:1px solid var(--vt-border);border-radius:var(--vt-r);
+}
+.grafica__img:not([src]){aspect-ratio:4/5;background:var(--vt-surface-3)}
+.grafica__pie{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);font-size:13px;color:var(--vt-muted)}
+
 @media(max-width:720px){
-  th,td{padding:8px 8px;font-size:13px}
+  th,td{padding:8px 8px}
+  td{font-size:13px}
   .metric-col{min-width:104px}
   .event-type-filter{gap:var(--vt-xs)}
-  .event-checkbox{font-size:12px;padding:6px 10px}
-  .update-btn{flex:1}
+  .event-type-filter .vt-casilla{font-size:12px;padding:6px 10px}
+  #refreshStatsBtn{flex:1}
 }
 </style>
 </head>
@@ -134,8 +103,8 @@ td.td-name{background:var(--card)}
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
@@ -143,38 +112,50 @@ td.td-name{background:var(--card)}
 
 <div class="vt-page">
 
-  <div class="vt-cabecera">
-    <button class="vt-volver" type="button" onclick="window.location='/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
-    <img src="/image.png" alt="Víboras Team" width="88" height="88" style="border-radius:var(--vt-r-lg);filter:drop-shadow(0 4px 16px rgba(245,158,11,0.25))">
-    <h1 class="vt-gold" style="margin-top:var(--vt-sm)">Estadísticas de temporada</h1>
+  <header class="vt-cabecera">
+    <h1 class="vt-gold">Estadísticas de temporada</h1>
     <span class="vt-label">Registro oficial · Víboras Pádel</span>
-  </div>
+  </header>
 
   <div class="vt-card vt-card--accent">
 
     <div class="controls">
-      <div class="view-toggle" role="tablist" aria-label="Vista de estadísticas">
-        <button type="button" class="view-btn active" data-view="players">Individual</button>
-        <button type="button" class="view-btn" data-view="teams">Por parejas</button>
+      <div class="vt-segmentos" role="tablist" aria-label="Vista de estadísticas">
+        <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="players">Individual</button>
+        <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="teams">Por parejas</button>
+        <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="graficas">Gráficas</button>
       </div>
-      <div style="flex:1"></div>
     </div>
 
     <div class="event-type-filter" aria-label="Tipos de partidos incluidos">
-      <label class="event-checkbox"><input type="checkbox" value="ranked" checked> Partidos</label>
-      <label class="event-checkbox"><input type="checkbox" value="grupo_liga" checked> Ligas</label>
-      <label class="event-checkbox"><input type="checkbox" value="pozo,compas,doble_ko" checked> Torneos</label>
-      <label class="event-checkbox"><input type="checkbox" id="includePreToggle" value="legacy"> Incluir pre-09/2026</label>
-      <label class="event-checkbox"><input type="checkbox" id="includeInactiveCheckbox"> Incluir no activos</label>
-      <button type="button" class="update-btn" id="refreshStatsBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">tune</span>Aplicar</button>
+      <label class="vt-casilla event-checkbox"><input type="checkbox" value="ranked" checked> Partidos</label>
+      <label class="vt-casilla event-checkbox"><input type="checkbox" value="grupo_liga" checked> Ligas</label>
+      <label class="vt-casilla event-checkbox"><input type="checkbox" value="pozo,compas,doble_ko" checked> Torneos</label>
+      <label class="vt-casilla event-checkbox"><input type="checkbox" id="includePreToggle" value="legacy"> Incluir pre-09/2026</label>
+      <label class="vt-casilla event-checkbox"><input type="checkbox" id="includeInactiveCheckbox"> Incluir no activos</label>
+      <button type="button" class="vt-btn" id="refreshStatsBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">tune</span>Aplicar</button>
     </div>
 
     <div id="tableContainer"></div>
 
+    <!-- Pestaña «Gráficas» (graficas.js): imágenes que suben los
+         administradores. Subir y borrar lo comprueba el servidor; esconder
+         el botón aquí no cierra nada. -->
+    <section class="graficas" id="graficas" hidden>
+      <div class="graficas__admin" id="graficasAdmin" hidden>
+        <label class="vt-btn vt-btn--sm" for="graficasFichero"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Subir gráficas</label>
+        <input id="graficasFichero" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <small class="vt-estado" id="graficasEstado" role="status"></small>
+      </div>
+      <div class="graficas__lista" id="graficasLista"><p class="vt-estado">Cargando…</p></div>
+    </section>
+
   </div>
 </div>
 
+<script src="/front/comun/vt-visor.js"></script>
 <script src="/front/pantallas/statistics/statistics.js"></script>
+<script src="/front/pantallas/statistics/graficas.js"></script>
 
 </body>
 </html>

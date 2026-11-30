@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Jugador · Viboras Team</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/front/comun/theme.css">
+<link rel="stylesheet" href="/front/comun/vt-perfil.css">
+<link rel="icon" href="/image.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials">
+<script src="/front/comun/splash.js"></script>
+<script src="/front/comun/pwa.js" defer></script>
+<script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-cargando.js"></script>
+<meta name="apple-mobile-web-app-title" content="Viboras">
+<meta name="theme-color" content="#121316">
+<style>
+/* El perfil publico de otro jugador, el que se abre tocando su tarjeta en
+   /comunidad. Las tarjetas son las de /cuenta, las pintan sus mismos
+   ficheros (cuenta-perfil.js y cuenta-rating.js) y sus reglas son
+   front/comun/vt-perfil.css. Aqui, lo que solo tiene esta pagina.
+   Detalle: ai_context/perfil_publico_de_jugador.md */
+.identidad{display:flex;align-items:center;gap:var(--vt-md)}
+.identidad h4{margin:0;overflow-wrap:anywhere}
+.chips .vt-chip{font-family:var(--vt-font-head);font-size:12px;letter-spacing:0.06em}
+.oculto{display:none}
+</style>
+</head>
+
+<body>
+<nav class="vt-nav" aria-label="Navegación principal">
+<div class="vt-nav__lista">
+<a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
+<a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
+<a class="vt-nav__item" href="/comunidad" aria-current="page"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
+<a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
+</div>
+</nav>
+
+<!-- Las mismas estrellas que /cuenta: la fuente de iconos viene con FILL 0. -->
+<svg class="vt-solo-lector" width="0" height="0" aria-hidden="true">
+  <defs>
+    <linearGradient id="mediaEstrella">
+      <stop offset="50%" stop-color="currentColor"></stop>
+      <stop offset="50%" stop-color="transparent"></stop>
+    </linearGradient>
+    <symbol id="estrella" viewBox="0 0 24 24">
+      <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"></path>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="vt-page vt-page--narrow">
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/comunidad"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Perfil del jugador</h1>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
+
+  <p class="vt-estado" id="estado">Cargando…</p>
+
+  <!-- Sin correo, telefono ni ficha de inscripcion: este perfil lo ve
+       cualquiera del grupo. Lo que se ensena lo decide api/perfil.js
+       (jugadorPublico), no esta pagina. -->
+  <div id="perfil" class="perfil oculto">
+
+    <section class="vt-card vt-card--accent">
+      <div class="identidad">
+        <div class="inicial" id="pInicial"></div>
+        <div class="vt-grow">
+          <h4 id="pNombre"></h4>
+          <div class="chips">
+            <span class="vt-chip vt-chip--gold" id="pLado"></span>
+            <span class="vt-chip oculto" id="pHorarios"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vt-card oculto" id="pTarjetaRating">
+      <div class="vt-between">
+        <span class="vt-label">Rating</span>
+        <span class="vt-badge" id="pRatingCategoria"></span>
+      </div>
+      <div class="rating-cifra">
+        <span class="vt-score" id="pRating"></span>
+        <span class="vt-chip vt-chip--gold oculto" id="pRatingMes">
+          <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">trending_up</span><span id="pRatingMesTexto"></span>
+        </span>
+      </div>
+      <div class="trio">
+        <div><span class="vt-label">Posición</span><b id="pPuesto"></b></div>
+        <div><span class="vt-label">Fiabilidad</span><b class="vt-gold" id="pRd"></b></div>
+        <div><span class="vt-label">Salida</span><b id="pSalida2"></b></div>
+      </div>
+      <div class="vt-between vt-mb-xs">
+        <span class="vt-label">Evolución últimos 30 días</span>
+        <span class="vt-label vt-gold" id="pRatingMax"></span>
+      </div>
+      <svg class="spark" id="pSpark" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p class="pie-tarjeta">
+        <span>Día a día, en <a id="pEvolucion" href="/players">su evolución</a>.</span>
+      </p>
+    </section>
+
+    <section class="vt-card">
+      <span class="vt-label">Partidos y rendimiento, sin torneos</span>
+      <div class="cifras vt-mt-sm">
+        <div class="vt-well"><span class="vt-label">Partidos</span><b id="pJugados"></b></div>
+        <div class="vt-well"><span class="vt-label">Victorias</span><b class="vt-gold" id="pGanados"></b></div>
+        <div class="vt-well"><span class="vt-label">% victorias</span><b id="pPct"></b></div>
+        <div class="vt-well"><span class="vt-label">Racha</span><b id="pRacha"></b></div>
+      </div>
+      <div class="vt-between vt-mt-md vt-mb-xs">
+        <small><b class="vt-gold" id="pSetsFav"></b> sets ganados</small>
+        <small><span id="pSetsCon"></span> perdidos</small>
+      </div>
+      <div class="barra"><span id="pBarraSets"></span></div>
+      <p class="vt-small vt-mt-xs vt-mb-0">Último partido: <span id="pUltimo"></span></p>
+      <div class="vt-raya">
+        <div class="persona oculto" id="pCompa">
+          <span class="persona__id">
+            <span class="inicial inicial--sm" id="pCompaIni"></span>
+            <span><b id="pCompaNombre"></b><span class="vt-label">Con quien más juega</span></span>
+          </span>
+          <b class="vt-gold" id="pCompaDato"></b>
+        </div>
+        <div class="persona oculto" id="pRival">
+          <span class="persona__id">
+            <span class="inicial inicial--sm inicial--gris" id="pRivalIni"></span>
+            <span><b id="pRivalNombre"></b><span class="vt-label">Rival más frecuente</span></span>
+          </span>
+          <b class="vt-muted" id="pRivalDato"></b>
+        </div>
+      </div>
+    </section>
+
+    <section class="vt-card">
+      <span class="vt-label vt-gold">Valoración del jugador</span>
+      <p class="vt-small vt-muted vt-mt-xs">
+        Depende de la fiabilidad de su rating y de las opiniones de buen rollo
+        o mal rollo de sus compañeros.
+      </p>
+      <p class="vt-small vt-muted oculto" id="pSinVotos">Todavía no le ha dado su opinión nadie.</p>
+      <div class="vt-well oculto" id="pConVotos">
+        <div class="nota">
+          <span class="estrellas" id="pEstrellas" role="img"></span>
+          <span class="nota__cifra"><b id="pNota"></b><br><span class="vt-label" id="pVotos"></span></span>
+        </div>
+        <div class="medidor vt-mt-sm">
+          <span class="medidor__nombre">
+            <span class="ms ms--sm vt-gold notranslate" translate="no" aria-hidden="true">verified_user</span>
+            <span>Fiabilidad del rating</span>
+          </span>
+          <span class="barra barra--fina"><span id="pBarraFiab"></span></span>
+          <span class="medidor__valor" id="pValorFiab"></span>
+        </div>
+      </div>
+      <div class="vt-between vt-raya">
+        <span><span class="vt-label">Nivel</span> <b class="vt-gold" id="pNivel"></b></span>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- El motor de rating y sus dos tablas, los mismos que /rating y /cuenta. -->
+<script src="/front/comun/nivel-votos.js"></script>
+<script src="/front/comun/rating-inicial.js"></script>
+<script src="/front/comun/vt-glicko.js"></script>
+<script src="/front/comun/vt-calificacion.js"></script>
+<script src="/front/comun/vt-categorias.js"></script>
+<script src="/front/comun/vt-foto.js"></script>
+<script src="/front/pantallas/cuenta/cuenta-perfil.js"></script>
+<script src="/front/pantallas/cuenta/cuenta-rating.js"></script>
+<script src="/front/pantallas/jugador/jugador.js"></script>
+
+</body>
+</html>

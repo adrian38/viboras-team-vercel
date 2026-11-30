@@ -23,22 +23,10 @@
 <meta name="theme-color" content="#121316">
 
 <style>
-body{padding:64px 0 var(--vt-lg);background:var(--vt-bg)}
-.barra{
-  /* El alto crece con la barra de estado: el padding de abajo ya reservaba su
-     hueco, pero con 64px fijos se lo comia a la fila en vez de anadirselo.
-     Hasta el `viewport-fit=cover` del 2026-11-02 el env() valia 0 y no se
-     notaba. */
-  position:fixed;inset:0 0 auto;z-index:var(--vt-z-flotante);height:calc(64px + env(safe-area-inset-top,0px));
-  padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
-  display:flex;align-items:center;gap:var(--vt-sm);
-  background:rgba(18,19,22,.92);backdrop-filter:blur(14px);box-shadow:0 4px 20px rgba(0,0,0,.6);
-}
-.barra__volver{width:40px;height:40px;display:grid;place-items:center;color:var(--vt-text);text-decoration:none}
-.barra__logo{width:32px;height:32px;border-radius:var(--vt-r-full);box-shadow:var(--vt-glow)}
-.barra__texto{display:flex;flex-direction:column;min-width:0}
-.barra__marca{font-family:var(--vt-font-head);font-size:12px;line-height:14px;font-weight:700;letter-spacing:.1em;color:var(--vt-gold-soft)}
-.barra__titulo{font-family:var(--vt-font-head);font-size:18px;line-height:20px;font-weight:700;text-transform:uppercase;color:var(--vt-text)}
+/* Sin barra de arriba desde el 2026-11-27: Comunidad es una pestana de la
+   barra de abajo, y la flecha de volver y el rotulo repetian lo que ella ya
+   dice. Arriba queda el mismo margen que el resto de pantallas. */
+body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
 .comunidad{max-width:760px;gap:0;padding:var(--vt-sm) 16px 0}
 .presentacion{position:relative;margin-bottom:var(--vt-sm)}
 .presentacion::before{content:'';position:absolute;inset:-30px 20% auto;height:80px;background:rgba(245,158,11,.08);filter:blur(32px);pointer-events:none}
@@ -54,16 +42,8 @@ body{padding:64px 0 var(--vt-lg);background:var(--vt-bg)}
 .buscador .vt-input{color:var(--vt-text)}
 .buscador .vt-input::placeholder{color:var(--vt-faint)}
 
-.filtros{display:flex;gap:var(--vt-sm);margin:0 -16px;padding:var(--vt-md) 16px;overflow-x:auto;scrollbar-width:none}
-.filtros::-webkit-scrollbar{display:none}
-.filtro{
-  flex:0 0 auto;padding:7px 14px;
-  background:var(--vt-surface-3);color:var(--vt-muted);
-  border:0;border-radius:var(--vt-r-full);
-  font-family:var(--vt-font-head);font-size:14px;line-height:18px;font-weight:700;cursor:pointer;
-  text-transform:uppercase;letter-spacing:0.05em;
-}
-.filtro[aria-pressed="true"]{background:var(--vt-gold);color:var(--vt-bg);font-weight:700}
+/* Los filtros son .vt-filtros (theme.css); aqui solo su sitio. */
+#filtros{margin:var(--vt-md) 0}
 
 .lista{display:flex;flex-direction:column;gap:12px;margin-top:0}
 .jugador{
@@ -73,6 +53,15 @@ body{padding:64px 0 var(--vt-lg);background:var(--vt-bg)}
   padding:16px;
   display:flex;flex-direction:column;gap:14px;box-shadow:var(--vt-shadow-card);
 }
+/* La tarjeta entera lleva al perfil (/jugador). Al tocarla se aclara y se
+   hunde un poco, como los botones de theme.css: con 0s para que se vea en un
+   toque de 80 ms (el porque esta en el :active de .vt-btn). */
+.jugador{cursor:pointer;transition:background .15s ease,transform .1s ease}
+@media (hover:hover){.jugador:hover{background:var(--vt-surface-2)}}
+.jugador:active{background:var(--vt-surface-2);transform:scale(0.98);transition-duration:0s}
+.jugador__ir{flex:0 0 auto;margin-right:-6px;color:var(--vt-gold-dark)}
+@media (hover:hover){.jugador:hover .jugador__ir{color:var(--vt-gold-light)}}
+.jugador:active .jugador__ir{color:var(--vt-gold-light);transition-duration:0s}
 .jugador[hidden]{display:none}
 .jugador__cabeza{display:flex;align-items:center;gap:var(--vt-sm);min-width:0}
 /* La columna del medio: nombre arriba y, debajo, la categoria actual,
@@ -80,9 +69,10 @@ body{padding:64px 0 var(--vt-lg);background:var(--vt-bg)}
    vez de empujar al numero de la derecha fuera de la tarjeta. */
 .jugador__id{display:flex;flex:1 1 auto;flex-direction:column;gap:2px;min-width:0}
 .jugador__linea{display:flex;align-items:center;gap:8px;min-width:0}
-.jugador__nivel{font-size:12px;line-height:16px;color:var(--vt-muted);overflow-wrap:anywhere}
-/* No hay fotos de jugador en el proyecto: el circulo lleva las iniciales del
-   nombre, que es lo que hay. */
+/* La categoria es un .vt-badge, como en /cuenta y /jugador. */
+.jugador__id .vt-badge{align-self:flex-start}
+/* El circulo lleva las iniciales del nombre y, si el jugador ha subido foto,
+   la foto encima (.vt-foto de theme.css, la pone vt-foto.js). */
 .jugador__iniciales{
   flex:0 0 auto;width:48px;height:48px;border-radius:var(--vt-r-full);
   background:var(--vt-surface-3);color:var(--vt-gold-soft);
@@ -125,11 +115,10 @@ body{padding:64px 0 var(--vt-lg);background:var(--vt-bg)}
 .jugador__pie{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);min-height:36px}
 .jugador__resumen{font-size:12px;line-height:16px;color:var(--vt-gold-light)}
 .jugador__resumen::before{content:'';display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--vt-gold);vertical-align:1px}
-.jugador__accion{min-height:36px;padding:7px 16px;border-radius:var(--vt-r-full);background:var(--vt-gold);color:var(--vt-bg);font-family:var(--vt-font-head);font-size:14px;line-height:18px;letter-spacing:.05em;text-transform:uppercase}
+.jugador__accion{gap:2px;min-height:36px;padding:7px 10px 7px 16px;border-radius:var(--vt-r-full);background:var(--vt-gold);color:var(--vt-bg);font-family:var(--vt-font-head);font-size:14px;line-height:18px;letter-spacing:.05em;text-transform:uppercase}
 @media (hover:hover){.jugador__accion:hover{color:var(--vt-bg)}}
 .jugador__accion:active{color:var(--vt-bg);transition-duration:0s}
 .jugador__accion:focus-visible{color:var(--vt-bg)}
-.estado{font-size:14px;color:var(--vt-muted);min-height:20px}
 .aviso{font-size:14px;color:var(--vt-muted);margin:0}
 .acciones{margin-top:var(--vt-xl);display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center}
 </style>
@@ -139,21 +128,12 @@ body{padding:64px 0 var(--vt-lg);background:var(--vt-bg)}
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad" aria-current="page"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
 </nav>
-<header class="barra">
-  <a class="barra__volver" id="volver" href="/" aria-label="Volver"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></a>
-  <img class="barra__logo" src="/image.png" alt="">
-  <div class="barra__texto">
-    <span class="barra__marca">VÍBORAS TEAM</span>
-    <span class="barra__titulo">Comunidad</span>
-  </div>
-</header>
-
 <main class="vt-page comunidad">
   <section class="presentacion" aria-labelledby="titulo-comunidad">
     <div class="cabeza">
@@ -165,20 +145,21 @@ body{padding:64px 0 var(--vt-lg);background:var(--vt-bg)}
     </div>
     <div class="buscador">
       <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">search</span>
-      <label class="vt-label" for="buscar" style="position:absolute;left:-9999px">Buscar jugador</label>
+      <label class="vt-solo-lector" for="buscar">Buscar jugador</label>
       <input class="vt-input" id="buscar" type="search" placeholder="Buscar compañero por nombre o nivel…">
     </div>
 
-    <div class="filtros" id="filtros" role="group" aria-label="Filtrar jugadores"></div>
+    <div class="vt-filtros" id="filtros" role="group" aria-label="Filtrar jugadores"></div>
   </section>
 
-  <div class="lista" id="lista"><p class="estado">Cargando…</p></div>
+  <div class="lista" id="lista"><p class="vt-estado">Cargando…</p></div>
 
   <footer class="acciones"><span class="vt-label">Víboras Team · Comunidad de jugadores</span></footer>
 </main>
 
 <script src="/front/comun/nivel-votos.js"></script>
 <script src="/front/comun/rating-inicial.js"></script>
+<script src="/front/comun/vt-foto.js"></script>
 <script src="/front/pantallas/comunidad/comunidad.js"></script>
 
 </body>

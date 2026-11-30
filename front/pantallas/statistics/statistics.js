@@ -361,13 +361,13 @@ function renderTable(statsArr){
   const container = document.getElementById('tableContainer')
   if(!statsArr || statsArr.length===0){
     const emptyMessage = currentView === 'teams' ? 'No hay parejas con partidos registrados' : 'No hay jugadores con partidos registrados'
-    container.innerHTML = `<div class="muted">${emptyMessage}</div>`
+    container.innerHTML = `<p class="vt-vacio">${emptyMessage}</p>`
     return
   }
 
   sortStats(statsArr)
 
-  const table = document.createElement('table')
+  const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')
   const nameLabel = currentView === 'teams' ? 'Pareja' : 'Jugador'
   thead.innerHTML = '<tr>'+
@@ -403,8 +403,6 @@ function renderTable(statsArr){
     td.appendChild(bar)
     const lblWrap = document.createElement('div')
     lblWrap.className = 'label'
-    lblWrap.style.position = 'relative'
-    lblWrap.style.zIndex = '1'
     const drawPart = showDraw ? `-${draws||0}` : ''
     lblWrap.innerText = `${wins}-${losses}${drawPart} (${percent}%)`
     td.appendChild(lblWrap)
@@ -420,7 +418,7 @@ function renderTable(statsArr){
 
     const tdPlayed = document.createElement('td')
     tdPlayed.innerText = String(s.played)
-    tdPlayed.style.textAlign = 'center'
+    tdPlayed.className = 'center'
 
     const matchesWins = s.wins||0
     const matchesLosses = s.losses||0
@@ -447,13 +445,7 @@ function renderTable(statsArr){
   })
 
   table.appendChild(tbody)
-  const panel = document.createElement('div')
-  panel.style.overflow = 'auto'
-  panel.style.borderRadius = '12px'
-  panel.style.background = 'var(--card)'
-  panel.style.padding = '8px'
-  panel.style.border = '1px solid rgba(15,23,42,0.04)'
-  panel.style.boxShadow = '0 8px 30px rgba(16,24,40,0.04)'
+  const panel = Object.assign(document.createElement('div'), { className: 'vt-table-wrap' })
   panel.appendChild(table)
   container.innerHTML = ''
   container.appendChild(panel)
@@ -473,11 +465,19 @@ function renderTable(statsArr){
   })
 }
 
+// «Graficas» no es una vista de la tabla: esconde filtros y tabla y la pinta
+// graficas.js. currentView se queda en la ultima de la tabla, que es la que
+// lee sortState.
 function switchView(view){
-  currentView = view
   document.querySelectorAll('.view-btn').forEach(btn=>{
-    btn.classList.toggle('active', btn.getAttribute('data-view') === view)
+    btn.setAttribute('aria-selected', String(btn.getAttribute('data-view') === view))
   })
+  const graficas = view === 'graficas'
+  document.querySelector('.event-type-filter').hidden = graficas
+  document.getElementById('tableContainer').hidden = graficas
+  document.getElementById('graficas').hidden = !graficas
+  if(graficas){ window.vtGraficas.mostrar(); return }
+  currentView = view
   renderTable(statsCache[view] || [])
 }
 
@@ -498,7 +498,7 @@ async function refresh(){
   }catch(err){
     console.error('Error in refresh():', err)
     const container = document.getElementById('tableContainer')
-    container.innerHTML = '<div class="muted">Error cargando estadísticas. Mira la consola.</div>'
+    container.innerHTML = '<p class="vt-estado">No se pudieron cargar las estadísticas.</p>'
   }
 }
 

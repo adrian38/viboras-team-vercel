@@ -10,6 +10,7 @@
 <script src="/front/comun/splash.js"></script>
 <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
@@ -111,13 +112,11 @@
    `width:1%` encoge una columna a su contenido; la unica elastica queda la
    del nombre, que es la que puede crecer. */
 #clasificacion .vt-num{width:1%;white-space:nowrap}
-#aviso:not(:empty),#avisoJugadores:not(:empty){
-  padding:var(--vt-sm) var(--vt-md);
-  background:var(--vt-error-bg);
-  border-radius:var(--vt-r);
-  color:var(--vt-error);
-  font-size:14px;
-}
+/* El nombre del torneo, pegado a su etiqueta, y la nota del desempate. */
+.pozo__titulo{margin-top:2px}
+.pozo__nota{margin-top:var(--vt-sm)}
+.pozo__acciones{gap:var(--vt-sm);justify-content:center}
+.pozo__resumen{margin:0;display:inline}
 
 /* Los puestos del torneo, para cambiar jugadores. Mismo dibujo que la lista
    de /pozo-nuevo —el número manda, porque de él salen las parejas— pero cada
@@ -166,8 +165,8 @@
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history" aria-current="page"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
@@ -175,19 +174,16 @@
 
 <div class="vt-page">
 
-  <header class="vt-between" style="padding-bottom:var(--vt-md);border-bottom:1px solid var(--vt-border)">
-    <div class="vt-row" style="gap:var(--vt-md)">
-      <div class="vt-header__logo" style="width:64px;height:64px"><img src="/image.png" alt="Víboras Team"></div>
-      <div>
-        <span class="vt-label vt-gold">Torneo en marcha</span>
-        <h3 style="margin-top:2px">Pozo <span class="vt-gold-grad">americano</span></h3>
-      </div>
-    </div>
-    <div class="vt-row" style="gap:var(--vt-sm)">
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Pozo americano</h1>
+    <span class="vt-label">Torneo en marcha</span>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
+  <div class="vt-row pozo__acciones">
       <button class="vt-btn vt-btn--sm" id="crear" hidden onclick="window.location.href='/pozo-nuevo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">publish</span>Crear pozo</button>
       <button class="vt-btn vt-btn--quiet vt-btn--sm" onclick="window.location.href='/pozo-info'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">info</span>Cómo funciona</button>
-    </div>
-  </header>
+  </div>
 
   <div class="vt-field" id="selectorCaja" hidden>
     <label for="pozoSelect">Torneo</label>
@@ -203,7 +199,7 @@
   </div>
 
   <div id="cabecera" class="vt-card vt-card--accent"></div>
-  <div id="aviso" role="alert"></div>
+  <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert"></div>
   <div id="tuPista" class="vt-card vt-card--glow" hidden></div>
   <div id="rondas" class="vt-card"></div>
   <div id="clasificacion" class="vt-card"></div>
@@ -213,26 +209,15 @@
        nombre metido por equivocacion— y hasta ahora la lista solo se podia
        escribir al crear el torneo. -->
   <details id="jugadores" class="vt-card" hidden>
-    <summary><h3 style="margin:0;display:inline">Cambiar jugadores</h3></summary>
-    <p class="vt-muted" id="jugadoresTexto" style="margin-top:var(--vt-sm)"></p>
+    <summary><h3 class="pozo__resumen">Cambiar jugadores</h3></summary>
+    <p class="vt-muted vt-mt-sm" id="jugadoresTexto"></p>
     <ol class="puestos" id="puestos"></ol>
-    <div id="avisoJugadores" role="alert" style="margin-top:var(--vt-sm)"></div>
+    <div id="avisoJugadores" class="vt-nota-aviso vt-nota-aviso--error vt-mt-sm" role="alert"></div>
     <div class="vt-acciones">
       <button class="vt-btn" id="guardarJugadores" type="button" disabled><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">save</span>Guardar jugadores</button>
       <button class="vt-btn vt-btn--ghost" id="deshacerJugadores" type="button" disabled>Deshacer</button>
     </div>
   </details>
-
-  <!-- El primero decia «Torneos anteriores» y llevaba a /tournaments. Quien
-       entra aqui desde el torneo, la portada o un aviso lo usa para volver,
-       y la etiqueta prometia otra cosa: lo dijo Dani el 2026-11-12. Ahora
-       vuelve de verdad, y a los torneos se va desde la portada, que ya tiene
-       su boton. Sin historial —la app abierta de cero en esta pagina— lleva
-       a la portada, que es lo unico que se puede prometer. -->
-  <div class="vt-acciones">
-    <button class="vt-btn vt-btn--ghost" id="atrasBtn" type="button"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
-    <button class="vt-btn vt-btn--ghost" onclick="window.location.href='/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">home</span>Inicio</button>
-  </div>
 </div>
 
 <script src="/front/pantallas/pozo/pozo.js"></script>

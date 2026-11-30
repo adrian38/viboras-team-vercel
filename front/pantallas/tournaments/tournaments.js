@@ -51,7 +51,7 @@ function pintarElSelectorDeVista(){
   const toggle = document.getElementById('tournamentViewToggle')
   if (!toggle) return
   const seleccionado = (document.getElementById('eventSelect').value || '').trim()
-  toggle.style.display = (seleccionado && !esPozoConPantallaPropia(seleccionado)) ? 'flex' : 'none'
+  toggle.hidden = !(seleccionado && !esPozoConPantallaPropia(seleccionado))
 }
 
 function setTournamentView(view){
@@ -61,13 +61,13 @@ function setTournamentView(view){
   const buttons = document.querySelectorAll('.view-btn[data-view]')
   buttons.forEach((btn) => {
     const isActive = btn.getAttribute('data-view') === nextView
-    btn.classList.toggle('active', isActive)
+    btn.setAttribute('aria-selected', String(isActive))
   })
 
   const ratingContainer = document.getElementById('ratingContainer')
   const tableContainer = document.getElementById('tableContainer')
-  if (ratingContainer) ratingContainer.style.display = (nextView === 'rating') ? 'block' : 'none'
-  if (tableContainer) tableContainer.style.display = (nextView === 'results') ? 'block' : 'none'
+  if (ratingContainer) ratingContainer.hidden = nextView !== 'rating'
+  if (tableContainer) tableContainer.hidden = nextView !== 'results'
 
   pintarElSelectorDeVista()
 }
@@ -137,12 +137,12 @@ async function loadData(){
     await loadPozosPropios()
     await loadPlayerNames()
     document.getElementById('summary').innerText = ''
-    document.getElementById('tableContainer').innerHTML = '<div class="muted">Selecciona un torneo para ver los resultados y la clasificación.</div>'
-    document.getElementById('ratingContainer').innerHTML = '<div class="muted">Selecciona un torneo para ver los resultados y la clasificación.</div>'
+    document.getElementById('tableContainer').innerHTML = '<p class="vt-vacio">Selecciona un torneo para ver los resultados y la clasificación.</p>'
+    document.getElementById('ratingContainer').innerHTML = '<p class="vt-vacio">Selecciona un torneo para ver los resultados y la clasificación.</p>'
   } catch (e) {
     console.error('Could not load tournament results', e)
     document.getElementById('summary').innerText = 'No se pudieron cargar los resultados del torneo.'
-    document.getElementById('tableContainer').innerHTML = '<div class="muted">No hay resultados para mostrar.</div>'
+    document.getElementById('tableContainer').innerHTML = '<p class="vt-vacio">No hay resultados para mostrar.</p>'
   }
 }
 
@@ -160,15 +160,7 @@ async function loadPozosPropios(){
 
 async function loadPlayerNames(){
   try{
-    const res = await fetch('/api/read?action=getNames&ts=' + Date.now())
-    const j = await res.json()
-    const sel = document.getElementById('player')
-    sel.innerHTML = ''
-    const opt = document.createElement('option')
-    opt.value = ''
-    opt.innerText = 'Todos'
-    sel.appendChild(opt)
-    ;(j.names || []).forEach(n=>{ const o=document.createElement('option'); o.value = n; o.innerText = n; sel.appendChild(o) })
+    await vtResultados.cargarNombres(document.getElementById('player'))
   }catch(e){ console.error('Could not load player names', e) }
 }
 
@@ -182,8 +174,8 @@ function applyFilter(){
 
   if (!selectedEvent) {
     document.getElementById('summary').innerText = ''
-    document.getElementById('tableContainer').innerHTML = '<div class="muted">Selecciona un torneo para ver los resultados.</div>'
-    document.getElementById('ratingContainer').innerHTML = '<div class="muted">Selecciona un torneo para ver la clasificación.</div>'
+    document.getElementById('tableContainer').innerHTML = '<p class="vt-vacio">Selecciona un torneo para ver los resultados.</p>'
+    document.getElementById('ratingContainer').innerHTML = '<p class="vt-vacio">Selecciona un torneo para ver la clasificación.</p>'
     lastFiltered = []
     setTournamentView('rating')
     return
@@ -312,21 +304,20 @@ function renderRating(matches, eventType = '', eventId = ''){
   if (pozosPropios.has(String(eventId))) {
     container.innerHTML = ''
     const aviso = document.createElement('div')
-    aviso.className = 'muted'
+    aviso.className = 'vt-estado'
     aviso.textContent = 'Este pozo lleva su propia clasificación, con sus desempates y sus puntos por pista.'
     const enlace = document.createElement('button')
-    enlace.className = 'btn'
-    enlace.style.marginTop = '10px'
+    enlace.className = 'vt-btn'
     enlace.textContent = 'Ver la clasificación del pozo'
-    enlace.addEventListener('click', () => { window.location = '/pozo?id=' + encodeURIComponent(eventId) })
+    enlace.addEventListener('click', () => { window.location = '/pozo?id=' + encodeURIComponent(eventId) + '&volver=%2Ftournaments' })
     container.appendChild(aviso)
     container.appendChild(enlace)
     return
   }
   const rating = computeRating(matches || [], eventType)
-  if(!rating || rating.length === 0){ container.innerHTML = '<div class="muted">Sin clasificación para mostrar.</div>'; return }
+  if(!rating || rating.length === 0){ container.innerHTML = '<p class="vt-vacio">Sin clasificación para mostrar.</p>'; return }
 
-  const table = document.createElement('table')
+  const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')
   thead.innerHTML = '<tr><th>Jugador</th><th>Victorias</th><th>Juegos</th></tr>'
   table.appendChild(thead)
@@ -338,10 +329,10 @@ function renderRating(matches, eventType = '', eventId = ''){
     const nameWrap = document.createElement('div')
     nameWrap.className = 'rating-name'
     const badge = document.createElement('span')
-    badge.className = 'pos-badge'
-    if (r.position === 1) badge.classList.add('pos-1')
-    else if (r.position === 2) badge.classList.add('pos-2')
-    else if (r.position === 3) badge.classList.add('pos-3')
+    badge.className = 'vt-puesto'
+    if (r.position === 1) badge.classList.add('vt-puesto--1')
+    else if (r.position === 2) badge.classList.add('vt-puesto--2')
+    else if (r.position === 3) badge.classList.add('vt-puesto--3')
     badge.innerText = String(r.position)
     const nameSpan = document.createElement('span')
     nameSpan.innerText = r.name
@@ -367,13 +358,13 @@ function renderRating(matches, eventType = '', eventId = ''){
 function renderTable(matches, eventType){
   const container = document.getElementById('tableContainer')
   if (!matches.length) {
-    container.innerHTML = '<div class="muted">No hay resultados para los filtros introducidos</div>'
+    container.innerHTML = '<p class="vt-vacio">No hay resultados para los filtros introducidos</p>'
     return
   }
 
   // helper to render a list of matches into a table element
   function buildTableForMatches(list){
-    const table = document.createElement('table')
+    const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
     const thead = document.createElement('thead')
     thead.innerHTML = '<tr><th>Jugadores</th><th><span class="th-full-res">Marcador</span></th></tr>'
     table.appendChild(thead)
@@ -405,45 +396,19 @@ function renderTable(matches, eventType){
         else if ((m.s22 || '') === '1') resultType = 'team2'
       }
 
-      function makeTag(name, team){
-        const span = document.createElement('span')
-        span.className = 'tag'
-        if (resultType === 'tie') span.classList.add('tie')
-        else if (resultType === 'team1' && team === 1) span.classList.add('win')
-        else if (resultType === 'team2' && team === 2) span.classList.add('win')
-        else span.classList.add('lose')
-        span.innerText = name
-        return span
-      }
-
-      const p1aTag = makeTag(m.p1a || '', 1); p1aTag.classList.add('desktop-only')
-      const p1bTag = makeTag(m.p1b || '', 1); p1bTag.classList.add('desktop-only')
-      const vs = document.createElement('strong'); vs.className = 'desktop-only'; vs.style.margin = '0 8px'; vs.innerText = 'VS'
-      const p2aTag = makeTag(m.p2a || '', 2); p2aTag.classList.add('desktop-only')
-      const p2bTag = makeTag(m.p2b || '', 2); p2bTag.classList.add('desktop-only')
+      const p1aTag = vtResultados.crearChip(m.p1a || '', 1, resultType, 'desktop-only')
+      const p1bTag = vtResultados.crearChip(m.p1b || '', 1, resultType, 'desktop-only')
+      const vs = document.createElement('strong'); vs.className = 'desktop-only vs'; vs.innerText = 'VS'
+      const p2aTag = vtResultados.crearChip(m.p2a || '', 2, resultType, 'desktop-only')
+      const p2bTag = vtResultados.crearChip(m.p2b || '', 2, resultType, 'desktop-only')
       tdPlayers.appendChild(p1aTag)
       tdPlayers.appendChild(p1bTag)
       tdPlayers.appendChild(vs)
       tdPlayers.appendChild(p2aTag)
       tdPlayers.appendChild(p2bTag)
 
-      const mobileTeam1 = document.createElement('span')
-      mobileTeam1.className = 'tag mobile-only'
-      mobileTeam1.innerText = `${(m.p1a || '').trim()} / ${(m.p1b || '').trim()}`
-      const mobileTeam2 = document.createElement('span')
-      mobileTeam2.className = 'tag mobile-only'
-      mobileTeam2.innerText = `${(m.p2a || '').trim()} / ${(m.p2b || '').trim()}`
-
-      if (resultType === 'team1') {
-        mobileTeam1.classList.add('win')
-        mobileTeam2.classList.add('lose')
-      } else if (resultType === 'team2') {
-        mobileTeam1.classList.add('lose')
-        mobileTeam2.classList.add('win')
-      } else {
-        mobileTeam1.classList.add('tie')
-        mobileTeam2.classList.add('tie')
-      }
+      const mobileTeam1 = vtResultados.crearChip(`${(m.p1a || '').trim()} / ${(m.p1b || '').trim()}`, 1, resultType, 'mobile-only')
+      const mobileTeam2 = vtResultados.crearChip(`${(m.p2a || '').trim()} / ${(m.p2b || '').trim()}`, 2, resultType, 'mobile-only')
       tdPlayers.appendChild(mobileTeam1)
       tdPlayers.appendChild(mobileTeam2)
 
@@ -497,8 +462,7 @@ function renderTable(matches, eventType){
     for (const rk of sortedKeys) {
       const roundMatches = groups.get(rk) || []
       const header = document.createElement('div')
-      header.style.fontWeight = '700'
-      header.style.margin = '8px 0'
+      header.className = 'ronda'
       header.innerText = `Ronda ${rk}`
       container.appendChild(header)
       // build table for this round
@@ -517,7 +481,7 @@ function renderTable(matches, eventType){
 async function downloadCSV(){
   const matches = lastFiltered.slice()
   if (!matches.length) {
-    alert('No hay resultados para descargar')
+    vtDialogo.avisar('No hay resultados para descargar')
     return
   }
 

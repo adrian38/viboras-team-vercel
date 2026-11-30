@@ -1,0 +1,83 @@
+# Fotos de jugador
+
+Fecha: 2026-11-30. Pedido por Adrián: «agregar la capacidad de agregar una
+foto de avatar».
+
+## Qué hace
+
+Cada jugador sube **su** foto desde `/cuenta` **tocando su círculo**, que
+lleva un lápiz dorado en la esquina, como en casi todas las apps (lo pidió
+Adrián el mismo día; la primera versión tenía botones «Poner foto» y «Quitar
+foto» debajo). El toque abre `vtDialogo.elegir` con «Hacer foto», «Elegir
+de la galería» y, si ya hay foto, «Quitar foto». El lápiz es
+`edit_note`, el mismo de la ficha, y la pieza es `.vt-foto-editar` de
+`theme.css`. La foto sale encima del círculo de iniciales en tres pantallas:
+
+| Pantalla | Círculo | De dónde sale la versión |
+| --- | --- | --- |
+| `/cuenta` | `#pInicial`, y los pequeños de compañero y rival | `api/perfil.js` (`cuenta.foto`, `companero.foto`, `rival.foto`) |
+| `/jugador` | `#pInicial`, compañero y rival | `api/perfil.js?action=jugador` |
+| `/comunidad` | `.jugador__iniciales` de cada tarjeta | `api/read.js?action=getComunidad` |
+
+Las iniciales siguen debajo: si la imagen no llega, se ven ellas. Sin
+jugador asignado (cuenta sin enlazar) el círculo queda inerte y sin lápiz,
+porque la foto cuelga de `players.id` y no habría dónde guardarla.
+
+**Dos `<input type=file>`, no uno.** En Android, el de sólo
+`accept="image/*"` abre el selector de fotos del sistema, que **no ofrece la
+cámara**: Adrián lo vio en su móvil el 2026-11-30, con sólo la galería. El
+otro lleva `capture="user"` y abre la cámara directamente, en frontal, que es
+la de un avatar. En el ordenador `capture` no hace nada y los dos abren el
+explorador de ficheros.
+
+El selector se abre con `.click()` **después** de la respuesta del
+diálogo: vale porque el toque en la opción da la activación de usuario
+que el navegador exige, y la promesa se resuelve dentro de ese mismo toque.
+Si algún día el diálogo esperase algo más (una petición), el selector dejaría
+de abrirse en Safari sin dar error.
+
+## Por qué así
+
+- **En la base, como data URL**, igual que las fotos del tablón: el proyecto
+  no tiene almacenamiento de ficheros ([[tablon_de_avisos]]). Si algún día
+  hay Blob, cambian `guardarFoto` y `servirFoto` de `api/_foto.js` y nada más.
+- **En tabla propia, `player_photos`**, y no en una columna de `players`: así
+  ningún `SELECT` de jugadores arrastra el base64. Se crea en
+  `ensureFotoSchema()`, fuera de `ensureSchema()`, que está en el techo de
+  tamaño ([[tamano_del_codigo_y_trinquete]]). `ON DELETE CASCADE` con
+  `players`.
+- **Las listas llevan sólo la versión** (`updated_at` en milisegundos, o
+  `null`), y cada `<img>` pide la imagen a
+  `/api/perfil?action=foto&id=N&v=<versión>`. El servidor la devuelve **en
+  bytes**, con su `content-type`, y con `&v=` la marca
+  `private, max-age=31536000, immutable`: la URL cambia cuando cambia la
+  foto, así que el navegador la guarda un año sin volver a preguntar.
+  `/comunidad` con cuarenta jugadores no baja cuarenta fotos en cada visita.
+- **La cookie de sesión viaja sola** con el `<img>` (mismo origen), así que
+  la foto sólo la ve quien ha entrado, como el resto del perfil.
+- **En `api/perfil.js` y no en una función nueva**: Vercel Hobby admite 12
+  funciones y ya hay 12. `action=foto` por GET es la imagen; por POST, la
+  propia (`{ foto: dataURL }` la pone, `{ foto: '' }` la quita).
+- **La página recorta y reduce antes de subir** (`vtFoto.preparar`, en
+  `front/comun/vt-foto.js`): el centro de la foto, cuadrado, a 384 px y en
+  JPEG. El círculo recorta igual (`object-fit:cover`), así que lo que se ve es
+  lo que se sube. 384 px cubre el círculo de 56 px en pantallas de densidad 3
+  con margen. El tope del servidor, `FOTO_MAXIMA` (300 000 caracteres), es la
+  red; si cambia, cambia `SUBIDA_MAXIMA` en `vt-foto.js`.
+- **`vtFoto.pintar()` va siempre después de escribir las iniciales**:
+  `innerText` borra los hijos, `<img>` incluido.
+
+## Lo que no hace todavía
+
+- **No hay moderación.** Un administrador no puede quitar la foto de otro
+  desde la app; hoy sería un `DELETE FROM player_photos WHERE player_id = N`
+  a mano.
+- **Sólo esas tres pantallas.** Las plazas de la tarjeta de partido
+  (`.vt-plaza__ficha`, `vt-partido-tarjeta.js`) siguen con iniciales; para
+  ponerla ahí, `vtFoto.pintar()` necesita el id del jugador y la versión, que
+  el API de partidos no manda.
+- **Al clonar `viboras_dev` en local**, `player_photos` va en la lista de
+  tablas de `CLAUDE.md`.
+
+Relacionado: [[comunidad_de_jugadores]], [[perfil_publico_de_jugador]],
+[[catalogo_de_componentes]].

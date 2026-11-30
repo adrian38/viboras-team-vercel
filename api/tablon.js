@@ -1,6 +1,9 @@
 // Tablon de avisos (/tablon). Leer: cualquier cuenta con sesion. Publicar,
 // editar y borrar: solo administradores, comprobado aqui y no en la pagina.
 // Detalle: ai_context/tablon_de_avisos.md
+//
+// Tambien sirve las graficas de /statistics (api/_graficas.js): no cabe una
+// funcion nueva en el plan Hobby. Detalle: ai_context/graficas_de_estadisticas.md
 import { readBody, toInt } from './_db.js';
 import { exigirSesion, sinCache } from './_auth.js';
 import {
@@ -8,6 +11,7 @@ import {
   categoriaValida, imagenValida, avisosDelTablon, imagenDelAviso,
   publicar, editar, borrar
 } from './_tablon.js';
+import { listaDeGraficas, imagenDeGrafica, subirGrafica, borrarGrafica } from './_graficas.js';
 
 const malo = (res, error, message) => res.status(400).json({ ok: false, error, message });
 
@@ -81,13 +85,46 @@ async function eliminar(req, res) {
   res.status(200).json({ ok: true });
 }
 
+async function graficas(req, res) {
+  res.status(200).json({ ok: true, graficas: await listaDeGraficas() });
+}
+
+async function grafica(req, res) {
+  const id = toInt(req.query?.id);
+  const datos = id ? await imagenDeGrafica(id) : null;
+  if (!datos) {
+    res.status(404).json({ ok: false, error: 'not_found' });
+    return;
+  }
+  res.status(200).json({ ok: true, imagen: datos });
+}
+
+async function subir(req, res, user) {
+  const id = await subirGrafica(user, (await readBody(req))?.imagen);
+  if (!id) { malo(res, 'bad_image', 'La imagen no vale: tiene que ser JPG, PNG o WEBP y pesar menos.'); return; }
+  res.status(200).json({ ok: true, id });
+}
+
+async function quitarGrafica(req, res) {
+  const id = toInt((await readBody(req))?.id);
+  if (!(id > 0) || !await borrarGrafica(id)) {
+    res.status(404).json({ ok: false, error: 'not_found', message: 'Esa gráfica ya no existe.' });
+    return;
+  }
+  res.status(200).json({ ok: true });
+}
+
 // [metodo, funcion, solo administradores]
 const ACCIONES = {
   lista: ['GET', lista, false],
   imagen: ['GET', imagen, false],
   crear: ['POST', crear, true],
   editar: ['POST', cambiar, true],
-  borrar: ['POST', eliminar, true]
+  borrar: ['POST', eliminar, true],
+  graficas: ['GET', graficas, false],
+  grafica: ['GET', grafica, false],
+  subirGrafica: ['POST', subir, true],
+  borrarGrafica: ['POST', quitarGrafica, true]
 };
 
 export default async function handler(req, res) {
@@ -106,7 +143,7 @@ export default async function handler(req, res) {
   }
   sinCache(res);
   if (entrada[2] && user.role !== 'admin') {
-    res.status(403).json({ ok: false, error: 'forbidden', message: 'Solo los administradores publican en el tablón.' });
+    res.status(403).json({ ok: false, error: 'forbidden', message: 'Solo los administradores pueden hacer esto.' });
     return;
   }
   try {

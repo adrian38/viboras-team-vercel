@@ -12,6 +12,7 @@
 <script src="/front/comun/auth-client.js" defer></script>
 <script src="/front/comun/vt-cargando.js"></script>
 <script src="/front/comun/vt-glicko.js"></script>
+<script src="/front/comun/vt-rating-datos.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,14 +28,6 @@
   --muted: var(--vt-muted);
 }
 
-.block {
-  background: var(--vt-surface);
-  border: 1px solid var(--vt-border);
-  border-radius: var(--vt-r-xl);
-  padding: var(--vt-lg);
-  box-shadow: var(--vt-shadow-card);
-}
-
 h1 { margin: 0 0 var(--vt-sm); }
 
 .description {
@@ -43,94 +36,34 @@ h1 { margin: 0 0 var(--vt-sm); }
   line-height: 1.5;
 }
 
-textarea {
-  width: 100%;
+/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
+   su ancho y su sitio. */
+#importDate { width: auto; }
+#resultsInput {
   min-height: 220px;
   resize: vertical;
-  border: 1px solid var(--vt-border-strong);
-  border-radius: var(--vt-r);
-  padding: 14px 16px;
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   font-size: 13px;
   line-height: 1.6;
-  background: var(--vt-surface-deep);
-  color: var(--vt-text);
 }
-textarea:focus { outline: none; border-color: var(--vt-gold); }
 
 .controls {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: var(--vt-md);
   margin: var(--vt-md) 0 var(--vt-lg);
 }
 
-button {
-  border: 1px solid transparent;
-  border-radius: var(--vt-r);
-  padding: 10px 18px;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background .15s ease, border-color .15s ease, color .15s ease;
-}
+/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
-.calculate-btn {
-  background: var(--vt-gold);
-  color: var(--vt-bg);
-  letter-spacing: 0.02em;
-}
-@media (hover:hover){.calculate-btn:hover{ background: var(--vt-yellow); }}
-.calculate-btn:active{background: var(--vt-yellow);transition-duration:0s}
+.controls label { display: flex; align-items: center; gap: var(--vt-sm); color: var(--vt-muted); font-weight: 600; }
 
-/* "Importar real" y su selector de fecha traen color en linea desde el
-   marcado, asi que aqui hace falta !important para ganarles. */
-#importRealBtn {
-  background: var(--vt-surface-3) !important;
-  border: 1px solid var(--vt-border-strong) !important;
-  color: var(--vt-text) !important;
-}
-@media (hover:hover){#importRealBtn:hover{ border-color: var(--vt-gold) !important; color: var(--vt-gold-light) !important; }}
-#importRealBtn:active{border-color: var(--vt-gold) !important; color: var(--vt-gold-light) !important;transition-duration:0s}
-#importDate {
-  background: var(--vt-surface-deep) !important;
-  border: 1px solid var(--vt-border-strong) !important;
-  color: var(--vt-text) !important;
-}
-#importDate option { background: var(--vt-surface-2); }
-.controls label { color: var(--vt-muted) !important; }
+/* .vt-panel (theme.css); aqui su sitio. */
+.result-box { margin-top: var(--vt-lg); }
 
-.result-box {
-  margin-top: var(--vt-lg);
-  border-radius: var(--vt-r-lg);
-  border: 1px solid var(--vt-border);
-  background: var(--vt-surface-2);
-  padding: var(--vt-md);
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th {
-  padding: 10px 8px;
-  color: var(--vt-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: left;
-  border-bottom: 1px solid var(--vt-border-strong);
-}
-
-td {
-  padding: 9px 8px;
-  border-bottom: 1px solid var(--vt-border);
-  color: var(--vt-text);
-  text-align: left;
-}
-tbody tr:last-child td { border-bottom: none; }
+/* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
+   solo lo de esta tabla: sus columnas y su sitio. */
 
 td:nth-child(2), th:nth-child(2) { text-align: center; }
 /* Centrada igual que la de rating, y que las demas columnas numericas de la
@@ -158,13 +91,7 @@ td:nth-child(3) { color: var(--vt-muted); font-variant-numeric: tabular-nums; }
 
 .muted { color: var(--vt-muted); }
 
-.empty-state {
-  color: var(--vt-muted);
-  margin: 0;
-}
-
 @media (max-width: 720px) {
-  .block { padding: var(--vt-md); }
   .controls { flex-direction: column; align-items: stretch; gap: var(--vt-sm); }
 }
 </style>
@@ -173,41 +100,43 @@ td:nth-child(3) { color: var(--vt-muted); font-variant-numeric: tabular-nums; }
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
 </nav>
 <div class="vt-page">
-  <div class="block vt-card--accent" style="overflow:hidden">
-    <span class="vt-label vt-gold">Banco de pruebas del motor</span>
-    <h1 style="margin-top:var(--vt-xs)">Rating test</h1>
+  <header class="vt-cabecera">
+    <h1 class="vt-gold">Rating test</h1>
+    <span class="vt-label">Banco de pruebas del motor</span>
+  </header>
+  <div class="vt-card vt-card--accent">
     <p class="description">
       Cada línea es un partido, cada línea en blanco indica un nuevo día. El formato es:<br>
       pareja1_a, pareja1_b, pareja2_a, pareja2_b, w1, set1, set2, set3
     </p>
 
-    <textarea id="resultsInput" spellcheck="false">A,B,C,D,0.6,8-5
+    <textarea id="resultsInput" class="vt-textarea" spellcheck="false">A,B,C,D,0.6,8-5
 E,F,A,B,1,3-6,6-4,7-5
 A,C,E,G,1,6-2,1-6,[10-5]
 
 B,D,F,H,1,6-3,7-6
 H,I,J,A,0.3,3-5</textarea>
 
-    <div class="controls" style="justify-content: space-between; gap: 12px;">
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <button id="importRealBtn" type="button" style="background:var(--vt-surface-3); color:var(--vt-text); border:1px solid var(--vt-border-strong); border-radius:8px; padding:10px 16px; font:inherit; font-weight:700; cursor:pointer;">Importar real</button>
-        <label style="display:flex; align-items:center; gap:8px; color:var(--vt-muted); font-weight:600;">
+    <div class="controls">
+      <div class="vt-row">
+        <button class="vt-btn vt-btn--ghost" id="importRealBtn" type="button">Importar real</button>
+        <label>
           <span>Fecha:</span>
-          <select id="importDate" style="padding:8px 10px; border-radius:8px; border:1px solid var(--vt-border-strong); background:var(--vt-surface-2); color:var(--vt-text); font:inherit;"></select>
+          <input id="importDate" class="vt-input" type="date">
         </label>
       </div>
-      <button class="calculate-btn" id="calculateBtn" type="button">Calcular</button>
+      <button class="vt-btn" id="calculateBtn" type="button">Calcular</button>
     </div>
 
-    <div class="result-box" id="resultBox">
-      <p class="empty-state">Pulsa “Calcular” para generar el rating.</p>
+    <div class="vt-panel result-box" id="resultBox">
+      <p class="vt-estado">Pulsa “Calcular” para generar el rating.</p>
     </div>
   </div>
 </div>

@@ -87,25 +87,20 @@
   letter-spacing:.06em;text-transform:uppercase;color:var(--vt-muted);
 }
 
-#aviso:not(:empty){
-  padding:var(--vt-sm) var(--vt-md);
-  background:var(--vt-error-bg);
-  border-radius:var(--vt-r);
-  color:var(--vt-error);
-  font-size:14px;
-}
 
 @media(max-width:620px){
   .disponibles{max-height:180px}
 }
+/* La tabla de puntos por pista: estrecha, no a todo el ancho de la tarjeta. */
+.tabla-puntos{max-width:420px}
 </style>
 </head>
 <body>
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
@@ -113,16 +108,12 @@
 
 <div class="vt-page vt-page--narrow">
 
-  <header class="vt-between" style="padding-bottom:var(--vt-md);border-bottom:1px solid var(--vt-border)">
-    <div class="vt-row" style="gap:var(--vt-md)">
-      <div class="vt-header__logo" style="width:64px;height:64px"><img src="/image.png" alt="Víboras Team"></div>
-      <div>
-        <span class="vt-label vt-gold">Administración</span>
-        <h3 style="margin-top:2px">Crear un <span class="vt-gold-grad">pozo</span></h3>
-      </div>
-    </div>
-    <button class="vt-btn vt-btn--quiet vt-btn--sm" onclick="window.location.href='/pozo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Volver</button>
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/pozo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Crear un pozo</h1>
+    <span class="vt-label">Administración</span>
   </header>
+  <script src="/front/comun/vt-volver.js"></script>
 
   <div id="soloAdmin" class="vt-card" hidden>
     <div class="vt-sec-title"><h3>Esto es cosa de administradores</h3></div>
@@ -162,16 +153,16 @@
       </div>
     </div>
 
-    <div class="vt-card" style="margin-top:var(--vt-lg)">
+    <div class="vt-card vt-mt-lg">
       <div class="vt-sec-title"><h3>Los jugadores, en orden</h3></div>
-      <p class="vt-muted" style="font-size:14px">
+      <p class="vt-small">
         El orden monta la primera ronda entera: cada cuatro jugadores son una pista, dentro de ella
         el 1.º y el 2.º forman una pareja y el 3.º y el 4.º la otra, y de cada pareja el primero
         juega al <strong>drive</strong> y el segundo al <strong>revés</strong>. Se juega tal cual.
         Los cuatro primeros empiezan en la pista de abajo y los cuatro últimos en la pista 1.
         Toca un nombre para añadirlo y usa las flechas para colocarlo.
       </p>
-      <p class="vt-muted" style="font-size:14px">
+      <p class="vt-small">
         <strong>Ordenar por ranking</strong> monta la lista como la juega el grupo, con el mismo
         ranking que enseña <a href="/rating?volver=%2Fpozo-nuevo">Rating</a>: lo parte en dos
         columnas, la de los que juegan al drive y la de los que juegan al revés, y pone a los dos
@@ -180,19 +171,19 @@
         tiene lado en su perfil cae en la columna que vaya más corta, y si un lado se pasa de la
         mitad los últimos se van al otro y salen en naranja.
       </p>
-      <p class="vt-muted" style="font-size:13px">
+      <p class="vt-small">
         El lado pequeño junto a cada nombre es el que tiene puesto en su perfil; los que no lo han
         elegido no llevan ninguno. Manda el de esta lista: toca <span class="elegido__lado">drive</span>
         o <span class="elegido__lado">revés</span> para cambiarlo de lado con su pareja, y sale en
         naranja cuando no es el suyo.
       </p>
-      <div class="vt-field" style="margin-bottom:var(--vt-sm)">
+      <div class="vt-field vt-mb-sm">
         <label for="buscar">Buscar jugador</label>
         <input id="buscar" class="vt-input" type="search" placeholder="Escribe un nombre" autocomplete="off">
       </div>
       <div id="disponibles" class="disponibles"></div>
-      <p style="margin:var(--vt-md) 0 0"><span id="cuenta" class="vt-chip">0 jugadores</span></p>
-      <div class="vt-acciones" style="margin-top:var(--vt-sm)">
+      <p class="vt-mt-md vt-mb-0"><span id="cuenta" class="vt-chip">0 jugadores</span></p>
+      <div class="vt-acciones vt-mt-sm">
         <button class="vt-btn vt-btn--ghost vt-btn--sm" id="ordenarBtn" type="button">
           <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">sort</span>
           <span id="ordenarTexto">Ordenar por ranking</span>
@@ -201,13 +192,13 @@
       <ol id="elegidos" class="elegidos"></ol>
     </div>
 
-    <div class="vt-card" style="margin-top:var(--vt-lg)">
+    <div class="vt-card vt-mt-lg">
       <div class="vt-sec-title"><h3>Puntos por pista</h3></div>
-      <p class="vt-muted" style="font-size:14px">
+      <p class="vt-small">
         Lo que vale ganar y perder en cada pista. Los puntos no salen del marcador:
         ganar arriba vale más que ganar abajo. Con cuatro pistas vienen puestos los del grupo.
       </p>
-      <div class="vt-table-wrap" style="max-width:420px">
+      <div class="vt-table-wrap tabla-puntos">
         <table class="vt-table">
           <thead><tr><th>Pista</th><th>Si ganas</th><th>Si pierdes</th></tr></thead>
           <tbody id="puntosCuerpo"></tbody>
@@ -215,7 +206,7 @@
       </div>
     </div>
 
-    <div id="aviso" role="alert" style="margin-top:var(--vt-md)"></div>
+    <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error vt-mt-md" role="alert"></div>
 
     <div class="vt-acciones">
       <button class="vt-btn" id="crearBtn" type="button"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Crear el pozo</button>

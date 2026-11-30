@@ -59,18 +59,11 @@ function diaYMes(fecha) {
   return iso ? `${iso[3]}/${iso[2]}` : String(fecha || '').slice(0, 5);
 }
 
-async function pedir(url, opciones) {
-  const res = await fetch(url, opciones);
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || !json.ok) throw new Error(json.message || 'No se pudo cargar.');
-  return json;
-}
-
 function pintarLista(caja, partidos) {
   caja.textContent = '';
   caja.appendChild(el('h4', '', 'Tus partidos de los últimos 14 días'));
   if (!partidos.length) {
-    caja.appendChild(el('p', 'estado', 'No tienes partidos recientes para valorar.'));
+    caja.appendChild(el('p', 'vt-vacio', 'No tienes partidos recientes para valorar.'));
     return;
   }
   const lista = el('div', 'lista');
@@ -93,11 +86,11 @@ function pintarVoto(pregunta, jugador, elegidos) {
   const fila = el('div', 'voto');
   const cabecera = el('div', 'voto__cabecera');
   cabecera.appendChild(el('div', 'voto__nombre', jugador.name));
-  if (jugador.categoria) cabecera.appendChild(el('span', 'voto__nivel', jugador.categoria));
+  if (jugador.categoria) cabecera.appendChild(el('span', 'vt-badge', jugador.categoria));
   fila.appendChild(cabecera);
-  const opciones = el('div', 'opciones');
+  const opciones = el('div', 'vt-segmentos vt-segmentos--apilado opciones');
   pregunta.opciones.forEach(([valor, icono, etiqueta]) => {
-    const b = el('button', 'opcion');
+    const b = el('button', 'vt-segmentos__opcion opcion');
     b.type = 'button';
     if (icono) b.appendChild(el('span', 'opcion__icono', icono));
     b.appendChild(el('span', '', etiqueta));
@@ -117,17 +110,16 @@ function pintarVoto(pregunta, jugador, elegidos) {
 async function enviar(ids, pregunta, elegidos) {
   const votos = [...elegidos].filter(([, v]) => v).map(([playerId, v]) => ({ playerId, [pregunta.campo]: v }));
   if (!votos.length) return 0;
-  await pedir('/api/avisos?action=valorar', {
+  await vtApi.pedir('/api/avisos?action=valorar', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ partido: ids.join(','), votos })
-  });
+  }, 'No se pudo cargar.');
   return votos.length;
 }
 
 function pintarPregunta(ids, pregunta, otros) {
-  const caja = el('div', `pregunta pregunta--${pregunta.campo}`);
-  const titulo = el('div', 'pregunta__titulo');
-  titulo.appendChild(el('span', 'pregunta__marca'));
+  const caja = el('div', `vt-card pregunta pregunta--${pregunta.campo}`);
+  const titulo = el('div', 'vt-sec-title');
   titulo.appendChild(el('h4', '', pregunta.titulo));
   caja.appendChild(titulo);
   caja.appendChild(el('p', '', pregunta.texto));
@@ -171,7 +163,7 @@ function marcadorDelPartido(p) {
 }
 
 function pintarResumen(partidos, total) {
-  const resumen = el('div', 'resumen');
+  const resumen = el('div', 'vt-card resumen');
   partidos.forEach((p) => {
     const cabecera = el('div', 'partido');
     const meta = el('div', 'partido__meta');
@@ -222,7 +214,11 @@ async function iniciar() {
   try {
     const datos = await window.vtCargando.arranque(
       async () => {
-        const cargados = await pedir(id ? `/api/avisos?action=partido&id=${encodeURIComponent(id)}` : '/api/avisos?action=pendientes');
+        const cargados = await vtApi.pedir(
+          id ? `/api/avisos?action=partido&id=${encodeURIComponent(id)}` : '/api/avisos?action=pendientes',
+          undefined,
+          'No se pudo cargar.'
+        );
         return id ? ponerCategorias(cargados) : cargados;
       },
       'Buscando tus partidos'
@@ -231,36 +227,18 @@ async function iniciar() {
     else pintarLista(caja, datos.partidos);
   } catch (e) {
     caja.textContent = '';
-    caja.appendChild(el('p', 'estado', e.message));
+    caja.appendChild(el('p', 'vt-estado', e.message));
   }
 }
 
-// A donde vuelve el boton del pie, por orden:
-//
-// 1. El ?volver= de quien enlazo, que lo ponen /cuenta y /history. Solo rutas
-//    de este sitio —una que empiece por // o por http seria un redirect
-//    abierto—, la misma regla que `goBack()` en day.html.
-// 2. Sin ese parametro pero con ?partido=, la lista, que es la pantalla madre
-//    del detalle. Asi entran la campanita y los avisos push, que enlazan a un
-//    partido concreto y no pasan por la lista: mandarlos a la portada los
-//    dejaba sin ver el resto de partidos que les faltan por valorar.
-// 3. Y si no, la portada.
-//
-// La etiqueta cambia con el destino: «Volver al inicio» cuando no va al
-// inicio seria una frase que promete otra cosa que el codigo hace. El texto
-// antes que la flecha: `textContent` vacia el enlace y se llevaria el icono.
-const volverBoton = document.getElementById('volverInicio');
+// El «Atrás» de la cabecera (front/comun/vt-volver.js) va al ?volver= de
+// quien enlazó; si no lo hay pero sí ?partido=, a la lista /valorar, que es
+// la pantalla madre del detalle: así entran la campanita y los avisos push,
+// que enlazan a un partido concreto. Si no, a la portada, que es una pestaña
+// de la barra, y entonces el botón no sale.
 const parametros = new URLSearchParams(location.search);
-const volverA = parametros.get('volver');
-if (volverA && volverA.startsWith('/') && !volverA.startsWith('//')) {
-  volverBoton.href = volverA;
-  volverBoton.textContent = 'Volver';
-} else if (parametros.get('partido')) {
-  volverBoton.href = '/valorar';
-  volverBoton.textContent = 'Volver a tus partidos';
-}
+vtVolver.poner(document.querySelector('.vt-volver'), parametros.get('partido') ? '/valorar' : '/');
 
 // En DOMContentLoaded y no al vuelo: pintarLista toca el DOM de la pagina,
 // que este <script> todavia esta parseando cuando corre.
-volverBoton.prepend(iconoFlecha('M10 19l-7-7m0 0l7-7m-7 7h18', '2'));
 document.addEventListener('DOMContentLoaded', iniciar);

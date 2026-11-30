@@ -1,5 +1,10 @@
 {
   "cleanUrls": true,
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "front/comun/{vt-glicko,vt-categorias,rating-inicial,nivel-votos}.js"
+    }
+  },
   "rewrites": [
     {
       "source": "/site.webmanifest",
@@ -34,6 +39,10 @@
     {
       "source": "/comunidad",
       "destination": "/front/pantallas/comunidad"
+    },
+    {
+      "source": "/jugador",
+      "destination": "/front/pantallas/jugador"
     },
     {
       "source": "/cuenta",
@@ -92,16 +101,28 @@
       "destination": "/front/pantallas/rating-test"
     },
     {
-      "source": "/results",
-      "destination": "/front/pantallas/results"
-    },
-    {
       "source": "/statistics",
       "destination": "/front/pantallas/statistics"
     },
     {
       "source": "/submit-result",
       "destination": "/front/pantallas/submit-result"
+    },
+    {
+      "source": "/partido",
+      "destination": "/front/pantallas/partido"
+    },
+    {
+      "source": "/partido-nuevo",
+      "destination": "/front/pantallas/partido-nuevo"
+    },
+    {
+      "source": "/partidos",
+      "destination": "/front/pantallas/partidos"
+    },
+    {
+      "source": "/partidos-abiertos",
+      "destination": "/front/pantallas/partidos-abiertos"
     },
     {
       "source": "/tablon",

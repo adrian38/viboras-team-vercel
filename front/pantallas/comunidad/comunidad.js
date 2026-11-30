@@ -7,20 +7,12 @@
 // El directorio del grupo. Todo lo que se enseña aquí sale de /api/read
 // (action=getComunidad): ficha, formulario y opiniones agregadas. Rating y RD
 // salen del mismo vt-glicko.js que usa /rating; no hay una copia del motor.
-// No hay fotos de jugador ni horas privadas de /day. Detalle:
+// La foto del circulo la pinta vt-foto.js con la version que trae la lista.
+// No salen las horas privadas de /day. Detalle:
 // ai_context/comunidad_de_jugadores.md
 const LADOS = { drive: 'Drive', reves: 'Revés', ambos: 'Ambos' };
 let jugadores = [];
 let filtro = 'todos';
-
-// A donde lleva la flecha de la barra: lo dice quien trajo aquí, con ?volver=
-// (lo pone /cuenta, que enlaza a esta página desde dos sitios). Sólo rutas de
-// este sitio —una que empiece por // o por http sería un redirect abierto—,
-// la misma regla que `goBack()` en day.html. Sin ese parámetro, a la portada.
-(function volverA() {
-  const v = new URLSearchParams(location.search).get('volver') || '/';
-  document.getElementById('volver').href = (v.startsWith('/') && !v.startsWith('//')) ? v : '/';
-})();
 
 function el(tag, clase, texto) {
   const n = document.createElement(tag);
@@ -62,17 +54,25 @@ function calificacion(j) {
 
 function cabezaDeJugador(j) {
   const cabeza = el('div', 'jugador__cabeza');
-  cabeza.appendChild(el('div', 'jugador__iniciales', iniciales(j.nombre)));
+  const circulo = el('div', 'jugador__iniciales', iniciales(j.nombre));
+  window.vtFoto.pintar(circulo, j.id, j.foto);
+  cabeza.appendChild(circulo);
   const identidad = el('div', 'jugador__id');
   const linea = el('div', 'jugador__linea');
   linea.appendChild(el('h2', 'jugador__nombre', j.nombre));
   identidad.appendChild(linea);
-  if (j.categoria) identidad.appendChild(el('span', 'jugador__nivel', j.categoria));
+  if (j.categoria) identidad.appendChild(el('span', 'vt-badge', j.categoria));
   cabeza.appendChild(identidad);
   const cuentas = el('div', 'jugador__cuentas');
   cuentas.appendChild(el('span', 'jugador__numero', Number.isFinite(j.rating) ? Math.round(j.rating).toLocaleString('en-US') : '—'));
   cuentas.appendChild(el('span', 'jugador__nota', 'Fiabilidad'));
   cabeza.appendChild(cuentas);
+  // La flecha de las filas que llevan a otra pantalla: dice que la tarjeta
+  // entera se toca, no solo el boton del pie.
+  const ir = el('span', 'ms notranslate jugador__ir', 'chevron_right');
+  ir.setAttribute('translate', 'no');
+  ir.setAttribute('aria-hidden', 'true');
+  cabeza.appendChild(ir);
   return cabeza;
 }
 
@@ -95,10 +95,25 @@ function pintarJugador(j) {
   caja.appendChild(datos);
   const pie = el('div', 'jugador__pie');
   pie.appendChild(el('span', 'jugador__resumen', j.partidos ? `${j.ganados} ganados de ${j.partidos}` : 'Aún sin partidos'));
-  const perfil = el('a', 'vt-btn jugador__accion', 'Ver evolución');
-  perfil.href = `/players?player=${encodeURIComponent(j.nombre)}`;
+  // Al perfil publico del jugador (/jugador). Desde el 2026-11-27 la tarjeta
+  // entera lleva alli, no solo el boton: el boton queda para el teclado y
+  // como pista de que se puede tocar. «Ver evolución» (/players) se fue
+  // dentro de ese perfil. ai_context/perfil_publico_de_jugador.md
+  const perfil = el('a', 'vt-btn jugador__accion', 'Ver perfil');
+  perfil.href = `/jugador?id=${encodeURIComponent(j.id)}`;
+  const flecha = el('span', 'ms ms--sm notranslate', 'chevron_right');
+  flecha.setAttribute('translate', 'no');
+  flecha.setAttribute('aria-hidden', 'true');
+  perfil.appendChild(flecha);
   pie.appendChild(perfil);
   caja.appendChild(pie);
+  // Un clic en la tarjeta y no una capa ::after sobre el enlace: el :active
+  // de .vt-btn lleva transform, que encoge esa capa al boton en mitad del
+  // toque y el clic se pierde.
+  caja.addEventListener('click', (e) => {
+    if (e.target.closest('a')) return;
+    window.location.href = perfil.href;
+  });
   return caja;
 }
 
@@ -116,7 +131,7 @@ function pintarFiltros() {
     .concat([['drive', 'Drive'], ['reves', 'Revés']].filter(([l]) => jugadores.some((j) => j.lado === l || j.lado === 'ambos')))
     .concat(categorias.map((c) => [`categoria:${c}`, c]));
   for (const [clave, nombre] of grupos) {
-    const boton = el('button', 'filtro', nombre);
+    const boton = el('button', 'vt-filtro', nombre);
     boton.type = 'button';
     boton.setAttribute('aria-pressed', String(clave === filtro));
     boton.addEventListener('click', () => { filtro = clave; pintarFiltros(); aplicar(); });
@@ -141,7 +156,7 @@ function aplicar() {
     return pasaElFiltro(j) && texto.includes(busca);
   });
   if (!visibles.length) {
-    lista.appendChild(el('p', 'estado', 'Ningún jugador encaja con eso.'));
+    lista.appendChild(el('p', 'vt-vacio', 'Ningún jugador encaja con eso.'));
     return;
   }
   visibles.forEach((j) => lista.appendChild(pintarJugador(j)));
@@ -168,7 +183,7 @@ async function cargar() {
     aplicar();
   } catch (e) {
     lista.textContent = '';
-    lista.appendChild(el('p', 'estado', e.message));
+    lista.appendChild(el('p', 'vt-estado', e.message));
   }
 }
 

@@ -9,6 +9,12 @@ de su código se lee igual que cuando el motor estaba pegado dentro.
 No hizo falta reestructurar nada ni usar módulos: es un `<script>` clásico
 más, como `splash.js`.
 
+Desde el 2026-11-30, los límites del calendario, el corte histórico y la carga
+de nombres que comparten `/rating` y `/rating-test` viven también en una sola
+copia: `front/comun/vt-rating-datos.js`. No son el motor, pero una divergencia
+en el corte haría que las dos pantallas alimentasen al mismo motor con partidos
+distintos.
+
 Lo que **sigue** siendo de cada página es `calculateEngineRatings`, el bucle
 de días: en `rating-test.html` acepta `extraDecayDays` y en `players.html` ni
 existe. Juntarlos sería un cambio de comportamiento, no un refactor.

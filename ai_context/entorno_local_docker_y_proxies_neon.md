@@ -97,4 +97,26 @@ El navegador integrado no registra service workers sobre `http://localhost`
 producción funciona. Para validar `sw.js` sin desplegar está el arnés de Node
 descrito en [[service_worker]].
 
+## Probar los flujos destructivos de administración
+
+`tools/admin-flujos-local.mjs` (`npm run probar:admin-local`) los recorre por
+la API real del contenedor: aprobar, bloquear y rechazar cuentas, volver a
+pendiente, dar de baja, borrar un resultado, borrar un torneo con sus
+partidos, crear y borrar en el tablón y en las gráficas, cancelar un partido
+previsto y procesar el buzón. Cada paso se contrasta con un `SELECT`.
+
+- **Sólo local.** Se niega si `/health` no dice `padel`, y escribe con el
+  `psql` del contenedor `padel-postgres`, nunca contra Neon.
+- **Sin credenciales en el repositorio.** Entra con la primera cuenta de
+  `ADMIN_EMAILS` de `.env` (o `VT_ADMIN_EMAIL`) y la contraseña de pruebas que
+  tenga en la base local, pasada en `VT_ADMIN_PASSWORD`.
+- **Se limpia sola.** Sus filas llevan el prefijo `__admin_flujos_local__` (o
+  fecha de 2099, o un id posterior al máximo que había al empezar en
+  `avisos`, `tablon` y `graficas`) y se borran en un `finally`. Termina con
+  error si queda alguna.
+- Los correos de aprobar y rechazar caen en Mailpit (`localhost:8025`) y se
+  quedan allí; no los borra.
+- `buzon?action=enviar` responde sólo `{ok:true}`, sin id: la herramienta lo
+  lee de la base. No es un fallo de la API.
+
 Relacionado: [[neon_en_produccion]], [[esquema_duplicado_y_desfasado]].

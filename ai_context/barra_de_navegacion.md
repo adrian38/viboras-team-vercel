@@ -66,10 +66,97 @@ su sección:
 | Pestaña | Lleva a | Se enciende en |
 | --- | --- | --- |
 | Inicio | `/` | `/` |
-| Partidos | `/history` | `/history`, `/results`, `/submit-result`, `/tournaments`, `/day` |
 | Avisos | `/tablon` | `/tablon` |
+| **Partidos** (destacada) | `/partidos` | `/partidos`, `/partido`, `/partido-nuevo`, `/partidos-abiertos` |
 | Comunidad | `/comunidad` | `/comunidad`, `/valorar` |
 | Perfil | `/cuenta` | `/cuenta` |
+
+**Cambió el 2026-11-21.** Hasta entonces «Partidos» era la segunda pestaña y
+llevaba a `/history`, el historial de resultados; «Avisos» iba la tercera. Hoy
+«Partidos» es la del medio, va destacada y lleva a convocar y apuntarse
+(`ai_context/partidos_previstos.md`). El historial, `/submit-result`,
+`/tournaments`, `/day` y `/pozo` **dejaron de encender ninguna pestaña**: se
+alcanzan desde la tarjeta «Consulta resultados» de la portada, que ya los
+enlazaba, igual que las once páginas que nunca tuvieron pestaña.
+
+### Por qué la del medio va elevada
+
+Es la única que no lleva sólo a una pantalla, sino a algo que se **hace**:
+convocar un partido y apuntarse. El círculo sale de la barra hacia arriba con
+un **margen negativo**, no con `position:absolute`: así sigue ocupando su
+columna, las otras cuatro se reparten el resto como siempre y no hay nada que
+centrar a mano.
+
+Eso sube la barra de 60 a 64 px, y `--vt-nav-alto` con ella: el círculo aporta
+30 a la altura de la fila donde los demás iconos aportan 26. **Medido en el
+navegador, no calculado.** Si alguien cambia el tamaño del círculo hay que
+volver a medirlo: con el número corto, el pie de la página se mete debajo de
+la barra y no falla nada, simplemente no se ve.
+
+**Y sobresalir la cortaba en el fundido.** `.vt-nav` tiene
+`view-transition-name`, así que al cambiar de pantalla no se pinta la barra
+sino una **imagen** suya del tamaño de su caja. El círculo vive 15 px por
+encima de esa caja, fuera, así que durante la transición salía con la tapa
+cortada: medido, `::view-transition-group(vt-barra)` daba 375×64 en `y=748`
+mientras el círculo empezaba en `y=733`. Se arregla dándole **su propio**
+`view-transition-name`: el navegador lo saca de la instantánea de la barra y
+le da la suya, de 54×54, que ya no recorta nada.
+
+**Y el velo de carga le comía la tapa, que era lo que de verdad se veía.**
+`.vt-cargando` va a `--vt-z-velo` (2000) y su borde de abajo llega
+exactamente al borde de arriba de la barra —`inset:0 0 var(--vt-nav-alto)`—.
+Mientras la barra fue plana eso bastaba para no taparla, y así lo dice su
+propio comentario. El círculo sobresale 15 px por encima de ese borde, o sea
+**dentro del velo**: 82 % de negro y un desenfoque sobre su tapa. Medido: el
+velo acaba en `y=748` y el círculo empieza en `y=733`.
+
+No se veía como «tapado» sino como un círculo **cortado en plano**, y en cada
+cambio de pantalla, porque el velo está puesto justo entonces. Es un síntoma
+casí idéntico al del recorte de la instantánea y dura mucho más, así que es
+fácil arreglar el de la transición y creer que no se ha arreglado nada: son
+dos cosas distintas y hacían falta las dos.
+
+Se arregla con un token, **`--vt-nav-saliente: 16px`**, y haciendo que el velo
+pare ahí: `inset:0 0 calc(var(--vt-nav-alto) + var(--vt-nav-saliente) + ...)`.
+
+El primer intento fue subir la barra por encima del velo sólo con
+`html.vt-cargando-pagina`, y **no valía**: esa clase la pone `arranque()`,
+pero `mostrar()` y `mientras()` enseñan el velo sin ponerla. O sea que
+quedaba arreglado al cargar una pantalla y roto en cualquier espera dentro de
+ella. El token no depende de qué camino encendió el velo.
+
+La franja de 16 px que queda sin cubrir no se nota: ahí el contenido ya está
+oculto por `visibility:hidden`, así que lo que se ve es el fondo.
+
+Para comprobarlo sin ojo: `document.elementFromPoint(x, y+3)` sobre la tapa
+del círculo tenía que dejar de responder `vt-cargando` y responder
+`vt-nav__icono`.
+
+**La regla general, que es lo que hay que recordar:** cualquier capa que
+llegue «hasta la barra» tiene que llegar hasta `--vt-nav-alto +
+--vt-nav-saliente`, porque desde el 2026-11-21 hay un trozo de barra que vive
+más arriba que la barra.
+
+### El recuadro gris al tocar
+
+Tocar un `<a>` en Android pinta encima un rectángulo translúcido. Sobre las
+cuatro pestañas planas apenas se nota; sobre el círculo es un **cuadrado**
+gris sobre algo redondo, y parece una sombra mal puesta. Se quita con
+`-webkit-tap-highlight-color:transparent` en `.vt-nav__item`: lo que responde
+al dedo es el `:active`, que ya estaba pensado.
+
+El halo dorado de debajo del círculo (`box-shadow`) **no** es eso: está
+siempre y es de la maqueta.
+
+Es la trampa de siempre con las transiciones de vista: lo que se funde no es
+el elemento, es una foto de su caja. Cualquier cosa que se salga de esa caja
+desaparece durante el fundido y vuelve al acabar, y como dura 200 ms se ve
+como un parpadeo raro y no como un recorte. Para investigarlo, alargar la
+animación (`::view-transition-group(*){animation-duration:4s}`) y mirar.
+
+Y la guarda buscaba `class="vt-nav__item"` **exacto**. La central lleva además
+`vt-nav__item--destacado`, así que decía que no había ninguna encendida en las
+cuatro pantallas de partidos. Su patrón admite ahora clases de más.
 
 Esa tabla está dos veces: en el `aria-current` de cada página y en
 `SECCIONES`, dentro de la guarda, que es quien comprueba que coinciden. Al
@@ -106,7 +193,24 @@ la pestaña llevaba a un tablón que no enseñaba esos avisos.
   avisos o si la petición falla, no se pinta nada. Un número inventado sería
   peor que ninguno.
 - Una sola petición rellena las dos cosas (`cargarAvisos`): la tarjeta donde
-  haya un `#vtAvisos` y el número en las veinte.
+  haya un `#vtAvisos` y el número en todas las páginas.
+
+**Desde el 2026-11-21 hay dos números**: el de «Avisos» y el de «Partidos»,
+que cuenta los partidos en los que tienes plaza de ahora al domingo. Dos
+consecuencias que costaron verse:
+
+- `pintarNumero` buscaba `document.querySelector('.vt-nav__num')`, **el
+  primero del documento**. Con dos, el de «Partidos» acababa pintado en
+  «Avisos». Ahora se busca por el `href` de la pestaña.
+- El número de partidos viaja en la respuesta de
+  `GET /api/auth?action=notifications`, que ya se pedía una vez por página, y
+  no en una llamada propia: con Neon en Frankfurt y arranques en frío, una
+  segunda pregunta en cada carga se nota. La compone `resumenDeCampana` en
+  `api/_campana.js`, porque `api/auth.js` está a seis líneas de su techo.
+- **El badge del icono de la app no cambió**: sigue contando sólo avisos, que
+  es el mismo dato que enseña `/tablon`. Un contador paralelo ahí sería un
+  número que no se puede contrastar contra nada
+  (`ai_context/avisos_push.md`).
 - El `aria-label` de la pestaña pasa a «Avisos, N sin leer» cuando hay número:
   un «3» suelto no lo lee un lector de pantalla.
 
@@ -232,10 +336,10 @@ hace que la página llegue también al borde de arriba, `theme.css` añade
 que el de abajo: la consulta de 720 px y tres páginas reescriben el `padding`
 del `body` con la forma corta y se lo llevarían por delante.
 
-Hay una excepción que hay que mirar al tocar esto: `comunidad` tiene su propia
-barra **fija arriba**, que no se entera del `::before`. Su `height` pasó a
-`calc(64px + env(safe-area-inset-top,0px))`; con 64 px fijos el recorte se lo
-quitaba a la fila en vez de sumárselo.
+Hasta el 2026-11-27 `comunidad` tenía su propia barra **fija arriba**, que no
+se enteraba del `::before` y necesitaba su propio `env()`. Ya no existe: las
+cinco pantallas con pestaña no llevan barra ni cabecera con «Volver» arriba,
+porque la barra de abajo ya hace ese trabajo.
 
 ## El alto de la barra es un número medido
 

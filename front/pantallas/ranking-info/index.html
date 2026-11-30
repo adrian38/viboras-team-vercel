@@ -24,38 +24,19 @@
 
 <style>
 /* Reglamento: medida corta y la barra dorada del mockup en cada titulo. */
-.doc{line-height:1.65}
-.doc > p,.doc > ul{max-width:72ch}
-.doc h2{display:flex;align-items:center;gap:var(--vt-sm);margin:var(--vt-xl) 0 var(--vt-md)}
-.doc h2::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
-.doc h3{margin:var(--vt-lg) 0 var(--vt-sm);color:var(--vt-gold-soft)}
+/* El texto es .vt-doc (theme.css); aqui solo lo de esta pagina. */
 
-/* La tabla del ejemplo de fiabilidad. */
-.points-table{width:100%;border-collapse:collapse;font-size:14px;margin:var(--vt-md) 0 var(--vt-lg);max-width:72ch}
-.points-table th,.points-table td{padding:8px 14px;border-bottom:1px solid var(--vt-border);text-align:left}
-.points-table tr:last-child td{border-bottom:none}
-.points-table th{
-  background:var(--vt-surface-3);
-  color:var(--vt-muted);
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:0.08em;
-  text-transform:uppercase;
-}
-.points-table td{color:var(--vt-text)}
+/* La tabla del ejemplo de fiabilidad: .vt-table en su .vt-table-wrap. */
+.vt-table-wrap{margin:var(--vt-md) 0 var(--vt-lg)}
 .points-table td.pts{font-weight:700;color:var(--vt-gold);font-variant-numeric:tabular-nums}
-@media (hover:hover){.points-table tbody tr:hover td{background:var(--vt-surface-3)}}
-/* En el movil la tabla no cabe: se desplaza dentro de su caja, no la pagina. */
-.tabla-scroll{overflow-x:auto;border:1px solid var(--vt-border);border-radius:var(--vt-r);margin:var(--vt-md) 0 var(--vt-lg)}
-.tabla-scroll .points-table{margin:0}
 </style>
 </head>
 <body>
 <nav class="vt-nav" aria-label="Navegación principal">
 <div class="vt-nav__lista">
 <a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/history"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
 <a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
@@ -63,18 +44,14 @@
 
 <div class="vt-page vt-page--narrow">
 
-  <header class="vt-between" style="padding-bottom:var(--vt-md);border-bottom:1px solid var(--vt-border)">
-    <div class="vt-row" style="gap:var(--vt-md)">
-      <div class="vt-header__logo" style="width:64px;height:64px"><img src="/image.png" alt="Víboras Team"></div>
-      <div>
-        <span class="vt-label vt-gold">Reglamento oficial</span>
-        <h3 style="margin-top:2px">Víboras <span class="vt-gold-grad">Ranking</span></h3>
-      </div>
-    </div>
-    <button class="vt-btn vt-btn--quiet vt-btn--sm" onclick="window.location.href='/ranking'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Volver al Ranking</button>
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/ranking"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Víboras Ranking</h1>
+    <span class="vt-label">Reglamento oficial</span>
   </header>
+  <script src="/front/comun/vt-volver.js"></script>
 
-  <div class="vt-card vt-card--accent vt-card--glow doc">
+  <div class="vt-card vt-card--accent vt-card--glow vt-doc">
 
     <h1>¿Cómo funciona el <span class="vt-gold-grad">ranking?</span></h1>
     <p>El objetivo es valorar la actividad, buen rollo y el nivel (variación en el trimestre) de los integrantes del grupo en torneos, ligas y partidos competitivos. Al finalizar cada mes comunicaremos el pódium de las 3 categorías. Cada trimestre natural, las puntuaciones se reinician.</p>
@@ -114,8 +91,8 @@
     esta clasificación.</p>
 
     <p>Ejemplo partiendo de RD 200:</p>
-    <div class="tabla-scroll">
-      <table class="points-table">
+    <div class="vt-table-wrap">
+      <table class="vt-table points-table">
         <thead>
           <tr>
             <th>Opiniones recibidas</th>

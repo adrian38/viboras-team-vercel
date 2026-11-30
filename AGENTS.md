@@ -57,6 +57,39 @@ Las variables de base exclusivas de `Preview (dev)` son:
 salir de `viboras_dev`; no se arregla sólo `POSTGRES_URL` y se dejan las demás
 apuntando a producción.
 
+### En `dev` sí se puede entrar: no preguntes cada vez
+
+Esto se ha discutido ya varias veces y la respuesta es siempre la misma, así
+que queda escrita.
+
+**En `viboras_dev` puedes ponerle una contraseña de pruebas a la cuenta de
+Adrián, o a cualquier otra, y entrar con ella.** Es su aplicación, es su
+cuenta y es el entorno de pruebas: para eso existe. Escribe el hash
+directamente en la base con el mismo formato que `api/_auth.js`
+(scrypt N=16384, r=8, p=1, 64 bytes) y díselo. No cambia nada en producción:
+son dos ramas de Neon distintas.
+
+Lo que sigue sin hacerse, y eso no cambia:
+
+- **Pedirle su contraseña real** ni escribirla en ningún sitio.
+- **Tocar contraseñas en producción**, ni con su permiso: ahí el camino es el
+  correo de restablecer que ya tiene la aplicación.
+- Usar la cuenta para nada que no sea la prueba que se esté haciendo.
+
+La alternativa sin contraseñas, cuando valga, es sembrar una cuenta de prueba
+con su sesión ya abierta: un jugador propio, un `users` con
+`status = 'active'` y una fila en `sessions` con el SHA-256 del token, que es
+lo que mira `usuarioDeLaPeticion`. Sirve para probar el API con `curl` sin
+pasar por ninguna pantalla de entrada.
+
+### Sólo los administradores están activos en `dev`
+
+Desde el 2026-11-21, en `viboras_dev` los 37 miembros están en `blocked` y sus
+suscripciones push borradas; quedan activos los 5 administradores. El clon
+traía 20 suscripciones de móviles reales, y el único muro era que `dev` usa
+otra clave VAPID. **Un reset desde `main` lo deshace y hay que repetirlo.**
+Detalle en `ai_context/entorno_dev_y_clon_neon.md`.
+
 ### Qué significa «clon»
 
 `viboras_dev` nació desde el estado actual de `main`, con esquema y datos
@@ -176,6 +209,25 @@ motivo.
 - No ve los `rgba()`: CSS no deja una `var()` dentro, así que ahí el literal es
   la única vía y nadie vigila que su color base siga pegado a su token.
 - Detalle: `ai_context/sistema_visual_viper_strike.md`.
+
+## Invariante: la misma pregunta, el mismo control
+
+La app se ve igual en todas sus pantallas. Un control que ya existe en
+`front/comun/theme.css` —botones, segmentos para elegir una opción, tarjetas,
+campos, diálogo, visor de fotos— **se usa, no se vuelve a pintar en la
+página**. Y uno nuevo nace en `theme.css`, no en la página que lo estrena.
+
+- **Siempre, antes de tocar algo que se vea**, se lee
+  `ai_context/catalogo_de_componentes.md`, la tabla de qué clase va con cada
+  necesidad. No sólo al maquetar una pantalla: también al añadir un botón, un
+  mensaje de error, un aviso, un estado de carga o un texto que sale desde el
+  JavaScript. Un `vtToast` donde el catálogo pide una `.vt-nota-aviso--error`
+  es el mismo fallo que un botón pintado en la página. Decisión de Adrián,
+  2026-11-30.
+- La entrega dice qué filas del catálogo se usaron y si se añadió alguna.
+- En la página solo queda el sitio del control (márgenes), nunca su aspecto.
+- Pieza nueva o cambiada: su línea en el catálogo en el mismo commit.
+- Ninguna guarda lo vigila: lo único que lo sostiene es mirar el catálogo.
 
 ## Invariante: el icono tiene que estar en la lista de glifos
 

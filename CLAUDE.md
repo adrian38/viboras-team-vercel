@@ -6,6 +6,13 @@ Las reglas de trabajo están en `AGENTS.md`. Aquí sólo lo que depende de **est
 equipo**: cómo se llama el proyecto en el índice, cómo se levanta el entorno y
 cómo desatascar `codebase-memory-mcp` cuando falla.
 
+## Antes de tocar algo que se vea: el catálogo
+
+Cualquier cambio que se vea en pantalla —un control, un mensaje, un aviso, un
+estado— empieza leyendo `ai_context/catalogo_de_componentes.md`, y la entrega
+dice qué filas se usaron. Es regla siempre, no sólo al maquetar. Detalle en
+`AGENTS.md`, «la misma pregunta, el mismo control».
+
 ## Nombre del índice en este equipo
 
 La herramienta lo deriva de la ruta, así que cambia de equipo: confirmar con
@@ -33,6 +40,64 @@ contenedor, con la URL directa de `.env.local`:
 NEON=$(grep '^POSTGRES_URL_NON_POOLING=' .env.local | cut -d= -f2-)
 docker compose exec -T -e NEON="$NEON" postgres sh -c 'psql "$NEON" -c "SELECT count(*) FROM matches;"'
 ```
+
+## Probar en `dev` sin preguntar por la contraseña
+
+La cuenta de Adrián en `viboras_dev` tiene contraseña de pruebas, puesta a
+propósito para esto. Si hace falta cambiarla o poner otra, se hace y ya: es su
+aplicación, su cuenta y el entorno de pruebas, y no toca producción porque son
+dos ramas de Neon distintas. La regla completa, con lo que sí sigue sin
+hacerse, está en `AGENTS.md`.
+
+El clon se alcanza con la cadena de **`viboras_dev`**, nunca con la de
+`.env.local`, que es producción:
+
+```bash
+DEV=$(npx -y neon@latest connection-string viboras_dev --project-id empty-poetry-42127048 --pooled false | grep -oE 'postgresql://[^ ]+')
+case "$DEV" in *ep-snowy-bird-b22ap65c*) : ;; *) echo 'HOST INESPERADO'; exit 1;; esac
+docker compose exec -T -e DEV="$DEV" postgres sh -c 'psql "$DEV" -c "SELECT count(*) FROM matches;"'
+```
+
+Ese `case` no es adorno: `main` es `ep-divine-river-b2sgrlig` y `viboras_dev`
+es `ep-snowy-bird-b22ap65c`. Comprobar el host antes de escribir es lo único
+que separa una prueba de un estropicio en producción.
+
+## Clonar `viboras_dev` en la base local
+
+La base local es un volcado y envejece: el 2026-11-22 tenía 25 partidos
+cuando `dev` ya iba por 52, y una cuenta sin nivel BK que no existía en
+ninguno de los dos entornos reales. Mirar ahí y hablar del grupo da datos
+falsos.
+
+Para refrescarla con `viboras_dev`. **`pg_dump` no sirve**: el del contenedor
+es 17 y Neon va en Postgres 18, y se niega. `psql` sí habla con él, así que se
+copian los datos tabla a tabla y el esquema lo crea la app al arrancar.
+
+```bash
+DEV=$(npx -y neon@latest connection-string viboras_dev --project-id empty-poetry-42127048 --pooled false | grep -oE 'postgresql://[^ ]+')
+case "$DEV" in *ep-snowy-bird-b22ap65c*) : ;; *) echo 'HOST INESPERADO'; exit 1;; esac
+for t in availability avisos buzon buzon_leidos campana_descartes email_tokens events identities leagues match_feedback matches player_photos players push_delivery_tests push_subscriptions sessions tablon users; do
+  docker compose exec -T -e DEV="$DEV" postgres sh -c "psql \"\$DEV\" -q -c \"\copy $t TO '/tmp/vt_$t.csv' WITH CSV\""
+done
+```
+
+Y al cargar, tres cosas que hay que hacer o la copia sale mal:
+
+1. **Nombrar las columnas** en cada `\copy ... (col,col,...) FROM`. Los dos
+   esquemas no son idénticos: la base local arrastra `matches.tie_winner`, que
+   el código de hoy ya no crea, y sin la lista el COPY falla.
+2. **`SET session_replication_role = replica`** y un `TRUNCATE ... CASCADE` de
+   todas, en la misma sesión de `psql`, para que el orden de las claves ajenas
+   dé igual.
+3. **Resincronizar las secuencias** al terminar (`setval` sobre
+   `pg_get_serial_sequence`): no viajan con los datos, y sin eso el primer
+   INSERT nuevo choca con una clave que ya existe.
+
+Y después, **vaciar `push_subscriptions`**: con filas restauradas, el entorno
+local manda push a móviles reales (`ai_context/avisos_push.md`).
+
+Ojo: el clon trae de `dev` que sólo los administradores están activos, así que
+en local tampoco se podrá entrar con una cuenta de miembro.
 
 ## `codebase-memory-mcp` en este equipo
 
