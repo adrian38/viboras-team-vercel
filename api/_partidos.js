@@ -61,7 +61,10 @@ export const SEDE_LIBRE_MAXIMA = 60;
 // valida de verdad.
 export const MARGEN_MINUTOS = 15;
 export const DIAS_MAXIMOS = 120;
-// Partidos creados por cuenta y dia: cada uno es una cadena de pushes.
+// Partidos creados por cuenta y dia: cada uno es una cadena de pushes. Los
+// administradores no tienen tope (decision de Adrian, 2026-11-30): montan
+// partidos para otros y prueban, y el tope existe para frenar un descuido o
+// un abuso de un miembro, no a quien modera.
 export const POR_DIA = 5;
 
 let listo = null;

@@ -143,7 +143,7 @@ async function crear(req, res, user) {
   if (!datos) return;
   const empieza = await leerInstante(res, datos.fecha, datos.hora);
   if (!empieza) return;
-  if (await creadosHoy(user.player_id) >= POR_DIA) {
+  if (user.role !== 'admin' && await creadosHoy(user.player_id) >= POR_DIA) {
     return error(res, 'too_many', 429, 'Has creado varios partidos seguidos. Prueba mañana.');
   }
   const choque = await partidoQueSePisa(user.player_id, empieza, datos.duracion, null);
