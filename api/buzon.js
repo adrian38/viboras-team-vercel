@@ -1,4 +1,4 @@
-// Buzon de quejas y sugerencias (/buzon). Escribir: cualquier cuenta con
+// Buzon de sugerencias y quejas (/buzon). Escribir: cualquier cuenta con
 // sesion, tenga ficha o no. Leer: solo administradores, comprobado aqui y no
 // en la pagina. Detalle: ai_context/buzon_de_quejas.md
 import { readBody, toInt } from './_db.js';
@@ -13,7 +13,7 @@ async function enviar(req, res, user) {
   const tipo = String(data?.tipo || '');
   const texto = String(data?.texto || '').trim();
   if (!Object.prototype.hasOwnProperty.call(TIPOS, tipo)) {
-    res.status(400).json({ ok: false, error: 'bad_type', message: 'Elige si es una queja o una sugerencia.' });
+    res.status(400).json({ ok: false, error: 'bad_type', message: 'Elige si es una sugerencia o una queja.' });
     return;
   }
   if (texto.length < 5 || texto.length > LARGO_MAXIMO) {

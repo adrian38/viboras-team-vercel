@@ -9,8 +9,9 @@
 // Detalle: ai_context/buzon_de_quejas.md
 const TIPOS = { queja: 'Queja', sugerencia: 'Sugerencia' };
 // La barra sale con una elegida (regla de .vt-segmentos, theme.css): sin
-// ninguna, el primer «Enviar» acababa en «Elige si es una queja o una
-// sugerencia». Sugerencia, porque es la que menos pesa si no se cambia.
+// ninguna, el primer «Enviar» acababa en «Elige si es una sugerencia o una
+// queja». Sugerencia, porque es la que menos pesa si no se cambia; y va a la
+// izquierda, porque la elegida por defecto va siempre la primera.
 let tipoElegido = 'sugerencia';
 
 function el(tag, clase, texto) {
@@ -36,7 +37,7 @@ async function enviar() {
   const estado = document.getElementById('estado');
   const caja = document.getElementById('texto');
   const texto = caja.value.trim();
-  if (!tipoElegido) { estado.textContent = 'Elige si es una queja o una sugerencia.'; return; }
+  if (!tipoElegido) { estado.textContent = 'Elige si es una sugerencia o una queja.'; return; }
   if (texto.length < 5) { estado.textContent = 'Escribe un poco más.'; caja.focus(); return; }
   const boton = document.getElementById('enviar');
   boton.disabled = true;
