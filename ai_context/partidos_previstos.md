@@ -314,6 +314,11 @@ hace un administrador.
   «Guardar cambios», **antes** de `editar`, para que un cambio de hora no
   choque con el partido de quien ya no va a estar. Salir sin guardar no
   quita a nadie.
+- **El administrador está por encima** (Adrián, 2026-11-30): «Editar» y
+  «Cancelar partido» de «Mis partidos» salen a quien lo creó **y a los
+  administradores**, la misma regla que ya aplicaban `editar`, `sacar` y
+  `cancelar` en el servidor. Hasta entonces solo salían al creador, y un
+  administrador no podía quitar a nadie desde un partido de otro.
 - Al editar, el botón es **«Guardar cambios y compartir en WhatsApp»**, con
   «Guardar sin compartir» debajo (decisión de Adrián). El mensaje empieza por
   lo que de verdad cambió: las frases de `cambios()` que `editar` devuelve,

@@ -36,7 +36,12 @@ function accionesDe(partido) {
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">scoreboard</span>Meter resultado
       </button></div>`;
   }
-  const propias = partido.soyElCreador
+  // Editar (y con el, quitar jugadores) y cancelar: quien lo creo y los
+  // administradores, la misma regla que aplican `editar`, `sacar` y
+  // `cancelar` en el servidor. El administrador esta por encima (Adrian,
+  // 2026-11-30): hasta entonces aqui solo salia al creador y un admin no
+  // podia quitar a nadie desde un partido de otro.
+  const propias = partido.soyElCreador || soyAdmin
     ? `<button type="button" class="vt-enlace-accion" data-accion="editar" data-id="${partido.id}">Editar</button>
        <button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">Cancelar partido</button>`
     : '';
