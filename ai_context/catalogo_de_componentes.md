@@ -57,9 +57,30 @@ Iconos: solo los de la lista de glifos (`tools/iconos.mjs`).
 
 ## Pendiente de unificar
 
-Lo que hoy sigue pintándose en su página y es la misma pieza en varias:
+Inventario del 2026-11-30: el `<style>` de las 27 pantallas leído regla a
+regla (unas 920 reglas propias) y agrupado por lo que hace. Está ordenado de
+más a menos visible. Cada fila dice qué pantallas lo pintan a su manera y
+contra qué pieza común se cambia; donde no hay pieza común, hay que crearla
+antes.
 
-Nada por ahora.
+| # | Qué | Dónde se pinta aparte | Pieza común |
+| --- | --- | --- | --- |
+| 1 | **Botones propios**: `.btn`, `.back-btn`, `.small-btn`, `.admin-btn`, `.admin-bottom`, `.update-btn`, `.info-btn`, `.nav-btn`, cada uno con su relleno, radio y letra | `/history`, `/players`, `/portada`, `/submit-result`, `/tournaments`, `/statistics`, `/ranking`, `/rating`, `/rating-test` | `.vt-btn` y sus variantes (`--ghost`, `--sm`, `--danger`, `--quiet`, `--icon`) |
+| 2 | **Volver atrás y cabecera de pantalla**: solo 3 de 27 usan `.vt-cabecera` + `.vt-volver`. Hay «Atrás» arriba con `.back-btn` propio, «Volver al inicio» abajo, o nada; el título va en `h1` o en `h3` según la pantalla, con `style="margin-top:…"` escrito a mano, y el logo sale en 11 de 27 | todas menos `/ranking`, `/rating`, `/statistics` | `.vt-cabecera` + `.vt-volver` ([[boton_atras_y_parametro_volver]]); falta decidir si todas llevan logo |
+| 3 | **Avisos del navegador**: `alert()` y `confirm()` salen con la pinta del navegador, no de la app. Unos 35 `alert` y 9 `confirm` | `/portada` (16), `/history` (10), `/players`, `/partidos`, `/pozo`, `/tablon`, `/buzon`, `/statistics`, `/day`, `/rating`, `/tournaments` | `vt-dialogo` para preguntar y `vtToast` para avisar; falta una función común que monte el diálogo, como hace `portada.js` para borrar un torneo |
+| 4 | **Tablas propias**: cada una con su `th`/`td` (cabecera de 10 u 11 px, relleno de 8 a 12 px, espaciado .06 u .08) | `/history`, `/ranking`, `/ranking-info`, `/rating`, `/rating-test`, `/statistics`, `/tournaments` | `.vt-table-wrap` + `.vt-table`, que hoy solo usan las tres del pozo. Ojo con `/rating` y `/statistics`: [[tabla_de_rating_en_movil]] |
+| 5 | **Desplegables y campos propios**: `.select`, `select` a pelo, `.register-input`, `.input`, `.score`, `textarea`, cada uno con su flecha, fondo y foco | `/history`, `/tournaments`, `/players`, `/rating`, `/submit-result`, `/portada` (panel de admin), `/rating-test` | `.vt-select`, `.vt-input`, `.vt-textarea` dentro de `.vt-field` |
+| 6 | **Mensajes**: el texto gris de estado (`.estado` en 5 pantallas, `.graficas__estado`), la lista vacía (`.vacio`, `.empty-state`) y la caja de error (`.aviso` copiada igual en `/cuenta` y `/submit-result`, `#aviso` en los dos del pozo, `.error` en `/inscripcion`) | `/buzon`, `/comunidad`, `/jugador`, `/tablon`, `/valorar`, `/statistics`, `/partidos`, `/partidos-abiertos`, `/rating-test`, `/cuenta`, `/submit-result`, `/pozo`, `/pozo-nuevo`, `/inscripcion` | error: `.vt-nota-aviso--error`. Estado y vacío: no hay pieza; crear `.vt-estado` y `.vt-vacio` |
+| 7 | **Tarjetas propias**: `.card`, `.block`, `.team-card`, `.filter-box`, la caja de `.controls`, y `.resumen`/`.pregunta` de `/valorar` con radio de 20 px y sombra a mano | `/players`, `/portada`, `/rating-test`, `/submit-result`, `/history`, `/tournaments`, `/ranking`, `/rating`, `/valorar` | `.vt-card`, `.vt-well` o `.vt-panel` |
+| 8 | **Etiquetas pequeñas**: `.tag`, `.badge`, `.voto__nivel`, `.periodo`, `.chip-verde`, `.pos-badge` | `/history`, `/tournaments`, `/rating-info`, `/valorar`, `/ranking`, `/cuenta` | `.vt-badge` o `.vt-chip`; la de categoría de nivel sale en tres sitios con tres aspectos |
+| 9 | **Elegir con casillas o radios**: `.duracion` de `/partido-nuevo` es elegir una de pocas (va a `.vt-segmentos`); `.event-checkbox` de `/statistics`, `.opciones label` de `/inscripcion`, `.nivel` de `/partido-nuevo` y `.admin-format-option` de `/history` son casillas, cada una con su caja | `/partido-nuevo`, `/statistics`, `/inscripcion`, `/history` | `.vt-segmentos` para la primera; para las casillas no hay pieza, crear `.vt-casilla` |
+| 10 | **Títulos de sección con marca**: `.doc h2` con su barrita dorada está copiado igual en las 4 páginas de información; las marcas de otras secciones son un punto (`/submit-result`, `/rating`) o un cuadrado (`/valorar`) | `/group-normativa`, `/pozo-info`, `/ranking-info`, `/rating-info`, `/submit-result`, `/rating`, `/valorar` | no hay pieza: crear `.vt-doc` y una sola marca de sección |
+| 11 | **CSS copiado entre dos pantallas**: no diverge todavía, pero cambiar una deja la otra atrás. `/cuenta` y `/jugador` comparten unas 20 clases del perfil (`.identidad`, `.inicial`, `.medidor`, `.estrellas`…); `/history` y `/tournaments`, otras tantas (`.set-list`, `.date-day`, `.tag`…) | esas cuatro | una hoja común para cada pareja, en `front/comun/` |
+| 12 | **Estilos escritos desde el JavaScript** (`.style.x =`, `style="…"` en plantillas): `/portada` hace 64 asignaciones; `/statistics` monta el panel de la tabla en línea y por eso su hoja lleva `!important` | `/portada`, `/statistics`, `/tournaments`, `/history` | clases en la hoja; es lo que más esconde una pieza de este catálogo |
+
+Para migrar una fila: crear la pieza en `theme.css` si falta, cambiar las
+pantallas, dejar en ellas solo márgenes, medir en el navegador cada una y
+quitar la fila de aquí en el mismo commit.
 
 Relacionado: [[sistema_visual_viper_strike]], [[tablon_de_avisos]],
 [[graficas_de_estadisticas]].
