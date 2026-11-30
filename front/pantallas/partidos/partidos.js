@@ -58,14 +58,11 @@ function accionesDe(partido) {
 }
 
 // Los filtros siguen a la pastilla de la tarjeta (`chipHtml` en
-// vt-partido-tarjeta.js): «Abiertos» es el que enseña «n/4», «Completos» el
-// que enseña «Completo» y «Jugados» el que enseña «Ya se jugó»; «Por jugar»
-// son los dos primeros juntos. Asi un filtro nunca dice de un partido otra
-// cosa que su propia tarjeta.
+// vt-partido-tarjeta.js): «Jugados» es el que enseña «Ya se jugó» y «Por
+// jugar» todos los demas. Asi un filtro nunca dice de un partido otra cosa
+// que su propia tarjeta.
 const FILTROS = [
   ['por-jugar', 'Por jugar', (p) => !p.jugado],
-  ['abiertos', 'Abiertos', (p) => !p.jugado && p.libres > 0],
-  ['completos', 'Completos', (p) => !p.jugado && p.libres <= 0],
   ['jugados', 'Jugados', (p) => p.jugado]
 ];
 // Sin filtro marcado se ven todos: no hay boton «Todos», se vuelve a la
