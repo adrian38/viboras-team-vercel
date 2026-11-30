@@ -52,7 +52,7 @@
       color: var(--vt-muted);
     }
 
-    select, .btn, .nav-btn { font: inherit; }
+    select { font: inherit; }
 
     select {
       min-width: 220px;
@@ -73,29 +73,7 @@
     select:focus { outline: none; border-color: var(--vt-gold); }
     select option { background: var(--vt-surface-2); }
 
-    .btn {
-      padding: 10px 18px;
-      border-radius: var(--vt-r);
-      border: none;
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--vt-bg);
-      background: var(--vt-gold);
-    }
-    @media (hover:hover){.btn:hover{ background: var(--vt-yellow); }}
-    .btn:active{background: var(--vt-yellow);transition-duration:0s}
-
-    .back-btn {
-      padding: 9px 16px;
-      background: transparent;
-      color: var(--vt-text);
-      border: 1px solid var(--vt-border-strong);
-      border-radius: var(--vt-r);
-      cursor: pointer;
-      font-weight: 700;
-    }
-    @media (hover:hover){.back-btn:hover{ border-color: var(--vt-gold); color: var(--vt-gold-light); }}
-    .back-btn:active{border-color: var(--vt-gold); color: var(--vt-gold-light);transition-duration:0s}
+    /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
     .chart-toolbar {
       display: flex;
@@ -105,38 +83,6 @@
       margin: 10px 0 8px;
     }
 
-    .nav-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--vt-r);
-      border: 1px solid var(--vt-border-strong);
-      background: var(--vt-surface-3);
-      color: var(--vt-text);
-      cursor: pointer;
-      font-size: 1.2rem;
-      font-weight: 700;
-      transition: all 0.15s ease;
-    }
-
-    @media (hover:hover) {
-      .nav-btn:hover:not(:disabled) {
-        background: var(--vt-surface-4);
-        border-color: var(--vt-gold);
-        color: var(--vt-gold-light);
-      }
-    }
-
-    .nav-btn:active:not(:disabled) {
-      background: var(--vt-surface-4);
-      border-color: var(--vt-gold);
-      color: var(--vt-gold-light);
-      transition-duration: 0s;
-    }
-
-    .nav-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
 
     .range-label {
       flex: 1;
@@ -344,9 +290,9 @@
       </div>
 
       <div class="chart-toolbar">
-        <button id="prevWindowBtn" class="nav-btn" type="button" aria-label="Anterior"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
+        <button id="prevWindowBtn" class="vt-btn vt-btn--ghost vt-btn--icon" type="button" aria-label="Anterior"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
         <button id="rangeLabel" class="range-label" type="button">Cargando…</button>
-        <button id="nextWindowBtn" class="nav-btn" type="button" aria-label="Siguiente"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_forward</span></button>
+        <button id="nextWindowBtn" class="vt-btn vt-btn--ghost vt-btn--icon" type="button" aria-label="Siguiente"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_forward</span></button>
       </div>
 
       <div class="chart-shell">
@@ -357,7 +303,7 @@
       <div id="matchList" class="match-list"></div>
 
       <div class="page-footer">
-        <button class="back-btn" type="button" onclick="var v=new URLSearchParams(location.search).get('volver')||'';window.location=(v.startsWith('/')&&!v.startsWith('//'))?v:'/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+        <button class="vt-btn vt-btn--ghost" type="button" onclick="var v=new URLSearchParams(location.search).get('volver')||'';window.location=(v.startsWith('/')&&!v.startsWith('//'))?v:'/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
       </div>
     </div>
   </div>

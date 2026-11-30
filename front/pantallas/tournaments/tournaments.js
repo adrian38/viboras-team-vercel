@@ -315,7 +315,7 @@ function renderRating(matches, eventType = '', eventId = ''){
     aviso.className = 'muted'
     aviso.textContent = 'Este pozo lleva su propia clasificación, con sus desempates y sus puntos por pista.'
     const enlace = document.createElement('button')
-    enlace.className = 'btn'
+    enlace.className = 'vt-btn'
     enlace.style.marginTop = '10px'
     enlace.textContent = 'Ver la clasificación del pozo'
     enlace.addEventListener('click', () => { window.location = '/pozo?id=' + encodeURIComponent(eventId) })

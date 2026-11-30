@@ -28,24 +28,24 @@ async function openAdmin(){
       <div style="background:var(--card);max-width:640px;width:100%;border-radius:12px;padding:12px;box-shadow:0 12px 30px rgba(2,6,23,0.3);color:var(--muted);display:flex;gap:12px;justify-content:center;align-items:flex-start">
         <div id="adminMenuColumn" style="flex:0 0 260px;display:flex;flex-direction:column;gap:8px;align-items:stretch">
           <div style="font-weight:700;text-align:center;padding:8px 0">Administración</div>
-          <button class="btn" style="width:100%;text-align:left" onclick="showPlayerPanel()">Nuevo jugador</button>
-          <button class="btn" style="width:100%;text-align:left" onclick="vtAdminJugadores.abrir()">Jugadores</button>
-          <button class="btn" style="width:100%;text-align:left" onclick="window.location='/buzon'">Buzón</button>
-          <button class="btn" style="width:100%;text-align:left" onclick="showCompasPanel()">Nuevo torneo Compás</button>
-          <button class="btn" style="width:100%;text-align:left" onclick="showPozoPanel()">Nuevo torneo Pozo</button>
-          <button class="btn" style="width:100%;text-align:left" onclick="showBorrarTorneoPanel()">Borrar torneo</button>
-          <button class="btn red" style="width:100%;text-align:left" onclick="closeAdmin()">Cerrar</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="showPlayerPanel()">Nuevo jugador</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="vtAdminJugadores.abrir()">Jugadores</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="window.location='/buzon'">Buzón</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="showCompasPanel()">Nuevo torneo Compás</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="showPozoPanel()">Nuevo torneo Pozo</button>
+          <button class="vt-btn vt-btn--ghost vt-btn--ancho" style="justify-content:flex-start" onclick="showBorrarTorneoPanel()">Borrar torneo</button>
+          <button class="vt-btn vt-btn--danger vt-btn--ancho" style="justify-content:flex-start" onclick="closeAdmin()">Cerrar</button>
         </div>
         <div id="adminMain" style="flex:1;display:none;flex-direction:column;gap:8px;max-width:520px">
           <div style="display:flex;align-items:center;justify-content:space-between">
             <div id="adminHeaderTitle" style="font-weight:700">Jugadores</div>
-            <button id="adminHeaderButton" class="btn ghost" onclick="showAdminMenu()">Atrás</button>
+            <button id="adminHeaderButton" class="vt-btn vt-btn--ghost" onclick="showAdminMenu()">Atrás</button>
           </div>
           <div id="adminContent" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding-right:6px">
             <!-- Dynamic content: registration form + list -->
             <div id="playerForm" style="display:flex;gap:8px;align-items:center">
               <input id="playerNameInput" class="register-input" placeholder="Nombre completo" />
-              <button class="btn secondary-green" onclick="registerPlayer()">Registrar jugador</button>
+              <button class="vt-btn" onclick="registerPlayer()">Registrar jugador</button>
             </div>
             <div id="adminList" style="display:flex;flex-direction:column;gap:8px;overflow:auto"></div>
           </div>
@@ -101,7 +101,7 @@ function showPlayerPanel(){
   content.innerHTML = `
     <div id="playerForm" style="display:flex;gap:8px;align-items:center">
       <input id="playerNameInput" class="register-input" placeholder="Nombre completo" />
-      <button class="btn secondary-green" onclick="registerPlayer()">Registrar jugador</button>
+      <button class="vt-btn" onclick="registerPlayer()">Registrar jugador</button>
     </div>
   `
 }
@@ -141,7 +141,7 @@ function showPozoPanel(){
       <div style="color:var(--muted);font-size:0.9rem;line-height:1.4">
         En caso de empate a juegos, añadir el símbolo '+' a los juegos de la pareja ganadora, por ejemplo J1;J2;J3;J4;4;4+
       </div>
-      <button class="btn secondary-green" onclick="submitPozoTournament()">Guardar torneo</button>
+      <button class="vt-btn" onclick="submitPozoTournament()">Guardar torneo</button>
     </div>
   `
 }
@@ -181,7 +181,7 @@ function showCompasPanel(){
       <div style="color:var(--muted);font-size:0.9rem;line-height:1.4">
         Valores válidos para <strong>bracket</strong>: E, W, N, S, NE, SE, NW, SW (mayúsculas o minúsculas aceptadas).
       </div>
-      <button class="btn secondary-green" onclick="submitCompasTournament()">Guardar torneo</button>
+      <button class="vt-btn" onclick="submitCompasTournament()">Guardar torneo</button>
     </div>
   `
 }

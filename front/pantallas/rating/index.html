@@ -154,20 +154,7 @@ td.rating-col{
   transition:background-color .2s ease;
 }
 
-.info-btn{
-  padding:9px 16px;
-  background:transparent;
-  border:1px solid var(--vt-border-gold);
-  border-radius:var(--vt-r);
-  color:var(--vt-gold-light);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;
-  cursor:pointer;
-  transition:background .15s ease,border-color .15s ease;
-}
-@media (hover:hover){.info-btn:hover{background:rgba(245,158,11,0.12);border-color:var(--vt-gold)}}
-.info-btn:active{background:rgba(245,158,11,0.12);border-color:var(--vt-gold);transition-duration:0s}
-.info-btn[hidden]{display:none}
+/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
 /* Movil: los anchos fijos de arriba no caben en 375px, se reducen aqui.
    Detalle en ai_context/tabla_de_rating_en_movil.md */
@@ -247,11 +234,11 @@ td.rating-col{
     </div>
 
     <div class="vt-acciones">
-      <button class="info-btn" onclick="window.location.href='/rating-info'">
+      <button class="vt-btn vt-btn--quiet" onclick="window.location.href='/rating-info'">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">lightbulb</span>¿Cómo funciona el rating?
       </button>
       <!-- Sólo administradores; lo muestra rating-export.js. -->
-      <button class="info-btn" id="exportPlayersBtn" type="button" hidden>
+      <button class="vt-btn vt-btn--quiet" id="exportPlayersBtn" type="button" hidden>
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Exportar jugadores
       </button>
     </div>

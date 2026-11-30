@@ -29,12 +29,13 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 
 | Para… | Clase o pieza | Dónde se ve |
 | --- | --- | --- |
-| Acción principal | `.vt-btn` (dorado) | todas |
+| Acción principal | `.vt-btn` (dorado) | todas; desde el 2026-11-30 no queda ningún botón pintado en su página (eran `.btn`, `.back-btn`, `.small-btn`, `.update-btn`, `.info-btn`, `.nav-btn`… en nueve pantallas) |
 | Acción secundaria | `.vt-btn--ghost` | todas |
 | Acción discreta, enlace con forma de botón | `.vt-btn--quiet` | portada, partido, pozo, páginas de info |
 | Borrar, quitar | `.vt-btn--danger` | tablón, gráficas |
 | Mandar al grupo de WhatsApp | `.vt-btn--whatsapp` | partidos, partido |
 | Tamaños | `.vt-btn--sm`, `.vt-btn--icon`, `.vt-btn--ancho` | |
+| Botón que se esconde | atributo `hidden` en el `.vt-btn` (`.vt-btn[hidden]` lo oculta; hasta el 2026-11-30 el `inline-flex` le ganaba y se seguía viendo) | tablón, rating |
 | **Elegir una de 2 a 4 opciones fijas** | `.vt-segmentos` + `.vt-segmentos__opcion`; la elegida con `aria-selected` (pestañas) o `aria-pressed` (valor que se guarda). **Siempre sale con una elegida**; si no, lo primero que se ve es un error (en `/buzon` se entraba sin tipo y «Enviar» fallaba; ahora sale «Sugerencia»). Excepción: `/valorar`, donde no elegir es no votar | `/statistics`, `/tournaments`, `/ranking`, `/cuenta` (Entrar/Crear cuenta y lado de pista), `/buzon`; con icono encima, `.vt-segmentos--apilado`: `/valorar` |
 | **Filtrar una lista, con su cuenta** («Todos (12)», «Drive») | `.vt-filtros` + `.vt-filtro` con `aria-pressed`; cuántos salen depende de los datos, se reparten la fila y saltan de línea si no caben | `/partidos`, `/comunidad`, `/tablon` |
 | Volver atrás | `.vt-cabecera` + `.vt-volver` | ver [[boton_atras_y_parametro_volver]] |
@@ -65,7 +66,6 @@ antes.
 
 | # | Qué | Dónde se pinta aparte | Pieza común |
 | --- | --- | --- | --- |
-| 1 | **Botones propios**: `.btn`, `.back-btn`, `.small-btn`, `.admin-btn`, `.admin-bottom`, `.update-btn`, `.info-btn`, `.nav-btn`, cada uno con su relleno, radio y letra | `/history`, `/players`, `/portada`, `/submit-result`, `/tournaments`, `/statistics`, `/ranking`, `/rating`, `/rating-test` | `.vt-btn` y sus variantes (`--ghost`, `--sm`, `--danger`, `--quiet`, `--icon`) |
 | 2 | **Volver atrás y cabecera de pantalla**: solo 3 de 27 usan `.vt-cabecera` + `.vt-volver`. Hay «Atrás» arriba con `.back-btn` propio, «Volver al inicio» abajo, o nada; el título va en `h1` o en `h3` según la pantalla, con `style="margin-top:…"` escrito a mano, y el logo sale en 11 de 27 | todas menos `/ranking`, `/rating`, `/statistics` | `.vt-cabecera` + `.vt-volver` ([[boton_atras_y_parametro_volver]]); falta decidir si todas llevan logo |
 | 3 | **Avisos del navegador**: `alert()` y `confirm()` salen con la pinta del navegador, no de la app. Unos 35 `alert` y 9 `confirm` | `/portada` (16), `/history` (10), `/players`, `/partidos`, `/pozo`, `/tablon`, `/buzon`, `/statistics`, `/day`, `/rating`, `/tournaments` | `vt-dialogo` para preguntar y `vtToast` para avisar; falta una función común que monte el diálogo, como hace `portada.js` para borrar un torneo |
 | 4 | **Tablas propias**: cada una con su `th`/`td` (cabecera de 10 u 11 px, relleno de 8 a 12 px, espaciado .06 u .08) | `/history`, `/ranking`, `/ranking-info`, `/rating`, `/rating-test`, `/statistics`, `/tournaments` | `.vt-table-wrap` + `.vt-table`, que hoy solo usan las tres del pozo. Ojo con `/rating` y `/statistics`: [[tabla_de_rating_en_movil]] |

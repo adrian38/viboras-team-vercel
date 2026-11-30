@@ -71,19 +71,8 @@ tbody tr:last-child td{border-bottom:none}
 .event-checkbox:active{border-color:var(--vt-gold-dark);transition-duration:0s}
 .event-checkbox input{margin:0}
 
-.update-btn{
-  padding:8px 18px;
-  background:var(--vt-gold);
-  border:none;
-  border-radius:var(--vt-r);
-  color:var(--vt-bg);
-  font-family:var(--vt-font-body);
-  font-size:13px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;
-  cursor:pointer;
-  min-width:120px;
-}
-@media (hover:hover){.update-btn:hover{background:var(--vt-yellow);box-shadow:0 0 18px -2px rgba(250,204,21,0.45)}}
-.update-btn:active{background:var(--vt-yellow);box-shadow:0 0 18px -2px rgba(250,204,21,0.45);transition-duration:0s}
+/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
+#refreshStatsBtn{min-width:120px}
 
 /* Celda de metrica: la barra la colorea createMetricCell() mezclando
    --vt-loss y --vt-win segun el porcentaje. La rampa es el dato, asi que se
@@ -132,7 +121,7 @@ td.td-name{background:var(--card)}
   .metric-col{min-width:104px}
   .event-type-filter{gap:var(--vt-xs)}
   .event-checkbox{font-size:12px;padding:6px 10px}
-  .update-btn{flex:1}
+  #refreshStatsBtn{flex:1}
 }
 </style>
 </head>
@@ -172,7 +161,7 @@ td.td-name{background:var(--card)}
       <label class="event-checkbox"><input type="checkbox" value="pozo,compas,doble_ko" checked> Torneos</label>
       <label class="event-checkbox"><input type="checkbox" id="includePreToggle" value="legacy"> Incluir pre-09/2026</label>
       <label class="event-checkbox"><input type="checkbox" id="includeInactiveCheckbox"> Incluir no activos</label>
-      <button type="button" class="update-btn" id="refreshStatsBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">tune</span>Aplicar</button>
+      <button type="button" class="vt-btn" id="refreshStatsBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">tune</span>Aplicar</button>
     </div>
 
     <div id="tableContainer"></div>

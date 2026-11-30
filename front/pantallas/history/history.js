@@ -23,7 +23,7 @@ function anadirValorar(td, m){
   const id = m.id
   if(!valorables.has(id)) return
   const b = document.createElement('button')
-  b.className = 'small-btn'
+  b.className = 'vt-btn vt-btn--ghost vt-btn--sm'
   b.innerText = 'Valorar'
   // Con ?volver=: el «Atrás» de /valorar vuelve aqui, no a la portada.
   b.addEventListener('click', ()=>{ location.href = '/valorar?partido=' + id + '&volver=%2Fhistory' })
@@ -235,12 +235,12 @@ function renderTable(matches){
     if(isAdmin || juegaEn(m)){
       const tdAct = document.createElement('td')
       const editBtn = document.createElement('button')
-      editBtn.className = 'small-btn'
+      editBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
       editBtn.innerText = 'Editar'
       editBtn.addEventListener('click',()=> startEditRow(tr,m))
 
       const delBtn = document.createElement('button')
-      delBtn.className = 'small-btn'
+      delBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
       delBtn.innerText = 'Eliminar'
       delBtn.addEventListener('click',()=> deleteMatch(m))
 
@@ -439,8 +439,8 @@ function startEditRow(tr,m){
   tdScore.appendChild(scoreWrap)
 
   const tdAct = document.createElement('td')
-  const saveBtn = document.createElement('button'); saveBtn.className='btn'; saveBtn.innerText='Guardar'
-  const cancelBtn = document.createElement('button'); cancelBtn.className='small-btn'; cancelBtn.innerText='Cancelar'
+  const saveBtn = document.createElement('button'); saveBtn.className='vt-btn vt-btn--sm'; saveBtn.innerText='Guardar'
+  const cancelBtn = document.createElement('button'); cancelBtn.className='vt-btn vt-btn--ghost vt-btn--sm'; cancelBtn.innerText='Cancelar'
 
   saveBtn.addEventListener('click', async ()=>{
     const payload = {

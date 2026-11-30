@@ -65,33 +65,10 @@ textarea:focus { outline: none; border-color: var(--vt-gold); }
   margin: var(--vt-md) 0 var(--vt-lg);
 }
 
-button {
-  border: 1px solid transparent;
-  border-radius: var(--vt-r);
-  padding: 10px 18px;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background .15s ease, border-color .15s ease, color .15s ease;
-}
+/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
-.calculate-btn {
-  background: var(--vt-gold);
-  color: var(--vt-bg);
-  letter-spacing: 0.02em;
-}
-@media (hover:hover){.calculate-btn:hover{ background: var(--vt-yellow); }}
-.calculate-btn:active{background: var(--vt-yellow);transition-duration:0s}
-
-/* "Importar real" y su selector de fecha traen color en linea desde el
+/* El selector de fecha de "Importar real" trae color en linea desde el
    marcado, asi que aqui hace falta !important para ganarles. */
-#importRealBtn {
-  background: var(--vt-surface-3) !important;
-  border: 1px solid var(--vt-border-strong) !important;
-  color: var(--vt-text) !important;
-}
-@media (hover:hover){#importRealBtn:hover{ border-color: var(--vt-gold) !important; color: var(--vt-gold-light) !important; }}
-#importRealBtn:active{border-color: var(--vt-gold) !important; color: var(--vt-gold-light) !important;transition-duration:0s}
 #importDate {
   background: var(--vt-surface-deep) !important;
   border: 1px solid var(--vt-border-strong) !important;
@@ -197,13 +174,13 @@ H,I,J,A,0.3,3-5</textarea>
 
     <div class="controls" style="justify-content: space-between; gap: 12px;">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <button id="importRealBtn" type="button" style="background:var(--vt-surface-3); color:var(--vt-text); border:1px solid var(--vt-border-strong); border-radius:8px; padding:10px 16px; font:inherit; font-weight:700; cursor:pointer;">Importar real</button>
+        <button class="vt-btn vt-btn--ghost" id="importRealBtn" type="button">Importar real</button>
         <label style="display:flex; align-items:center; gap:8px; color:var(--vt-muted); font-weight:600;">
           <span>Fecha:</span>
           <select id="importDate" style="padding:8px 10px; border-radius:8px; border:1px solid var(--vt-border-strong); background:var(--vt-surface-2); color:var(--vt-text); font:inherit;"></select>
         </label>
       </div>
-      <button class="calculate-btn" id="calculateBtn" type="button">Calcular</button>
+      <button class="vt-btn" id="calculateBtn" type="button">Calcular</button>
     </div>
 
     <div class="result-box" id="resultBox">

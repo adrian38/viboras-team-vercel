@@ -178,7 +178,7 @@ async function submitResult(){
   const stbEl = document.getElementById('stb')
   if(stbEl && stbEl.checked){ payload.format = 'bo3_stb' }
 
-  const saveButton = document.querySelector('.btn.warn')
+  const saveButton = document.getElementById('guardarResultado')
   if (saveButton) {
     saveButton.disabled = true
     saveButton.textContent = 'Guardando...'

@@ -87,19 +87,7 @@ th.points-col{text-align:center}
 
 .muted{color:var(--vt-muted)}
 
-.info-btn{
-  padding:9px 16px;
-  background:transparent;
-  border:1px solid var(--vt-border-gold);
-  border-radius:var(--vt-r);
-  color:var(--vt-gold-light);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;
-  cursor:pointer;
-  transition:background .15s ease,border-color .15s ease;
-}
-@media (hover:hover){.info-btn:hover{background:rgba(245,158,11,0.12);border-color:var(--vt-gold)}}
-.info-btn:active{background:rgba(245,158,11,0.12);border-color:var(--vt-gold);transition-duration:0s}
+/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
 /* Las tres categorias: .vt-segmentos (theme.css); aqui solo su sitio. */
 .cat-tabs{margin-bottom:var(--vt-md)}
@@ -177,7 +165,7 @@ th.points-col{text-align:center}
 
     <!-- Footer -->
     <div class="vt-acciones">
-      <button class="info-btn" onclick="window.location.href='/ranking-info'">
+      <button class="vt-btn vt-btn--quiet" onclick="window.location.href='/ranking-info'">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">lightbulb</span>¿Cómo funciona el ranking?
       </button>
     </div>

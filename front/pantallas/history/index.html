@@ -89,55 +89,7 @@ td:nth-child(4) button + button{margin-left:6px}
 
 .muted{color:var(--vt-muted)}
 
-.btn{
-  padding:9px 16px;
-  background:var(--vt-gold);
-  border:1px solid transparent;
-  border-radius:var(--vt-r);
-  color:var(--vt-bg);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;letter-spacing:0.02em;
-  cursor:pointer;
-  transition:background .15s ease,box-shadow .15s ease;
-}
-@media (hover:hover){.btn:hover{background:var(--vt-yellow);box-shadow:0 0 18px -2px rgba(250,204,21,0.45)}}
-.btn:active{background:var(--vt-yellow);box-shadow:0 0 18px -2px rgba(250,204,21,0.45);transition-duration:0s}
-.back-btn{
-  padding:9px 16px;
-  background:transparent;
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;
-  cursor:pointer;
-}
-@media (hover:hover){.back-btn:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
-.back-btn:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
-/* Administracion escribe en la base sin pedir nada: se queda en rojo. */
-.admin-bottom{
-  padding:9px 16px;
-  background:var(--vt-error-bg);
-  border:1px solid rgba(255,180,171,0.35);
-  border-radius:var(--vt-r);
-  color:var(--vt-error);
-  font-family:var(--vt-font-body);
-  font-size:14px;font-weight:700;
-  cursor:pointer;
-}
-@media (hover:hover){.admin-bottom:hover{background:rgba(147,0,10,0.3)}}
-.admin-bottom:active{background:rgba(147,0,10,0.3);transition-duration:0s}
-.admin-btn,.small-btn{
-  padding:6px 10px;
-  background:transparent;
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r-sm);
-  color:var(--vt-text);
-  font-size:13px;
-  cursor:pointer;
-}
-@media (hover:hover){.small-btn:hover,.admin-btn:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
-.small-btn:active,.admin-btn:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
+/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
 #adminPanel{background:var(--vt-surface-2) !important;border:1px dashed var(--vt-border-strong) !important}
 .admin-match-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--vt-sm)}
@@ -321,16 +273,16 @@ td:nth-child(4) button + button{margin-left:6px}
         <span>stb en 3er set</span>
       </label>
       <div style="margin-top:8px">
-        <button class="btn" id="adminAddBtn">Agregar partido</button>
+        <button class="vt-btn" id="adminAddBtn">Agregar partido</button>
       </div>
     </div>
 
     <div id="tableContainer"></div>
 
     <div class="vt-acciones">
-      <button class="admin-bottom" id="adminBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">admin_panel_settings</span>Administración</button>
-      <button class="btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>
-      <button class="back-btn" onclick="window.location='/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+      <button class="vt-btn vt-btn--danger" id="adminBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">admin_panel_settings</span>Administración</button>
+      <button class="vt-btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>
+      <button class="vt-btn vt-btn--ghost" onclick="window.location='/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
     </div>
 
   </div>

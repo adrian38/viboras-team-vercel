@@ -742,6 +742,9 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 }
 .vt-btn:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
 .vt-btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+/* `display:inline-flex` gana al `hidden` del navegador: sin esto, un boton
+ * con el atributo `hidden` se sigue viendo. */
+.vt-btn[hidden]{display:none}
 
 /* Fantasma: la variante de la mayoria de acciones secundarias. */
 .vt-btn--ghost{background:var(--vt-surface-3);color:var(--vt-text);border-color:var(--vt-border-strong)}

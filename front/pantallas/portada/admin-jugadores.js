@@ -104,7 +104,7 @@
   function fila(f) {
     var a = ambienteDe(f);
     var sub = [f.email, f.userId ? ROLES[f.role] : null, a ? resumenAmbiente(a) : null].filter(Boolean).join(' · ');
-    var editar = el('button', { className: 'btn ghost', textContent: 'Editar', style: 'min-width:90px' });
+    var editar = el('button', { className: 'vt-btn vt-btn--ghost', textContent: 'Editar', style: 'min-width:90px' });
     editar.onclick = function () { pantallaEditar(f); };
     var caja = el('div', { className: 'aj-fila' }, [
       el('div', {}, [
@@ -269,8 +269,8 @@
     seccionAmbiente(f, form);
     seccionCuenta(f, form, campos);
     seccionInscripcion(f, form, campos);
-    var guardar = el('button', { className: 'btn secondary-green', textContent: 'Guardar' });
-    var volver = el('button', { className: 'btn ghost', textContent: 'Volver a la lista' });
+    var guardar = el('button', { className: 'vt-btn', textContent: 'Guardar' });
+    var volver = el('button', { className: 'vt-btn vt-btn--ghost', textContent: 'Volver a la lista' });
     guardar.onclick = function () { enviar(f, campos, guardar); };
     volver.onclick = abrir;
     form.appendChild(el('div', { className: 'aj-botones' }, [volver, guardar]));
