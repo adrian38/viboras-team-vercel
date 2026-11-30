@@ -8,7 +8,10 @@
 // administrador, y el servidor lo vuelve a comprobar (403 a los demas).
 // Detalle: ai_context/buzon_de_quejas.md
 const TIPOS = { queja: 'Queja', sugerencia: 'Sugerencia' };
-let tipoElegido = null;
+// La barra sale con una elegida (regla de .vt-segmentos, theme.css): sin
+// ninguna, el primer «Enviar» acababa en «Elige si es una queja o una
+// sugerencia». Sugerencia, porque es la que menos pesa si no se cambia.
+let tipoElegido = 'sugerencia';
 
 // A dónde vuelve el botón del pie: lo dice quien trajo aquí, con ?volver= (lo
 // pone /cuenta, que enlaza al buzón desde dos sitios). Sólo rutas de este

@@ -779,7 +779,10 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
  *
  * La elegida se marca con ARIA, no con una clase: `aria-selected="true"` si
  * son pestanas (role="tab", cambian lo que se ve) y `aria-pressed="true"` si
- * es un valor que se guarda. El texto no parte linea; si no cabe, se corta con
+ * es un valor que se guarda. **Siempre sale con una elegida** (Adrian,
+ * 2026-11-30): sin ninguna, lo primero que ve quien pulsa «Enviar» es un
+ * error. La unica excepcion es /valorar, donde no elegir es no votar y una
+ * elegida de partida seria un voto que nadie dio. El texto no parte linea; si no cabe, se corta con
  * puntos suspensivos en vez de desbordar. Con mas de cuatro opciones o con un
  * numero que cambia, no es esto: son filtros. Catalogo completo en
  * ai_context/catalogo_de_componentes.md. */

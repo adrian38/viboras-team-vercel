@@ -35,7 +35,7 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | Borrar, quitar | `.vt-btn--danger` | tablón, gráficas |
 | Mandar al grupo de WhatsApp | `.vt-btn--whatsapp` | partidos, partido |
 | Tamaños | `.vt-btn--sm`, `.vt-btn--icon`, `.vt-btn--ancho` | |
-| **Elegir una de 2 a 4 opciones fijas** | `.vt-segmentos` + `.vt-segmentos__opcion`; la elegida con `aria-selected` (pestañas) o `aria-pressed` (valor que se guarda) | `/statistics`, `/tournaments`, `/ranking`, `/cuenta` (Entrar/Crear cuenta y lado de pista), `/buzon`; con icono encima, `.vt-segmentos--apilado`: `/valorar` |
+| **Elegir una de 2 a 4 opciones fijas** | `.vt-segmentos` + `.vt-segmentos__opcion`; la elegida con `aria-selected` (pestañas) o `aria-pressed` (valor que se guarda). **Siempre sale con una elegida**; si no, lo primero que se ve es un error (en `/buzon` se entraba sin tipo y «Enviar» fallaba; ahora sale «Sugerencia»). Excepción: `/valorar`, donde no elegir es no votar | `/statistics`, `/tournaments`, `/ranking`, `/cuenta` (Entrar/Crear cuenta y lado de pista), `/buzon`; con icono encima, `.vt-segmentos--apilado`: `/valorar` |
 | **Filtrar una lista, con su cuenta** («Todos (12)», «Drive») | `.vt-filtros` + `.vt-filtro` con `aria-pressed`; cuántos salen depende de los datos, se reparten la fila y saltan de línea si no caben | `/partidos`, `/comunidad`, `/tablon` |
 | Volver atrás | `.vt-cabecera` + `.vt-volver` | ver [[boton_atras_y_parametro_volver]] |
 | Bloque de contenido | `.vt-card`, `.vt-card--accent` (filo dorado arriba) | todas |
