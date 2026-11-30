@@ -38,13 +38,6 @@ function icono(nombre) {
   return n;
 }
 
-async function pedir(url, opciones) {
-  const res = await fetch(url, opciones);
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || !json.ok) throw new Error(json.message || 'No se pudo completar. Inténtalo otra vez.');
-  return json;
-}
-
 function fecha(cuando) {
   return new Date(cuando).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
@@ -117,7 +110,7 @@ const observador = new IntersectionObserver((entradas) => {
 
 async function cargarFoto(img) {
   try {
-    const { imagen } = await pedir(`/api/tablon?action=imagen&id=${img.dataset.aviso}`);
+    const { imagen } = await vtApi.pedir(`/api/tablon?action=imagen&id=${img.dataset.aviso}`);
     img.src = imagen;
   } catch {
     img.remove();
@@ -159,7 +152,7 @@ function pintar() {
 async function cargar() {
   const lista = document.getElementById('lista');
   try {
-    const datos = await pedir('/api/tablon?action=lista');
+    const datos = await vtApi.pedir('/api/tablon?action=lista');
     CATEGORIAS = datos.categorias;
     avisos = datos.avisos;
     pintar();
@@ -313,7 +306,7 @@ async function guardar() {
   boton.disabled = true;
   estado.textContent = editando ? 'Guardando…' : 'Publicando y avisando al grupo…';
   try {
-    await pedir(`/api/tablon?action=${editando ? 'editar' : 'crear'}`, {
+    await vtApi.pedir(`/api/tablon?action=${editando ? 'editar' : 'crear'}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(cuerpo)
     });
@@ -330,7 +323,7 @@ async function guardar() {
 async function borrar(a) {
   if (!await vtDialogo.confirmar({ titulo: `¿Borrar «${a.titulo}»?`, texto: 'No se puede deshacer.', aceptar: 'Borrar', peligro: true })) return;
   try {
-    await pedir('/api/tablon?action=borrar', {
+    await vtApi.pedir('/api/tablon?action=borrar', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: a.id })
     });

@@ -27,11 +27,13 @@ carpeta por pantalla habría dado 20 carpetas, 16 con un solo fichero dentro.
 Por eso el orden fue: separar, **sacar el JavaScript de los veinte `.html`**, y
 sólo entonces agrupar. Al revés se construyen carpetas vacías de contenido.
 
-A `comun/` baja lo que usan dos pantallas o más. Son diez: `auth-client`,
-`pwa` y `splash` (las 20), `vt-cargando` (15), `vt-glicko` (6),
-`nivel-votos` y `rating-inicial` (5), `vt-categorias` (4), `excel-export` (2)
-y `avisos-push`, que no lo carga ninguna página porque lo inyecta
-`auth-client` en caliente.
+A `comun/` baja lo que usan dos pantallas o más. Ahí viven tanto las piezas
+transversales (`auth-client`, `pwa`, `splash`, `vt-cargando`) como los controles
+y utilidades que ya tienen más de un consumidor. Desde el 2026-11-30 también
+vive ahí `vt-api.js`: `buzon`, `tablon`, `statistics` y `valorar` comparten con
+él el mismo contrato JSON (`ok`, `message` y error HTTP) en vez de mantener
+cuatro copias de `pedir()`. `avisos-push` es la excepción de carga: no lo incluye
+ninguna página porque `auth-client` lo inyecta en caliente.
 
 ## La URL no cambió nunca, y eso no era optativo
 

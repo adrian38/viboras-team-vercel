@@ -21,13 +21,6 @@ function el(tag, clase, texto) {
   return n;
 }
 
-async function pedir(url, opciones) {
-  const res = await fetch(url, opciones);
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || !json.ok) throw new Error(json.message || 'No se pudo completar. Inténtalo otra vez.');
-  return json;
-}
-
 function elegirTipo(boton) {
   tipoElegido = boton.dataset.tipo;
   document.querySelectorAll('.tipo').forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
@@ -43,7 +36,7 @@ async function enviar() {
   boton.disabled = true;
   estado.textContent = 'Enviando…';
   try {
-    await pedir('/api/buzon?action=enviar', {
+    await vtApi.pedir('/api/buzon?action=enviar', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tipo: tipoElegido, texto })
     });
@@ -130,7 +123,7 @@ async function procesar(m, boton) {
   if (respuesta === null) return;
   boton.disabled = true;
   try {
-    await pedir('/api/buzon?action=procesar', {
+    await vtApi.pedir('/api/buzon?action=procesar', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: m.id, respuesta })
     });
@@ -146,12 +139,12 @@ async function pintarRecibidos() {
   document.getElementById('recibidos').hidden = false;
   const lista = document.getElementById('lista');
   try {
-    const { mensajes } = await pedir('/api/buzon?action=lista');
+    const { mensajes } = await vtApi.pedir('/api/buzon?action=lista');
     lista.textContent = '';
     if (!mensajes.length) { lista.appendChild(el('p', 'vt-vacio', 'Todavía no ha llegado nada.')); return; }
     mensajes.forEach((m) => lista.appendChild(pintarMensaje(m)));
     if (mensajes.some((m) => m.nuevo)) {
-      await pedir('/api/buzon?action=leidos', {
+      await vtApi.pedir('/api/buzon?action=leidos', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hasta: Math.max(...mensajes.map((m) => m.id)) })
       });

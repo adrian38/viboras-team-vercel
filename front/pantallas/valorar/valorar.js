@@ -59,13 +59,6 @@ function diaYMes(fecha) {
   return iso ? `${iso[3]}/${iso[2]}` : String(fecha || '').slice(0, 5);
 }
 
-async function pedir(url, opciones) {
-  const res = await fetch(url, opciones);
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || !json.ok) throw new Error(json.message || 'No se pudo cargar.');
-  return json;
-}
-
 function pintarLista(caja, partidos) {
   caja.textContent = '';
   caja.appendChild(el('h4', '', 'Tus partidos de los últimos 14 días'));
@@ -117,10 +110,10 @@ function pintarVoto(pregunta, jugador, elegidos) {
 async function enviar(ids, pregunta, elegidos) {
   const votos = [...elegidos].filter(([, v]) => v).map(([playerId, v]) => ({ playerId, [pregunta.campo]: v }));
   if (!votos.length) return 0;
-  await pedir('/api/avisos?action=valorar', {
+  await vtApi.pedir('/api/avisos?action=valorar', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ partido: ids.join(','), votos })
-  });
+  }, 'No se pudo cargar.');
   return votos.length;
 }
 
@@ -221,7 +214,11 @@ async function iniciar() {
   try {
     const datos = await window.vtCargando.arranque(
       async () => {
-        const cargados = await pedir(id ? `/api/avisos?action=partido&id=${encodeURIComponent(id)}` : '/api/avisos?action=pendientes');
+        const cargados = await vtApi.pedir(
+          id ? `/api/avisos?action=partido&id=${encodeURIComponent(id)}` : '/api/avisos?action=pendientes',
+          undefined,
+          'No se pudo cargar.'
+        );
         return id ? ponerCategorias(cargados) : cargados;
       },
       'Buscando tus partidos'

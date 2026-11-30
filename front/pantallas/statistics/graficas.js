@@ -29,13 +29,6 @@
     return n;
   }
 
-  async function pedir(url, opciones) {
-    const res = await fetch(url, opciones);
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok || !json.ok) throw new Error(json.message || 'No se pudo completar. Inténtalo otra vez.');
-    return json;
-  }
-
   function fecha(cuando) {
     return new Date(cuando).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
@@ -54,7 +47,7 @@
 
   async function cargarImagen(img) {
     try {
-      const { imagen } = await pedir(`/api/tablon?action=grafica&id=${img.dataset.grafica}`);
+      const { imagen } = await vtApi.pedir(`/api/tablon?action=grafica&id=${img.dataset.grafica}`);
       img.src = imagen;
     } catch {
       img.closest('.grafica').remove();
@@ -64,7 +57,7 @@
   async function borrar(g) {
     if (!await vtDialogo.confirmar({ titulo: `¿Borrar la gráfica subida el ${fecha(g.cuando)}?`, texto: 'No se puede deshacer.', aceptar: 'Borrar', peligro: true })) return;
     try {
-      await pedir('/api/tablon?action=borrarGrafica', {
+      await vtApi.pedir('/api/tablon?action=borrarGrafica', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: g.id })
       });
@@ -97,7 +90,7 @@
   async function cargar() {
     const lista = document.getElementById('graficasLista');
     try {
-      const { graficas } = await pedir('/api/tablon?action=graficas');
+      const { graficas } = await vtApi.pedir('/api/tablon?action=graficas');
       lista.textContent = '';
       if (!graficas.length) {
         lista.appendChild(el('p', 'vt-vacio', 'Todavía no hay gráficas.'));
@@ -166,7 +159,7 @@
       for (const fichero of ficheros) {
         estado.textContent = `Subiendo ${hechas + 1} de ${ficheros.length}…`;
         const imagen = await preparar(fichero);
-        await pedir('/api/tablon?action=subirGrafica', {
+        await vtApi.pedir('/api/tablon?action=subirGrafica', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ imagen })
         });
