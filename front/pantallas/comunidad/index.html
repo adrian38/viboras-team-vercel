@@ -71,8 +71,8 @@ body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
 .jugador__linea{display:flex;align-items:center;gap:8px;min-width:0}
 /* La categoria es un .vt-badge, como en /cuenta y /jugador. */
 .jugador__id .vt-badge{align-self:flex-start}
-/* No hay fotos de jugador en el proyecto: el circulo lleva las iniciales del
-   nombre, que es lo que hay. */
+/* El circulo lleva las iniciales del nombre y, si el jugador ha subido foto,
+   la foto encima (.vt-foto de theme.css, la pone vt-foto.js). */
 .jugador__iniciales{
   flex:0 0 auto;width:48px;height:48px;border-radius:var(--vt-r-full);
   background:var(--vt-surface-3);color:var(--vt-gold-soft);
@@ -159,6 +159,7 @@ body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
 
 <script src="/front/comun/nivel-votos.js"></script>
 <script src="/front/comun/rating-inicial.js"></script>
+<script src="/front/comun/vt-foto.js"></script>
 <script src="/front/pantallas/comunidad/comunidad.js"></script>
 
 </body>

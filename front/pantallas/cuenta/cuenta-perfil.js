@@ -11,7 +11,7 @@
 //     historico. Aqui solo se ensena la salida inicial, que si esta en la
 //     base, y un enlace.
 //
-// Lo unico que escribe es el lado de pista.
+// Lo que escribe: el lado de pista, la ficha y la foto.
 ;(function(){
 
 const $ = (id) => document.getElementById(id)
@@ -53,6 +53,48 @@ function pintarCuenta(c){
   texto('pAlta', fecha(c.alta) || 'fecha desconocida')
   ver('pSalidaFrase', c.salida !== null)
   if(c.salida !== null) texto('pSalida', Math.round(c.salida) + ' pts')
+  pintarFoto(c)
+}
+
+/* --------------------------------------------------------------- foto -- */
+
+// La foto del circulo (vt-foto.js). Se guarda nada mas elegirla, sin boton
+// de guardar, igual que el lado de pista. Sin jugador no hay donde colgarla
+// y la fila no sale.
+function pintarFoto(c){
+  window.vtFoto.pintar($('pInicial'), c.jugador, c.foto)
+  ver('pFotoAcciones', Boolean(c.jugador))
+  if(!c.jugador) return
+  let version = c.foto
+  const fichero = $('pFotoFichero')
+  const poner = $('btnFoto')
+  const quitar = $('btnQuitarFoto')
+  const marcar = () => {
+    poner.innerText = version ? 'Cambiar foto' : 'Poner foto'
+    quitar.hidden = !version
+  }
+  const cambiar = async (sacarFoto) => {
+    poner.disabled = quitar.disabled = true
+    texto('pFotoError', '')
+    try{
+      version = await window.vtFoto.guardar(await sacarFoto())
+      window.vtFoto.pintar($('pInicial'), c.jugador, version)
+      marcar()
+      window.vtToast(version ? 'Foto guardada.' : 'Foto quitada.')
+    }catch(err){
+      texto('pFotoError', err.message)
+    }finally{
+      poner.disabled = quitar.disabled = false
+      fichero.value = ''
+    }
+  }
+  marcar()
+  poner.addEventListener('click', () => fichero.click())
+  fichero.addEventListener('change', () => {
+    const elegido = fichero.files[0]
+    if(elegido) cambiar(() => window.vtFoto.preparar(elegido))
+  })
+  quitar.addEventListener('click', () => cambiar(async () => ''))
 }
 
 // Que fila se puede cambiar y cual no lo dice el servidor (campo.editable),
@@ -257,6 +299,7 @@ function pintarPersona(id, dato, sufijo){
     : dato.veces + ' partidos')
   const ini = $(id + 'Ini')
   if(ini) ini.innerText = iniciales(dato.nombre)
+  window.vtFoto.pintar(ini, dato.id, dato.foto)
 }
 
 function pintarPartidos(p){

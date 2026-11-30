@@ -79,6 +79,10 @@
    sobra en los 239px que deja la inicial. */
 .chips .vt-chip{font-family:var(--vt-font-head);font-size:10px;letter-spacing:0.06em}
 
+/* Los botones de la foto, debajo del circulo y en una fila: son .vt-btn
+   (theme.css); aqui solo su sitio. */
+.foto-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-sm);margin-top:var(--vt-md)}
+
 /* El lado de pista: .vt-segmentos (theme.css); aqui solo su sitio. */
 .lado{margin:var(--vt-sm) 0}
 
@@ -207,6 +211,15 @@
           </div>
         </div>
       </div>
+      <!-- La foto del circulo: la prepara vt-foto.js y la guarda
+           api/_foto.js. Sin jugador asignado no hay donde colgarla y la fila
+           no sale. -->
+      <div class="foto-acciones oculto" id="pFotoAcciones">
+        <input type="file" accept="image/*" id="pFotoFichero" hidden>
+        <button type="button" class="vt-btn vt-btn--ghost vt-btn--sm" id="btnFoto">Poner foto</button>
+        <button type="button" class="vt-btn vt-btn--danger vt-btn--sm" id="btnQuitarFoto" hidden>Quitar foto</button>
+      </div>
+      <div class="vt-nota-aviso vt-nota-aviso--error vt-mt-sm" id="pFotoError"></div>
       <!-- La fecha es la del alta de la CUENTA (users.created_at), no la
            de entrada al grupo: el grupo es anterior a que hubiera cuentas
            y esa fecha no esta guardada en ninguna parte. -->
@@ -518,6 +531,8 @@
 <script src="/front/comun/vt-glicko.js"></script>
 <script src="/front/comun/vt-calificacion.js"></script>
 <script src="/front/comun/vt-categorias.js"></script>
+<script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-foto.js"></script>
 <script src="/front/pantallas/cuenta/cuenta-perfil.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta-rating.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta.js"></script>

@@ -3,6 +3,7 @@ import { ensureSchema, formatSet, EVENTOS_DE_TORNEO } from './_db.js';
 import { exigirSesion, exigirAdmin, ensureAuthSchema } from './_auth.js';
 import { describirInscripcion } from './_inscripcion.js';
 import { ensureAvisosSchema } from './_avisos.js';
+import { ensureFotoSchema, versionDeFoto } from './_foto.js';
 import { getPozo, getPozos } from './_pozo-api.js';
 import { nombresDeJugadores, ratingsDePartida, votosDeNivel, partidosDeTipos } from './_lecturas.js';
 
@@ -235,8 +236,10 @@ function filasDeComunidad() {
       , COALESCE(a.buen_rollo, 0)::int AS buen_rollo
       , COALESCE(a.neutro, 0)::int AS neutro
       , COALESCE(a.mejorable, 0)::int AS mejorable
+      , f.updated_at AS foto_at
     FROM players p
     LEFT JOIN ambiente a ON a.player_id = p.id
+    LEFT JOIN player_photos f ON f.player_id = p.id
     WHERE p.active = TRUE
     ORDER BY LOWER(p.name), p.name`;
 }
@@ -247,6 +250,7 @@ async function getComunidad(req, res) {
     // court_side y signup_form los crea ensureAuthSchema, no ensureSchema.
     await ensureAuthSchema();
     await ensureAvisosSchema();
+    await ensureFotoSchema();
     const textos = Object.fromEntries(describirInscripcion().flatMap((c) => c.opciones || []));
     const { rows } = await filasDeComunidad();
     res.setHeader('cache-control', 'no-store');
@@ -255,6 +259,8 @@ async function getComunidad(req, res) {
       jugadores: rows.map((r) => ({
         id: r.id,
         nombre: r.name,
+        // Solo la version: la imagen la pide cada <img> a /api/perfil.
+        foto: versionDeFoto(r.foto_at),
         // Quien no lo ha elegido cuenta para los dos lados, igual que en
         // /cuenta (api/perfil.js).
         lado: ['drive', 'reves', 'ambos'].includes(r.court_side) ? r.court_side : 'ambos',

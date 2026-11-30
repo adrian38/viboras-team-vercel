@@ -5,8 +5,9 @@
 // Todo de uno mismo: ninguna consulta recibe un id de jugador de fuera, el de
 // la sesion y ya. La excepcion es action=jugador, el perfil publico de otro
 // jugador, que solo lee y deja fuera todo lo personal (ver jugadorPublico).
-// De escritura hay una sola accion, el lado de pista, y tambien sobre la
-// ficha propia.
+// De escritura hay tres acciones, el lado de pista, la ficha de inscripcion y
+// la foto (api/_foto.js), y las tres sobre la ficha propia. action=foto por
+// GET es la otra lectura de otro jugador: la imagen de su circulo.
 //
 // Lo que la pagina ensena y aqui no esta es el rating, que lo calcula el
 // navegador a partir del historico. El motor ya esta triplicado
@@ -24,6 +25,7 @@ import { ensureAvisosSchema, partidosParaValorar } from './_avisos.js';
 import { describirInscripcion, validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { ensurePushSchema } from './_push.js';
 import { ensureBuzonSchema } from './_buzon.js';
+import { ensureFotoSchema, versionDeFoto, guardarFoto, servirFoto } from './_foto.js';
 
 // Donde juega cada uno. La lista manda: lo que no este aqui se rechaza,
 // aunque la pagina lo deje. Misma regla que las opciones de _inscripcion.js.
@@ -109,10 +111,15 @@ async function masFrecuente(mapa) {
     if (!mejor || r.veces > mejor.veces) mejor = { id, ...r };
   }
   if (!mejor) return null;
-  const { rows } = await sql`SELECT name FROM players WHERE id = ${mejor.id}`;
+  const { rows } = await sql`
+    SELECT p.name, f.updated_at AS foto_at
+    FROM players p LEFT JOIN player_photos f ON f.player_id = p.id
+    WHERE p.id = ${mejor.id}`;
   if (!rows.length) return null;
   return {
+    id: mejor.id,
     nombre: rows[0].name,
+    foto: versionDeFoto(rows[0].foto_at),
     veces: mejor.veces,
     porcentaje: Math.round((mejor.ganados / mejor.veces) * 100)
   };
@@ -262,12 +269,17 @@ function ficha(form) {
 async function cuenta(userId) {
   const { rows } = await sql`
     SELECT u.email, u.role, u.status, u.created_at, u.email_verified_at, u.signup_form,
-           p.name AS player_name, p.initial_rating, p.court_side
+           u.player_id, p.name AS player_name, p.initial_rating, p.court_side,
+           f.updated_at AS foto_at
     FROM users u LEFT JOIN players p ON p.id = u.player_id
+    LEFT JOIN player_photos f ON f.player_id = u.player_id
     WHERE u.id = ${userId}`;
   const u = rows[0] || {};
   return {
     nombre: u.player_name || null,
+    // Sin jugador no hay donde colgar la foto: la pagina esconde el boton.
+    jugador: u.player_id || null,
+    foto: versionDeFoto(u.foto_at),
     correo: u.email,
     correoVerificado: Boolean(u.email_verified_at),
     alta: u.created_at,
@@ -312,7 +324,8 @@ async function jugadorPublico(req, res) {
   const { rows } = await sql`
     SELECT p.id, p.name, p.court_side, p.initial_rating,
       (SELECT u.signup_form->>'availability' FROM users u
-        WHERE u.player_id = p.id AND u.status = 'active' ORDER BY u.id LIMIT 1) AS horarios
+        WHERE u.player_id = p.id AND u.status = 'active' ORDER BY u.id LIMIT 1) AS horarios,
+      (SELECT f.updated_at FROM player_photos f WHERE f.player_id = p.id) AS foto_at
     FROM players p WHERE p.id = ${id} AND p.active = TRUE`;
   if (!rows.length) {
     res.status(404).json({ ok: false, error: 'not_found', message: 'Ese jugador no está en el grupo.' });
@@ -326,6 +339,7 @@ async function jugadorPublico(req, res) {
     jugador: {
       id: p.id,
       nombre: p.name,
+      foto: versionDeFoto(p.foto_at),
       lado: LADOS.includes(p.court_side) ? p.court_side : 'ambos',
       horarios: textos[p.horarios] || null,
       salida: p.initial_rating === null ? null : Number(p.initial_rating)
@@ -387,16 +401,20 @@ export default async function handler(req, res) {
   const user = await exigirSesion(req, res);
   if (!user) return;
   const accion = String(req.query?.action || '');
-  const escribe = req.method === 'POST' && (accion === 'lado' || accion === 'ficha');
+  const escribe = req.method === 'POST' && ['lado', 'ficha', 'foto'].includes(accion);
   if (req.method !== 'GET' && !escribe) {
     res.setHeader('allow', 'GET, POST');
     res.status(405).json({ ok: false, error: 'method_not_allowed' });
     return;
   }
-  sinCache(res);
   try {
     await ensureSchema();
-    if (accion === 'lado' && escribe) await guardarLado(req, res, user);
+    await ensureFotoSchema();
+    // La imagen lleva su propia cache: sinCache se la quitaria.
+    if (accion === 'foto' && !escribe) { await servirFoto(req, res); return; }
+    sinCache(res);
+    if (accion === 'foto') await guardarFoto(res, user, await readBody(req));
+    else if (accion === 'lado' && escribe) await guardarLado(req, res, user);
     else if (escribe) await guardarFicha(req, res, user);
     else if (accion === 'jugador') await jugadorPublico(req, res);
     else await todo(req, res, user);

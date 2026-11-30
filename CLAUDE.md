@@ -69,7 +69,7 @@ copian los datos tabla a tabla y el esquema lo crea la app al arrancar.
 ```bash
 DEV=$(npx -y neon@latest connection-string viboras_dev --project-id empty-poetry-42127048 --pooled false | grep -oE 'postgresql://[^ ]+')
 case "$DEV" in *ep-snowy-bird-b22ap65c*) : ;; *) echo 'HOST INESPERADO'; exit 1;; esac
-for t in availability avisos buzon buzon_leidos campana_descartes email_tokens events identities leagues match_feedback matches players push_delivery_tests push_subscriptions sessions tablon users; do
+for t in availability avisos buzon buzon_leidos campana_descartes email_tokens events identities leagues match_feedback matches player_photos players push_delivery_tests push_subscriptions sessions tablon users; do
   docker compose exec -T -e DEV="$DEV" postgres sh -c "psql \"\$DEV\" -q -c \"\copy $t TO '/tmp/vt_$t.csv' WITH CSV\""
 done
 ```

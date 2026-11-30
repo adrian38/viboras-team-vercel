@@ -546,6 +546,18 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
   .vt-visor,.vt-visor::backdrop{transition:none}
 }
 
+/* -------------------------------------------------- foto de jugador -- */
+
+/* La foto encima del circulo de iniciales, sea cual sea el circulo (.inicial
+   de vt-perfil.css, .jugador__iniciales de /comunidad). La pone
+   `vtFoto.pintar()` (vt-foto.js); las iniciales quedan debajo y se ven si la
+   imagen no llega. El circulo pone el tamano y el borde; esto solo recorta. */
+.vt-foto{position:relative;overflow:hidden}
+.vt-foto > img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;border-radius:inherit;display:block;
+}
+
 /* ----------------------------------------------------- instalar la app -- */
 
 /* La oferta de instalar la app (instalar.js), en el hueco #vtInstalar. Fila

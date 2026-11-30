@@ -77,9 +77,11 @@ un partido jugado. Para ganados y perdidos valen los cinco formatos
 - **El botón «Invitar» no está.** Lo pidió Adrián: no hay invitaciones en el
   proyecto. En la maqueta pintaba un *toast* de «convocatoria enviada» que no
   mandaba nada a ninguna parte.
-- **No hay fotos de jugador.** El proyecto no guarda ninguna; el círculo lleva
-  las iniciales, que es lo que la propia maqueta hacía en tres de sus cinco
-  tarjetas.
+- **El círculo lleva las iniciales, y la foto encima si el jugador la ha
+  subido** (desde el 2026-11-30, [[fotos_de_jugador]]). La lista sólo trae la
+  versión de la foto; la imagen la pide cada `<img>` aparte y el navegador la
+  guarda. Hasta entonces no había fotos y el círculo eran sólo las iniciales,
+  que es lo que la propia maqueta hacía en tres de sus cinco tarjetas.
 - **La consulta coge una sola cuenta por jugador** (`ORDER BY u.id LIMIT 1`
   dentro de la subconsulta): un jugador con dos cuentas activas duplicaría su
   fila con un `JOIN`.

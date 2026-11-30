@@ -58,6 +58,7 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | Ver una foto o gráfica a pantalla completa con zoom | `vtVisor.enlazar(img)` (`vt-visor.js`) | tablón, gráficas |
 | Confirmar que algo se hizo | `vtToast('…')` (`pwa.js`) | |
 | Esperar mientras carga | `vtCargando.arranque(fn, 'texto')` | ver [[pantalla_de_carga]] |
+| **Foto de un jugador** en su círculo de iniciales | `vtFoto.pintar(circulo, id, version)` (`vt-foto.js`), que le pone `.vt-foto` y el `<img>` encima; el círculo sigue siendo el de la pantalla. Subirla: `vtFoto.preparar(fichero)` y `vtFoto.guardar(dataUrl)`; ver [[fotos_de_jugador]] | cuenta, jugador, comunidad |
 | Tabla de datos | `.vt-table` (y `.vt-table-wrap` si va en su caja con borde). Sus reglas van en `:where()`: son la base y la página ajusta sus columnas (`.rank-col{text-align:center}`) sin `!important`. En la página, solo columnas, anchos y su sitio; ver [[tabla_de_rating_en_movil]] | todas las tablas desde el 2026-11-30: pozo, ranking, rating, estadísticas, historial, torneos, ranking-info, rating-test |
 | Tarjeta de un partido | `vtPartido` (`vt-partido-tarjeta.js`) | partido, partidos, partidos abiertos, partido nuevo |
 | Nota de aviso o error dentro de una tarjeta | `.vt-nota-aviso` (dorada, para un «hecho» o lo que hay que saber) y `.vt-nota-aviso--error` (un rechazo que hay que leer antes de seguir). Se esconde con `hidden`, o sola si se queda sin texto | partido, partidos abiertos, cuenta, enviar resultado, pozo, crear pozo, inscripción |

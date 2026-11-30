@@ -224,6 +224,10 @@ que hay.
   abre la tarjeta de `/comunidad`; qué sale y qué no (contactos y ficha fuera),
   por qué el clic de la tarjeta es JavaScript y no un `::after`, y por qué sus
   `id` tienen que seguir siendo los de `/cuenta`.
+- `fotos_de_jugador.md`: la foto del círculo de `/cuenta`, `/jugador` y
+  `/comunidad`; por qué va en su propia tabla y no en `players`, por qué se
+  sirve en bytes con `&v=` y caché de un año, por qué vive en `api/perfil.js`
+  (el cupo de 12 funciones) y qué no hace todavía (moderar, otras pantallas).
 - `graficas_de_estadisticas.md`: la pestaña «Gráficas» de `/statistics`,
   imágenes que suben los administradores y se abren con el visor del tablón;
   por qué sus acciones viven en `api/tablon.js` (el cupo de 12 funciones),

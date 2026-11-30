@@ -7,7 +7,8 @@
 // El directorio del grupo. Todo lo que se enseña aquí sale de /api/read
 // (action=getComunidad): ficha, formulario y opiniones agregadas. Rating y RD
 // salen del mismo vt-glicko.js que usa /rating; no hay una copia del motor.
-// No hay fotos de jugador ni horas privadas de /day. Detalle:
+// La foto del circulo la pinta vt-foto.js con la version que trae la lista.
+// No salen las horas privadas de /day. Detalle:
 // ai_context/comunidad_de_jugadores.md
 const LADOS = { drive: 'Drive', reves: 'Revés', ambos: 'Ambos' };
 let jugadores = [];
@@ -53,7 +54,9 @@ function calificacion(j) {
 
 function cabezaDeJugador(j) {
   const cabeza = el('div', 'jugador__cabeza');
-  cabeza.appendChild(el('div', 'jugador__iniciales', iniciales(j.nombre)));
+  const circulo = el('div', 'jugador__iniciales', iniciales(j.nombre));
+  window.vtFoto.pintar(circulo, j.id, j.foto);
+  cabeza.appendChild(circulo);
   const identidad = el('div', 'jugador__id');
   const linea = el('div', 'jugador__linea');
   linea.appendChild(el('h2', 'jugador__nombre', j.nombre));
