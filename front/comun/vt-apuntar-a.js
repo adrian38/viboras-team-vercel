@@ -40,13 +40,20 @@
     combo.abrir();
   }
 
-  // Lo elegido en el buscador. Si aun no hay nadie, null, y el foco vuelve al
-  // campo, que abre la lista: pulsar el boton sin elegir no hace otra cosa.
+  // Lo elegido en el buscador, tambien si solo se escribio y el campo sigue
+  // con el foco (`valorFirme`, el caso del iPhone). Si aun no hay nadie, null:
+  // se dice, y el foco vuelve al campo, que abre la lista. Un boton que no
+  // hace nada y no dice nada se lee como «no funciona».
   function elegido(idSelect) {
     const sel = document.getElementById(idSelect);
     if (!sel) return null;
-    const opcion = sel.options[sel.selectedIndex];
-    if (!opcion || !opcion.value) { sel.focus(); return null; }
+    const nombre = sel.vtCombo ? sel.vtCombo.valorFirme() : sel.value;
+    const opcion = Array.from(sel.options).find((o) => o.value && o.value === nombre);
+    if (!opcion) {
+      window.vtToast('Elige a alguien de la lista.');
+      sel.focus();
+      return null;
+    }
     return { id: Number(opcion.dataset.id), nombre: opcion.value };
   }
 
