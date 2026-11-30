@@ -809,6 +809,13 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 /* En 375 px cada parte de tres deja 92 px y «Por parejas» mide 76 a 14 px;
  * por debajo de 360 baja un punto para no cortarse. */
 @media(max-width:360px){.vt-segmentos__opcion{font-size:13px}}
+/* Apilado: icono encima del texto, y el texto puede partir en dos lineas.
+ * Para opciones que llevan icono y no caben en una fila, como las de
+ * /valorar («👍 Buen rollo» pide 99 px y cada parte deja 89). */
+.vt-segmentos--apilado .vt-segmentos__opcion{
+  flex-direction:column;gap:2px;padding:6px 4px;min-height:44px;
+  white-space:normal;line-height:1.15;text-align:center;
+}
 
 /* -------------------------------------------------------------- filtros -- */
 

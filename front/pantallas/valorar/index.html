@@ -54,15 +54,8 @@
 .voto__cabecera{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .voto__nombre{font-weight:700;font-size:16px;color:var(--vt-text-strong)}
 .voto__nivel{padding:3px 9px;border:1px solid rgba(245,158,11,.55);border-radius:7px;background:rgba(245,158,11,.08);color:var(--vt-gold);font-family:var(--vt-font-head);font-size:11px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
-.opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.opcion{
-  min-width:0;height:48px;padding:4px 3px;background:var(--vt-surface-2);color:var(--vt-text-strong);
-  border:1px solid var(--vt-border);border-radius:13px;font-family:var(--vt-font-body);
-  font-size:11px;font-weight:600;line-height:1.1;cursor:pointer;white-space:normal;
-}
-.pregunta--nivel .opcion{height:44px;font-size:12px}
-.opcion__icono{display:block;margin-bottom:2px;font-size:14px}
-.opcion[aria-pressed="true"]{background:linear-gradient(135deg,var(--vt-gold),var(--vt-gold-dark));border-color:var(--vt-gold);color:var(--vt-surface-deep);font-weight:700;box-shadow:0 7px 17px rgba(245,158,11,.36)}
+/* Las tres respuestas de cada compañero son .vt-segmentos--apilado
+   (theme.css): la misma barra que el resto de la app para elegir una. */
 .enviar-valoracion{width:100%;min-height:48px;margin-top:8px;border-radius:12px;font-family:var(--vt-font-head);font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 7px 20px rgba(245,158,11,.38)}
 .boton__flecha{width:16px;height:16px;flex:none;fill:none;stroke:currentColor}
 .acciones-volver{margin-top:-12px}
@@ -72,7 +65,7 @@
 .estado:empty{display:none}
 .lista a{display:block;padding:12px 0;border-bottom:1px solid var(--vt-border);color:var(--vt-text);overflow-wrap:anywhere}
 .lista a span{color:var(--vt-muted);font-size:13px}
-@media(max-width:359px){.resumen,.pregunta{padding:16px}.opciones{gap:5px}.opcion{padding-inline:2px;font-size:11px}.equipo{font-size:15px}}
+@media(max-width:359px){.resumen,.pregunta{padding:16px}.equipo{font-size:15px}}
 </style>
 </head>
 
