@@ -18,12 +18,13 @@ function destino(){
 function mostrarAviso(texto, ok){
   $('avisoTexto').innerText = texto
   const caja = $('aviso')
-  caja.classList.toggle('aviso--ok', ok === true)
-  caja.classList.add('visible')
+  caja.classList.toggle('vt-nota-aviso--error', ok !== true)
+  caja.querySelector('.ms').textContent = ok === true ? 'verified' : 'error'
+  caja.hidden = false
   caja.scrollIntoView({behavior:'smooth', block:'center'})
 }
 
-function limpiarAviso(){ $('aviso').classList.remove('visible') }
+function limpiarAviso(){ $('aviso').hidden = true }
 
 // `async` y todo lo de dentro esperado: esta funcion es la tarea de
 // arranque del velo, asi que la pagina se destapa cuando ella termina. Lo

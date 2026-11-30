@@ -112,13 +112,6 @@
    `width:1%` encoge una columna a su contenido; la unica elastica queda la
    del nombre, que es la que puede crecer. */
 #clasificacion .vt-num{width:1%;white-space:nowrap}
-#aviso:not(:empty),#avisoJugadores:not(:empty){
-  padding:var(--vt-sm) var(--vt-md);
-  background:var(--vt-error-bg);
-  border-radius:var(--vt-r);
-  color:var(--vt-error);
-  font-size:14px;
-}
 
 /* Los puestos del torneo, para cambiar jugadores. Mismo dibujo que la lista
    de /pozo-nuevo —el número manda, porque de él salen las parejas— pero cada
@@ -201,7 +194,7 @@
   </div>
 
   <div id="cabecera" class="vt-card vt-card--accent"></div>
-  <div id="aviso" role="alert"></div>
+  <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert"></div>
   <div id="tuPista" class="vt-card vt-card--glow" hidden></div>
   <div id="rondas" class="vt-card"></div>
   <div id="clasificacion" class="vt-card"></div>
@@ -214,7 +207,7 @@
     <summary><h3 style="margin:0;display:inline">Cambiar jugadores</h3></summary>
     <p class="vt-muted" id="jugadoresTexto" style="margin-top:var(--vt-sm)"></p>
     <ol class="puestos" id="puestos"></ol>
-    <div id="avisoJugadores" role="alert" style="margin-top:var(--vt-sm)"></div>
+    <div id="avisoJugadores" class="vt-nota-aviso vt-nota-aviso--error" role="alert" style="margin-top:var(--vt-sm)"></div>
     <div class="vt-acciones">
       <button class="vt-btn" id="guardarJugadores" type="button" disabled><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">save</span>Guardar jugadores</button>
       <button class="vt-btn vt-btn--ghost" id="deshacerJugadores" type="button" disabled>Deshacer</button>

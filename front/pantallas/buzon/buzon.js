@@ -148,7 +148,7 @@ async function pintarRecibidos() {
   try {
     const { mensajes } = await pedir('/api/buzon?action=lista');
     lista.textContent = '';
-    if (!mensajes.length) { lista.appendChild(el('p', 'estado', 'Todavía no ha llegado nada.')); return; }
+    if (!mensajes.length) { lista.appendChild(el('p', 'vt-vacio', 'Todavía no ha llegado nada.')); return; }
     mensajes.forEach((m) => lista.appendChild(pintarMensaje(m)));
     if (mensajes.some((m) => m.nuevo)) {
       await pedir('/api/buzon?action=leidos', {
@@ -158,7 +158,7 @@ async function pintarRecibidos() {
     }
   } catch (e) {
     lista.textContent = '';
-    lista.appendChild(el('p', 'estado', e.message));
+    lista.appendChild(el('p', 'vt-estado', e.message));
   }
 }
 

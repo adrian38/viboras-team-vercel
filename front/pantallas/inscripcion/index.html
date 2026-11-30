@@ -25,8 +25,7 @@
 .opciones label:has(input:checked){border-color:var(--vt-gold);color:var(--vt-gold-light)}
 .listo{display:none;margin-top:var(--vt-lg);padding:var(--vt-md);border:1px solid var(--vt-border-gold);border-radius:var(--vt-r);background:rgba(245,158,11,0.08)}
 .listo.visible{display:block}
-.error{display:none;margin-top:var(--vt-md);color:var(--vt-error)}
-.error.visible{display:block}
+#error{margin-top:var(--vt-md)}
 </style>
 </head>
 <body>
@@ -124,7 +123,7 @@
       <button class="vt-btn" type="submit">Guardar formulario</button>
     </form>
 
-    <p class="error" id="error" role="alert">
+    <p class="vt-nota-aviso vt-nota-aviso--error" id="error" role="alert" hidden>
       Tu navegador no deja guardar el formulario (¿modo privado?). Ábrelo en una
       ventana normal para poder crear la cuenta.
     </p>

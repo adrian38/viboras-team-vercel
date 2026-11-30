@@ -42,7 +42,7 @@ form.onsubmit = (ev) => {
   try{
     localStorage.setItem(CLAVE, JSON.stringify({ respuestas, guardado: Date.now() }))
   }catch(e){
-    document.getElementById('error').classList.add('visible')
+    document.getElementById('error').hidden = false
     return
   }
   const listo = document.getElementById('listo')

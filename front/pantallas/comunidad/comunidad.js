@@ -153,7 +153,7 @@ function aplicar() {
     return pasaElFiltro(j) && texto.includes(busca);
   });
   if (!visibles.length) {
-    lista.appendChild(el('p', 'estado', 'Ningún jugador encaja con eso.'));
+    lista.appendChild(el('p', 'vt-vacio', 'Ningún jugador encaja con eso.'));
     return;
   }
   visibles.forEach((j) => lista.appendChild(pintarJugador(j)));
@@ -180,7 +180,7 @@ async function cargar() {
     aplicar();
   } catch (e) {
     lista.textContent = '';
-    lista.appendChild(el('p', 'estado', e.message));
+    lista.appendChild(el('p', 'vt-estado', e.message));
   }
 }
 

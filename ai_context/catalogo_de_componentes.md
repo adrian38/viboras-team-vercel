@@ -51,7 +51,9 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | Esperar mientras carga | `vtCargando.arranque(fn, 'texto')` | ver [[pantalla_de_carga]] |
 | Tabla de datos | `.vt-table` (y `.vt-table-wrap` si va en su caja con borde). Sus reglas van en `:where()`: son la base y la página ajusta sus columnas (`.rank-col{text-align:center}`) sin `!important`. En la página, solo columnas, anchos y su sitio; ver [[tabla_de_rating_en_movil]] | todas las tablas desde el 2026-11-30: pozo, ranking, rating, estadísticas, historial, torneos, ranking-info, rating-test |
 | Tarjeta de un partido | `vtPartido` (`vt-partido-tarjeta.js`) | partido, partidos, partidos abiertos, partido nuevo |
-| Nota de aviso o error dentro de una tarjeta | `.vt-nota-aviso`, `.vt-nota-aviso--error` | partido, partidos abiertos |
+| Nota de aviso o error dentro de una tarjeta | `.vt-nota-aviso` (dorada, para un «hecho» o lo que hay que saber) y `.vt-nota-aviso--error` (un rechazo que hay que leer antes de seguir). Se esconde con `hidden`, o sola si se queda sin texto | partido, partidos abiertos, cuenta, enviar resultado, pozo, crear pozo, inscripción |
+| **Texto de estado** («Cargando…», «Enviando…», «No se pudo cargar») | `.vt-estado`: gris, sin caja | todas las que cargan o envían algo |
+| **Lista vacía** («Todavía no hay avisos», «No hay resultados para los filtros») | `.vt-vacio`: centrado y con aire; en una tabla, en el `<td colspan>` | todas las listas y tablas, desde el 2026-11-30 |
 
 Colores, tipografía y radios: siempre los `--vt-*` del `:root` de
 `theme.css` ([[sistema_visual_viper_strike]]); lo vigila `tools/palette.mjs`.
@@ -67,7 +69,6 @@ antes.
 
 | # | Qué | Dónde se pinta aparte | Pieza común |
 | --- | --- | --- | --- |
-| 6 | **Mensajes**: el texto gris de estado (`.estado` en 5 pantallas, `.graficas__estado`), la lista vacía (`.vacio`, `.empty-state`) y la caja de error (`.aviso` copiada igual en `/cuenta` y `/submit-result`, `#aviso` en los dos del pozo, `.error` en `/inscripcion`) | `/buzon`, `/comunidad`, `/jugador`, `/tablon`, `/valorar`, `/statistics`, `/partidos`, `/partidos-abiertos`, `/rating-test`, `/cuenta`, `/submit-result`, `/pozo`, `/pozo-nuevo`, `/inscripcion` | error: `.vt-nota-aviso--error`. Estado y vacío: no hay pieza; crear `.vt-estado` y `.vt-vacio` |
 | 7 | **Tarjetas propias**: `.card`, `.block`, `.team-card`, `.filter-box`, la caja de `.controls`, y `.resumen`/`.pregunta` de `/valorar` con radio de 20 px y sombra a mano | `/players`, `/portada`, `/rating-test`, `/submit-result`, `/history`, `/tournaments`, `/ranking`, `/rating`, `/valorar` | `.vt-card`, `.vt-well` o `.vt-panel` |
 | 8 | **Etiquetas pequeñas**: `.tag`, `.badge`, `.voto__nivel`, `.periodo`, `.chip-verde`, `.pos-badge` | `/history`, `/tournaments`, `/rating-info`, `/valorar`, `/ranking`, `/cuenta` | `.vt-badge` o `.vt-chip`; la de categoría de nivel sale en tres sitios con tres aspectos |
 | 9 | **Elegir con casillas o radios**: `.duracion` de `/partido-nuevo` es elegir una de pocas (va a `.vt-segmentos`); `.event-checkbox` de `/statistics`, `.opciones label` de `/inscripcion`, `.nivel` de `/partido-nuevo` y `.admin-format-option` de `/history` son casillas, cada una con su caja | `/partido-nuevo`, `/statistics`, `/inscripcion`, `/history` | `.vt-segmentos` para la primera; para las casillas no hay pieza, crear `.vt-casilla` |

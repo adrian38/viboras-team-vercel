@@ -87,13 +87,6 @@
   letter-spacing:.06em;text-transform:uppercase;color:var(--vt-muted);
 }
 
-#aviso:not(:empty){
-  padding:var(--vt-sm) var(--vt-md);
-  background:var(--vt-error-bg);
-  border-radius:var(--vt-r);
-  color:var(--vt-error);
-  font-size:14px;
-}
 
 @media(max-width:620px){
   .disponibles{max-height:180px}
@@ -211,7 +204,7 @@
       </div>
     </div>
 
-    <div id="aviso" role="alert" style="margin-top:var(--vt-md)"></div>
+    <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert" style="margin-top:var(--vt-md)"></div>
 
     <div class="vt-acciones">
       <button class="vt-btn" id="crearBtn" type="button"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Crear el pozo</button>

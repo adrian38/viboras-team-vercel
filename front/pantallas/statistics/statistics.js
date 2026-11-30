@@ -361,7 +361,7 @@ function renderTable(statsArr){
   const container = document.getElementById('tableContainer')
   if(!statsArr || statsArr.length===0){
     const emptyMessage = currentView === 'teams' ? 'No hay parejas con partidos registrados' : 'No hay jugadores con partidos registrados'
-    container.innerHTML = `<div class="muted">${emptyMessage}</div>`
+    container.innerHTML = `<p class="vt-vacio">${emptyMessage}</p>`
     return
   }
 
@@ -506,7 +506,7 @@ async function refresh(){
   }catch(err){
     console.error('Error in refresh():', err)
     const container = document.getElementById('tableContainer')
-    container.innerHTML = '<div class="muted">Error cargando estadísticas. Mira la consola.</div>'
+    container.innerHTML = '<p class="vt-estado">No se pudieron cargar las estadísticas.</p>'
   }
 }
 

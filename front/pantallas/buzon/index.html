@@ -25,7 +25,8 @@
 .tipos{margin-bottom:var(--vt-md)}
 .vt-textarea{min-height:140px;resize:vertical}
 .cuenta-letras{font-size:12px;color:var(--vt-faint);text-align:right;margin-top:4px}
-.estado{margin-top:var(--vt-sm);font-size:14px;color:var(--vt-muted);min-height:20px}
+/* Los mensajes son .vt-estado y .vt-vacio (theme.css); aqui su sitio. */
+#estado{margin-top:var(--vt-sm);min-height:20px}
 .aviso{font-size:14px;color:var(--vt-muted);margin:0 0 var(--vt-md)}
 .mensaje{padding:var(--vt-md) 0;border-bottom:1px solid var(--vt-border)}
 .mensaje:last-child{border-bottom:0}
@@ -71,12 +72,12 @@
       <div class="cuenta-letras" id="letras">0 / 2000</div>
     </div>
     <button class="vt-btn" type="button" id="enviar" style="margin-top:var(--vt-md)">Enviar</button>
-    <div class="estado" id="estado" role="status"></div>
+    <div class="vt-estado" id="estado" role="status"></div>
   </div>
 
   <div class="vt-card" id="recibidos" hidden>
     <h4 style="margin-top:0">Recibidos</h4>
-    <div id="lista"><p class="estado">Cargando…</p></div>
+    <div id="lista"><p class="vt-estado">Cargando…</p></div>
   </div>
 
 </div>

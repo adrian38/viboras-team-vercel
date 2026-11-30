@@ -248,7 +248,7 @@ function pintarCategoria(clave) {
 
   const filas = ordenar(datos[clave] || new Map(), cat);
   if (!filas.length) {
-    tbody.innerHTML = `<tr><td colspan="${columnas}" class="muted" style="text-align:center; padding:24px;">${cat.vacio}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${columnas}" class="vt-vacio">${cat.vacio}</td></tr>`;
     return;
   }
 
@@ -317,7 +317,7 @@ async function init() {
   } catch (err) {
     console.error('Error al inicializar el ranking:', err);
     document.getElementById('rankingBody').innerHTML =
-      '<tr><td colspan="5" class="muted" style="text-align:center; padding: 24px;">Error cargando los datos del ranking</td></tr>';
+      '<tr><td colspan="5" class="vt-estado">No se pudieron cargar los datos del ranking.</td></tr>';
   }
 }
 

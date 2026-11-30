@@ -54,8 +54,6 @@
    (theme.css): la misma barra que el resto de la app para elegir una. */
 .enviar-valoracion{width:100%;min-height:48px;margin-top:8px;border-radius:12px;font-family:var(--vt-font-head);font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 7px 20px rgba(245,158,11,.38)}
 .boton__flecha{width:16px;height:16px;flex:none;fill:none;stroke:currentColor}
-.estado{margin-top:var(--vt-sm);font-size:14px;color:var(--vt-muted)}
-.estado:empty{display:none}
 .lista a{display:block;padding:12px 0;border-bottom:1px solid var(--vt-border);color:var(--vt-text);overflow-wrap:anywhere}
 .lista a span{color:var(--vt-muted);font-size:13px}
 @media(max-width:359px){.resumen,.pregunta{padding:16px}.equipo{font-size:15px}}
@@ -82,7 +80,7 @@
   <script src="/front/comun/vt-volver.js"></script>
 
   <div class="vt-card vt-card--accent" id="contenido">
-    <p class="estado">Cargando…</p>
+    <p class="vt-estado">Cargando…</p>
   </div>
 </div>
 

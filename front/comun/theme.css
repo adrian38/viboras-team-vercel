@@ -1311,6 +1311,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-nota-aviso[hidden]{display:none}
 .vt-nota-aviso--error{background:var(--vt-error-bg);border-color:rgba(255,180,171,0.3)}
 .vt-nota-aviso--error .ms{color:var(--vt-error)}
+/* Sin texto no ocupa sitio: el pozo la vacia en vez de esconderla. */
+.vt-nota-aviso:empty{display:none}
+
+/* Lo que dice una pantalla mientras carga, o el resultado de algo que acaba
+ * de pasar («Enviando…», «No se pudo cargar»): gris, sin caja. Si es un error
+ * que hay que leer antes de seguir, es .vt-nota-aviso--error. */
+.vt-estado{margin:0;font-size:14px;line-height:20px;color:var(--vt-muted)}
+/* Una lista que no tiene nada que ensenar: centrado y con aire. */
+.vt-vacio{margin:0;padding:var(--vt-lg) 0;text-align:center;font-size:15px;line-height:22px;color:var(--vt-muted)}
 
 @media(max-width:420px){
   .vt-partido__cuando{font-size:19px;line-height:23px}

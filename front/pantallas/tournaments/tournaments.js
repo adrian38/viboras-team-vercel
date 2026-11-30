@@ -137,12 +137,12 @@ async function loadData(){
     await loadPozosPropios()
     await loadPlayerNames()
     document.getElementById('summary').innerText = ''
-    document.getElementById('tableContainer').innerHTML = '<div class="muted">Selecciona un torneo para ver los resultados y la clasificación.</div>'
-    document.getElementById('ratingContainer').innerHTML = '<div class="muted">Selecciona un torneo para ver los resultados y la clasificación.</div>'
+    document.getElementById('tableContainer').innerHTML = '<p class="vt-vacio">Selecciona un torneo para ver los resultados y la clasificación.</p>'
+    document.getElementById('ratingContainer').innerHTML = '<p class="vt-vacio">Selecciona un torneo para ver los resultados y la clasificación.</p>'
   } catch (e) {
     console.error('Could not load tournament results', e)
     document.getElementById('summary').innerText = 'No se pudieron cargar los resultados del torneo.'
-    document.getElementById('tableContainer').innerHTML = '<div class="muted">No hay resultados para mostrar.</div>'
+    document.getElementById('tableContainer').innerHTML = '<p class="vt-vacio">No hay resultados para mostrar.</p>'
   }
 }
 
@@ -182,8 +182,8 @@ function applyFilter(){
 
   if (!selectedEvent) {
     document.getElementById('summary').innerText = ''
-    document.getElementById('tableContainer').innerHTML = '<div class="muted">Selecciona un torneo para ver los resultados.</div>'
-    document.getElementById('ratingContainer').innerHTML = '<div class="muted">Selecciona un torneo para ver la clasificación.</div>'
+    document.getElementById('tableContainer').innerHTML = '<p class="vt-vacio">Selecciona un torneo para ver los resultados.</p>'
+    document.getElementById('ratingContainer').innerHTML = '<p class="vt-vacio">Selecciona un torneo para ver la clasificación.</p>'
     lastFiltered = []
     setTournamentView('rating')
     return
@@ -312,7 +312,7 @@ function renderRating(matches, eventType = '', eventId = ''){
   if (pozosPropios.has(String(eventId))) {
     container.innerHTML = ''
     const aviso = document.createElement('div')
-    aviso.className = 'muted'
+    aviso.className = 'vt-estado'
     aviso.textContent = 'Este pozo lleva su propia clasificación, con sus desempates y sus puntos por pista.'
     const enlace = document.createElement('button')
     enlace.className = 'vt-btn'
@@ -324,7 +324,7 @@ function renderRating(matches, eventType = '', eventId = ''){
     return
   }
   const rating = computeRating(matches || [], eventType)
-  if(!rating || rating.length === 0){ container.innerHTML = '<div class="muted">Sin clasificación para mostrar.</div>'; return }
+  if(!rating || rating.length === 0){ container.innerHTML = '<p class="vt-vacio">Sin clasificación para mostrar.</p>'; return }
 
   const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')
@@ -367,7 +367,7 @@ function renderRating(matches, eventType = '', eventId = ''){
 function renderTable(matches, eventType){
   const container = document.getElementById('tableContainer')
   if (!matches.length) {
-    container.innerHTML = '<div class="muted">No hay resultados para los filtros introducidos</div>'
+    container.innerHTML = '<p class="vt-vacio">No hay resultados para los filtros introducidos</p>'
     return
   }
 

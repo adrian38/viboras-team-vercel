@@ -70,7 +70,7 @@ function pintarLista(caja, partidos) {
   caja.textContent = '';
   caja.appendChild(el('h4', '', 'Tus partidos de los últimos 14 días'));
   if (!partidos.length) {
-    caja.appendChild(el('p', 'estado', 'No tienes partidos recientes para valorar.'));
+    caja.appendChild(el('p', 'vt-vacio', 'No tienes partidos recientes para valorar.'));
     return;
   }
   const lista = el('div', 'lista');
@@ -231,7 +231,7 @@ async function iniciar() {
     else pintarLista(caja, datos.partidos);
   } catch (e) {
     caja.textContent = '';
-    caja.appendChild(el('p', 'estado', e.message));
+    caja.appendChild(el('p', 'vt-estado', e.message));
   }
 }
 

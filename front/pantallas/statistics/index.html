@@ -93,9 +93,8 @@ td.td-name{background:var(--card)}
 .graficas{padding-top:var(--vt-sm)}
 .graficas__admin{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-sm);margin-bottom:var(--vt-md)}
 .graficas__admin label{cursor:pointer}
-.graficas__estado{margin:0;font-size:14px;color:var(--vt-muted)}
 .graficas__lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--vt-md);align-items:start}
-.graficas__lista > .graficas__estado{grid-column:1/-1}
+.graficas__lista > .vt-estado,.graficas__lista > .vt-vacio{grid-column:1/-1}
 .grafica{margin:0;display:flex;flex-direction:column;gap:var(--vt-xs)}
 /* Entera y sin recortar, como las fotos del tablón: una gráfica cortada
    pierde el título o el eje. Mientras llega guarda un hueco de 4:5, la
@@ -164,9 +163,9 @@ td.td-name{background:var(--card)}
       <div class="graficas__admin" id="graficasAdmin" hidden>
         <label class="vt-btn vt-btn--sm" for="graficasFichero"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Subir gráficas</label>
         <input id="graficasFichero" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
-        <small class="graficas__estado" id="graficasEstado" role="status"></small>
+        <small class="vt-estado" id="graficasEstado" role="status"></small>
       </div>
-      <div class="graficas__lista" id="graficasLista"><p class="graficas__estado">Cargando…</p></div>
+      <div class="graficas__lista" id="graficasLista"><p class="vt-estado">Cargando…</p></div>
     </section>
 
   </div>

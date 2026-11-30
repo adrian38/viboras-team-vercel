@@ -402,7 +402,7 @@ function renderTable(rows) {
   if (!box) return;
 
   if (!rows || rows.length === 0) {
-    box.innerHTML = '<p class="empty-state">No hay jugadores con resultados válidos.</p>';
+    box.innerHTML = '<p class="vt-vacio">No hay jugadores con resultados válidos.</p>';
     return;
   }
 

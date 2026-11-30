@@ -85,7 +85,8 @@
   display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-xs)
 }
 .lista{display:flex;flex-direction:column;gap:var(--vt-md)}
-.estado{font-size:14px;color:var(--vt-muted);min-height:20px}
+/* Los mensajes son .vt-estado y .vt-vacio (theme.css); aqui su sitio. */
+#estadoForm,#estadoFoto{min-height:20px}
 </style>
 </head>
 
@@ -148,19 +149,19 @@
           <button class="vt-btn vt-btn--ghost vt-btn--sm" type="button" id="btnQuitarFoto" hidden>Quitar la foto</button>
         </div>
         <img class="foto-previa" id="previa" alt="Vista previa de la foto del aviso" hidden>
-        <small class="estado" id="estadoFoto"></small>
+        <small class="vt-estado" id="estadoFoto"></small>
       </div>
       <div class="panel-botones">
         <button class="vt-btn" type="button" id="btnPublicar">Publicar aviso</button>
         <button class="vt-btn vt-btn--ghost" type="button" id="btnCancelar">Cancelar</button>
       </div>
-      <div class="estado" id="estadoForm" role="status"></div>
+      <div class="vt-estado" id="estadoForm" role="status"></div>
     </div>
   </div>
 
   <div class="vt-card">
     <div class="vt-filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
-    <div class="lista" id="lista" style="margin-top:var(--vt-md)"><p class="estado">Cargando…</p></div>
+    <div class="lista" id="lista" style="margin-top:var(--vt-md)"><p class="vt-estado">Cargando…</p></div>
   </div>
 </div>
 

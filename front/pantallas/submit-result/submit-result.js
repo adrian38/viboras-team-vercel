@@ -91,10 +91,10 @@ let submitInFlight = false
 function mostrarAviso(texto){
   document.getElementById('avisoTexto').innerText = texto
   const caja = document.getElementById('aviso')
-  caja.classList.add('visible')
+  caja.hidden = false
   caja.scrollIntoView({behavior:'smooth', block:'center'})
 }
-function limpiarAviso(){ document.getElementById('aviso').classList.remove('visible') }
+function limpiarAviso(){ document.getElementById('aviso').hidden = true }
 
 // Un set no pasa de 7 juegos, asi que en la casilla no entra un 8. El tope
 // sube solo en el tercer set cuando esta marcado el super tie-break, que no

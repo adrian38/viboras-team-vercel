@@ -30,7 +30,7 @@ function accionesDe(partido) {
 
 function pintar() {
   if (!partidos.length) {
-    lista.innerHTML = '<p class="vacio">Ahora mismo nadie del grupo tiene un partido abierto.</p>';
+    lista.innerHTML = '<p class="vt-vacio">Ahora mismo nadie del grupo tiene un partido abierto.</p>';
     return;
   }
   lista.innerHTML = partidos.map((p) => `
@@ -55,7 +55,7 @@ function errorEn(id, texto) {
 async function cargar() {
   const r = await window.vtPartido.llamar('abiertos');
   if (!r.ok) {
-    lista.innerHTML = `<p class="vacio">${window.vtPartido.escapar(r.mensaje)}</p>`;
+    lista.innerHTML = `<p class="vt-estado">${window.vtPartido.escapar(r.mensaje)}</p>`;
     return;
   }
   miId = r.datos.yo;

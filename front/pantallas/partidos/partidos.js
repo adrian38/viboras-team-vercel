@@ -123,14 +123,14 @@ document.getElementById('filtros').addEventListener('click', (ev) => {
 function pintar() {
   pintarFiltros();
   if (!partidos.length) {
-    lista.innerHTML = '<p class="vacio">No tienes ningún partido pendiente. Crea uno o mira los que hay abiertos.</p>';
+    lista.innerHTML = '<p class="vt-vacio">No tienes ningún partido pendiente. Crea uno o mira los que hay abiertos.</p>';
     return;
   }
   const elegido = FILTROS.find(([clave]) => clave === filtro);
   const pasa = elegido ? elegido[2] : () => true;
   const visibles = partidos.filter(pasa);
   if (!visibles.length) {
-    lista.innerHTML = `<p class="vacio">${elegido[3]}</p>`;
+    lista.innerHTML = `<p class="vt-vacio">${elegido[3]}</p>`;
     return;
   }
   lista.innerHTML = visibles.map((p) => `
@@ -147,7 +147,7 @@ const buscar = (id) => partidos.find((p) => p.id === Number(id));
 async function cargar() {
   const r = await window.vtPartido.llamar('mios');
   if (!r.ok) {
-    lista.innerHTML = `<p class="vacio">${window.vtPartido.escapar(r.mensaje)}</p>`;
+    lista.innerHTML = `<p class="vt-estado">${window.vtPartido.escapar(r.mensaje)}</p>`;
     return;
   }
   miId = r.datos.yo || miId;

@@ -17,27 +17,9 @@
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 <style>
-/* Casi todo sale de theme.css. Lo unico que no esta alli es la caja de aviso,
-   que se copia de submit-result.html con su razon: el motivo del rechazo se
-   lee dentro de la pagina, no en un alert que se cierra de un toque. */
-.aviso{
-  display:none;
-  align-items:flex-start;gap:10px;
-  margin-top:var(--vt-md);
-  padding:12px 14px;
-  background:var(--vt-error-bg);
-  border:1px solid rgba(255,180,171,0.35);
-  border-radius:var(--vt-r);
-  color:var(--vt-error);
-  font-size:14px;font-weight:500;line-height:1.45;
-}
-.aviso.visible{display:flex}
-.aviso .ms{margin-top:1px}
-.aviso--ok{
-  background:rgba(34,197,94,0.12);
-  border-color:rgba(34,197,94,0.35);
-  color:var(--vt-success);
-}
+/* Casi todo sale de theme.css. La caja de aviso es .vt-nota-aviso: --error
+   para un rechazo, sin modificador para un «hecho». */
+#aviso{margin-top:var(--vt-md)}
 
 
 /* Entrar / Crear cuenta: .vt-segmentos (theme.css); aqui solo su sitio. */
@@ -308,7 +290,7 @@ body{padding-inline:0}
        dice. -->
   <p id="cargando" class="vt-small vt-muted">Cargando…</p>
 
-  <div id="aviso" class="aviso" role="alert" aria-live="assertive">
+  <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert" aria-live="assertive" hidden>
     <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">error</span>
     <span id="avisoTexto"></span>
   </div>
@@ -346,7 +328,7 @@ body{padding-inline:0}
           Cuenta creada el <span id="pAlta"></span>
         </span>
       </p>
-      <div class="aviso" id="pErrorPerfil" style="display:none">
+      <div class="vt-nota-aviso vt-nota-aviso--error oculto" id="pErrorPerfil">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">error</span>
         <span>No se pudieron cargar tus datos. Prueba a recargar la página.</span>
       </div>

@@ -147,7 +147,7 @@ function pintar() {
   lista.textContent = '';
   const visibles = filtro === 'todos' ? avisos : avisos.filter((a) => a.categoria === filtro);
   if (!visibles.length) {
-    lista.appendChild(el('p', 'estado', avisos.length
+    lista.appendChild(el('p', 'vt-vacio', avisos.length
       ? 'Nada en esta categoría.'
       : 'Todavía no hay avisos en el tablón.'));
     return;
@@ -165,7 +165,7 @@ async function cargar() {
     pintar();
   } catch (e) {
     lista.textContent = '';
-    lista.appendChild(el('p', 'estado', e.message));
+    lista.appendChild(el('p', 'vt-estado', e.message));
   }
 }
 

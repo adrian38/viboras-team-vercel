@@ -123,7 +123,7 @@ function applyFilter(){
 
 function renderTable(matches){
   const container = document.getElementById('tableContainer')
-  if(matches.length===0){ container.innerHTML = '<div class="muted">No hay resultados para los filtros introducidos</div>'; return }
+  if(matches.length===0){ container.innerHTML = '<p class="vt-vacio">No hay resultados para los filtros introducidos</p>'; return }
 
   const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')

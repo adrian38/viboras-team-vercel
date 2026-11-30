@@ -100,14 +100,14 @@
       const { graficas } = await pedir('/api/tablon?action=graficas');
       lista.textContent = '';
       if (!graficas.length) {
-        lista.appendChild(el('p', 'graficas__estado', 'Todavía no hay gráficas.'));
+        lista.appendChild(el('p', 'vt-vacio', 'Todavía no hay gráficas.'));
         return;
       }
       graficas.forEach((g) => lista.appendChild(pintarGrafica(g)));
       lista.querySelectorAll('.grafica__img').forEach((img) => observador.observe(img));
     } catch (e) {
       lista.textContent = '';
-      lista.appendChild(el('p', 'graficas__estado', e.message));
+      lista.appendChild(el('p', 'vt-estado', e.message));
     }
   }
 
