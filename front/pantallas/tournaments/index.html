@@ -19,14 +19,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/front/comun/theme.css">
+<link rel="stylesheet" href="/front/comun/vt-resultados.css">
 <style>
-/* Mismas piezas que el historial: renderTable() reparte .vt-chip con su color
-   y alterna .desktop-only con .mobile-only. Se conservan todas. */
+/* Lo que comparte con /history (los filtros, los sets, la fecha, lo de
+   escritorio y lo del movil) esta en front/comun/vt-resultados.css; aqui, lo
+   de esta pagina. */
 
-.controls{display:flex;gap:var(--vt-md);flex-wrap:wrap}
-.controls label{font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted);gap:var(--vt-xs)}
-/* .vt-panel (theme.css); aqui su sitio. */
-.filter-box{margin-bottom:var(--vt-md)}
 
 /* La barra es .vt-segmentos (theme.css); aqui solo su sitio. */
 #tournamentViewToggle{margin:var(--vt-md) 0 var(--vt-sm)}
@@ -39,8 +37,6 @@
 .table-wrap{overflow-x:auto}
 /* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
    solo lo de esta tabla: sus columnas y su sitio. */
-.vt-table{margin-top:var(--vt-sm)}
-.muted{color:var(--vt-muted)}
 
 /* La tabla de resultados vive en #tableContainer y tiene dos columnas: la
    segunda es el marcador. La clasificacion va aparte, en #ratingContainer,
@@ -52,20 +48,8 @@
   white-space:nowrap;
 }
 
-/* El color del nombre es el resultado: .vt-chip--verde, --rojo y --apagado
-   (theme.css). */
-td .vt-chip{margin-right:6px}
-.set-list{display:flex;gap:6px;flex-wrap:wrap}
-.set-item{display:inline-block}
-.set-item:not(:last-child)::after{content:", "}
-.date-day{display:none}
-.date-full{display:inline}
-.th-day{display:none}
-.th-full{display:inline}
-@media(max-width:720px){body{padding:16px}.table-wrap{overflow-x:auto}.set-list{display:block}.set-item{display:block;margin-bottom:6px}.set-item:not(:last-child)::after{content:""}.date-day{display:inline}.date-full{display:none}.th-day{display:inline}.th-full{display:none}td .vt-chip{font-weight:400}.team-break{display:none}.th-res{display:inline}.th-full-res{display:none}}
-.desktop-only{display:inline}
-.mobile-only{display:none}
-@media(max-width:720px){.desktop-only{display:none}.mobile-only{display:inline-block;margin-right:8px}}
+@media(max-width:720px){body{padding:16px}.table-wrap{overflow-x:auto}.set-list{display:block}.set-item{display:block;margin-bottom:6px}.th-day{display:inline}.th-full{display:none}.team-break{display:none}.th-res{display:inline}.th-full-res{display:none}}
+@media(max-width:720px){.mobile-only{display:inline-block;margin-right:8px}}
 @media(max-width:720px){.set-list{display:inline;font-size:calc(1rem - 3pt)}.set-item{display:inline;margin-right:8px}.team-break{display:block}.th-res{display:none}.th-full-res{display:inline}}
 @media(max-width:720px){.team-break{display:block}}
 /* El puesto es .vt-puesto (theme.css); aqui su sitio. */

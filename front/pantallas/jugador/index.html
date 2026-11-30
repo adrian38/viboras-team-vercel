@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/front/comun/theme.css">
+<link rel="stylesheet" href="/front/comun/vt-perfil.css">
 <link rel="icon" href="/image.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials">
@@ -20,69 +21,13 @@
 <meta name="theme-color" content="#121316">
 <style>
 /* El perfil publico de otro jugador, el que se abre tocando su tarjeta en
-   /comunidad. Las tarjetas son las de /cuenta y las pintan sus mismos
-   ficheros (cuenta-perfil.js y cuenta-rating.js), asi que los id y estas
-   reglas son copia de las de cuenta/index.html: si alli cambia una tarjeta,
-   aqui hay que mirarla. Detalle: ai_context/perfil_publico_de_jugador.md */
-body{padding-inline:0}
-.vt-page{padding:0 var(--vt-md) var(--vt-lg);gap:var(--vt-md)}
-.perfil{display:flex;flex-direction:column;gap:var(--vt-md)}
+   /comunidad. Las tarjetas son las de /cuenta, las pintan sus mismos
+   ficheros (cuenta-perfil.js y cuenta-rating.js) y sus reglas son
+   front/comun/vt-perfil.css. Aqui, lo que solo tiene esta pagina.
+   Detalle: ai_context/perfil_publico_de_jugador.md */
 .identidad{display:flex;align-items:center;gap:var(--vt-md)}
 .identidad h4{margin:0;overflow-wrap:anywhere}
-.inicial{
-  flex:0 0 auto;width:56px;height:56px;
-  display:flex;align-items:center;justify-content:center;
-  border:2px solid var(--vt-gold);border-radius:var(--vt-r-full);
-  background:var(--vt-surface-3);
-  font-family:var(--vt-font-head);font-size:24px;font-weight:800;color:var(--vt-gold);
-}
-.inicial--sm{width:28px;height:28px;font-size:12px;border-width:1px}
-.inicial--gris{border-color:var(--vt-border-strong);color:var(--vt-muted)}
-.chips{display:flex;flex-wrap:wrap;gap:var(--vt-sm);margin-top:var(--vt-sm)}
 .chips .vt-chip{font-family:var(--vt-font-head);font-size:12px;letter-spacing:0.06em}
-.pie-tarjeta{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
-  gap:var(--vt-sm);margin:var(--vt-md) 0 0;padding-top:var(--vt-sm);
-  border-top:1px solid var(--vt-border);font-size:12px;color:var(--vt-muted);
-}
-.pie-tarjeta .ms{font-size:14px;color:var(--vt-gold-dark)}
-.rating-cifra{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--vt-sm);margin-top:var(--vt-xs)}
-.rating-cifra .vt-score{font-size:48px;line-height:48px}
-.trio{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  margin:var(--vt-md) 0;padding:var(--vt-sm) 0;
-  border-top:1px solid var(--vt-border);border-bottom:1px solid var(--vt-border);
-  text-align:center;
-}
-.trio > div + div{border-left:1px solid var(--vt-border)}
-.trio b{display:block;font-family:var(--vt-font-head);font-size:16px;font-weight:700;letter-spacing:0.03em}
-.spark{display:block;width:100%;height:48px;overflow:visible}
-.cifras{display:grid;grid-template-columns:1fr 1fr;gap:var(--vt-sm)}
-.cifras .vt-well{padding:var(--vt-sm) var(--vt-md)}
-.cifras b{display:block;font-family:var(--vt-font-head);font-size:26px;line-height:30px;font-weight:800;color:var(--vt-text-strong)}
-.barra{height:8px;border-radius:var(--vt-r-full);background:var(--vt-surface-4);overflow:hidden}
-.barra--fina{height:6px;background:var(--vt-surface-2)}
-.barra > span{display:block;height:100%;border-radius:var(--vt-r-full);background:var(--vt-gold)}
-.persona{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);padding:6px 0}
-.persona__id{display:flex;align-items:center;gap:var(--vt-sm);min-width:0}
-.persona__id .vt-label,.persona__id b{display:block}
-.persona__id b{font-size:13px}
-.persona .vt-label{font-family:var(--vt-font-head);letter-spacing:0.04em}
-.persona > b{font-family:var(--vt-font-head);font-size:15px}
-.nota{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-md)}
-.estrellas{display:flex;gap:2px;color:var(--vt-gold-light)}
-.estrellas svg{width:28px;height:28px;flex:0 0 auto}
-.nota__cifra{text-align:right;line-height:1}
-.nota__cifra b{font-family:var(--vt-font-head);font-size:38px;font-weight:800;color:var(--vt-text-strong)}
-.medidor{display:flex;align-items:center;gap:var(--vt-sm);font-size:13px}
-.medidor__nombre{display:flex;align-items:center;gap:var(--vt-xs);flex:0 0 auto}
-.medidor__nombre span:last-child{font-family:var(--vt-font-head);font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--vt-text-strong)}
-.medidor .barra{flex:1;min-width:0}
-.medidor__valor{min-width:28px;text-align:right;font-family:var(--vt-font-head);font-size:15px;font-weight:700;color:var(--vt-gold-light)}
-@media(max-width:356px){
-  .medidor__nombre{width:92px}
-  .estrellas svg{width:24px;height:24px}
-}
 .oculto{display:none}
 </style>
 </head>

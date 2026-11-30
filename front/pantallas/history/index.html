@@ -19,19 +19,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/front/comun/theme.css">
+<link rel="stylesheet" href="/front/comun/vt-resultados.css">
 <style>
 /* renderTable() reparte .vt-chip y su color de resultado, .desktop-only y
    .mobile-only, y los th alternan .th-full / .th-day segun el ancho. Todas
-   se conservan: aqui solo cambian sus reglas. */
-
-.controls{display:flex;gap:var(--vt-md);flex-wrap:wrap}
-.controls label{
-  font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;
-  color:var(--vt-muted);
-  gap:var(--vt-xs);
-}
-/* .vt-panel (theme.css); aqui su sitio. */
-.filter-box{margin-bottom:var(--vt-md)}
+   se conservan. Lo que comparte con /tournaments esta en
+   front/comun/vt-resultados.css; aqui, lo de esta pagina. */
 
 /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
    su ancho y su sitio. */
@@ -51,7 +44,6 @@
 #tableContainer{overflow-x:auto}
 /* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
    solo lo de esta tabla: sus columnas y su sitio. */
-.vt-table{margin-top:var(--vt-sm)}
 th:last-child{text-align:right}
 /* El marcador es el dato que se busca de un vistazo: oro y condensada. */
 td:nth-child(3){
@@ -66,7 +58,6 @@ td:nth-child(3){
    cada boton, que en el movil se sumaba al gap y los escalonaba. */
 td:nth-child(4) button + button{margin-left:6px}
 
-.muted{color:var(--vt-muted)}
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
@@ -76,22 +67,8 @@ td:nth-child(4) button + button{margin-left:6px}
 /* .vt-casilla (theme.css); aqui su sitio. */
 .admin-format-option{margin-top:var(--vt-sm)}
 
-/* Ganada, perdida, empatada: el color del nombre es el resultado, con
-   .vt-chip--verde, --rojo y --apagado (theme.css). */
-td .vt-chip{margin-right:6px}
 
 @media(max-width:720px){.admin-match-grid{grid-template-columns:1fr}.admin-format-option{font-size:13px}}
-.set-list{display:flex;gap:6px;flex-wrap:wrap}
-.set-item{display:inline-block}
-.set-item:not(:last-child)::after{content:", "}
-.date-day{display:none}
-.date-full{display:inline}
-.th-day{display:none}
-.th-full{display:inline}
-/* En escritorio cada jugador lleva su propia etiqueta; en el movil las dos de
-   cada pareja se juntan en una sola, que es lo que pinta renderTable(). */
-.desktop-only{display:inline}
-.mobile-only{display:none}
 
 /* En el movil la fila deja de ser una fila y pasa a ser una ficha.
  *
@@ -135,8 +112,6 @@ td .vt-chip{margin-right:6px}
      dicen el mes y el ano, y los 45 px que ahorra son los que le faltaban a
      «Guillermo P / Diego Gonzalez» para no partirse (medido en 375 px). */
   td:nth-child(1){grid-area:1 / 1;font-size:13px;color:var(--vt-muted)}
-  .date-day{display:inline}
-  .date-full{display:none}
   td:nth-child(2){grid-area:1 / 2}
   td:nth-child(3){grid-area:1 / 3;font-size:17px}
   /* Acciones: la linea de abajo, entera, y la separacion por gap, que el
@@ -148,14 +123,11 @@ td .vt-chip{margin-right:6px}
   td:nth-child(4) button + button{margin-left:0}
   .set-list{display:flex;justify-content:flex-end;gap:6px}
   .set-item{display:inline}
-  .set-item:not(:last-child)::after{content:""}
   /* La fila en edicion no es una ficha, son once campos: en la rejilla de tres
      columnas los cuatro de jugadores se quedaban en 44 px de ancho, porque el
      marcador, que son seis casillas, se llevaba 239. Se apila entera. */
   tbody tr:has(input){display:block}
   tbody tr:has(input) td{margin-bottom:6px}
-  .desktop-only{display:none}
-  td .vt-chip{font-weight:400}
   .mobile-only{
     display:block;
     /* Las dos pildoras de un partido se tocaban casi: 4 px entre dos bordes de

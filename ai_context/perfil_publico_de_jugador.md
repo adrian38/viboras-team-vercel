@@ -60,8 +60,11 @@ con sus funciones (`window.vtPerfil.pintarPartidos`, `pintarValoracion`,
 `window.pintarRating`). Por eso **los `id` de las tarjetas son los mismos que
 en `cuenta/index.html`** (`pJugados`, `pRating`, `pSpark`…). Cambiar un `id`
 en `/cuenta` rompe `/jugador` sin dar error: sus `texto()` y `ver()` no fallan
-si el nodo no existe, simplemente no pintan. El CSS de esas tarjetas sí está
-copiado en `jugador/index.html` (no hay hoja compartida para ellas).
+si el nodo no existe, simplemente no pintan. El CSS de esas tarjetas es
+`front/comun/vt-perfil.css`, que cargan las dos páginas desde el 2026-11-30;
+hasta entonces estaba copiado en `jugador/index.html`. En cada página queda
+solo lo suyo: `.identidad`, el tamaño de los chips y `.oculto`, que tiene que
+ir el último del `<style>` de la página.
 
 Relacionado: [[comunidad_de_jugadores]], [[boton_atras_y_parametro_volver]],
 [[barra_de_navegacion]].

@@ -43,6 +43,8 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | **Volver atrás** | `.vt-volver` dentro de la cabecera, con `data-volver` (la pantalla madre) y `front/comun/vt-volver.js` justo detrás. Se esconde solo cuando el destino es una pestaña de la barra: ver [[boton_atras_y_parametro_volver]] | `/pozo-info`, `/pozo-nuevo`, `/ranking-info`, `/rating-info`, `/inscripcion`; y con `?volver=` en otras |
 | **Título de una sección** | `.vt-sec-title`, con la barrita dorada como única marca (antes había punto, cuadrado y barrita) | pozo, crear pozo, enviar resultado, valorar, las categorías de rating |
 | **Página de texto largo** | `.vt-doc` sobre la tarjeta: líneas de 72ch, `h2` con la marca, `h3` en oro suave | normativa, `/pozo-info`, `/ranking-info`, `/rating-info` |
+| **El perfil de un jugador** (cabecera, cifras, medidores, estrellas) | `front/comun/vt-perfil.css`, enlazada detrás de `theme.css` | `/cuenta`, `/jugador` |
+| **La lista de resultados** (filtros, sets, fecha larga y corta, escritorio y móvil) | `front/comun/vt-resultados.css`, enlazada detrás de `theme.css` | `/history`, `/tournaments` |
 | Bloque de contenido | `.vt-card`, `.vt-card--accent` (filo dorado arriba), `.vt-card--glow` | todas; desde el 2026-11-30 también las tarjetas de la portada, `/players`, `/rating-test` y `/valorar`, que eran copias con otro nombre |
 | **Caja dentro de una tarjeta** (filtros de arriba de una lista, el equipo de un marcador, el resultado de un cálculo) | `.vt-panel`; para una barra de filtros baja, la página le pone `padding:var(--vt-sm) var(--vt-md)` | historial, torneos, ranking, rating, enviar resultado, jugadores, rating-test |
 | **Caja hundida de datos o gráficas** | `.vt-well` | cuenta, jugador, la gráfica de `/players` |
@@ -75,7 +77,6 @@ antes.
 
 | # | Qué | Dónde se pinta aparte | Pieza común |
 | --- | --- | --- | --- |
-| 11 | **CSS copiado entre dos pantallas**: no diverge todavía, pero cambiar una deja la otra atrás. `/cuenta` y `/jugador` comparten unas 20 clases del perfil (`.identidad`, `.inicial`, `.medidor`, `.estrellas`…); `/history` y `/tournaments`, otras tantas (`.set-list`, `.date-day`, `.tag`…) | esas cuatro | una hoja común para cada pareja, en `front/comun/` |
 | 12 | **Estilos escritos desde el JavaScript** (`.style.x =`, `style="…"` en plantillas): `/portada` hace 64 asignaciones; `/statistics` monta el panel de la tabla en línea y por eso su hoja lleva `!important` | `/portada`, `/statistics`, `/tournaments`, `/history` | clases en la hoja; es lo que más esconde una pieza de este catálogo |
 
 Para migrar una fila: crear la pieza en `theme.css` si falta, cambiar las
