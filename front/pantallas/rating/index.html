@@ -106,13 +106,8 @@ td.rating-col{
 .name-col a:active{color:var(--vt-gold-light);transition-duration:0s}
 .muted{color:var(--vt-muted)}
 
-/* Cinco segmentos de fiabilidad. El color lo pone getFiabilidadConfig(), con
-   el mismo rojo -> verde que explican las insignias de rating-info.html:
-   --vt-loss, --vt-orange, --vt-yellow, --vt-lime y --vt-win. El segmento
-   apagado y la cifra de RD tambien se escriben desde el script, en
-   --vt-border-strong y --vt-muted. No se comenta ahi porque
-   getFiabilidadConfig vive dentro de renderTable, que esta en el baseline de
-   tools/code-size.mjs y solo puede encoger. */
+/* Cinco segmentos de fiabilidad. getFiabilidadConfig() elige el nivel y el
+   script pone su modificador; todos los colores y la cifra de RD viven aqui. */
 .progress-segmented{
   display:inline-flex;
   align-items:center;
@@ -125,8 +120,15 @@ td.rating-col{
 .progress-segment{
   width:7px;height:11px;
   border-radius:2px;
+  background:var(--vt-border-strong);
   transition:background-color .2s ease;
 }
+.progress-segment--loss{background:var(--vt-loss)}
+.progress-segment--orange{background:var(--vt-orange)}
+.progress-segment--yellow{background:var(--vt-yellow)}
+.progress-segment--lime{background:var(--vt-lime)}
+.progress-segment--win{background:var(--vt-win)}
+.reliability-number{color:var(--vt-muted);font-weight:400;font-variant-numeric:tabular-nums}
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 

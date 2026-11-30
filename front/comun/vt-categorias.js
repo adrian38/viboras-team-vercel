@@ -32,16 +32,16 @@ function categoriaDeRating(rating){
 // verde de las insignias de rating-info.html, aclarados para que se lean sobre
 // el carbono.
 function getFiabilidadConfig(rd) {
-  if (rd === undefined || rd === null) return { bars: 0, color: '', label: '' };
+  if (rd === undefined || rd === null) return { bars: 0, color: '', tone: '', label: '' };
   const v = Number(rd);
-  if (!Number.isFinite(v)) return { bars: 0, color: '', label: '' };
+  if (!Number.isFinite(v)) return { bars: 0, color: '', tone: '', label: '' };
 
-  if (v >= 350) return { bars: 0, color: 'var(--vt-loss)', label: 'Sin fiabilidad' };
-  if (v < 100) return { bars: 5, color: 'var(--vt-win)', label: 'Muy alta' };
-  if (v < 140) return { bars: 4, color: 'var(--vt-lime)', label: 'Alta' };
-  if (v < 190) return { bars: 3, color: 'var(--vt-yellow)', label: 'Media' };
-  if (v < 250) return { bars: 2, color: 'var(--vt-orange)', label: 'Baja' };
-  return { bars: 1, color: 'var(--vt-loss)', label: 'Muy baja' };
+  if (v >= 350) return { bars: 0, color: 'var(--vt-loss)', tone: 'loss', label: 'Sin fiabilidad' };
+  if (v < 100) return { bars: 5, color: 'var(--vt-win)', tone: 'win', label: 'Muy alta' };
+  if (v < 140) return { bars: 4, color: 'var(--vt-lime)', tone: 'lime', label: 'Alta' };
+  if (v < 190) return { bars: 3, color: 'var(--vt-yellow)', tone: 'yellow', label: 'Media' };
+  if (v < 250) return { bars: 2, color: 'var(--vt-orange)', tone: 'orange', label: 'Baja' };
+  return { bars: 1, color: 'var(--vt-loss)', tone: 'loss', label: 'Muy baja' };
 }
 
 // Globales a pelo porque asi los usan rating.html y rating-export.js desde

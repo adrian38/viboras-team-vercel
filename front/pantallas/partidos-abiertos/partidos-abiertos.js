@@ -18,7 +18,7 @@ function accionesDe(partido) {
   if (partido.enEspera) {
     return `<div class="vt-partido__menores">
       <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">hourglass_empty</span>
-      <span style="font-size:13px;color:var(--vt-muted)">Te avisamos si queda plaza. No estás apuntado.</span>
+      <span class="vt-small">Te avisamos si queda plaza. No estás apuntado.</span>
       <button type="button" class="vt-enlace-accion" data-accion="no-esperarme" data-id="${partido.id}">Salir de la lista</button>
     </div>`;
   }

@@ -13,7 +13,7 @@ function accionesDe(partido) {
   if (partido.enEspera && !partido.estoyDentro) {
     return `<div class="vt-partido__menores">
       <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">hourglass_empty</span>
-      <span style="font-size:13px;color:var(--vt-muted)">En lista de espera. No estás apuntado.</span>
+      <span class="vt-small">En lista de espera. No estás apuntado.</span>
       <button type="button" class="vt-enlace-accion" data-accion="no-esperarme" data-id="${partido.id}">Salir de la lista</button>
     </div>`;
   }
@@ -27,7 +27,7 @@ function accionesDe(partido) {
         ? `<button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">Quitarlo de aquí</button>`
         : '';
       return `<div class="vt-partido__menores">
-        <span style="font-size:13px;color:var(--vt-muted)">Se quedó sin los cuatro.</span>
+        <span class="vt-small">Se quedó sin los cuatro.</span>
         ${quitar}
       </div>`;
     }

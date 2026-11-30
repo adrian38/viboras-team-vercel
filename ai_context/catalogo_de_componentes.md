@@ -80,9 +80,12 @@ Las trece se migraron ese día, cada una en su commit (la mayoría con
 `interfaz:` en el mensaje).
 
 Lo que **sí queda escrito desde el JavaScript, a propósito**, es lo que sale de
-un dato: el ancho de las barras de porcentaje (`/statistics`, `/cuenta`), el
-color de estado del panel de jugadores (`--aj-color`), el zoom del visor y el
-texto escondido con el que se copia un partido. Y **el atributo `hidden` esconde
+un dato: el ancho y el color calculado de las barras de porcentaje
+(`/statistics`, `/cuenta`), el color de estado del panel de jugadores
+(`--aj-color`), el zoom del visor y el texto escondido con el que se copia un
+partido. Los estilos estáticos que todavía generaban `rating`, `players`,
+`partido` y las dos listas de partidos pasaron a clases el 2026-11-30. Y **el
+atributo `hidden` esconde
 siempre**: `theme.css` lleva `[hidden]{display:none !important}`, así que para
 mostrar y esconder se usa `hidden`, nunca `style.display`.
 

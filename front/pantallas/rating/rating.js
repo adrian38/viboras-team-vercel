@@ -135,13 +135,13 @@ function renderTable(rows) {
     `);
 
     for (const r of tierRows) {
-      const { bars, color, label } = getFiabilidadConfig(r.rd);
+      const { bars, tone, label } = getFiabilidadConfig(r.rd);
       const ratingFormatted = formatRating(r.rating);
 
       let segmentsHtml = '';
       for (let i = 1; i <= 5; i++) {
-        const activeBg = i <= bars ? color : 'var(--vt-border-strong)';
-        segmentsHtml += `<span class="progress-segment" style="background-color: ${activeBg};"></span>`;
+        const activeClass = i <= bars ? ` progress-segment--${tone}` : '';
+        segmentsHtml += `<span class="progress-segment${activeClass}"></span>`;
       }
 
       const progressHtml = `
@@ -154,7 +154,7 @@ function renderTable(rows) {
       let reliabilityHtml;
       if (showRD) {
         const rdVal = (r.rd === undefined || r.rd === null || !Number.isFinite(Number(r.rd))) ? '-' : Number(Number(r.rd)).toFixed(2).replace('.', ',');
-        reliabilityHtml = `<div style="color:var(--vt-muted);font-weight:400;font-variant-numeric:tabular-nums">${rdVal}</div>`;
+        reliabilityHtml = `<div class="reliability-number">${rdVal}</div>`;
       } else {
         reliabilityHtml = progressHtml;
       }
@@ -163,7 +163,7 @@ function renderTable(rows) {
 
       html.push(`<tr>
         <td class="rank-col">${r.rank}</td>
-        <td class="name-col"><a href="${playerLink}" style="color:inherit; text-decoration:none; cursor:pointer;">${escapeHtml(r.name)}</a></td>
+        <td class="name-col"><a href="${playerLink}">${escapeHtml(r.name)}</a></td>
         <td class="rating-col">${ratingFormatted}</td>
         <td class="fiabilidad-col">${reliabilityHtml}</td>
       </tr>`);

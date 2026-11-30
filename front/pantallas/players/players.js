@@ -386,7 +386,7 @@
       const polyline = points.map((point) => `${point.x},${point.y}`).join(' ');
 
       const dayValueMarkup = points.map((point) => `
-        <g data-day="${point.date}" class="chart-point" style="cursor:pointer">
+        <g data-day="${point.date}" class="chart-point">
           <circle cx="${point.x}" cy="${point.y}" r="5.5" stroke-width="2" />
           <circle cx="${point.x}" cy="${point.y}" r="12" fill="transparent" data-day="${point.date}" />
         </g>
@@ -443,10 +443,9 @@
       return {
         diff,
         icon: diff > 0 ? '︽' : '︾',
-        color: diff > 0 ? 'var(--vt-win)' : 'var(--vt-loss)'
+        className: diff > 0 ? 'summary-delta--up' : 'summary-delta--down'
       };
     }
-
     function updateSelectedDayDetails(playerName, day) {
       if (!playerName) {
         document.getElementById('summary').textContent = 'Selecciona un jugador para ver su evolución.';
@@ -472,7 +471,7 @@
         summaryEl.textContent = baseText;
       } else {
         const deltaText = delta.icon + ' ' + formatRating(Math.abs(delta.diff));
-        summaryEl.innerHTML = `${baseText} <span class="summary-delta" style="color:${delta.color};">${deltaText}</span>`;
+        summaryEl.innerHTML = `${baseText} <span class="summary-delta ${delta.className}">${deltaText}</span>`;
       }
 
       const listEl = document.getElementById('matchList');
@@ -616,4 +615,3 @@
       document.getElementById('rangeLabel').addEventListener('click', promptMonthSelection);
       await vtCargando.arranque(loadData, 'Cargando los jugadores');
     });
-  
