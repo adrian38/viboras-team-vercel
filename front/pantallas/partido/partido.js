@@ -57,6 +57,47 @@ const boton = (clase, accion, icono, texto) =>
 const menor = (accion, texto) =>
   `<button type="button" class="vt-enlace-accion" data-accion="${accion}">${texto}</button>`;
 
+// Las dos listas de este panel —a quien apuntar y a quien quitar— van con el
+// buscador de /submit-result (front/comun/vt-combo.js). Un <select> a pelo
+// abre en el movil la lista nativa del sistema, que se sale del diseno.
+//
+// vt-combo ensena como nombre el valor de cada <option>, asi que el id del
+// jugador va aparte, en data-id. Dos nombres no pueden chocar: players.name
+// es unico. El <select> lleva la clase de un campo de texto porque vt-combo
+// se la copia al campo que pinta; con vt-select saldria la flecha del
+// desplegable junto a la lupa.
+//
+// Un <div> y no un <label> alrededor: dentro de un <label>, el clic en un
+// nombre de la lista rebota al campo de texto y la vuelve a abrir.
+function panelElegir({ pregunta, idSelect, personas, confirmar, textoBoton }) {
+  const escapar = window.vtPartido.escapar;
+  const opciones = personas
+    .map((p) => `<option value="${escapar(p.nombre)}" data-id="${p.id}">${escapar(p.nombre)}</option>`).join('');
+  $('incorporar').innerHTML = `
+    <div class="vt-field">
+      <label for="${idSelect}Campo">${pregunta}</label>
+      <select class="vt-input" id="${idSelect}"><option value="">Escribe un nombre</option>${opciones}</select>
+    </div>
+    <div class="vt-partido__acciones">
+      <button type="button" class="vt-btn" data-accion="${confirmar}">${textoBoton}</button>
+      <button type="button" class="vt-btn vt-btn--ghost" data-accion="cerrar-incorporar">Cancelar</button>
+    </div>`;
+  $('incorporar').hidden = false;
+  const combo = window.vtCombo.montar($(idSelect));
+  $('incorporar').querySelector('.vt-combo__campo').id = `${idSelect}Campo`;
+  combo.abrir();
+}
+
+// Lo elegido en el buscador. Si aun no hay nadie, null, y el foco vuelve al
+// campo, que abre la lista: pulsar el boton sin elegir no hace otra cosa.
+function elegido(idSelect) {
+  const sel = $(idSelect);
+  if (!sel) return null;
+  const opcion = sel.options[sel.selectedIndex];
+  if (!opcion || !opcion.value) { sel.focus(); return null; }
+  return { id: Number(opcion.dataset.id), nombre: opcion.value };
+}
+
 // El organizador puede meter a quien ya ha quedado con el. La lista la da el
 // servidor y solo a el: activos, con cuenta y que no esten ya dentro.
 //
@@ -67,30 +108,20 @@ async function abrirIncorporar() {
   const r = await window.vtPartido.llamar(`a-quien-apuntar&id=${idPartido}`);
   if (!r.ok) { nota(r.mensaje, true); return; }
   if (!r.datos.jugadores.length) { nota('No queda nadie a quien apuntar.', true); return; }
-  const escapar = window.vtPartido.escapar;
-  const opciones = r.datos.jugadores
-    .map((j) => `<option value="${j.id}">${escapar(j.nombre)}</option>`).join('');
-  $('incorporar').innerHTML = `
-    <label class="vt-field">
-      <span>¿A quién apuntas?</span>
-      <select class="vt-select" id="aQuien">${opciones}</select>
-    </label>
-    <div class="vt-partido__acciones">
-      <button type="button" class="vt-btn" data-accion="confirmar-incorporar">Apuntar y avisarle</button>
-      <button type="button" class="vt-btn vt-btn--ghost" data-accion="cerrar-incorporar">Cancelar</button>
-    </div>`;
-  $('incorporar').hidden = false;
+  panelElegir({
+    pregunta: '¿A quién apuntas?', idSelect: 'aQuien', personas: r.datos.jugadores,
+    confirmar: 'confirmar-incorporar', textoBoton: 'Apuntar y avisarle'
+  });
 }
 
 async function confirmarIncorporar() {
-  const sel = $('aQuien');
-  if (!sel) return;
-  const nombre = sel.options[sel.selectedIndex].textContent;
-  const r = await window.vtPartido.llamar('apuntar-a', { id: idPartido, playerId: Number(sel.value) });
+  const quien = elegido('aQuien');
+  if (!quien) return;
+  const r = await window.vtPartido.llamar('apuntar-a', { id: idPartido, playerId: quien.id });
   $('incorporar').hidden = true;
   await recargar();
   if (!r.ok) { nota(r.mensaje, true); return; }
-  window.vtToast(`${nombre} apuntado. Se lo decimos.`);
+  window.vtToast(`${quien.nombre} apuntado. Se lo decimos.`);
 }
 
 // Quien creo el partido y los administradores pueden quitar a alguien. A
@@ -105,31 +136,24 @@ function aQuienQuitar() {
 }
 
 function abrirQuitar() {
-  const escapar = window.vtPartido.escapar;
-  const opciones = aQuienQuitar()
-    .map((p) => `<option value="${p.playerId}">${escapar(p.playerId === yo.id ? `${p.nombre} (tú)` : p.nombre)}</option>`).join('');
-  $('incorporar').innerHTML = `
-    <label class="vt-field">
-      <span>¿A quién quitas del partido?</span>
-      <select class="vt-select" id="aQuitar">${opciones}</select>
-    </label>
-    <div class="vt-partido__acciones">
-      <button type="button" class="vt-btn" data-accion="confirmar-quitar">Quitar y avisarle</button>
-      <button type="button" class="vt-btn vt-btn--ghost" data-accion="cerrar-incorporar">Cancelar</button>
-    </div>`;
-  $('incorporar').hidden = false;
+  const personas = aQuienQuitar().map((p) => ({
+    id: p.playerId, nombre: p.playerId === yo.id ? `${p.nombre} (tú)` : p.nombre
+  }));
+  panelElegir({
+    pregunta: '¿A quién quitas del partido?', idSelect: 'aQuitar', personas,
+    confirmar: 'confirmar-quitar', textoBoton: 'Quitar y avisarle'
+  });
 }
 
 async function confirmarQuitar() {
-  const sel = $('aQuitar');
-  if (!sel) return;
-  const nombre = sel.options[sel.selectedIndex].textContent;
-  const soyYo = Number(sel.value) === yo.id;
-  const r = await window.vtPartido.llamar('sacar', { id: idPartido, playerId: Number(sel.value) });
+  const quien = elegido('aQuitar');
+  if (!quien) return;
+  const soyYo = quien.id === yo.id;
+  const r = await window.vtPartido.llamar('sacar', { id: idPartido, playerId: quien.id });
   $('incorporar').hidden = true;
   await recargar();
   if (!r.ok) { nota(r.mensaje, true); return; }
-  window.vtToast(soyYo ? 'Te has borrado.' : `${nombre} ya no está en el partido. Se lo decimos.`);
+  window.vtToast(soyYo ? 'Te has borrado.' : `${quien.nombre} ya no está en el partido. Se lo decimos.`);
 }
 
 const enlaceQuitar = () => (aQuienQuitar().length ? menor('quitar', 'Quitar a alguien') : '');
