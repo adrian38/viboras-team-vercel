@@ -290,8 +290,22 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 }
 
 /* Titulo de seccion con la barra dorada a la izquierda. */
+/* El titulo de una seccion lleva siempre la misma marca: la barrita dorada.
+   Hasta el 2026-11-30 habia un punto (/submit-result, /rating), un cuadrado
+   (/valorar) y la barrita copiada en las cuatro paginas de informacion. */
 .vt-sec-title{display:flex;align-items:center;gap:var(--vt-sm);margin-bottom:var(--vt-md)}
 .vt-sec-title::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
+
+/* Una pagina de texto largo: la normativa y las tres «Como funciona». Lineas
+   comodas de leer (72ch) y sus h2 con la marca de seccion. */
+.vt-doc{line-height:1.65}
+.vt-doc > p,.vt-doc > ul,.vt-doc > ol{max-width:72ch}
+.vt-doc h2{display:flex;align-items:center;gap:var(--vt-sm);margin:var(--vt-xl) 0 var(--vt-md)}
+.vt-doc h2::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
+.vt-doc h3{margin:var(--vt-lg) 0 var(--vt-sm);color:var(--vt-gold-soft)}
+.vt-doc li{margin-bottom:var(--vt-sm)}
+.vt-doc ul ul{margin-top:var(--vt-sm)}
+.vt-doc strong{color:var(--vt-text-strong);font-weight:600}
 
 /* -------------------------------------------------------------- layout -- */
 

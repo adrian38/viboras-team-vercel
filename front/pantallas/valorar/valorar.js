@@ -126,8 +126,7 @@ async function enviar(ids, pregunta, elegidos) {
 
 function pintarPregunta(ids, pregunta, otros) {
   const caja = el('div', `vt-card pregunta pregunta--${pregunta.campo}`);
-  const titulo = el('div', 'pregunta__titulo');
-  titulo.appendChild(el('span', 'pregunta__marca'));
+  const titulo = el('div', 'vt-sec-title');
   titulo.appendChild(el('h4', '', pregunta.titulo));
   caja.appendChild(titulo);
   caja.appendChild(el('p', '', pregunta.texto));

@@ -21,12 +21,7 @@
 <style>
 /* Sin maqueta propia: se deriva del documento largo, igual que la normativa
    de la liga. Medida corta y la barra dorada en cada titulo. */
-.doc{line-height:1.65}
-.doc > ul,.doc > ol,.doc > p{max-width:72ch}
-.doc h2{display:flex;align-items:center;gap:var(--vt-sm);margin:var(--vt-xl) 0 var(--vt-md)}
-.doc h2::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
-.doc ul ul{margin-top:var(--vt-sm)}
-.doc strong{color:var(--vt-text-strong);font-weight:600}
+/* El texto es .vt-doc (theme.css); aqui solo lo de esta pagina. */
 </style>
 </head>
 <body>
@@ -48,7 +43,7 @@
   </header>
   <script src="/front/comun/vt-volver.js"></script>
 
-  <div class="vt-card vt-card--accent vt-card--glow doc">
+  <div class="vt-card vt-card--accent vt-card--glow vt-doc">
 
     <ul style="margin-top:var(--vt-xl)">
       <li><strong>A dónde queremos llegar:</strong> Aspiramos a ser un grupo activo, dinámico y con buen rollo, donde todos los miembros podamos conocernos y disfrutemos jugando juntos.</li>

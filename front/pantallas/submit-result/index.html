@@ -35,16 +35,14 @@
    su ancho y su sitio. */
 
 .teams{display:flex;flex-direction:column;gap:var(--vt-md);margin-top:var(--vt-md)}
+/* .vt-sec-title (theme.css) con la letra de los equipos. */
 .team-title{
-  display:flex;align-items:center;gap:var(--vt-sm);
-  margin-bottom:var(--vt-md);
   font-family:var(--vt-font-head);
   font-size:18px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;
   color:var(--vt-gold);
 }
-.team-title::before{content:'';width:7px;height:7px;border-radius:var(--vt-r-full);background:var(--vt-gold)}
 .team-card.team-3 .team-title{color:var(--vt-text-strong)}
-.team-card.team-3 .team-title::before{display:none}
+.team-card.team-3 .vt-sec-title::before{display:none}
 
 .players{display:flex;flex-direction:column;gap:var(--vt-sm)}
 
@@ -118,7 +116,7 @@
     <div class="teams">
 
       <div class="vt-panel team-card team-1">
-        <div class="team-title">Equipo 1</div>
+        <div class="vt-sec-title team-title">Equipo 1</div>
         <div class="players">
           <select id="p1a" class="vt-select"></select>
           <select id="p1b" class="vt-select"></select>
@@ -126,7 +124,7 @@
       </div>
 
       <div class="vt-panel team-card team-2">
-        <div class="team-title">Equipo 2</div>
+        <div class="vt-sec-title team-title">Equipo 2</div>
         <div class="players">
           <select id="p2a" class="vt-select"></select>
           <select id="p2b" class="vt-select"></select>
@@ -134,7 +132,7 @@
       </div>
 
       <div class="vt-panel team-card team-3" style="padding-bottom:16px">
-        <div class="team-title">Marcador</div>
+        <div class="vt-sec-title team-title">Marcador</div>
         <div class="sets-head vt-label" style="margin-bottom:10px;display:grid;grid-template-columns:110px repeat(3,1fr);gap:8px;align-items:center">
           <div></div>
           <div style="text-align:center">Set 1</div>

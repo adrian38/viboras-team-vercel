@@ -196,7 +196,7 @@ function renderTable(rows) {
     html.push(`
       <div class="tier-section tier-${tier.key}">
         <div class="tier-title">
-          <span>${tier.title}</span>
+          <span class="vt-sec-title">${tier.title}</span>
           <span class="tier-subtitle">${tier.rangeText}</span>
         </div>
         <table class="vt-table" aria-label="Rating ${tier.title}">

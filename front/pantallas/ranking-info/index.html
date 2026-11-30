@@ -24,11 +24,7 @@
 
 <style>
 /* Reglamento: medida corta y la barra dorada del mockup en cada titulo. */
-.doc{line-height:1.65}
-.doc > p,.doc > ul{max-width:72ch}
-.doc h2{display:flex;align-items:center;gap:var(--vt-sm);margin:var(--vt-xl) 0 var(--vt-md)}
-.doc h2::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
-.doc h3{margin:var(--vt-lg) 0 var(--vt-sm);color:var(--vt-gold-soft)}
+/* El texto es .vt-doc (theme.css); aqui solo lo de esta pagina. */
 
 /* La tabla del ejemplo de fiabilidad: .vt-table en su .vt-table-wrap. */
 .vt-table-wrap{margin:var(--vt-md) 0 var(--vt-lg)}
@@ -55,7 +51,7 @@
   </header>
   <script src="/front/comun/vt-volver.js"></script>
 
-  <div class="vt-card vt-card--accent vt-card--glow doc">
+  <div class="vt-card vt-card--accent vt-card--glow vt-doc">
 
     <h1>¿Cómo funciona el <span class="vt-gold-grad">ranking?</span></h1>
     <p>El objetivo es valorar la actividad, buen rollo y el nivel (variación en el trimestre) de los integrantes del grupo en torneos, ligas y partidos competitivos. Al finalizar cada mes comunicaremos el pódium de las 3 categorías. Cada trimestre natural, las puntuaciones se reinician.</p>

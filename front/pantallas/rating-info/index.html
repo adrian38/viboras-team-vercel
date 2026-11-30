@@ -25,11 +25,7 @@
 <style>
 /* Documento tecnico: medida corta, aire entre secciones y la barra dorada
    del mockup a la izquierda de cada h2. */
-.doc{line-height:1.65}
-.doc > p,.doc > ul,.doc > ol{max-width:72ch}
-.doc h2{display:flex;align-items:center;gap:var(--vt-sm);margin:var(--vt-xl) 0 var(--vt-md)}
-.doc h2::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
-.doc ul ul{margin-top:var(--vt-sm)}
+/* El texto es .vt-doc (theme.css); aqui solo lo de esta pagina. */
 
 /* Las formulas de MathJax piden fondo propio y scroll horizontal: algunas no
    caben en 375 px y partirlas no es una opcion. */
@@ -75,7 +71,7 @@ mjx-container{color:var(--vt-text)}
   </header>
   <script src="/front/comun/vt-volver.js"></script>
 
-  <div class="vt-card vt-card--accent vt-card--glow doc">
+  <div class="vt-card vt-card--accent vt-card--glow vt-doc">
 
     <h1>¿Cómo funciona el <span class="vt-gold-grad">sistema de rating?</span></h1>
     <p style="margin-top:var(--vt-md)">El sistema de rating utiliza un sistema de puntuación matemático (Glicko) diseñado para medir tu nivel real de juego de forma dinámica. A medida que juegas partidos, el sistema no solo actualiza tu puntuación, sino también el nivel de fiabilidad de tu rating.</p>

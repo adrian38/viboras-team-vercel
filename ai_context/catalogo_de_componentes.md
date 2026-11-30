@@ -41,6 +41,8 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | **Marcar o desmarcar cosas sueltas** | `<label class="vt-casilla">` con su `<input type=checkbox|radio>` dentro; marcada, borde en oro. Las respuestas Sí/No de `/inscripcion` son casillas y no segmentos a propósito: no tienen respuesta por defecto, porque marcar una sería inventarse lo que contesta quien se apunta | `/statistics`, `/partido-nuevo` (niveles), `/inscripcion`, `/history` (stb) |
 | **Cabecera de pantalla** | `<header class="vt-cabecera">` con `h1.vt-gold` (el nombre de la pantalla) y `.vt-label` opcional. Sin logo: sólo lo lleva la portada | todas menos `/portada`, `/cuenta` y `/comunidad` |
 | **Volver atrás** | `.vt-volver` dentro de la cabecera, con `data-volver` (la pantalla madre) y `front/comun/vt-volver.js` justo detrás. Se esconde solo cuando el destino es una pestaña de la barra: ver [[boton_atras_y_parametro_volver]] | `/pozo-info`, `/pozo-nuevo`, `/ranking-info`, `/rating-info`, `/inscripcion`; y con `?volver=` en otras |
+| **Título de una sección** | `.vt-sec-title`, con la barrita dorada como única marca (antes había punto, cuadrado y barrita) | pozo, crear pozo, enviar resultado, valorar, las categorías de rating |
+| **Página de texto largo** | `.vt-doc` sobre la tarjeta: líneas de 72ch, `h2` con la marca, `h3` en oro suave | normativa, `/pozo-info`, `/ranking-info`, `/rating-info` |
 | Bloque de contenido | `.vt-card`, `.vt-card--accent` (filo dorado arriba), `.vt-card--glow` | todas; desde el 2026-11-30 también las tarjetas de la portada, `/players`, `/rating-test` y `/valorar`, que eran copias con otro nombre |
 | **Caja dentro de una tarjeta** (filtros de arriba de una lista, el equipo de un marcador, el resultado de un cálculo) | `.vt-panel`; para una barra de filtros baja, la página le pone `padding:var(--vt-sm) var(--vt-md)` | historial, torneos, ranking, rating, enviar resultado, jugadores, rating-test |
 | **Caja hundida de datos o gráficas** | `.vt-well` | cuenta, jugador, la gráfica de `/players` |
@@ -73,7 +75,6 @@ antes.
 
 | # | Qué | Dónde se pinta aparte | Pieza común |
 | --- | --- | --- | --- |
-| 10 | **Títulos de sección con marca**: `.doc h2` con su barrita dorada está copiado igual en las 4 páginas de información; las marcas de otras secciones son un punto (`/submit-result`, `/rating`) o un cuadrado (`/valorar`) | `/group-normativa`, `/pozo-info`, `/ranking-info`, `/rating-info`, `/submit-result`, `/rating`, `/valorar` | no hay pieza: crear `.vt-doc` y una sola marca de sección |
 | 11 | **CSS copiado entre dos pantallas**: no diverge todavía, pero cambiar una deja la otra atrás. `/cuenta` y `/jugador` comparten unas 20 clases del perfil (`.identidad`, `.inicial`, `.medidor`, `.estrellas`…); `/history` y `/tournaments`, otras tantas (`.set-list`, `.date-day`, `.tag`…) | esas cuatro | una hoja común para cada pareja, en `front/comun/` |
 | 12 | **Estilos escritos desde el JavaScript** (`.style.x =`, `style="…"` en plantillas): `/portada` hace 64 asignaciones; `/statistics` monta el panel de la tabla en línea y por eso su hoja lleva `!important` | `/portada`, `/statistics`, `/tournaments`, `/history` | clases en la hoja; es lo que más esconde una pieza de este catálogo |
 
