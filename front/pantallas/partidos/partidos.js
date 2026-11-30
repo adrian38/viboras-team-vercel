@@ -167,7 +167,7 @@ async function compartir(id) {
 async function borrarme(id) {
   const partido = buscar(id);
   if (!partido) return;
-  if (!confirm('¿Te borras de este partido? Se lo diremos a los demás.')) return;
+  if (!await vtDialogo.confirmar({ titulo: '¿Te borras de este partido?', texto: 'Se lo diremos a los demás.', aceptar: 'Borrarme', cancelar: 'Volver', peligro: true })) return;
   const r = await window.vtPartido.llamar('borrarme', { id: partido.id });
   window.vtToast(r.ok ? 'Te has borrado.' : r.mensaje);
   await cargar();
@@ -180,7 +180,7 @@ async function cancelar(id) {
     ? '¿Cancelas el partido? Se lo diremos a los que estaban apuntados.'
     : '¿Cancelas el partido?';
   if (partido.jugado) aviso = '¿Lo quitas? Desaparece también para los demás apuntados.';
-  if (!confirm(aviso)) return;
+  if (!await vtDialogo.confirmar({ titulo: aviso, aceptar: partido.jugado ? 'Quitarlo' : 'Cancelar partido', cancelar: 'Volver', peligro: true })) return;
   const r = await window.vtPartido.llamar('cancelar', { id: partido.id });
   window.vtToast(r.ok ? (partido.jugado ? 'Quitado.' : 'Partido cancelado.') : r.mensaje);
   await cargar();

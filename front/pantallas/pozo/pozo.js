@@ -144,7 +144,7 @@ function botonesDelEditor(partido, campo1, campo2, empatan) {
   if (partido.juegos1 !== null) {
     botones.push(el('button', {
       type: 'button', class: 'vt-btn vt-btn--danger vt-btn--sm',
-      onclick: () => { if (confirm('¿Borrar el resultado de esta pista?')) enviar(partido, { borrar: true }); }
+      onclick: async () => { if (await vtDialogo.confirmar({ titulo: '¿Borrar el resultado de esta pista?', aceptar: 'Borrar', peligro: true })) enviar(partido, { borrar: true }); }
     }, 'Borrar'));
   }
   if (estado.editando === partido.id) {
@@ -419,7 +419,11 @@ async function guardarJugadores() {
   const aviso = document.getElementById('avisoJugadores');
   const boton = document.getElementById('guardarJugadores');
   aviso.textContent = '';
-  if (hayResultados() && !confirm('Este torneo ya tiene resultados. Las pistas cuyos cuatro jugadores cambien los pierden y las rondas siguientes se vuelven a formar. ¿Cambiar los jugadores?')) return;
+  if (hayResultados() && !await vtDialogo.confirmar({
+    titulo: '¿Cambiar los jugadores?',
+    texto: 'Este torneo ya tiene resultados. Las pistas cuyos cuatro jugadores cambien los pierden y las rondas siguientes se vuelven a formar.',
+    aceptar: 'Cambiar jugadores', peligro: true
+  })) return;
   boton.disabled = true;
   const { ok, cuerpo } = await pedir('/api/write?action=editPozoPlayers', {
     method: 'POST',

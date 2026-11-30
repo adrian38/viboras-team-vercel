@@ -62,7 +62,7 @@
   }
 
   async function borrar(g) {
-    if (!confirm(`¿Borrar la gráfica subida el ${fecha(g.cuando)}? No se puede deshacer.`)) return;
+    if (!await vtDialogo.confirmar({ titulo: `¿Borrar la gráfica subida el ${fecha(g.cuando)}?`, texto: 'No se puede deshacer.', aceptar: 'Borrar', peligro: true })) return;
     try {
       await pedir('/api/tablon?action=borrarGrafica', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -70,7 +70,7 @@
       });
       window.vtToast('Gráfica borrada');
     } catch (e) {
-      alert(e.message);
+      vtDialogo.avisar(e.message);
     }
     await cargar();
   }

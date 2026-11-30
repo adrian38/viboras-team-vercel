@@ -99,7 +99,7 @@ async function submitVote(){
     })
   })
   if(!res.ok){
-    alert(res.status === 403 ? "Solo puedes apuntar tu propia disponibilidad." : "No se pudo guardar. Elige tu nombre y vuelve a intentarlo.")
+    vtDialogo.avisar(res.status === 403 ? "Solo puedes apuntar tu propia disponibilidad." : "No se pudo guardar. Elige tu nombre y vuelve a intentarlo.")
     return
   }
 

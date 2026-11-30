@@ -45,7 +45,7 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | Dato corto al lado de un título | `.vt-chip`, `.vt-chip--gold` | cuenta, jugador, comunidad, pozo |
 | Campo de formulario | `.vt-field` con `.vt-input`, `.vt-select`, `.vt-textarea` | |
 | Elegir un jugador de una lista larga | `vtCombo.montar(select)` (`vt-combo.js`) | subir resultado, partido, partidos |
-| Pregunta de sí/no antes de algo serio | `<dialog class="vt-dialogo">` | portada (borrar torneo) |
+| **Preguntar, avisar o pedir un dato** | `vtDialogo.confirmar({ titulo, texto, aceptar, peligro })`, `vtDialogo.avisar(texto)` y `vtDialogo.pedir({ titulo, tipo, valor, min, max })` (`front/comun/vt-dialogo.js`), que pintan `.vt-dialogo`. Nunca `alert()`, `confirm()` ni `prompt()`, que salen con la pinta del navegador. Con `peligro` el botón va en rojo y el foco arranca en «Cancelar» | las 11 pantallas que los usaban, desde el 2026-11-30 |
 | Ver una foto o gráfica a pantalla completa con zoom | `vtVisor.enlazar(img)` (`vt-visor.js`) | tablón, gráficas |
 | Confirmar que algo se hizo | `vtToast('…')` (`pwa.js`) | |
 | Esperar mientras carga | `vtCargando.arranque(fn, 'texto')` | ver [[pantalla_de_carga]] |
@@ -67,7 +67,6 @@ antes.
 
 | # | Qué | Dónde se pinta aparte | Pieza común |
 | --- | --- | --- | --- |
-| 3 | **Avisos del navegador**: `alert()` y `confirm()` salen con la pinta del navegador, no de la app. Unos 35 `alert` y 9 `confirm` | `/portada` (16), `/history` (10), `/players`, `/partidos`, `/pozo`, `/tablon`, `/buzon`, `/statistics`, `/day`, `/rating`, `/tournaments` | `vt-dialogo` para preguntar y `vtToast` para avisar; falta una función común que monte el diálogo, como hace `portada.js` para borrar un torneo |
 | 4 | **Tablas propias**: cada una con su `th`/`td` (cabecera de 10 u 11 px, relleno de 8 a 12 px, espaciado .06 u .08) | `/history`, `/ranking`, `/ranking-info`, `/rating`, `/rating-test`, `/statistics`, `/tournaments` | `.vt-table-wrap` + `.vt-table`, que hoy solo usan las tres del pozo. Ojo con `/rating` y `/statistics`: [[tabla_de_rating_en_movil]] |
 | 5 | **Desplegables y campos propios**: `.select`, `select` a pelo, `.register-input`, `.input`, `.score`, `textarea`, cada uno con su flecha, fondo y foco | `/history`, `/tournaments`, `/players`, `/rating`, `/submit-result`, `/portada` (panel de admin), `/rating-test` | `.vt-select`, `.vt-input`, `.vt-textarea` dentro de `.vt-field` |
 | 6 | **Mensajes**: el texto gris de estado (`.estado` en 5 pantallas, `.graficas__estado`), la lista vacía (`.vacio`, `.empty-state`) y la caja de error (`.aviso` copiada igual en `/cuenta` y `/submit-result`, `#aviso` en los dos del pozo, `.error` en `/inscripcion`) | `/buzon`, `/comunidad`, `/jugador`, `/tablon`, `/valorar`, `/statistics`, `/partidos`, `/partidos-abiertos`, `/rating-test`, `/cuenta`, `/submit-result`, `/pozo`, `/pozo-nuevo`, `/inscripcion` | error: `.vt-nota-aviso--error`. Estado y vacío: no hay pieza; crear `.vt-estado` y `.vt-vacio` |

@@ -322,7 +322,7 @@
       await abrir();
       window.vtToast('Jugador guardado');
     } catch (err) {
-      alert('No se pudo guardar: ' + err.message);
+      vtDialogo.avisar('No se pudo guardar: ' + err.message);
       boton.disabled = false;
     }
   }

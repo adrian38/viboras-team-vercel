@@ -85,7 +85,7 @@
       filas.sort(function (a, b) { return String(a[0]).localeCompare(String(b[0]), 'es', { sensitivity: 'base' }); });
       vtExcel.descargar('jugadores-' + new Date().toISOString().slice(0, 10) + '.xlsx', 'Jugadores', [CABECERA].concat(filas));
     } catch (err) {
-      alert('No se pudo exportar: ' + err.message);
+      vtDialogo.avisar('No se pudo exportar: ' + err.message);
     } finally {
       boton.disabled = false;
     }

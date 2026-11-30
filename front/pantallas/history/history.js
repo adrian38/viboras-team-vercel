@@ -281,7 +281,7 @@ document.getElementById('adminBtn').addEventListener('click', ()=>{
   }
   window.vtMe.then(me=>{
     if(me && me.role === 'admin') toggleAdmin(true)
-    else alert('Solo para administradores')
+    else vtDialogo.avisar('Solo para administradores')
   })
 })
 
@@ -314,7 +314,7 @@ document.getElementById('adminAddBtn').addEventListener('click', async ()=>{
     loadData()
   } catch (e) {
     console.error(e)
-    alert('Error al agregar')
+    vtDialogo.avisar('Error al agregar')
   }
 })
 
@@ -322,21 +322,21 @@ document.getElementById('adminAddBtn').addEventListener('click', async ()=>{
 // pagina recargaba la tabla como si se hubiera guardado.
 async function saved(res){
   const json = await res.json().catch(()=>({}))
-  if(json && json.error === 'invalid_score'){ alert(json.message || 'El partido no está terminado'); return false }
-  if(json && (json.error === 'forbidden' || json.error === 'bad_match')){ alert(json.message); return false }
-  if(json && json.error === 'conflict'){ alert(json.message); loadData(); return false }
-  if(!res.ok || !json.ok){ alert('Error al guardar'); return false }
+  if(json && json.error === 'invalid_score'){ vtDialogo.avisar(json.message || 'El partido no está terminado'); return false }
+  if(json && (json.error === 'forbidden' || json.error === 'bad_match')){ vtDialogo.avisar(json.message); return false }
+  if(json && json.error === 'conflict'){ vtDialogo.avisar(json.message); loadData(); return false }
+  if(!res.ok || !json.ok){ vtDialogo.avisar('Error al guardar'); return false }
   window.vtToast('Resultado guardado')
   return true
 }
 
 async function deleteMatch(m){
-  if(!confirm('¿Eliminar este partido?')) return
+  if(!await vtDialogo.confirmar({ titulo: '¿Eliminar este partido?', aceptar: 'Eliminar', peligro: true })) return
   try{
     const res = await fetch('/api/write?action=deleteResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,date:m.date,p1a:m.p1a,p1b:m.p1b,p2a:m.p2a,p2b:m.p2b})})
-    if(!res.ok){ const j = await res.json().catch(()=>({})); alert(j.message || 'No se pudo eliminar') }
+    if(!res.ok){ const j = await res.json().catch(()=>({})); vtDialogo.avisar(j.message || 'No se pudo eliminar') }
     loadData()
-  }catch(e){ console.error(e); alert('Error al eliminar') }
+  }catch(e){ console.error(e); vtDialogo.avisar('Error al eliminar') }
 }
 
 // Descargar Excel de resultados (botón central); el .xlsx lo hace excel-export.js
@@ -349,7 +349,7 @@ async function downloadCSV(){
   const db = await res.json()
 
   if(!db.matches || db.matches.length===0){
-    alert("No hay resultados")
+    vtDialogo.avisar("No hay resultados")
     return
   }
 
@@ -454,7 +454,7 @@ function startEditRow(tr,m){
       const res = await fetch('/api/write?action=submitResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
       if(!(await saved(res))) return
       loadData()
-    }catch(e){ console.error(e); alert('Error al guardar') }
+    }catch(e){ console.error(e); vtDialogo.avisar('Error al guardar') }
   })
 
   cancelBtn.addEventListener('click', ()=>{

@@ -517,7 +517,7 @@ function renderTable(matches, eventType){
 async function downloadCSV(){
   const matches = lastFiltered.slice()
   if (!matches.length) {
-    alert('No hay resultados para descargar')
+    vtDialogo.avisar('No hay resultados para descargar')
     return
   }
 

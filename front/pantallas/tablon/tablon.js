@@ -328,14 +328,14 @@ async function guardar() {
 }
 
 async function borrar(a) {
-  if (!confirm(`¿Borrar «${a.titulo}»? No se puede deshacer.`)) return;
+  if (!await vtDialogo.confirmar({ titulo: `¿Borrar «${a.titulo}»?`, texto: 'No se puede deshacer.', aceptar: 'Borrar', peligro: true })) return;
   try {
     await pedir('/api/tablon?action=borrar', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: a.id })
     });
   } catch (e) {
-    alert(e.message);
+    vtDialogo.avisar(e.message);
   }
   await cargar();
 }

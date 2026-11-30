@@ -136,7 +136,7 @@ async function procesar(m, boton) {
     });
     window.vtToast(`Procesada. ${m.quien} ya tiene el aviso.`);
   } catch (e) {
-    alert(e.message);
+    vtDialogo.avisar(e.message);
   }
   pintarRecibidos();
 }
