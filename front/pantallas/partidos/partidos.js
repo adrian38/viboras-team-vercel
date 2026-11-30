@@ -45,8 +45,10 @@ function accionesDe(partido) {
     ? `<button type="button" class="vt-enlace-accion" data-accion="editar" data-id="${partido.id}">Editar</button>
        <button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">Cancelar partido</button>`
     : '';
-  // Convocar un partido no te mete en el: el creador puede haberse borrado y
-  // seguir organizandolo. Ofrecerle «Borrarme» seria ofrecer algo que ya hizo.
+  // Quien organiza puede no estar dentro: en partidos de antes del
+  // 2026-11-30 el creador podia borrarse y seguir organizandolo (hoy, al
+  // borrarse, organiza otro o el partido se cancela). Ofrecerle «Borrarme»
+  // seria ofrecer algo que ya hizo.
   let mia = '<button type="button" class="vt-btn vt-btn--ghost" data-accion="borrarme" data-id="' + partido.id + '">Borrarme</button>';
   if (!partido.estoyDentro) {
     mia = partido.libres > 0

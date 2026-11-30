@@ -87,7 +87,7 @@ es un error que enseñarle a nadie.
 el partido. Decisión de Adrián el 2026-11-22:
 
 - **No se salta nadie**, ni quien convoca ni los administradores. Convocar te
-  apunta en la plaza 1, así que poner unos niveles en los que no estás te
+  apunta (en un hueco de tu lado de pista), así que poner unos niveles en los que no estás te
   dejaría fuera de tu propio partido: se dice al crear, antes de guardarlo.
 - **A quien ya está dentro no se le echa.** El filtro actúa al entrar; un
   rating que se mueva después no saca a nadie de un partido al que ya le

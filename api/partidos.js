@@ -151,8 +151,8 @@ async function crear(req, res, user) {
   }
   const choque = await partidoQueSePisa(user.player_id, empieza, datos.duracion, null);
   if (choque) return error(res, 'overlap', 409, 'Ya estás en otro partido a esa hora.');
-  // Convocar te apunta en la plaza 1, asi que el filtro te alcanza a ti el
-  // primero: poner unos niveles en los que no estas te dejaria fuera de tu
+  // Convocar te apunta (en un hueco de tu lado de pista), asi que el filtro
+  // te alcanza a ti el primero: poner unos niveles en los que no estas te dejaria fuera de tu
   // propio partido. Se dice aqui, antes de crearlo.
   const yoNoEntro = await nivelQueFalta({ niveles: datos.niveles }, user.player_id);
   if (yoNoEntro) return error(res, 'bad_level', 400, `${yoNoEntro} Quítate o cambia los niveles.`);
@@ -398,7 +398,7 @@ async function editar(req, res, user) {
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
   if (partido.creador_player_id !== user.player_id && user.role !== 'admin') {
-    return error(res, 'forbidden', 403, 'Solo puede cambiarlo quien lo creó.');
+    return error(res, 'forbidden', 403, 'Solo pueden cambiarlo quien lo creó y los administradores.');
   }
   const datos = await leerFormulario(req, res);
   if (!datos) return;
@@ -461,7 +461,7 @@ async function cancelar(req, res, user) {
   const jugadores = await jugadoresDe(partido.id);
   const apuntadoEnUnoPasado = !vivo && jugadores.includes(user.player_id);
   if (partido.creador_player_id !== user.player_id && user.role !== 'admin' && !apuntadoEnUnoPasado) {
-    return error(res, 'forbidden', 403, 'Solo puede cancelarlo quien lo creó.');
+    return error(res, 'forbidden', 403, 'Solo pueden cancelarlo quien lo creó y los administradores.');
   }
   const esperando = await enEsperaDe(partido.id);
   if (await cancelarPartido(partido.id) && vivo) {

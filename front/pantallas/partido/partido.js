@@ -6,8 +6,9 @@
 //
 // La idea entera esta en dos botones:
 //
-//   - Si hay hueco y no estas dentro, tu nombre aparece YA puesto en la
-//     primera plaza libre, marcado «sin guardar», y el boton es «Guardar y
+//   - Si hay hueco y no estas dentro, tu nombre aparece YA puesto en el
+//     hueco que te daria el servidor (`propuesto`, por tu lado de pista),
+//     marcado «sin guardar», y el boton es «Guardar y
 //     compartir en WhatsApp». Eso no es inventarse un dato: no se ensena
 //     como lo que hay, se ensena como lo que va a haber si pulsas.
 //   - Si ya estas dentro, puedes «Borrarte y avisar al grupo», que publica el
