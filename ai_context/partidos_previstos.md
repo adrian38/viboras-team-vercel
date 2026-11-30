@@ -319,8 +319,11 @@ hace un administrador.
   administradores**, la misma regla que ya aplicaban `editar`, `sacar` y
   `cancelar` en el servidor. Hasta entonces solo salían al creador, y un
   administrador no podía quitar a nadie desde un partido de otro.
-- Al editar, el botón es **«Guardar cambios y compartir en WhatsApp»**, con
-  «Guardar sin compartir» debajo (decisión de Adrián). El mensaje empieza por
+- Al editar, el botón es **«Guardar cambios y compartir en WhatsApp»**, y es
+  el único: **no hay «Guardar sin compartir»**. Se puso y se quitó el mismo
+  2026-11-30 (Adrián y Silvia): un cambio que no se manda deja en el grupo de
+  WhatsApp un mensaje del partido desactualizado, y no se le da a nadie ese
+  margen. Si se cierra la hoja de compartir, lo guardado se queda guardado. El mensaje empieza por
   lo que de verdad cambió: las frases de `cambios()` que `editar` devuelve,
   las mismas del aviso («ha cambiado el partido: ahora es el …»), y a quién
   se quitó. Si no cambió nada que contar, va sin cabecera.

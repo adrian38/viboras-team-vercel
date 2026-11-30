@@ -210,7 +210,6 @@ async function compartirEditado(cambiosDichos) {
 
 function ocupado(si) {
   $('guardar').disabled = si;
-  $('guardarSinCompartir').disabled = si;
 }
 
 async function guardar(compartir) {
@@ -256,7 +255,6 @@ function modoEdicion() {
   $('guardar').classList.add('vt-btn--whatsapp');
   $('guardarIcono').textContent = 'share';
   $('guardarTexto').textContent = window.vtCompartirPartido.etiqueta('Guardar cambios');
-  $('guardarSinCompartir').hidden = false;
   $('pieNota').hidden = true;
 }
 
@@ -283,9 +281,8 @@ $('todosLosNiveles').addEventListener('change', () => {
   $('niveles').hidden = $('todosLosNiveles').checked;
 });
 // Enviar el formulario es el boton principal: al crear, crear; al editar,
-// guardar y compartir. «Guardar sin compartir» solo existe al editar.
+// guardar y compartir, siempre (ver el comentario del boton en el HTML).
 $('form').addEventListener('submit', (ev) => { ev.preventDefault(); guardar(Boolean(editando)); });
-$('guardarSinCompartir').addEventListener('click', () => guardar(false));
 $('jugadores').addEventListener('click', (ev) => {
   const chip = ev.target.closest('[data-quitar]');
   if (chip) apartar(Number(chip.dataset.quitar));

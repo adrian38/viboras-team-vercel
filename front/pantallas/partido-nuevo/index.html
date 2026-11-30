@@ -139,15 +139,13 @@ fieldset > .vt-casilla{display:flex}
       </p>
 
       <!-- Al editar, el boton pasa a «Guardar cambios y compartir en
-           WhatsApp» (.vt-btn--whatsapp, con el icono share) y sale «Guardar
-           sin compartir» debajo. Aqui es un .vt-btn--ghost y no el enlace
-           pequeño de /partido: en un formulario guardar es lo principal, y
-           como enlace no se veia (Silvia, 2026-11-30: «solo permite enviar
-           por WhatsApp»). Lo cambia partido-nuevo.js. -->
+           WhatsApp» (.vt-btn--whatsapp, con el icono share), y es el unico:
+           no hay «Guardar sin compartir», a proposito. Un cambio que no se
+           manda deja en el grupo un mensaje del partido desactualizado
+           (Adrian y Silvia, 2026-11-30). Lo cambia partido-nuevo.js. -->
       <button type="submit" class="vt-btn vt-btn--ancho" id="guardar">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true" id="guardarIcono">add</span><span id="guardarTexto">Crear partido</span>
       </button>
-      <button type="button" class="vt-btn vt-btn--ghost vt-btn--ancho" id="guardarSinCompartir" hidden>Guardar sin compartir</button>
       <p class="pie-nota" id="pieNota">Te apuntamos a ti en la primera plaza.</p>
 
     </form>
