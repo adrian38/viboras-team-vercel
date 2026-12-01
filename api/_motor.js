@@ -85,6 +85,12 @@ export async function calcularRatings(datos) {
   await ventana.vtInicial.listo;
   await ventana.vtNivel.listo;
   const partidos = await ventana.vtGlicko.leerPartidos();
-  const salida = ventana.vtGlicko.calcularRatings(datos.nombres || [], partidos, null, 0);
+  // Hasta hoy, como las pantallas. Sin corte el motor se para en el ultimo
+  // partido: el rating sale igual, pero el RD se queda sin envejecer los dias
+  // sin jugar y no es el de /rating. El dia es el peninsular y no el del
+  // servidor, que va en UTC: `hoyIso` del motor usa la hora local, que en
+  // Vercel es UTC y en el movil de quien mira, Madrid.
+  const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  const salida = ventana.vtGlicko.calcularRatings(datos.nombres || [], partidos, hoy, 0);
   return salida.map((j) => ({ ...j, categoria: ventana.categoriaDeRating(j.rating) }));
 }

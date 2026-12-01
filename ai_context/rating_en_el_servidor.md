@@ -72,6 +72,16 @@ En `players`: `rating`, `rd`, `categoria` y `rating_at` (ALTER en
 antes del último partido, que es la única manera de notar que el recálculo
 dejó de correr.
 
+**Se calcula hasta hoy, como las pantallas.** Hasta el 2026-12-01 el servidor
+llamaba al motor sin fecha de corte y el motor se paraba en el último partido.
+El rating salía igual —los días sin jugar sólo mueven el RD—, pero el RD
+guardado no envejecía y no era el de `/rating`: hasta 0,90 de diferencia en
+`dev`. Ahora `api/_motor.js` le pasa el día de hoy **en hora peninsular**, no
+el `hoyIso` del motor, que usa la hora local y en Vercel es UTC: entre
+medianoche y las 2 el servidor iría un día por detrás del móvil. Comprobado
+contra `viboras_dev`: los 42 jugadores, mismo rating y mismo RD que la
+pantalla, diferencia 0,0000.
+
 **Se recalcula entero, siempre.** El Glicko de uno depende de contra quién
 jugó, así que «recalcular sólo a Marta» no existe. Son cincuenta y pico
 partidos y cuarenta jugadores.
