@@ -53,6 +53,18 @@ export const NIVELES = {
   avanzado: 'Avanzado',
   entreno: 'Entreno'
 };
+// Si el partido cuenta para el ranking o es amistoso. Lo pidio el grupo el
+// 2026-12-01: el mensaje de WhatsApp no lo decia. Y la regla es de Adrian:
+// de un amistoso no se sube el resultado, asi que no se pide ni se recuerda,
+// y en cuanto termina deja de esperar en «Mis partidos».
+//
+// El primero es el de por defecto, y el de los partidos de antes de que
+// existiera la columna: todos esperaban su resultado.
+export const TIPOS = {
+  ranking: 'Ranking',
+  amistoso: 'Amistoso'
+};
+export const TIPO_POR_DEFECTO = 'ranking';
 export const SEDE_LIBRE_MAXIMA = 60;
 // Margen contra el pasado. Ni 0 ni una hora: para dentro de diez minutos no da
 // tiempo a que nadie lo vea y se apunte, que es para lo que existe la
@@ -87,6 +99,8 @@ async function crearTablas() {
     )
   `;
   await sql`CREATE INDEX IF NOT EXISTS partidos_previstos_empieza_idx ON partidos_previstos(empieza_at)`;
+  // Sin CHECK, como el resto de topes de esta tabla: lo valida `leerFormulario`.
+  await sql`ALTER TABLE partidos_previstos ADD COLUMN IF NOT EXISTS tipo TEXT NOT NULL DEFAULT 'ranking'`;
   await sql`
     CREATE TABLE IF NOT EXISTS partido_plazas (
       partido_id INTEGER NOT NULL REFERENCES partidos_previstos(id) ON DELETE CASCADE,
@@ -146,6 +160,19 @@ export function nivelesParaGuardar(lista) {
 export function nivelesDice(niveles) {
   if (!Array.isArray(niveles) || !niveles.length) return 'Todos los niveles';
   return Object.keys(NIVELES).filter((n) => niveles.includes(n)).map((n) => NIVELES[n]).join(', ');
+}
+
+export function tipoValido(clave) {
+  return Object.prototype.hasOwnProperty.call(TIPOS, clave);
+}
+
+// «Ranking» o «Amistoso». Una clave desconocida se lee como la de por defecto,
+// que es lo que guarda la columna.
+export const tipoDice = (clave) => TIPOS[clave] || TIPOS[TIPO_POR_DEFECTO];
+
+// Los tipos tal y como los pide la pagina para montar sus segmentos.
+export function tiposParaLaPagina() {
+  return Object.entries(TIPOS).map(([clave, nombre]) => ({ clave, nombre }));
 }
 
 export function sedeValida(clave) {
@@ -226,10 +253,11 @@ export async function creadosHoy(playerId) {
 // drive de su propio partido.
 export async function crearPartido(datos) {
   const { playerId, empieza, duracion, sede, sedeLibre, niveles } = datos;
+  const tipo = datos.tipo || TIPO_POR_DEFECTO;
   const { rows } = await sql`
     INSERT INTO partidos_previstos
-      (empieza_at, duracion_min, sede, sede_libre, niveles, creador_player_id)
-    VALUES (${empieza}, ${duracion}, ${sede}, ${sedeLibre}, ${niveles}, ${playerId})
+      (empieza_at, duracion_min, sede, sede_libre, niveles, tipo, creador_player_id)
+    VALUES (${empieza}, ${duracion}, ${sede}, ${sedeLibre}, ${niveles}, ${tipo}, ${playerId})
     RETURNING id`;
   const id = rows[0].id;
   await intentarPlaza(id, playerId, await ladoDe(playerId));

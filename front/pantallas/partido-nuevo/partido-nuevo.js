@@ -62,6 +62,36 @@ function marcarNiveles(niveles) {
   }
 }
 
+// Ranking o amistoso, con los tipos que manda el servidor. El primero va
+// marcado: es el de por defecto y el de todos los partidos de antes.
+// Debajo, lo que de verdad cambia: de un amistoso no se sube el resultado.
+const NOTA_TIPO = {
+  ranking: 'Al terminar se mete el resultado.',
+  amistoso: 'De un amistoso no se sube el resultado.'
+};
+
+function pintarTipos(lista) {
+  $('tipos').innerHTML = (lista || []).map((t, i) => `
+    <input type="radio" name="tipo" id="tipo-${t.clave}" value="${t.clave}"${i === 0 ? ' checked' : ''}>
+    <label class="vt-segmentos__opcion" for="tipo-${t.clave}"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">${window.vtPartido.iconoDeTipo(t.clave)}</span>${t.nombre}</label>`).join('');
+  repintarNotaTipo();
+}
+
+const tipoMarcado = () => {
+  const marcado = document.querySelector('input[name=tipo]:checked');
+  return marcado ? marcado.value : null;
+};
+
+function repintarNotaTipo() {
+  $('tipoNota').textContent = NOTA_TIPO[tipoMarcado()] || '';
+}
+
+function marcarTipo(tipo) {
+  const radio = document.querySelector(`input[name=tipo][value="${tipo}"]`);
+  if (radio) radio.checked = true;
+  repintarNotaTipo();
+}
+
 function pintarSedes(sedes) {
   $('sede').innerHTML = sedes.lista
     .map((s) => `<option value="${s.clave}">${s.pistas ? `${s.nombre} — ${s.pistas}` : s.nombre}</option>`)
@@ -96,7 +126,8 @@ function datosDelFormulario() {
     duracion: Number(marcado ? marcado.value : 60),
     sede: $('sede').value,
     sedeLibre: $('sedeLibre').value.trim(),
-    niveles: nivelesMarcados()
+    niveles: nivelesMarcados(),
+    tipo: tipoMarcado()
   };
 }
 
@@ -246,6 +277,7 @@ function rellenarCon(partido) {
   $('sede').value = partido.sede;
   $('sedeLibre').value = partido.sede === 'otro' ? partido.sedeNombre : '';
   marcarNiveles(partido.niveles);
+  marcarTipo(partido.tipo);
 }
 
 function modoEdicion() {
@@ -263,6 +295,7 @@ async function cargar() {
   if (!r.ok) { mostrarError(r.mensaje); return; }
   pintarSedes(r.datos.sedes);
   pintarNiveles(r.datos.niveles);
+  pintarTipos(r.datos.tipos);
   pintarHoras(null);
   if (editando && r.datos.partido) {
     modoEdicion();
@@ -275,6 +308,7 @@ async function cargar() {
 $('sede').addEventListener('change', () => {
   $('campoSedeLibre').hidden = $('sede').value !== 'otro';
 });
+$('tipos').addEventListener('change', repintarNotaTipo);
 $('fecha').addEventListener('change', repintarAvisoReserva);
 $('hora').addEventListener('change', repintarAvisoReserva);
 $('todosLosNiveles').addEventListener('change', () => {

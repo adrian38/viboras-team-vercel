@@ -88,6 +88,30 @@ El nivel se enseña **siempre** en la tarjeta y en el mensaje de WhatsApp,
 también cuando es «todos»: un hueco donde a veces hay algo y a veces no se
 lee como que ese partido no tiene nivel, no como que admite a cualquiera.
 
+## Ranking o amistoso (2026-12-01)
+
+Dani lo echó en falta al compartir un partido: el mensaje no decía si era de
+ranking o amistoso. Hasta entonces el partido previsto **no lo sabía**: no
+había columna, y todo partido acababa esperando su resultado.
+
+- `partidos_previstos.tipo`, `'ranking'` o `'amistoso'`, con `'ranking'` por
+  defecto. Los partidos de antes quedan como ranking, que es como se
+  comportaban. Sin `CHECK`, como el resto de topes: lo valida
+  `leerFormulario` (`TIPOS` en `api/_partidos.js`, la única lista).
+- Se elige al crear y al editar con `.vt-segmentos` de radios; Ranking va
+  marcado y el primero. Una página vieja que no mande `tipo` no lo cambia al
+  editar (`COALESCE`), y al crear pone el de por defecto.
+- Sale en la tarjeta (`.vt-partido__condicion`, delante del nivel) y en el
+  mensaje de WhatsApp («🏆Partido de ranking» / «🤝Amistoso, no se sube el
+  resultado»). Cambiarlo al editar avisa a los apuntados, igual que la hora o
+  la sede.
+
+**La regla es de Adrián: de un amistoso no se sube el resultado.** Así que en
+cuanto termina, `misPartidos` deja de devolverlo (no queda nada que hacer con
+él, ni «Meter resultado»), y el cron marca su aviso de `resultado` sin
+mandarlo. Si alguien lo sube a mano por `/submit-result`, entra como un
+resultado más: esa pantalla no sabe de tipos.
+
 ## La hora es en punto, y por eso es una lista
 
 Las pistas se reservan **por franja horaria**, así que las y veinte no son una

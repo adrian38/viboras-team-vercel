@@ -74,7 +74,7 @@ export async function sellarVencidos(partidoId) {
 // los que aun no han empezado—.
 async function vencidos() {
   const { rows } = await sql.query(`
-    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, x.clave, x.cuando
+    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.tipo, x.clave, x.cuando
     FROM partidos_previstos p ${INSTANTES}
     WHERE p.cancelado_at IS NULL AND p.cerrado_at IS NULL
       AND x.cuando IS NOT NULL
@@ -136,12 +136,13 @@ const enlaceDe = (clave, id) => (clave === 'resultado' ? '/partidos' : `/partido
 
 // Manda uno. Si no queda nadie apuntado se marca consumido y no se manda
 // nada: el aviso existia para ellos. El de `resultado` ademas exige los
-// cuatro, porque un partido que se quedo a tres no se jugo.
+// cuatro, porque un partido que se quedo a tres no se jugo, y que no sea
+// amistoso: de esos no se sube el resultado (Adrian, 2026-12-01).
 async function mandar(fila) {
   if (!await marcar(fila.id, fila.clave, false)) return false;
   const jugadores = await apuntadosDe(fila.id);
   if (!jugadores.length) return false;
-  if (fila.clave === 'resultado' && jugadores.length < 4) return false;
+  if (fila.clave === 'resultado' && (jugadores.length < 4 || fila.tipo === 'amistoso')) return false;
   await crearAviso(jugadores, textoDe(fila.clave, fila), enlaceDe(fila.clave, fila.id));
   return true;
 }

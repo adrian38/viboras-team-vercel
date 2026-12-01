@@ -9,6 +9,7 @@ import { readBody, toInt } from './_db.js';
 import { exigirSesion, sinCache } from './_auth.js';
 import {
   ensurePartidosSchema, sedesParaLaPagina, nivelesParaLaPagina, sedeValida, nivelesParaGuardar, NIVELES,
+  tipoValido, tiposParaLaPagina,
   DURACIONES, SEDE_LIBRE_MAXIMA, MARGEN_MINUTOS, DIAS_MAXIMOS, POR_DIA,
   instanteDe, partidoQueSePisa, creadosHoy, crearPartido, tomarPlaza, soltarPlaza,
   partidoVivo, partidoPasadoIncompleto, cancelarPartido, cerrarPartido, jugadoresDe, enEsperaDe,
@@ -94,7 +95,11 @@ async function leerFormulario(req, res) {
     return error(res, 'bad_venue', 400, `Escribe dónde se juega, entre 2 y ${SEDE_LIBRE_MAXIMA} caracteres y sin signos raros.`);
   }
   if (niveles === false) return error(res, 'bad_level', 400, 'Ese nivel no existe.');
-  return { fecha, hora, duracion, sede, sedeLibre: sede === 'otro' ? sedeLibre : null, niveles };
+  // Sin `tipo` (una pagina vieja en cache) es null: crear pone el de por
+  // defecto y editar deja el que tenia, en vez de cambiarlo por la espalda.
+  const tipo = data?.tipo == null || data.tipo === '' ? null : String(data.tipo);
+  if (tipo !== null && !tipoValido(tipo)) return error(res, 'bad_type', 400, 'Elige si es de ranking o amistoso.');
+  return { fecha, hora, duracion, sede, sedeLibre: sede === 'otro' ? sedeLibre : null, niveles, tipo };
 }
 
 // El instante, con sus dos fronteras. Null si no cuadra, ya contestado.
@@ -116,7 +121,7 @@ async function mios(req, res, user) {
   if (!exigirFicha(res, user)) return;
   // `soyAdmin` para que la pantalla solo ofrezca cancelar a quien `cancelar`
   // se lo va a aceptar.
-  res.status(200).json({ ok: true, yo: user.player_id, soyAdmin: user.role === 'admin', partidos: await misPartidos(user.player_id), sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina() });
+  res.status(200).json({ ok: true, yo: user.player_id, soyAdmin: user.role === 'admin', partidos: await misPartidos(user.player_id), sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
 async function abiertos(req, res, user) {
@@ -137,7 +142,7 @@ async function uno(req, res, user) {
   const puedoQuitar = partido.soyElCreador || user.role === 'admin';
   // Y `puedoApuntar`, la de `apuntar-a`: quien lo creo o ya juega en el.
   const puedoApuntar = partido.soyElCreador || partido.estoyDentro;
-  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina() });
+  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
 async function crear(req, res, user) {
@@ -415,7 +420,7 @@ async function editar(req, res, user) {
   await recalcularAvisos(partido.id);
   if (datos.duracion < 120) await olvidarSegundaFranja(partido.id);
   await sellarVencidos(partido.id);
-  const ahora = { id: partido.id, empieza_at: empieza, duracion_min: datos.duracion, sede: datos.sede, sede_libre: datos.sedeLibre };
+  const ahora = { id: partido.id, empieza_at: empieza, duracion_min: datos.duracion, sede: datos.sede, sede_libre: datos.sedeLibre, tipo: datos.tipo || antes.tipo };
   await avisarCambio(antes, ahora, quienEs(user), jugadores);
   // Lo que cambio, con las mismas palabras que el aviso: la pantalla lo pone
   // al principio del mensaje de WhatsApp al «Guardar cambios y compartir».

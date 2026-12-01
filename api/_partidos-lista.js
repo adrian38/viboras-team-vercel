@@ -12,7 +12,7 @@
 //
 // Detalle: ai_context/partidos_previstos.md
 import { sql } from '@vercel/postgres';
-import { ensurePartidosSchema, nombreDeSede, pistasDeSede, nivelesDice } from './_partidos.js';
+import { ensurePartidosSchema, nombreDeSede, pistasDeSede, nivelesDice, tipoDice } from './_partidos.js';
 import { ensureRatingSchema } from './_rating.js';
 
 // Las cuatro plazas de un partido, siempre las cuatro: las libres salen con
@@ -43,6 +43,8 @@ function aPartido(fila, plazas, playerId) {
     sedePistas: pistasDeSede(fila),
     niveles: fila.niveles || [],
     nivelesTexto: nivelesDice(fila.niveles),
+    tipo: fila.tipo,
+    tipoTexto: tipoDice(fila.tipo),
     creadorId: fila.creador_player_id,
     creadorNombre: fila.creador_nombre,
     soyElCreador: fila.creador_player_id === playerId,
@@ -80,10 +82,13 @@ async function conPlazas(filas, playerId) {
 // meter, y a las 24 h de terminar dejan de salir solos. Hasta entonces el
 // creador, un admin o cualquiera de los apuntados puede quitarlos a mano.
 // Solo se ocultan: la fila no se toca. Las 24 h son a ojo, de 2026-11-27.
+//
+// Y menos los amistosos en cuanto terminan: de un amistoso no se sube el
+// resultado (Adrian, 2026-12-01), asi que no hay nada que esperar de el.
 export async function misPartidos(playerId) {
   await ensurePartidosSchema();
   const { rows } = await sql`
-    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles,
+    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles, p.tipo,
       p.creador_player_id, p.cancelado_at, p.cerrado_at,
       p.empieza_at + (p.duracion_min * interval '1 minute') AS termina_at,
       c.name AS creador_nombre,
@@ -95,6 +100,7 @@ export async function misPartidos(playerId) {
         OR EXISTS (SELECT 1 FROM partido_espera e2 WHERE e2.partido_id = p.id AND e2.player_id = ${playerId}))
       AND NOT (p.empieza_at + (p.duracion_min * interval '1 minute') < now() - interval '24 hours'
         AND (SELECT count(*) FROM partido_plazas pl3 WHERE pl3.partido_id = p.id) < 4)
+      AND NOT (p.tipo = 'amistoso' AND p.empieza_at + (p.duracion_min * interval '1 minute') < now())
     ORDER BY p.empieza_at ASC
     LIMIT 50`;
   return conPlazas(rows, playerId);
@@ -105,7 +111,7 @@ export async function misPartidos(playerId) {
 export async function partidosAbiertos(playerId) {
   await ensurePartidosSchema();
   const { rows } = await sql`
-    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles,
+    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles, p.tipo,
       p.creador_player_id, p.cancelado_at, p.cerrado_at,
       p.empieza_at + (p.duracion_min * interval '1 minute') AS termina_at,
       c.name AS creador_nombre,
@@ -126,7 +132,7 @@ export async function partidosAbiertos(playerId) {
 export async function unPartido(id, playerId) {
   await ensurePartidosSchema();
   const { rows } = await sql`
-    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles,
+    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles, p.tipo,
       p.creador_player_id, p.cancelado_at, p.cerrado_at,
       p.empieza_at + (p.duracion_min * interval '1 minute') AS termina_at,
       c.name AS creador_nombre,

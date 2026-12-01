@@ -25,7 +25,14 @@
   // `jugador` es la vibora y no una pelota: el grupo es Viboras Team y el
   // mensaje se lee de un vistazo por los iconos. `libre` sigue siendo el
   // circulo vacio, que marca un hueco, no a alguien.
-  const EMOJI = { fecha: '\u{1F4C5}', sitio: '\u{1F3DF}\u{FE0F}', hora: '\u{23F0}', nivel: '\u{1F4CA}', jugador: '\u{1F40D}', libre: '\u{26AA}' };
+  const EMOJI = { fecha: '\u{1F4C5}', sitio: '\u{1F3DF}\u{FE0F}', hora: '\u{23F0}', nivel: '\u{1F4CA}', jugador: '\u{1F40D}', libre: '\u{26AA}', ranking: '\u{1F3C6}', amistoso: '\u{1F91D}' };
+
+  // Si cuenta para el ranking o es amistoso. Lo echo en falta Dani al
+  // compartir uno (2026-12-01). Del amistoso se dice tambien lo que cambia,
+  // que es la regla de Adrian: no se sube el resultado.
+  const tipoTexto = (partido) => (partido.tipo === 'amistoso'
+    ? `${EMOJI.amistoso}Amistoso, no se sube el resultado`
+    : `${EMOJI.ranking}Partido de ranking`);
 
   function enHoraLocal(iso, opciones) {
     return new Date(iso).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', ...opciones });
@@ -104,6 +111,7 @@
       `${EMOJI.fecha}${diaLargo(partido.empieza)}`,
       `${EMOJI.sitio}${sitio}`,
       `${EMOJI.hora}Hora ${soloHora(partido.empieza)} a ${soloHora(fin)}`,
+      tipoTexto(partido),
       `${EMOJI.nivel}Nivel ${partido.nivelesTexto}`
     ];
     for (const plaza of partido.plazas) {
