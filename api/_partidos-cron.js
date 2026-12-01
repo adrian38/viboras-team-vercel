@@ -14,7 +14,8 @@
 // | dia         | 10:00 del dia del partido, o las 18:00 del dia antes si    |
 // |             | el partido es a las 10:00 o antes                          |
 // | 2h          | 2 h antes de empezar                                       |
-// | resultado   | 10:00 del dia siguiente, si nadie lo ha cerrado            |
+// | resultado   | 10:00 del dia siguiente, si nadie lo ha cerrado y no es    |
+// |             | amistoso                                                   |
 //
 // El `48h` llega SIEMPRE antes de que se abra la primera franja, y antes que
 // el `reserva:1`. Hasta el 2026-11-30 salia a las 10:00 sin excepcion, y en un

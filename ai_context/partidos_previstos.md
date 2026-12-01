@@ -399,7 +399,8 @@ dos salidas:
   se oculta, la fila sigue sin `cancelado_at`. Las 24 h son a ojo.
 
 Un completo ya jugado no entra en ninguna de las dos: se cierra metiendo el
-resultado.
+resultado. Si es amistoso, ni eso: deja de salir en cuanto termina (ver
+«Ranking o amistoso»).
 
 ## El `sql` no compone fragmentos
 
