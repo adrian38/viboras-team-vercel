@@ -1015,8 +1015,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-combo__fuente{display:none}
 .vt-combo__caja{position:relative;display:block}
 /* Dos clases para ganarle al `.input`/`.vt-input` de la pagina, que viene
-   despues en la cascada y trae su propio padding. */
-.vt-combo .vt-combo__campo{padding-right:34px;cursor:text}
+   despues en la cascada y trae su propio padding.
+   Sin la flecha del .vt-select: el campo hereda sus clases y la flecha caia
+   justo debajo de la lupa, que se veia como un icono roto (/submit-result,
+   2026-12-01). Aqui no hay nada que desplegar: se escribe. */
+.vt-combo .vt-combo__campo{padding-right:34px;cursor:text;background-image:none}
 .vt-combo__lupa{
   position:absolute;
   right:12px;top:50%;

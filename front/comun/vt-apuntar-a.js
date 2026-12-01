@@ -34,8 +34,8 @@
   // vt-combo ensena como nombre el valor de cada <option>, asi que el id del
   // jugador va aparte, en data-id. Dos nombres no pueden chocar: players.name
   // es unico. El <select> lleva la clase de un campo de texto porque vt-combo
-  // se la copia al campo que pinta; con vt-select saldria la flecha del
-  // desplegable junto a la lupa.
+  // se la copia al campo que pinta. Con vt-select tambien saldria bien desde
+  // el 2026-12-01: theme.css le quita al campo la flecha del desplegable.
   //
   // Un <div> y no un <label> alrededor: dentro de un <label>, el clic en un
   // nombre de la lista rebota al campo de texto y la vuelve a abrir.
