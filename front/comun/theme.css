@@ -1448,7 +1448,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   border-left:3px solid var(--vt-border-gold);
   background:var(--vt-surface-2);border-radius:var(--vt-r);
   color:var(--vt-text);font-size:14px;font-style:italic;
+  display:flex;flex-wrap:wrap;column-gap:var(--vt-md);row-gap:var(--vt-xs);
 }
+/* Las condiciones del partido dentro de la nota: si es de ranking o
+ * amistoso, y los niveles. Cada una con su icono; saltan de linea enteras. */
+.vt-partido__condicion{display:inline-flex;align-items:center;gap:var(--vt-xs)}
 
 .vt-partido__acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
 .vt-partido__acciones .vt-btn{flex:1 1 10rem}

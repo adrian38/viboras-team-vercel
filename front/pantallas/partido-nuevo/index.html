@@ -89,6 +89,15 @@ fieldset > .vt-casilla{display:flex}
         <span>Este partido es dentro de menos de 48 h: la reserva de pista ya está abierta y no mandaremos los avisos de reserva.</span>
       </p>
 
+      <!-- Ranking o amistoso. Los segmentos los pone partido-nuevo.js con los
+           que manda el servidor; el primero, Ranking, va marcado. De un
+           amistoso no se sube el resultado (Adrian, 2026-12-01). -->
+      <fieldset>
+        <legend>Tipo de partido</legend>
+        <div class="vt-segmentos" id="tipos"></div>
+        <p class="pie-nota" id="tipoNota"></p>
+      </fieldset>
+
       <fieldset>
         <legend>Duración</legend>
         <div class="vt-segmentos duracion">

@@ -99,6 +99,9 @@
       <span class="vt-plaza__pie">${pie}</span></div>`;
   }
 
+  // El icono de cada tipo, el mismo en la tarjeta y en el formulario.
+  const iconoDeTipo = (tipo) => (tipo === 'amistoso' ? 'group' : 'emoji_events');
+
   function chipHtml(partido) {
     if (partido.cancelado) return '<span class="vt-chip">Cancelado</span>';
     if (partido.jugado) return '<span class="vt-chip">Ya se jugó</span>';
@@ -143,9 +146,12 @@
     // El nivel se ensena SIEMPRE, tambien cuando es «todos»: es una
     // condicion del partido, y un hueco donde a veces hay algo y a veces no
     // se lee como que ese partido no tiene nivel, no como que admite a todos.
+    // Delante, si es de ranking o amistoso: la otra condicion del partido.
     const nota = `<p class="vt-partido__nota">`
-      + `<span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>`
-      + `${escapar(partido.nivelesTexto)}</p>`;
+      + `<span class="vt-partido__condicion"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">${iconoDeTipo(partido.tipo)}</span>`
+      + `${escapar(partido.tipoTexto)}</span>`
+      + `<span class="vt-partido__condicion"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>`
+      + `${escapar(partido.nivelesTexto)}</span></p>`;
     return `<div class="vt-partido__cabeza">
         <div>
           <p class="vt-partido__cuando">${escapar(cuando(partido))}</p>
@@ -176,5 +182,5 @@
     return { ok: false, mensaje: (datos && datos.message) || 'No se ha podido.', error: datos && datos.error };
   }
 
-  window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar };
+  window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo };
 })();
