@@ -13,7 +13,7 @@ instante exacto que es fácil perder.
 | `reserva:2` | sólo en los de 2 h: 30 min antes de la segunda franja |
 | `dia` | 10:00 del día del partido; **si el partido es a las 10:00 o antes, el día antes a las 18:00** |
 | `2h` | 2 h antes de empezar |
-| `resultado` | 10:00 del día siguiente, si nadie lo ha cerrado |
+| `resultado` | 10:00 del día siguiente, si nadie lo ha cerrado y no es amistoso |
 
 `reserva` se duplica en los partidos de dos horas porque son **dos franjas que
 reservar**: uno de 19:00 a 21:00 exige la franja de las 19:00 y la de las
@@ -113,7 +113,9 @@ que es menos útil que no recibir nada.
 
 Si al llegar el instante no queda **nadie** apuntado, se marca consumido y no
 se manda nada. El `resultado` además exige los cuatro: un partido que se quedó
-a tres no se jugó y no se pregunta por él.
+a tres no se jugó y no se pregunta por él. Y que no sea amistoso: de esos no
+se sube el resultado (Adrián, 2026-12-01), así que su marca se pone igual y
+no sale nada.
 
 ## El endpoint
 
