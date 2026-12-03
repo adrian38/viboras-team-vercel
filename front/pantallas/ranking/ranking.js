@@ -19,7 +19,7 @@ const PERIODO = { desde: '2026-10-01', hasta: '2026-12-31' };
 
 // Los tipos de evento que cuentan como «un torneo» y no como sus partidos:
 // el torneo entero vale un punto, se jueguen tres partidos o quince.
-const TORNEOS = new Set(['pozo', 'compas', 'doble_ko']);
+const TORNEOS = new Set(['pozo', 'compas', 'doble_ko', 'apocalipsis']);
 
 // Las tres tablas ya calculadas, y cual se esta viendo. Se llenan una sola
 // vez en init: cambiar de pestana no vuelve a pedir nada.

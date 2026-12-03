@@ -18,7 +18,7 @@ window.vtGlicko = (function () {
 // (2026-11-21): un pozo da su punto de Actividad en /ranking y nada mas, ni
 // rating ni fiabilidad. Es la misma lista que api/_db.js (EVENTOS_DE_TORNEO),
 // escrita aqui aparte porque el front no importa del API.
-const TORNEOS = ['pozo', 'compas', 'doble_ko'];
+const TORNEOS = ['pozo', 'compas', 'doble_ko', 'apocalipsis'];
 
 function esDeTorneo(m) {
   return !!m && TORNEOS.includes(String(m.event_type || '').toLowerCase());
@@ -448,7 +448,7 @@ function partidoDelApi(m, idx) {
 // Todos los partidos que cuentan para el rating. Si falla, lista vacia: la
 // pagina ensena lo que pueda en vez de quedarse en blanco.
 function leerPartidos() {
-  return fetch(`/api/read?action=getResults&eventType=ranked,grupo_liga,pozo,compas,doble_ko,legacy&ts=${Date.now()}`)
+  return fetch(`/api/read?action=getResults&eventType=ranked,grupo_liga,pozo,compas,doble_ko,apocalipsis,legacy&ts=${Date.now()}`)
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(db => {
       const raw = (db && db.matches) ? db.matches : [];
