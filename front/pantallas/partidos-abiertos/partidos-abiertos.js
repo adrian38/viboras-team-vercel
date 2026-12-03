@@ -24,12 +24,18 @@ function accionDe(partido) {
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">person_add</span>Apuntarme
       </button></div>`;
   }
+  // En espera, el «Avísame» sigue siendo un boton —el de salir— y no una
+  // fila de texto: con el de compartir debajo, la tarjeta tiene siempre sus
+  // dos botones (Adrian, 2026-12-03). Lo que hay que saber va en su nota.
   if (partido.enEspera) {
-    return `<div class="vt-partido__menores">
-      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">hourglass_empty</span>
-      <span class="vt-small">Te avisamos si queda plaza. No estás apuntado.</span>
-      <button type="button" class="vt-enlace-accion" data-accion="no-esperarme" data-id="${partido.id}">Salir de la lista</button>
-    </div>`;
+    return `<p class="vt-nota-aviso">
+      <span class="ms notranslate" translate="no" aria-hidden="true">hourglass_empty</span>
+      <span>Estás en la lista de espera: te avisamos si queda plaza. No estás apuntado.</span>
+    </p>
+    <div class="vt-partido__acciones">
+      <button type="button" class="vt-btn vt-btn--ghost vt-btn--ancho" data-accion="no-esperarme" data-id="${partido.id}">
+        <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">close</span>Salir de la lista de espera
+      </button></div>`;
   }
   return `<div class="vt-partido__acciones">
     <button type="button" class="vt-btn vt-btn--ghost vt-btn--ancho" data-accion="esperarme" data-id="${partido.id}">
