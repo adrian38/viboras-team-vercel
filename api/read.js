@@ -5,6 +5,7 @@ import { describirInscripcion } from './_inscripcion.js';
 import { ensureAvisosSchema } from './_avisos.js';
 import { ensureFotoSchema, versionDeFoto } from './_foto.js';
 import { getPozo, getPozos } from './_pozo-api.js';
+import { getApocalipsis, getApocalipsisLista } from './_apocalipsis-api.js';
 import { nombresDeJugadores, ratingsDePartida, votosDeNivel, partidosDeTipos } from './_lecturas.js';
 
 async function getNames(req, res) {
@@ -371,6 +372,10 @@ export default async function handler(req, res) {
       return getPozos(req, res);
     case 'getPozo':
       return getPozo(req, res, user);
+    case 'getApocalipsisLista':
+      return getApocalipsisLista(req, res);
+    case 'getApocalipsis':
+      return getApocalipsis(req, res, user);
     default:
       res.status(404).json({ ok: false, error: 'unknown_action' });
       return;
