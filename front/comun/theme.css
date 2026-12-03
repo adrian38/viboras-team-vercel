@@ -963,7 +963,9 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
  * ahi su margen. */
 fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
 .vt-field > legend{padding:0;margin-bottom:var(--vt-xs)}
-.vt-field > label,.vt-field > legend{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted)}
+/* Una casilla puede ir suelta dentro del grupo («Todos los niveles» en
+ * /partido-nuevo): es una opcion, no la etiqueta. */
+.vt-field > label:not(.vt-casilla),.vt-field > legend{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted)}
 
 /* 16 px y no menos: Safari en iPhone amplia la pagina al tocar un campo con
    letra mas pequena, y la deja ampliada al salir. Con 15 px pasaba en el
