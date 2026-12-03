@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Apocalipsis</title>
+<link rel="icon" href="/image.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials">
+<script src="/front/comun/splash.js"></script>
+<script src="/front/comun/pwa.js" defer></script>
+<script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-dialogo.js"></script>
+<script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-combo.js"></script>
+<meta name="apple-mobile-web-app-title" content="Viboras">
+<meta name="theme-color" content="#121316">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/front/comun/theme.css">
+<link rel="stylesheet" href="/front/comun/vt-torneo.css">
+
+<style>
+/* Solo el sitio de cada cosa: el aspecto es de theme.css y vt-torneo.css. */
+.apo__tipos{margin-bottom:var(--vt-md)}
+.apo__acciones{gap:var(--vt-sm);justify-content:center}
+.apo__datos{margin:var(--vt-xs) 0 0}
+.apo__grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--vt-md)}
+.apo__tabla .vt-num{width:1%;white-space:nowrap}
+.apo__tabla select{min-width:9rem}
+.apo__fila--pasa td{background:var(--vt-surface-3)}
+.apo__fila--mia td{font-weight:600}
+.apo__sub{margin:var(--vt-md) 0 var(--vt-xs)}
+</style>
+</head>
+<body>
+<nav class="vt-nav" aria-label="Navegación principal">
+<div class="vt-nav__lista">
+<a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
+<a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
+<a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
+<a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
+</div>
+</nav>
+
+<div class="vt-page">
+
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Apocalipsis</h1>
+    <span class="vt-label">Parejas fijas, grupos y cuadro</span>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
+
+  <div class="vt-segmentos apo__tipos" role="tablist" aria-label="Tipo de torneo">
+    <button class="vt-segmentos__opcion" type="button" role="tab" aria-selected="false" onclick="window.location.href='/pozo'">Pozo</button>
+    <button class="vt-segmentos__opcion" type="button" role="tab" aria-selected="true">Apocalipsis</button>
+  </div>
+
+  <div class="vt-row apo__acciones">
+    <button class="vt-btn vt-btn--sm" id="crear" type="button" hidden onclick="window.location.href='/apocalipsis-nuevo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">publish</span>Crear Apocalipsis</button>
+  </div>
+
+  <div class="vt-field" id="selectorCaja" hidden>
+    <label for="torneoSelect">Torneo</label>
+    <select id="torneoSelect" class="vt-select"></select>
+  </div>
+
+  <div id="vacio" class="vt-card" hidden>
+    <div class="vt-sec-title"><h3>Todavía no hay ningún Apocalipsis</h3></div>
+    <p class="vt-muted">Cuando un administrador cree uno, aquí verás las parejas, los grupos, tus partidos y el cuadro.</p>
+  </div>
+
+  <div id="cabecera" class="vt-card vt-card--accent" hidden></div>
+  <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert"></div>
+
+  <!-- Antes de empezar -->
+  <div id="participantes" class="vt-card" hidden></div>
+  <div id="parejas" class="vt-card" hidden></div>
+  <div id="grupos" class="vt-card" hidden></div>
+  <div id="empezar" class="vt-card" hidden></div>
+
+  <!-- Durante y despues -->
+  <div id="final" class="vt-card vt-card--glow" hidden></div>
+  <div id="tuPartido" class="vt-card vt-card--glow" hidden></div>
+  <div id="siguiente" class="vt-card" hidden></div>
+  <div id="clasificaciones" class="vt-card" hidden></div>
+  <div id="cuadro" class="vt-card" hidden></div>
+  <div id="jornadas" class="vt-card" hidden></div>
+  <div id="reglas" class="vt-card" hidden></div>
+</div>
+
+<script src="/front/pantallas/apocalipsis/apocalipsis.js"></script>
+<script src="/front/pantallas/apocalipsis/apocalipsis-tablas.js"></script>
+<script src="/front/pantallas/apocalipsis/apocalipsis-preparar.js"></script>
+</body>
+</html>

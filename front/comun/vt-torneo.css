@@ -29,6 +29,9 @@
 .partido__equipo{font-size:14px;line-height:1.3;color:var(--vt-muted)}
 .partido__equipo:last-of-type{text-align:right}
 .partido__equipo--gana{color:var(--vt-text-strong);font-weight:600}
+/* Que se juega en esa pista, encima de las parejas: «Semifinal 1»,
+   «Puestos 5.º y 6.º», la pista del club. Lo estreno /apocalipsis. */
+.partido__cruce{display:block;margin-bottom:2px;font-size:12px;font-weight:600;color:var(--vt-gold-light)}
 .resultado{
   font-family:var(--vt-font-head);font-size:22px;font-weight:700;
   color:var(--vt-gold);white-space:nowrap;text-align:center;

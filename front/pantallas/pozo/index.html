@@ -42,6 +42,7 @@
 /* El nombre del torneo, pegado a su etiqueta, y la nota del desempate. */
 .pozo__titulo{margin-top:2px}
 .pozo__nota{margin-top:var(--vt-sm)}
+.pozo__tipos{margin-bottom:var(--vt-md)}
 .pozo__acciones{gap:var(--vt-sm);justify-content:center}
 .pozo__resumen{margin:0;display:inline}
 
@@ -98,6 +99,12 @@
     <span class="vt-label">Torneo en marcha</span>
   </header>
   <script src="/front/comun/vt-volver.js"></script>
+  <!-- Los dos tipos de torneo con pantalla propia. El Apocalipsis vive en
+       /apocalipsis; aqui solo se salta a el. -->
+  <div class="vt-segmentos pozo__tipos" role="tablist" aria-label="Tipo de torneo">
+    <button class="vt-segmentos__opcion" type="button" role="tab" aria-selected="true">Pozo</button>
+    <button class="vt-segmentos__opcion" type="button" role="tab" aria-selected="false" onclick="window.location.href='/apocalipsis'">Apocalipsis</button>
+  </div>
   <div class="vt-row pozo__acciones">
       <button class="vt-btn vt-btn--sm" id="crear" hidden onclick="window.location.href='/pozo-nuevo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">publish</span>Crear pozo</button>
       <button class="vt-btn vt-btn--quiet vt-btn--sm" onclick="window.location.href='/pozo-info'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">info</span>Cómo funciona</button>
