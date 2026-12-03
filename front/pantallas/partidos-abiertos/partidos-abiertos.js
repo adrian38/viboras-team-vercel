@@ -24,9 +24,9 @@ function accionesDe(partido) {
   return `${nota}<div class="vt-partido__acciones">${window.vtPartido.botonEspera(partido)}${compartir}</div>`;
 }
 
-// Los mismos filtros que /partidos (`.vt-filtros`), con la misma regla: los
-// dos salen siempre con su cuenta, se entra con el primero marcado y
-// desmarcarlo vuelve a la lista entera. «Con sitio» primero porque es la
+// Las mismas pestanas que /partidos (`.vt-segmentos`), con la misma regla:
+// las dos salen siempre con su cuenta y siempre hay una elegida, de entrada
+// la primera. «Con sitio» primero porque es la
 // pantalla de apuntarse; los completos siguen aqui para su lista de espera.
 // El dato es `libres`, el mismo que pinta «Completo» en la tarjeta.
 // El cuarto campo es lo que se dice cuando el filtro deja la lista vacia.
@@ -38,14 +38,14 @@ let filtro = 'con-sitio';
 
 function pintarFiltros() {
   document.getElementById('filtros').innerHTML = FILTROS.map(([clave, nombre, pasa]) => `
-    <button type="button" class="vt-filtro" data-filtro="${clave}" aria-pressed="${clave === filtro}">
+    <button type="button" class="vt-segmentos__opcion" role="tab" data-filtro="${clave}" aria-selected="${clave === filtro}">
       ${nombre} (${partidos.filter(pasa).length})</button>`).join('');
 }
 
 document.getElementById('filtros').addEventListener('click', (ev) => {
   const boton = ev.target.closest('[data-filtro]');
   if (!boton) return;
-  filtro = boton.dataset.filtro === filtro ? null : boton.dataset.filtro;
+  filtro = boton.dataset.filtro;
   pintar();
 });
 
@@ -56,7 +56,7 @@ function pintar() {
     return;
   }
   const elegido = FILTROS.find(([clave]) => clave === filtro);
-  const visibles = elegido ? partidos.filter(elegido[2]) : partidos;
+  const visibles = partidos.filter(elegido[2]);
   if (!visibles.length) {
     lista.innerHTML = `<p class="vt-vacio">${elegido[3]}</p>`;
     return;

@@ -452,9 +452,12 @@ quiso **debajo** de la acción de la tarjeta («Apuntarme» o «Avísame si qued
 plaza»). El servidor no cambió: `uno` ya devolvía cualquier partido a quien
 tenga ficha. El mensaje sale sin cabecera, porque nadie se ha movido.
 
-Pidió también filtrar completos y con sitio. Son los `.vt-filtros` de
-`/partidos`, con su misma regla: los dos siempre, con cuenta, se entra con
-«Con sitio» marcado y desmarcarlo enseña todos. El dato es `libres`, el
+Pidió también filtrar completos y con sitio. Son las mismas pestañas que
+«Por jugar / Jugados» de `/partidos`: `.vt-segmentos`, las dos siempre, con
+su cuenta, y siempre una elegida, de entrada «Con sitio». Primero salieron
+como `.vt-filtros`, pastillas sueltas, y Adrián las rechazó porque no se
+parecían a los segmentos del resto de la app; con ellas cambió también
+`/partidos`, que las tenía así desde el 2026-11-30. El dato es `libres`, el
 mismo que pinta «Completo» en la tarjeta. El subtítulo decía «y aún tienen
 sitio» y enseñaba completos; ahora dice lo que hace la consulta: los del
 grupo en los que no estás.

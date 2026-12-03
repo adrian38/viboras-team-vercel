@@ -128,24 +128,25 @@ const FILTROS = [
   ['jugados', 'Jugados', (p) => p.jugado,
     'No tienes ninguno jugado. Al meter el resultado, el partido sale de aquí.']
 ];
-// Se entra con «Por jugar» marcado (decision de Adrian, 2026-11-30). Sin
-// filtro marcado se ven todos: no hay boton «Todos», se vuelve a la lista
-// entera desmarcando el que este puesto.
+// Se entra con «Por jugar» marcado (decision de Adrian, 2026-11-30). Son dos
+// opciones fijas, asi que van en .vt-segmentos, como las pestanas de
+// /ranking o /cuenta, y siempre hay una elegida (Adrian, 2026-12-03: las
+// pastillas sueltas de .vt-filtros no se parecian a las demas).
 let filtro = 'por-jugar';
 
-// Los dos filtros salen siempre, aunque uno tenga 0 o los coja todos
+// Las dos opciones salen siempre, aunque una tenga 0 o las coja todas
 // (Adrian, 2026-11-30): la barra no aparece y desaparece segun los datos.
 function pintarFiltros() {
   const caja = document.getElementById('filtros');
   caja.innerHTML = FILTROS.map(([clave, nombre, pasa]) => `
-    <button type="button" class="vt-filtro" data-filtro="${clave}" aria-pressed="${clave === filtro}">
+    <button type="button" class="vt-segmentos__opcion" role="tab" data-filtro="${clave}" aria-selected="${clave === filtro}">
       ${nombre} (${partidos.filter(pasa).length})</button>`).join('');
 }
 
 document.getElementById('filtros').addEventListener('click', (ev) => {
   const boton = ev.target.closest('[data-filtro]');
   if (!boton) return;
-  filtro = boton.dataset.filtro === filtro ? null : boton.dataset.filtro;
+  filtro = boton.dataset.filtro;
   pintar();
 });
 
@@ -156,8 +157,7 @@ function pintar() {
     return;
   }
   const elegido = FILTROS.find(([clave]) => clave === filtro);
-  const pasa = elegido ? elegido[2] : () => true;
-  const visibles = partidos.filter(pasa);
+  const visibles = partidos.filter(elegido[2]);
   if (!visibles.length) {
     lista.innerHTML = `<p class="vt-vacio">${elegido[3]}</p>`;
     return;

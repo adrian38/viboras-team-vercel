@@ -928,7 +928,7 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
  * «Torneo (3)», «Drive». No son segmentos: cuantas salen depende de los datos
  * y pueden ser seis o siete. Por eso se reparten el ancho de la fila y, si no
  * caben, saltan de linea en vez de desplazarse de lado: ninguna se queda
- * escondida fuera del borde. Las usan /partidos, /comunidad y /tablon; hasta
+ * escondida fuera del borde. Las usan /comunidad y /tablon; hasta
  * el 2026-11-30 eran tres CSS distintos.
  *
  * El marcado es `<div class="vt-filtros" role="group">` con un
