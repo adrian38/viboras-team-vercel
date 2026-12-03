@@ -442,3 +442,19 @@ Dos detalles que cuestan de encontrar:
 `navigator.share` existe también en Edge y Chrome de Windows, pero lo que abre
 es la hoja del sistema, donde WhatsApp no aparece aunque esté instalado. Y
 como la promesa se resuelve bien, el respaldo no llegaba a correr nunca.
+
+## `/partidos-abiertos`: compartir cualquiera, y filtro por sitio (2026-12-03)
+
+Hasta aquí esa pantalla no compartía: se pensó que lo que se comparte es un
+partido tuyo. Silvia pidió lo contrario el 2026-12-02 —pasar al grupo un
+partido al que le falta gente aunque no juegues ni lo organices— y Adrián lo
+quiso **debajo** de la acción de la tarjeta («Apuntarme» o «Avísame si queda
+plaza»). El servidor no cambió: `uno` ya devolvía cualquier partido a quien
+tenga ficha. El mensaje sale sin cabecera, porque nadie se ha movido.
+
+Pidió también filtrar completos y con sitio. Son los `.vt-filtros` de
+`/partidos`, con su misma regla: los dos siempre, con cuenta, se entra con
+«Con sitio» marcado y desmarcarlo enseña todos. El dato es `libres`, el
+mismo que pinta «Completo» en la tarjeta. El subtítulo decía «y aún tienen
+sitio» y enseñaba completos; ahora dice lo que hace la consulta: los del
+grupo en los que no estás.

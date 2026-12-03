@@ -15,6 +15,7 @@
 <script src="/front/comun/splash.js"></script>
 <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
@@ -42,8 +43,11 @@
 
   <header class="vt-cabecera">
     <h1 class="vt-gold">Partidos abiertos</h1>
-    <span class="vt-label">Los que ha creado el grupo y aún tienen sitio</span>
+    <span class="vt-label">Los que ha creado el grupo y en los que no estás</span>
   </header>
+
+  <!-- Los filtros los pinta partidos-abiertos.js: los dos siempre, con su cuenta. -->
+  <div class="vt-filtros" id="filtros" role="group" aria-label="Filtrar partidos abiertos"></div>
 
   <!-- Aqui pinta partidos.js una tarjeta por partido. Vacio hasta que
        responde el API: no hay maqueta de relleno que ensenar. -->
