@@ -224,5 +224,10 @@
     ? (prefijo ? prefijo + ' y compartir en WhatsApp' : 'Compartir por WhatsApp')
     : (prefijo ? prefijo + ' y copiar para WhatsApp' : 'Copiar para WhatsApp'));
 
-  window.vtCompartirPartido = { texto, compartir, esMovil, etiqueta };
+  // El boton de compartir solo, sin nada que guardar. El que va debajo del
+  // de esperar plaza en las tres pantallas de partidos (vtPartido.botonEspera).
+  const boton = (id) => `<button type="button" class="vt-btn vt-btn--whatsapp vt-btn--ancho" data-accion="compartir" data-id="${id}">
+      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">share</span>${etiqueta()}</button>`;
+
+  window.vtCompartirPartido = { texto, compartir, esMovil, etiqueta, boton };
 })();

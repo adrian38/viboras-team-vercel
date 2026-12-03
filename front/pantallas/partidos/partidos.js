@@ -10,12 +10,12 @@ let soyAdmin = false;
 let partidos = [];
 
 function accionesDe(partido) {
+  // Esperando plaza: lo mismo que en /partido y /partidos-abiertos, la nota,
+  // el boton de salir y el de compartir debajo (piezas de vtPartido y
+  // vtCompartirPartido, para que no vuelvan a separarse).
   if (partido.enEspera && !partido.estoyDentro) {
-    return `<div class="vt-partido__menores">
-      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">hourglass_empty</span>
-      <span class="vt-small">En lista de espera. No estás apuntado.</span>
-      <button type="button" class="vt-enlace-accion" data-accion="no-esperarme" data-id="${partido.id}">Salir de la lista</button>
-    </div>`;
+    return `${window.vtPartido.notaEspera()}<div class="vt-partido__acciones">
+      ${window.vtPartido.botonEspera(partido)}${window.vtCompartirPartido.boton(partido.id)}</div>`;
   }
   // Ya se jugo y nadie ha metido el resultado: lo unico que queda por hacer.
   if (partido.jugado) {

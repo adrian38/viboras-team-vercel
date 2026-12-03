@@ -9,41 +9,20 @@ const lista = document.getElementById('lista');
 let miId = null;
 let partidos = [];
 
-// Siempre el mismo boton y siempre debajo de la accion de la tarjeta.
-function compartirDe(partido) {
-  return `<div class="vt-partido__acciones">
-    <button type="button" class="vt-btn vt-btn--whatsapp vt-btn--ancho" data-accion="compartir" data-id="${partido.id}">
-      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">share</span>${window.vtCompartirPartido.etiqueta()}
-    </button></div>`;
-}
-
-function accionDe(partido) {
+// La accion de la tarjeta y, debajo, compartir: siempre los dos botones.
+// Completo, el de esperar plaza es la pieza comun de las tres pantallas de
+// partidos (vtPartido.botonEspera), con su nota si ya espero.
+function accionesDe(partido) {
+  const compartir = window.vtCompartirPartido.boton(partido.id);
   if (partido.libres > 0) {
     return `<div class="vt-partido__acciones">
       <button type="button" class="vt-btn vt-btn--ancho" data-accion="apuntarme" data-id="${partido.id}">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">person_add</span>Apuntarme
-      </button></div>`;
+      </button>${compartir}</div>`;
   }
-  // En espera, el «Avísame» sigue siendo un boton —el de salir— y no una
-  // fila de texto: con el de compartir debajo, la tarjeta tiene siempre sus
-  // dos botones (Adrian, 2026-12-03). Lo que hay que saber va en su nota.
-  if (partido.enEspera) {
-    return `<p class="vt-nota-aviso">
-      <span class="ms notranslate" translate="no" aria-hidden="true">hourglass_empty</span>
-      <span>Estás en la lista de espera: te avisamos si queda plaza. No estás apuntado.</span>
-    </p>
-    <div class="vt-partido__acciones">
-      <button type="button" class="vt-btn vt-btn--ghost vt-btn--ancho" data-accion="no-esperarme" data-id="${partido.id}">
-        <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">close</span>Salir de la lista de espera
-      </button></div>`;
-  }
-  return `<div class="vt-partido__acciones">
-    <button type="button" class="vt-btn vt-btn--ghost vt-btn--ancho" data-accion="esperarme" data-id="${partido.id}">
-      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">hourglass_empty</span>Avísame si queda plaza
-    </button></div>`;
+  const nota = partido.enEspera ? window.vtPartido.notaEspera() : '';
+  return `${nota}<div class="vt-partido__acciones">${window.vtPartido.botonEspera(partido)}${compartir}</div>`;
 }
-
-const accionesDe = (partido) => accionDe(partido) + compartirDe(partido);
 
 // Los mismos filtros que /partidos (`.vt-filtros`), con la misma regla: los
 // dos salen siempre con su cuenta, se entra con el primero marcado y

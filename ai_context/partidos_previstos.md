@@ -458,3 +458,11 @@ Pidió también filtrar completos y con sitio. Son los `.vt-filtros` de
 mismo que pinta «Completo» en la tarjeta. El subtítulo decía «y aún tienen
 sitio» y enseñaba completos; ahora dice lo que hace la consulta: los del
 grupo en los que no estás.
+
+Ese mismo día quedó igual en las tres pantallas el partido completo en el
+que no tengo plaza: botón de esperar (o de salir de la espera) y debajo el
+de compartir, con la nota «Te avisamos si queda plaza» si ya espero. Antes
+`/partido` ponía compartir arriba y la espera como enlace, `/partidos` una
+fila de texto sin compartir, y `/partidos-abiertos` botones. Las piezas
+están en `vtPartido.botonEspera` y `vtCompartirPartido.boton`, para que no
+vuelvan a separarse (catálogo, fila «Partido completo y sin plaza mía»).

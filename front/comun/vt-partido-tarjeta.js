@@ -182,5 +182,25 @@
     return { ok: false, mensaje: (datos && datos.message) || 'No se ha podido.', error: datos && datos.error };
   }
 
-  window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo };
+  // Completo y sin plaza mia: esperar a que quede una, o dejar de esperarla.
+  // Es el mismo boton en /partido, /partidos y /partidos-abiertos, con el de
+  // compartir debajo (`vtCompartirPartido.boton`), y la misma nota cuando ya
+  // espero. Todo homogeneo (Adrian, 2026-12-03): hasta entonces cada pantalla
+  // lo pintaba a su manera —enlace, fila de texto o boton—.
+  const ESPERA_NOTA = 'Te avisamos si queda plaza. No estás apuntado.';
+
+  function botonEspera(partido) {
+    const [accion, icono, texto] = partido.enEspera
+      ? ['no-esperarme', 'close', 'Salir de la lista de espera']
+      : ['esperarme', 'hourglass_empty', 'Avísame si queda plaza'];
+    return `<button type="button" class="vt-btn vt-btn--ghost vt-btn--ancho" data-accion="${accion}" data-id="${partido.id}">
+      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">${icono}</span>${texto}</button>`;
+  }
+
+  // La nota de una tarjeta de lista; /partido la pone en su propio #nota, que
+  // es la misma pieza (.vt-nota-aviso con el icono info) y el mismo texto.
+  const notaEspera = () => `<p class="vt-nota-aviso">
+      <span class="ms notranslate" translate="no" aria-hidden="true">info</span><span>${ESPERA_NOTA}</span></p>`;
+
+  window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo, botonEspera, notaEspera, ESPERA_NOTA };
 })();
