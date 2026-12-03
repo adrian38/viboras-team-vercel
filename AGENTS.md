@@ -321,9 +321,11 @@ dieciséis páginas— pero:
 
 ## Verificación
 
-**No hay pruebas automáticas.** No existe framework de test ni CI. Fingir lo
-contrario es la peor trampa de este repositorio, así que la verificación es
-manual y está descrita aquí.
+**Casi no hay pruebas automáticas.** No existe framework de test ni CI. La
+única excepción es el motor del Apocalipsis (`tools/apocalipsis.mjs`, que
+juega torneos en memoria); todo lo demás —páginas, API, base— se verifica a
+mano. Fingir lo contrario es la peor trampa de este repositorio, así que la
+verificación está descrita aquí.
 
 1. **Guardas mecánicas**, siempre antes de commitear:
 
@@ -332,8 +334,8 @@ manual y está descrita aquí.
    ```
 
    Ejecuta `tools/ai-context-index.mjs`, `tools/rating-parity.mjs`,
-   `tools/code-size.mjs`, `tools/palette.mjs`, `tools/barra-navegacion.mjs` y
-   `tools/iconos.mjs`.
+   `tools/code-size.mjs`, `tools/palette.mjs`, `tools/barra-navegacion.mjs`,
+   `tools/iconos.mjs` y `tools/apocalipsis.mjs`.
 
 2. **Entorno local**, que replica Vercel con Postgres propio. **Se actualiza
    al terminar cada corrección, antes de comprobar nada**:

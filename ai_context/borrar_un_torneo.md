@@ -58,8 +58,8 @@ aquí.
 - El handler de `league-admin.js` ya responde 403 a quien no es admin, antes de
   mirar la acción. `getTournaments` lo repite con `exigirAdmin` porque vive en
   `read.js`, que sólo exige sesión.
-- Se borran sólo los tipos de `EVENTOS_DE_TORNEO`: `pozo`, `compas` y
-  `doble_ko`. Un `grupo_liga` no, porque se llevaría una fase de la liga por
+- Se borran sólo los tipos de `EVENTOS_DE_TORNEO`: `pozo`, `compas`,
+  `doble_ko` y `apocalipsis`. Un `grupo_liga` no, porque se llevaría una fase de la liga por
   delante dejando la fila de `leagues` coja; un `ranked` o un `legacy` tampoco,
   porque esos son los partidos sueltos del grupo entero y se borran de uno en
   uno desde `/history`.
