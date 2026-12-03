@@ -13,7 +13,7 @@
   // existe en el API pero ninguna pantalla la usa.
   var COLORES = {
     'Activo': 'var(--vt-win)', 'Pendiente': 'var(--vt-yellow)', 'Rechazado': 'var(--vt-loss)',
-    'De baja': 'var(--vt-faint)', 'Sin cuenta': 'var(--vt-silver)'
+    'De baja': 'var(--vt-faint)', 'Invitado': 'var(--vt-gold-light)', 'Sin cuenta': 'var(--vt-silver)'
   };
   var ROLES = { member: 'Jugador', admin: 'Admin' };
 

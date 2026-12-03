@@ -27,6 +27,14 @@ function borradorDeJugadores() {
   return estado.borrador;
 }
 
+// Los del grupo (getNames) y los invitados de otros torneos, que son fichas
+// inactivas y getNames no trae.
+function candidatos() {
+  return [...new Set([...estado.nombres, ...(estado.datos.invitados || [])])].sort((a, b) => a.localeCompare(b, 'es'));
+}
+
+const esInvitado = (nombre) => (estado.datos.invitados || []).includes(nombre);
+
 function fichaPorNombre(nombre) {
   const d = estado.datos;
   return [...d.jugadores, ...d.reservas].find((j) => j.nombre === nombre) || null;
@@ -36,8 +44,9 @@ function selectorDeNombre(actual, alCambiar) {
   const b = borradorDeJugadores();
   const usados = new Set([...b.jugadores, ...b.reservas].map((j) => j.nombre));
   const caja = el('select', { class: 'vt-select', 'aria-label': 'Jugador', onchange: () => alCambiar(caja.value) });
-  for (const n of estado.nombres) if (n === actual || !usados.has(n)) caja.append(el('option', { value: n, texto: n }));
-  if (!estado.nombres.includes(actual)) caja.append(el('option', { value: actual, texto: actual }));
+  const nombres = candidatos();
+  for (const n of nombres) if (n === actual || !usados.has(n)) caja.append(el('option', { value: n, texto: n }));
+  if (!nombres.includes(actual)) caja.append(el('option', { value: actual, texto: actual }));
   caja.value = actual;
   return caja;
 }
@@ -54,7 +63,8 @@ function filaDeInscrito(fila, i, lista, editable, esReserva) {
   const perfil = f && f.ladoPerfil ? `perfil: ${LADO[f.ladoPerfil]}` : 'sin lado en el perfil';
   const celdas = [
     el('td', { class: 'vt-num', texto: String(i + 1) }),
-    el('td', {}, editable ? selectorDeNombre(fila.nombre, (n) => { lista[i] = { nombre: n, lado: null }; pintarParticipantes(); }) : fila.nombre),
+    el('td', {}, editable ? selectorDeNombre(fila.nombre, (n) => { lista[i] = { nombre: n, lado: null }; pintarParticipantes(); }) : fila.nombre,
+      (f && f.invitado) || esInvitado(fila.nombre) ? el('span', { class: 'vt-chip apo__invitado', texto: 'Invitado' }) : null),
     el('td', {}, editable && fila.lado !== null ? selectorDeLado(fila) : (LADO[fila.lado] || 'el del perfil'), el('div', { class: 'vt-small', texto: perfil })),
     el('td', { class: 'vt-num', texto: String(rating(f)) }),
     el('td', { texto: f && f.categoria ? f.categoria : '—' })
@@ -91,7 +101,7 @@ function anadirJugador() {
   const b = borradorDeJugadores();
   const usados = new Set([...b.jugadores, ...b.reservas].map((j) => j.nombre));
   const select = el('select', { class: 'vt-select', id: 'nuevoJugador' }, el('option', { value: '', texto: '-- Nombre --' }));
-  for (const n of estado.nombres) if (!usados.has(n)) select.append(el('option', { value: n, texto: n }));
+  for (const n of candidatos()) if (!usados.has(n)) select.append(el('option', { value: n, texto: n }));
   const meter = (destino) => {
     const n = select.vtCombo ? select.vtCombo.valorFirme() : select.value;
     if (!n) return;
@@ -126,9 +136,63 @@ function pintarParticipantes() {
     tablaDeInscritos(b.jugadores, editable, false));
   if (b.reservas.length || editable) caja.append(el('h4', { class: 'apo__sub', texto: 'Reservas' }), tablaDeInscritos(b.reservas, editable, true));
   if (!editable) return;
-  caja.append(anadirJugador(),
+  caja.append(anadirJugador(), formularioDeInvitado(),
     el('p', { class: 'vt-small vt-mt-sm', texto: 'El lado es el de este torneo y no cambia el perfil. Quien entra nuevo arranca con el de su perfil. Cambiar a uno por otro en su fila conserva las parejas; quitar o añadir las deshace.' }),
     el('div', { class: 'vt-acciones' }, el('button', { type: 'button', class: 'vt-btn', onclick: guardarParticipantes }, icono('save'), 'Guardar participantes')));
+}
+
+// --- Invitados ------------------------------------------------------------------
+
+// Alguien de fuera del grupo. Se crea su ficha (inactiva y marcada como
+// invitado, api/_apocalipsis-preparar.js) y entra en la lista como cualquier
+// nombre: se puede inscribir, mandar a reservas o elegir en la fila de otro
+// para sustituirlo. Nivel y posicion son obligatorios y no llevan ninguno
+// marcado de entrada: marcar uno seria inventarse el del invitado.
+const NIVEL = { iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado', entreno: 'Entreno' };
+
+function casillas(nombre, opciones, rotulo) {
+  return el('div', { class: 'vt-field', role: 'radiogroup', 'aria-label': rotulo }, el('span', { class: 'vt-label', texto: rotulo }),
+    el('div', { class: 'vt-row apo__opciones' }, Object.entries(opciones).map(([v, t]) =>
+      el('label', { class: 'vt-casilla' }, el('input', { type: 'radio', name: nombre, value: v }), ' ' + t))));
+}
+
+function leerInvitado(caja) {
+  const marcado = (n) => (caja.querySelector(`input[name="${n}"]:checked`) || {}).value || '';
+  const datos = { nombre: caja.querySelector('#invitadoNombre').value.trim(), nivel: marcado('invitadoNivel'), lado: marcado('invitadoLado') };
+  const falta = !datos.nombre ? 'Falta el nombre.' : !datos.nivel ? 'Falta el nivel.' : !datos.lado ? 'Falta la posición.' : '';
+  return { datos, falta };
+}
+
+async function crearInvitado(caja, destino) {
+  const nota = caja.querySelector('.vt-nota-aviso');
+  const { datos, falta } = leerInvitado(caja);
+  nota.textContent = falta;
+  if (falta) return;
+  const r = await pedir('/api/write?action=apocalipsis', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ op: 'invitado', eventId: estado.id, ...datos })
+  });
+  if (!r.ok) { nota.textContent = (r.cuerpo && r.cuerpo.message) || 'No se ha podido crear. Inténtalo otra vez.'; return; }
+  estado.datos.invitados = [...(estado.datos.invitados || []), r.cuerpo.nombre];
+  destino.push({ nombre: r.cuerpo.nombre, lado: datos.lado });
+  window.vtToast(`${r.cuerpo.nombre} añadido. Falta guardar los participantes.`, 5000);
+  pintarParticipantes();
+}
+
+function formularioDeInvitado() {
+  const b = borradorDeJugadores();
+  const caja = el('div', { class: 'vt-mt-md' },
+    el('h4', { class: 'apo__sub', texto: 'Alguien de fuera del grupo' }),
+    el('div', { class: 'vt-field' }, el('label', { for: 'invitadoNombre', texto: 'Nombre' }),
+      el('input', { class: 'vt-input', id: 'invitadoNombre', type: 'text', maxlength: '60', autocomplete: 'off' })),
+    casillas('invitadoNivel', NIVEL, 'Nivel'),
+    casillas('invitadoLado', LADO, 'Posición'),
+    el('p', { class: 'vt-nota-aviso vt-nota-aviso--error' }),
+    el('p', { class: 'vt-small', texto: 'Entra como invitado: no sale en las listas del grupo, ni en el rating ni en el ranking. El nivel le da el rating de salida de la prueba de BK, que es con el que se equilibran parejas y grupos. Para sustituir a alguien, créalo aquí y luego elígelo en su fila.' }),
+    el('div', { class: 'vt-row vt-mt-sm' },
+      b.jugadores.length < estado.datos.formato.jugadores ? botonPeque('Crear e inscribir', () => crearInvitado(caja, b.jugadores), 'vt-btn--ghost') : null,
+      botonPeque('Crear y a reservas', () => crearInvitado(caja, b.reservas), 'vt-btn--ghost')));
+  return caja;
 }
 
 // --- Parejas -----------------------------------------------------------------
@@ -214,7 +278,7 @@ function accionesDeParejas() {
   const cambiada = JSON.stringify(borradorDeParejas()) !== JSON.stringify(d.parejas.map((p) => ({ drive: p.drive.id, reves: p.reves.id })));
   return el('div', { class: 'vt-acciones' },
     cambiada ? el('button', { type: 'button', class: 'vt-btn', onclick: async () => { if (await escribir('guardarParejas', { parejas: borradorDeParejas() })) { window.vtToast('Parejas guardadas'); await recargar(); } } }, icono('save'), 'Guardar parejas') : null,
-    !cambiada && !d.parejasConfirmadas ? el('button', { type: 'button', class: 'vt-btn', onclick: async () => { if (await escribir('confirmarParejas')) { window.vtToast('Parejas confirmadas'); await recargar(); } } }, icono('verified'), 'Confirmar parejas') : null,
+    !cambiada && !d.parejasConfirmadas ? el('button', { type: 'button', class: 'vt-btn', onclick: async () => { if (await escribir('confirmarParejas')) { window.vtToast('Parejas confirmadas y grupos hechos'); await recargar(); } } }, icono('verified'), 'Confirmar parejas') : null,
     !cambiada && d.parejasConfirmadas ? el('span', { class: 'vt-chip vt-chip--verde', texto: 'Parejas confirmadas' }) : null);
 }
 
@@ -260,7 +324,7 @@ function pintarGrupos() {
       botonPeque('Equilibrados por rating', () => generar('generarGrupos', 'equilibrado'), 'vt-btn--ghost'),
       botonPeque('Sorteo', () => generar('generarGrupos', 'aleatorio'), 'vt-btn--ghost')));
   }
-  if (!g.A.length) { caja.append(el('p', { class: 'vt-vacio', texto: 'Todavía no hay grupos.' })); return; }
+  if (!g.A.length) { caja.append(el('p', { class: 'vt-vacio', texto: 'Todavía no hay grupos: hazlos con «Equilibrados por rating» o «Sorteo».' })); return; }
   caja.append(el('div', { class: 'apo__grupos vt-mt-sm' }, listaDeGrupo('A', g.A, editable), listaDeGrupo('B', g.B, editable)),
     el('p', { class: 'vt-small vt-mt-sm', texto: 'El número dentro del grupo solo decide el calendario: en la primera jornada A1 juega contra B1, A2 contra B2…' }));
   const cambiado = editable && JSON.stringify(g) !== JSON.stringify(d.grupos);

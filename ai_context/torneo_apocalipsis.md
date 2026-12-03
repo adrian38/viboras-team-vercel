@@ -32,6 +32,37 @@ sesión; escribir, sólo administradores, como el pozo.
 Se entra por `/pozo`, que ahora tiene arriba los segmentos Pozo | Apocalipsis,
 y desde `/tournaments` («Ver el torneo»).
 
+## Invitados: alguien de fuera del grupo
+
+En el primer torneo de prueba en `dev` jugaban dos de fuera del grupo y no
+había forma de meterlos: ocuparon su sitio dos fichas de prueba (Silvia,
+2026-12-03). Los partidos apuntan a
+`players` con clave ajena, así que un invitado necesita su ficha:
+
+- La crea `crearInvitado` (`op: invitado`, sólo administradores) con
+  `active = FALSE` e `invitado = TRUE`. Inactivo, no sale en `getNames` y por
+  tanto en ningún desplegable, ni en `/rating`, `/ranking`, `/comunidad` o
+  `/statistics` (salvo «Incluir no activos»). Sí sale en los partidos del
+  torneo y en el historial, que es donde jugó.
+- **Lo mínimo es nivel y posición** (Adrián): el nivel de la prueba de BK da
+  su `initial_rating` (`RATING_DE_PARTIDA`, el mismo que un alta nueva) y la
+  posición es su `court_side`. Después se recalcula el rating de todos para
+  que tenga número ya, no a la siguiente pasada del cron.
+- En la pantalla, nivel y posición son casillas sin ninguna marcada: marcar
+  una por defecto sería inventarse el nivel de alguien que no conocemos.
+- Sólo crea la ficha. Al torneo entra en el borrador de participantes, como
+  cualquier nombre: inscrito, a reservas o elegido en la fila de otro, que es
+  una sustitución y **conserva las parejas y los grupos**.
+- Un nombre que ya existe no se crea: si es del grupo o ya vino de invitado,
+  se busca en «Añadir jugador», que trae también los invitados de otros
+  torneos (`invitados` en `getApocalipsis`, sólo para administradores).
+- En la administración de jugadores sale como **«Invitado»**, no «De baja».
+- La columna `players.invitado` la crea `ensureApocalipsisSchema()`; la lista
+  de jugadores del panel la asegura antes de leerla.
+
+Si algún día pasa a activo, ya es uno más del grupo: `invitado` se queda en
+`TRUE`, pero todo lo que lo lee pide además `NOT active`.
+
 ## El modelo, y lo que se cambió en el esquema
 
 Igual que el pozo: una fila de `events` y sus partidos son filas normales de
@@ -92,6 +123,13 @@ Lo explica la cabecera de `_apocalipsis-cuadro.js`. Semifinales: 1.º A–2.º B
 con 16, perdedoras de terceros y cuartos (7.º y 8.º). Con 20 hay tres
 candidatas para el 7.º y 8.º: `seleccionPuestos7y8`. La que queda fuera juega
 el 9.º y 10.º contra la perdedora de quintos.
+
+Los grupos sí salen solos al **confirmar las parejas**, con el método de la
+configuración (a mano parte de los equilibrados; sin rating de alguien, por
+sorteo). Antes había que pulsar «Equilibrados por rating» o «Sorteo» y el
+primer torneo de prueba en `dev` se quedó en «Faltan los grupos» sin que se
+viera que el paso siguiente eran esos botones (Silvia, 2026-12-03). Si se vuelve a confirmar tras una
+sustitución, los grupos que había se quedan.
 
 Las fases no se forman solas: un administrador pulsa «Formar semifinales» y
 «Formar la jornada final» (`t.fases`). Hasta entonces el cuadro enseña qué se

@@ -6,7 +6,10 @@
 // devuelve { config } con la nueva o { status, error, ... } sin tocar nada.
 //
 // Detalle: ai_context/torneo_apocalipsis.md
-import { getPlayerId, toInt } from './_db.js';
+import { sql } from '@vercel/postgres';
+import { getPlayerId, nombreDeJugadorValido, toInt } from './_db.js';
+import { RATING_DE_PARTIDA } from './_inscripcion.js';
+import { recalcularSinRuido } from './_rating.js';
 import {
   CRITERIOS, DESEMPATES_PROVISIONALES, DURACION_POR_DEFECTO, FORMATOS, JORNADAS_CLASIFICATORIAS,
   JORNADAS_POR_DEFECTO, MARCADORES, PUNTUACION_PROVISIONAL
@@ -145,6 +148,44 @@ function parejasTrasElCambio(previa, nuevos) {
   };
 }
 
+// --- Invitados -------------------------------------------------------------
+
+// Alguien de fuera del grupo. Los partidos apuntan a `players`, asi que
+// necesita su ficha: inactiva, para que no salga en las listas, el rating ni
+// el ranking del grupo, y marcada como invitado. Lo minimo es el nivel, que
+// le da el rating de salida de la prueba de BK (RATING_DE_PARTIDA), y la
+// posicion, que es su lado. Solo crea la ficha: al torneo entra al guardar
+// los participantes, como cualquier otro nombre.
+function problemaDelInvitado(nombre, nivel, lado) {
+  if (!nombreDeJugadorValido(nombre)) return 'El nombre tiene que tener entre 2 y 60 caracteres, sin < > " \' ` ni &.';
+  if (!Object.hasOwn(RATING_DE_PARTIDA, nivel)) return 'Falta el nivel.';
+  if (!LADOS.includes(lado)) return 'Falta la posición.';
+  return null;
+}
+
+export async function crearInvitado(body) {
+  const nombre = String(body?.nombre || '').trim().replace(/\s+/g, ' ');
+  const nivel = String(body?.nivel || '');
+  const lado = String(body?.lado || '');
+  const problema = problemaDelInvitado(nombre, nivel, lado);
+  if (problema) return mal(problema);
+  const { rows } = await sql`SELECT active, invitado FROM players WHERE name = ${nombre}`;
+  if (rows.length) {
+    const ya = rows[0];
+    if (ya.active) return mal(`${nombre} ya es del grupo: búscalo en «Añadir jugador».`);
+    if (ya.invitado) return mal(`${nombre} ya vino de invitado: búscalo en «Añadir jugador».`);
+    return mal(`Hay un jugador dado de baja que se llama ${nombre}. Si es otra persona, ponle un nombre distinto.`);
+  }
+  await sql`
+    INSERT INTO players (name, active, invitado, initial_rating, court_side)
+    VALUES (${nombre}, FALSE, TRUE, ${RATING_DE_PARTIDA[nivel]}, ${lado})
+    ON CONFLICT (name) DO NOTHING`;
+  // El rating guardado sale del motor, como el de todos; sin esto el
+  // invitado no tendria numero hasta la siguiente pasada del cron.
+  await recalcularSinRuido('invitado nuevo');
+  return { nombre };
+}
+
 export async function cambiarJugadores(body, previa) {
   const jugadores = await idsDeNombres(body?.jugadores);
   if (jugadores.error) return mal(jugadores.error);
@@ -207,26 +248,42 @@ export async function guardarParejas(body, previa) {
   return { config: { ...previa, ...sinParejas(), metodoParejas: 'manual', parejas: numerar(parejas, fichas) } };
 }
 
-export function confirmarParejas(body, previa) {
+// Confirmadas las parejas, los grupos salen solos, con el metodo de la
+// configuracion (a mano parte de los equilibrados, que es de donde se
+// cambian). Sin ese paso el torneo se quedaba en «Faltan los grupos» y no se
+// veia que el paso siguiente eran sus dos botones (Silvia, 2026-12-03). Si ya habia grupos, porque se
+// vuelve a confirmar tras sustituir a alguien, se quedan como estaban.
+export async function confirmarParejas(body, previa) {
   const formato = FORMATOS[previa.participantes];
   if (previa.jugadores.length !== formato.jugadores) return mal('Faltan jugadores por inscribir.');
   const r = revisarParejas(previa.parejas, previa.jugadores);
   if (previa.parejas.length !== formato.parejas || r.repetidos.length || r.sinPareja.length || r.ajenos.length) {
     return mal('Las parejas no están completas.');
   }
-  return { config: { ...previa, parejasConfirmadas: true } };
+  const config = { ...previa, parejasConfirmadas: true };
+  if (config.grupos.A.length) return { config };
+  const metodo = previa.metodoGrupos === 'aleatorio' ? 'aleatorio' : 'equilibrado';
+  const grupos = (await repartir(config, metodo)) || (await repartir(config, 'aleatorio'));
+  return { config: { ...config, ...grupos } };
 }
 
 // --- Grupos ----------------------------------------------------------------
+
+// null si se pide equilibrar y falta el rating de alguien.
+async function repartir(config, metodo) {
+  const { fichas } = await conRating(config.jugadores);
+  const conMedia = config.parejas.map((p) => ({ n: p.n, media: ((fichas.get(p.drive)?.rating ?? NaN) + (fichas.get(p.reves)?.rating ?? NaN)) / 2 }));
+  if (metodo === 'equilibrado' && conMedia.some((p) => !Number.isFinite(p.media))) return null;
+  return { metodoGrupos: metodo, grupos: repartirGrupos(conMedia, metodo), manual: {} };
+}
 
 export async function generarGrupos(body, previa) {
   if (!previa.parejasConfirmadas) return mal('Primero hay que confirmar las parejas.');
   const metodo = String(body?.metodo || previa.metodoGrupos);
   if (!['equilibrado', 'aleatorio'].includes(metodo)) return mal('Los grupos a mano se hacen en la lista, no se generan.');
-  const { fichas } = await conRating(previa.jugadores);
-  const conMedia = previa.parejas.map((p) => ({ n: p.n, media: ((fichas.get(p.drive)?.rating ?? NaN) + (fichas.get(p.reves)?.rating ?? NaN)) / 2 }));
-  if (metodo === 'equilibrado' && conMedia.some((p) => !Number.isFinite(p.media))) return mal('Hay jugadores sin rating: usa el sorteo o haz los grupos a mano.');
-  return { config: { ...previa, metodoGrupos: metodo, grupos: repartirGrupos(conMedia, metodo), manual: {} } };
+  const grupos = await repartir(previa, metodo);
+  if (!grupos) return mal('Hay jugadores sin rating: usa el sorteo o haz los grupos a mano.');
+  return { config: { ...previa, ...grupos } };
 }
 
 export function guardarGrupos(body, previa) {

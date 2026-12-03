@@ -6,6 +6,7 @@ import { ensureAvisosSchema } from './_avisos.js';
 import { ensureFotoSchema, versionDeFoto } from './_foto.js';
 import { getPozo, getPozos } from './_pozo-api.js';
 import { getApocalipsis, getApocalipsisLista } from './_apocalipsis-api.js';
+import { ensureApocalipsisSchema } from './_apocalipsis.js';
 import { nombresDeJugadores, ratingsDePartida, votosDeNivel, partidosDeTipos } from './_lecturas.js';
 
 async function getNames(req, res) {
@@ -126,7 +127,9 @@ const ESTADO_CUENTA = { active: 'Activo', pending: 'Pendiente', blocked: 'Bloque
 
 function estadoJugador(player, user) {
   if (user && user.status === 'rejected') return ESTADO_CUENTA.rejected;
-  if (player && player.active === false) return 'De baja';
+  // Un invitado de un torneo (crearInvitado en _apocalipsis-preparar.js) es
+  // inactivo como un dado de baja, pero nunca fue del grupo.
+  if (player && player.active === false) return player.invitado ? 'Invitado' : 'De baja';
   return user ? (ESTADO_CUENTA[user.status] || user.status) : 'Sin cuenta';
 }
 
@@ -145,8 +148,10 @@ async function exportPlayers(req, res) {
 }
 
 async function filasDeJugadores() {
+  await ensureSchema();
+  await ensureApocalipsisSchema();
   const [{ rows: players }, { rows: users }] = await Promise.all([
-    sql`SELECT id, name, active FROM players`,
+    sql`SELECT id, name, active, invitado FROM players`,
     sql`SELECT id, email, status, role, player_id, requested_player_name, created_at, approved_at,
                rejected_at, email_verified_at, signup_form FROM users ORDER BY created_at`
   ]);

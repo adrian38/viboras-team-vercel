@@ -42,6 +42,7 @@ Una fila por cuenta, más una por cada jugador sin cuenta. La columna `estado`:
 | Estado | Cuándo |
 | --- | --- |
 | Rechazado | Cuenta rechazada por un administrador. Gana sobre lo demás. La columna «Rechazada» lleva la fecha. |
+| Invitado | `active = false` y `invitado = true`: alguien de fuera del grupo que jugó un torneo ([[torneo_apocalipsis]]). Nunca fue del grupo, así que no es una baja. |
 | De baja | El jugador tiene `active = false`. |
 | Activo / Pendiente / Bloqueado | El `status` de la cuenta. |
 | Sin cuenta | Jugador sin ninguna cuenta (o sólo con una rechazada): los antiguos piratas que aún no se han registrado. |

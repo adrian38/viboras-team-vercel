@@ -20,7 +20,7 @@ import { PERMITIDAS, estadoDe, esEliminatoria, parejaDelEquipo, problemasParaEmp
 import { clasificacionFinal } from './_apocalipsis-cuadro.js';
 import {
   Conflicto, aplicar, crearEvento, empezar, ensureApocalipsisSchema, fichasDe, guardarConfig, guardarMarcador,
-  leerEvento, listaDeEventos, partidosDe, simular, torneoDe
+  leerEvento, listaDeEventos, nombresDeInvitados, partidosDe, simular, torneoDe
 } from './_apocalipsis.js';
 import * as preparar from './_apocalipsis-preparar.js';
 import { construirVista } from './_apocalipsis-vista.js';
@@ -72,7 +72,9 @@ export async function getApocalipsis(req, res, user) {
     for (const p of partidos) ids.push(...p.team1, ...p.team2);
     const fichas = await fichasDe([...new Set(ids)]);
     res.setHeader('cache-control', 'no-store');
-    res.status(200).json(construirVista(evento, partidos, fichas, user));
+    const vista = construirVista(evento, partidos, fichas, user);
+    if (user.role === 'admin') vista.invitados = await nombresDeInvitados();
+    res.status(200).json(vista);
   } catch (err) {
     falla(res, err, 'getApocalipsis');
   }
@@ -225,7 +227,7 @@ async function abrirFase(res, evento, partidos, fase) {
 
 // Que permiso del estado pide cada `op`.
 const PERMISO = {
-  configurar: 'configurar', jugadores: 'jugadores',
+  configurar: 'configurar', jugadores: 'jugadores', invitado: 'jugadores',
   generarParejas: 'parejas', guardarParejas: 'parejas', confirmarParejas: 'parejas',
   generarGrupos: 'grupos', guardarGrupos: 'grupos',
   iniciar: 'iniciar', cancelar: 'cancelar',
@@ -256,6 +258,12 @@ async function ejecutar(op, body, res, evento, partidos) {
     if (!r.config) { const { status, ...resto } = r; res.status(status).json({ ok: false, ...resto }); return; }
     await guardarConfig(evento, r.config);
     res.status(200).json({ ok: true, deshechas: Boolean(r.deshechas) });
+    return;
+  }
+  if (op === 'invitado') {
+    const r = await preparar.crearInvitado(body);
+    if (r.nombre) res.status(200).json({ ok: true, nombre: r.nombre });
+    else { const { status, ...resto } = r; res.status(status).json({ ok: false, ...resto }); }
     return;
   }
   if (op === 'iniciar') return iniciar(res, evento);

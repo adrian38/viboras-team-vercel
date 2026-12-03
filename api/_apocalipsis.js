@@ -47,6 +47,9 @@ export function ensureApocalipsisSchema() {
       // La misma columna que usa el pozo (api/_pozo.js). Aqui es el numero
       // de cruce de la jornada, no la pista del club.
       await sql`ALTER TABLE matches ADD COLUMN IF NOT EXISTS court INTEGER`;
+      // Alguien de fuera del grupo que juega un torneo: un jugador inactivo
+      // marcado como invitado (crearInvitado en _apocalipsis-preparar.js).
+      await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS invitado BOOLEAN NOT NULL DEFAULT FALSE`;
       await sincronizarSecuencias();
     })().catch((err) => { listo = null; throw err; });
   }
@@ -226,12 +229,20 @@ export async function aplicar(evento, config, simulado, antes = async () => {}) 
 export async function fichasDe(ids) {
   if (!ids.length) return new Map();
   const { rows } = await sql`
-    SELECT id, name, rating, categoria, court_side FROM players WHERE id = ANY(${ids})`;
+    SELECT id, name, rating, categoria, court_side, invitado, active FROM players WHERE id = ANY(${ids})`;
   return new Map(rows.map((r) => [r.id, {
     id: r.id,
     nombre: r.name,
     rating: r.rating === null ? null : Number(r.rating),
     categoria: r.categoria || null,
-    ladoPerfil: ['drive', 'reves', 'ambos'].includes(r.court_side) ? r.court_side : null
+    ladoPerfil: ['drive', 'reves', 'ambos'].includes(r.court_side) ? r.court_side : null,
+    invitado: Boolean(r.invitado && !r.active)
   }]));
+}
+
+// Los invitados de otros torneos, para volver a elegirlos sin crearlos otra
+// vez. Quien se hizo del grupo despues (activo) ya sale en la lista normal.
+export async function nombresDeInvitados() {
+  const { rows } = await sql`SELECT name FROM players WHERE invitado AND NOT active ORDER BY LOWER(name), name`;
+  return rows.map((r) => r.name);
 }
