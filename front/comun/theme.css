@@ -921,6 +921,8 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 @media (hover:hover){.vt-casilla:hover{border-color:var(--vt-gold-dark)}}
 .vt-casilla:active{border-color:var(--vt-gold-dark);transition-duration:0s}
 .vt-casilla:has(input:checked){border-color:var(--vt-gold);color:var(--vt-text-strong)}
+/* Varias casillas seguidas: en fila, y saltan de linea si no caben. */
+.vt-casillas{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
 
 /* -------------------------------------------------------------- filtros -- */
 
@@ -952,8 +954,16 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 
 /* ------------------------------------------------------------ formulario -- */
 
+/* Los campos de un formulario, uno debajo de otro y con aire entre ellos. */
+.vt-campos{display:flex;flex-direction:column;gap:var(--vt-md)}
 .vt-field{display:flex;flex-direction:column;gap:var(--vt-xs)}
-.vt-field > label{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted)}
+/* Un grupo de opciones (casillas o radios) no tiene un <label for>: es un
+ * <fieldset class="vt-field"> con su <legend>, que lleva el aspecto de la
+ * etiqueta. El legend no es hijo flex del fieldset y el gap no le llega: de
+ * ahi su margen. */
+fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
+.vt-field > legend{padding:0;margin-bottom:var(--vt-xs)}
+.vt-field > label,.vt-field > legend{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted)}
 
 /* 16 px y no menos: Safari en iPhone amplia la pagina al tocar un campo con
    letra mas pequena, y la deja ampliada al salir. Con 15 px pasaba en el

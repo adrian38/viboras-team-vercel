@@ -35,6 +35,13 @@ function candidatos() {
 
 const esInvitado = (nombre) => (estado.datos.invitados || []).includes(nombre);
 
+// Leida, va al lado del nombre; editable, debajo del desplegable, que ocupa
+// la celda.
+function marcaDeInvitado(editable) {
+  const chip = el('span', { class: 'vt-chip' + (editable ? '' : ' apo__invitado'), texto: 'Invitado' });
+  return editable ? el('div', { class: 'vt-mt-xs' }, chip) : chip;
+}
+
 function fichaPorNombre(nombre) {
   const d = estado.datos;
   return [...d.jugadores, ...d.reservas].find((j) => j.nombre === nombre) || null;
@@ -64,7 +71,7 @@ function filaDeInscrito(fila, i, lista, editable, esReserva) {
   const celdas = [
     el('td', { class: 'vt-num', texto: String(i + 1) }),
     el('td', {}, editable ? selectorDeNombre(fila.nombre, (n) => { lista[i] = { nombre: n, lado: null }; pintarParticipantes(); }) : fila.nombre,
-      (f && f.invitado) || esInvitado(fila.nombre) ? el('span', { class: 'vt-chip apo__invitado', texto: 'Invitado' }) : null),
+      (f && f.invitado) || esInvitado(fila.nombre) ? marcaDeInvitado(editable) : null),
     el('td', {}, editable && fila.lado !== null ? selectorDeLado(fila) : (LADO[fila.lado] || 'el del perfil'), el('div', { class: 'vt-small', texto: perfil })),
     el('td', { class: 'vt-num', texto: String(rating(f)) }),
     el('td', { texto: f && f.categoria ? f.categoria : '—' })
@@ -151,8 +158,8 @@ function pintarParticipantes() {
 const NIVEL = { iniciacion: 'Iniciación', intermedio: 'Intermedio', avanzado: 'Avanzado', entreno: 'Entreno' };
 
 function casillas(nombre, opciones, rotulo) {
-  return el('div', { class: 'vt-field', role: 'radiogroup', 'aria-label': rotulo }, el('span', { class: 'vt-label', texto: rotulo }),
-    el('div', { class: 'vt-row apo__opciones' }, Object.entries(opciones).map(([v, t]) =>
+  return el('fieldset', { class: 'vt-field' }, el('legend', { texto: rotulo }),
+    el('div', { class: 'vt-casillas' }, Object.entries(opciones).map(([v, t]) =>
       el('label', { class: 'vt-casilla' }, el('input', { type: 'radio', name: nombre, value: v }), ' ' + t))));
 }
 
@@ -181,18 +188,17 @@ async function crearInvitado(caja, destino) {
 
 function formularioDeInvitado() {
   const b = borradorDeJugadores();
-  const caja = el('div', { class: 'vt-mt-md' },
-    el('h4', { class: 'apo__sub', texto: 'Alguien de fuera del grupo' }),
+  const caja = el('div', { class: 'vt-campos' },
     el('div', { class: 'vt-field' }, el('label', { for: 'invitadoNombre', texto: 'Nombre' }),
       el('input', { class: 'vt-input', id: 'invitadoNombre', type: 'text', maxlength: '60', autocomplete: 'off' })),
     casillas('invitadoNivel', NIVEL, 'Nivel'),
     casillas('invitadoLado', LADO, 'Posición'),
-    el('p', { class: 'vt-nota-aviso vt-nota-aviso--error' }),
-    el('p', { class: 'vt-small', texto: 'Entra como invitado: no sale en las listas del grupo, ni en el rating ni en el ranking. El nivel le da el rating de salida de la prueba de BK, que es con el que se equilibran parejas y grupos. Para sustituir a alguien, créalo aquí y luego elígelo en su fila.' }),
-    el('div', { class: 'vt-row vt-mt-sm' },
+    el('p', { class: 'vt-nota-aviso vt-nota-aviso--error vt-mb-0' }),
+    el('p', { class: 'vt-small vt-mb-0', texto: 'Entra como invitado: no sale en las listas del grupo, ni en el rating ni en el ranking. El nivel le da el rating de salida de la prueba de BK, que es con el que se equilibran parejas y grupos. Para sustituir a alguien, créalo aquí y luego elígelo en su fila.' }),
+    el('div', { class: 'vt-row' },
       b.jugadores.length < estado.datos.formato.jugadores ? botonPeque('Crear e inscribir', () => crearInvitado(caja, b.jugadores), 'vt-btn--ghost') : null,
       botonPeque('Crear y a reservas', () => crearInvitado(caja, b.reservas), 'vt-btn--ghost')));
-  return caja;
+  return el('div', { class: 'vt-mt-md' }, el('h4', { class: 'apo__sub', texto: 'Alguien de fuera del grupo' }), caja);
 }
 
 // --- Parejas -----------------------------------------------------------------
