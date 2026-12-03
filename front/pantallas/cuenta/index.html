@@ -26,8 +26,6 @@
 /* Entrar / Crear cuenta: .vt-segmentos (theme.css); aqui solo su sitio. */
 .pestanas{margin-bottom:var(--vt-lg)}
 
-.campos{display:flex;flex-direction:column;gap:var(--vt-md)}
-
 /* El boton de Google lo dibuja su propia libreria dentro de este hueco: no se
    puede estilar desde aqui, solo colocarlo. */
 .separador{
@@ -139,9 +137,10 @@
 .ajuste b{display:block;font-size:13px;color:var(--vt-text-strong)}
 .ajuste small{display:block;font-size:12px}
 
-/* Al final del bloque y no al principio: .campos y .separador declaran su
-   propio display y, a igualdad de especificidad, gana la regla de abajo. Con
-   .oculto arriba, el formulario de alta se veia debajo del de entrar. */
+/* Al final del bloque y no al principio: .vt-campos (theme.css) y
+   .separador declaran su propio display y, a igualdad de especificidad, gana
+   la regla de abajo. Con .oculto arriba, el formulario de alta se veia debajo
+   del de entrar. */
 .oculto{display:none}
 .pirata{display:flex;align-items:center;gap:var(--vt-sm);cursor:pointer}
 </style>
@@ -438,7 +437,7 @@
       <button class="vt-segmentos__opcion pestana" type="button" id="tabAlta" role="tab" aria-selected="false" aria-controls="formAlta">Crear cuenta</button>
     </div>
 
-    <form id="formEntrar" class="campos" autocomplete="on">
+    <form id="formEntrar" class="vt-campos" autocomplete="on">
       <div class="vt-field">
         <label for="entrarCorreo">Correo</label>
         <input class="vt-input" type="email" id="entrarCorreo" name="email" autocomplete="username" required>
@@ -456,7 +455,7 @@
     </form>
 
     <!-- La logica de estos dos formularios esta en cuenta-correo.js. -->
-    <form id="formOlvido" class="campos oculto" autocomplete="on">
+    <form id="formOlvido" class="vt-campos oculto" autocomplete="on">
       <p class="vt-small vt-muted">
         Escribe el correo de tu cuenta y te mandamos un enlace para poner una contraseña nueva.
       </p>
@@ -468,7 +467,7 @@
       <button class="enlace" type="button" id="btnOlvidoVolver">Volver a entrar</button>
     </form>
 
-    <form id="formRestablecer" class="campos oculto" autocomplete="on">
+    <form id="formRestablecer" class="vt-campos oculto" autocomplete="on">
       <p class="vt-small vt-muted">Elige tu contraseña nueva.</p>
       <div class="vt-field">
         <label for="restablecerPassword">Contraseña nueva (mínimo 6 caracteres)</label>
@@ -477,7 +476,7 @@
       <button class="vt-btn" type="submit" id="btnRestablecer">Guardar contraseña</button>
     </form>
 
-    <form id="formAlta" class="campos oculto" autocomplete="on">
+    <form id="formAlta" class="vt-campos oculto" autocomplete="on">
       <p class="vt-small vt-muted">
         El grupo es cerrado: la cuenta queda pendiente hasta que un administrador la aprueba.
       </p>

@@ -19,7 +19,6 @@
 <link rel="stylesheet" href="/front/comun/theme.css">
 
 <style>
-.campos{display:flex;flex-direction:column;gap:var(--vt-md);margin-top:var(--vt-lg)}
 .opciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
 .listo{display:none;margin-top:var(--vt-lg);padding:var(--vt-md);border:1px solid var(--vt-border-gold);border-radius:var(--vt-r);background:rgba(245,158,11,0.08)}
 .listo.visible{display:block}
@@ -56,7 +55,7 @@
 
     <!-- Las opciones tienen que coincidir con OPCIONES de
          api/_inscripcion.js, que es quien las valida. -->
-    <form id="formInscripcion" class="campos" autocomplete="on">
+    <form id="formInscripcion" class="vt-campos vt-mt-lg" autocomplete="on">
       <div class="vt-field">
         <label for="fFullName">Nombre y apellidos</label>
         <input class="vt-input" type="text" id="fFullName" name="fullName" maxlength="100" autocomplete="name" required>

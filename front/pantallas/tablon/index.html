@@ -28,7 +28,7 @@
    que se despliega. */
 .panel-cabeza{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--vt-sm)}
 .panel-cabeza h4{margin:0}
-.panel-form{margin-top:var(--vt-md);padding-top:var(--vt-md);border-top:1px solid var(--vt-border);display:flex;flex-direction:column;gap:var(--vt-md)}
+.panel-form{margin-top:var(--vt-md);padding-top:var(--vt-md);border-top:1px solid var(--vt-border)}
 .panel-form[hidden]{display:none}
 .panel-botones{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
 /* `.vt-btn` trae `display:inline-flex`, que gana al `display:none` que el
@@ -130,7 +130,7 @@
       <h4><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">verified_user</span> Panel de administración</h4>
       <button class="vt-btn vt-btn--sm" type="button" id="btnNuevo">Nuevo aviso</button>
     </div>
-    <div class="panel-form" id="formulario" hidden>
+    <div class="vt-campos panel-form" id="formulario" hidden>
       <div class="vt-field">
         <label for="titulo">Título del aviso</label>
         <input class="vt-input" id="titulo" type="text" maxlength="120" placeholder="Cambio de horarios de pistas">

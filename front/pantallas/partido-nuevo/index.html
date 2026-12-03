@@ -21,7 +21,6 @@
 <meta name="theme-color" content="#121316">
 
 <style>
-.form{display:flex;flex-direction:column;gap:var(--vt-md)}
 /* El grupo de la duracion no tiene un <label for>, porque no es un campo
    sino dos radios: su titulo va en el <legend> del <fieldset>, que lleva el
    mismo aspecto que las etiquetas de `.vt-field`. */
@@ -64,7 +63,7 @@ fieldset > .vt-casilla{display:flex}
   <script src="/front/comun/vt-volver.js"></script>
 
   <div class="vt-card">
-    <form class="form" id="form" novalidate>
+    <form class="vt-campos form" id="form" novalidate>
 
       <div class="vt-field">
         <label for="fecha">Día</label>

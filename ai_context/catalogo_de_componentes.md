@@ -44,7 +44,7 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | **Filtrar una lista, con su cuenta** («Todos (12)», «Drive») | `.vt-filtros` + `.vt-filtro` con `aria-pressed`; cuántos salen depende de los datos, se reparten la fila y saltan de línea si no caben | `/comunidad`, `/tablon`. No para dos opciones fijas: «Por jugar / Jugados» y «Con sitio / Completos» eran `.vt-filtros` y pasaron a `.vt-segmentos` el 2026-12-03 (Adrián: no se parecían a las demás) |
 | **Marcar o desmarcar cosas sueltas** | `<label class="vt-casilla">` con su `<input type=checkbox|radio>` dentro; marcada, borde en oro. Las respuestas Sí/No de `/inscripcion` son casillas y no segmentos a propósito: no tienen respuesta por defecto, porque marcar una sería inventarse lo que contesta quien se apunta | `/statistics`, `/partido-nuevo` (niveles), `/inscripcion`, `/history` (stb), `/apocalipsis` (nivel y posición de un invitado, sin ninguno marcado por la misma razón) |
 | **Un grupo de opciones con su título** («Nivel», «Posición») | `<fieldset class="vt-field">` con su `<legend>`, que lleva el aspecto de la etiqueta de un campo (12 px), y las casillas dentro de `.vt-casillas` (en fila, saltan de línea). No un `<span class="vt-label">`: mide 10 px y no agrupa las opciones para un lector de pantalla | `/apocalipsis` (invitado), desde el 2026-12-03 |
-| **Los campos de un formulario, uno debajo de otro** | `.vt-campos`: columna con `--vt-md` entre campo y campo. Un `<p>` dentro lleva `.vt-mb-0`, o su margen se suma al hueco | `/apocalipsis` (invitado), desde el 2026-12-03 |
+| **Los campos de un formulario, uno debajo de otro** | `.vt-campos`: columna con `--vt-md` entre campo y campo. Un `<p>` dentro lleva `.vt-mb-0`, o su margen se suma al hueco | `/apocalipsis` (invitado), `/cuenta`, `/inscripcion`, `/partido-nuevo`, `/tablon` (con su filo arriba en `.panel-form`) y los formularios del panel de la portada (`.vt-admin__form`, que solo le añade `min-width:0`); las cinco tenían su copia hasta el 2026-12-03 |
 | **Cabecera de pantalla** | `<header class="vt-cabecera">` con `h1.vt-gold` (el nombre de la pantalla) y `.vt-label` opcional. Sin logo: sólo lo lleva la portada | todas menos `/portada`, `/cuenta` y `/comunidad` |
 | **Volver atrás** | `.vt-volver` dentro de la cabecera, con `data-volver` (la pantalla madre) y `front/comun/vt-volver.js` justo detrás. Se esconde solo cuando el destino es una pestaña de la barra: ver [[boton_atras_y_parametro_volver]] | `/pozo-info`, `/pozo-nuevo`, `/ranking-info`, `/rating-info`, `/inscripcion`; y con `?volver=` en otras |
 | **Título de una sección** | `.vt-sec-title`, con la barrita dorada como única marca (antes había punto, cuadrado y barrita) | pozo, crear pozo, enviar resultado, valorar, las categorías de rating |
@@ -104,10 +104,6 @@ Pendiente desde el 2026-12-03, cuando nacieron `.vt-campos`, `.vt-casillas` y
 el grupo con `<legend>` para el formulario de invitados de `/apocalipsis`. Las
 mismas piezas siguen copiadas en su página:
 
-- **Campos uno debajo de otro**: `.campos` de `/cuenta` e `/inscripcion`,
-  `.form` de `/partido-nuevo`, `.vt-admin__form` de la portada y `.panel-form`
-  de `/tablon` (que además lleva su filo arriba). Todas son la columna con
-  `--vt-md` de `.vt-campos`.
 - **Grupo de opciones con título**: `/partido-nuevo` pinta su `fieldset` y
   su `legend` en la página (`.form fieldset`, `.form legend`); `/inscripcion`
   titula sus grupos con `<span class="vt-label">`, a 10 px, cuando la etiqueta
