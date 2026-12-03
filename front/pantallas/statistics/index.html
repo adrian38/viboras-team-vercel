@@ -43,7 +43,8 @@ th:active{color:var(--vt-gold-light);transition-duration:0s}
 #tableContainer > .vt-table-wrap{background:var(--card)}
 
 
-.event-type-filter{display:flex;gap:var(--vt-sm);flex-wrap:wrap;align-items:center;padding:var(--vt-sm) 0 var(--vt-md)}
+/* La fila es .vt-casillas (theme.css); aqui solo su sitio. */
+.event-type-filter{padding:var(--vt-sm) 0 var(--vt-md)}
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 #refreshStatsBtn{min-width:120px}
@@ -127,7 +128,7 @@ td.td-name{background:var(--card)}
       </div>
     </div>
 
-    <div class="event-type-filter" aria-label="Tipos de partidos incluidos">
+    <div class="vt-casillas event-type-filter" aria-label="Tipos de partidos incluidos">
       <label class="vt-casilla event-checkbox"><input type="checkbox" value="ranked" checked> Partidos</label>
       <label class="vt-casilla event-checkbox"><input type="checkbox" value="grupo_liga" checked> Ligas</label>
       <label class="vt-casilla event-checkbox"><input type="checkbox" value="pozo,compas,doble_ko,apocalipsis" checked> Torneos</label>

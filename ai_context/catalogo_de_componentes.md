@@ -42,7 +42,7 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | Botón que se esconde | atributo `hidden` en el `.vt-btn` (`.vt-btn[hidden]` lo oculta; hasta el 2026-11-30 el `inline-flex` le ganaba y se seguía viendo) | tablón, rating |
 | **Elegir una de 2 a 4 opciones fijas** | `.vt-segmentos` + `.vt-segmentos__opcion`; la elegida con `aria-selected` (pestañas) o `aria-pressed` (valor que se guarda). **Siempre sale con una elegida, y la elegida por defecto va la primera por la izquierda** (Adrián, 2026-11-30: en `/buzon` «Sugerencia» estaba elegida y a la derecha); si no, lo primero que se ve es un error (en `/buzon` se entraba sin tipo y «Enviar» fallaba; ahora sale «Sugerencia»). Excepción: `/valorar`, donde no elegir es no votar. Con `<input type=radio>` de verdad: el radio escondido y su `<label class="vt-segmentos__opcion">` detrás | `/statistics`, `/tournaments`, `/ranking`, `/cuenta` (Entrar/Crear cuenta y lado de pista), `/buzon`, `/partidos` (Por jugar/Jugados) y `/partidos-abiertos` (Con sitio/Completos), estas dos con su cuenta; con icono encima, `.vt-segmentos--apilado`: `/valorar`; con radios, la duración y el tipo (Ranking/Amistoso) de `/partido-nuevo` |
 | **Filtrar una lista, con su cuenta** («Todos (12)», «Drive») | `.vt-filtros` + `.vt-filtro` con `aria-pressed`; cuántos salen depende de los datos, se reparten la fila y saltan de línea si no caben | `/comunidad`, `/tablon`. No para dos opciones fijas: «Por jugar / Jugados» y «Con sitio / Completos» eran `.vt-filtros` y pasaron a `.vt-segmentos` el 2026-12-03 (Adrián: no se parecían a las demás) |
-| **Marcar o desmarcar cosas sueltas** | `<label class="vt-casilla">` con su `<input type=checkbox|radio>` dentro; marcada, borde en oro. Las respuestas Sí/No de `/inscripcion` son casillas y no segmentos a propósito: no tienen respuesta por defecto, porque marcar una sería inventarse lo que contesta quien se apunta | `/statistics`, `/partido-nuevo` (niveles), `/inscripcion`, `/history` (stb), `/apocalipsis` (nivel y posición de un invitado, sin ninguno marcado por la misma razón) |
+| **Marcar o desmarcar cosas sueltas** | `<label class="vt-casilla">` con su `<input type=checkbox|radio>` dentro; marcada, borde en oro. Las respuestas Sí/No de `/inscripcion` son casillas y no segmentos a propósito: no tienen respuesta por defecto, porque marcar una sería inventarse lo que contesta quien se apunta. Varias seguidas van en `.vt-casillas`: en fila, saltan de línea y centradas en alto si va algo más con ellas | `/statistics`, `/partido-nuevo` (niveles), `/inscripcion`, `/history` (stb), `/apocalipsis` (nivel y posición de un invitado, sin ninguno marcado por la misma razón) |
 | **Un grupo de opciones con su título** («Nivel», «Posición») | `<fieldset class="vt-field">` con su `<legend>`, que lleva el aspecto de la etiqueta de un campo (12 px), y las casillas dentro de `.vt-casillas` (en fila, saltan de línea). No un `<span class="vt-label">`: mide 10 px y no agrupa las opciones para un lector de pantalla. Una casilla suelta dentro del grupo («Todos los niveles») sigue siendo casilla: la regla de la etiqueta salta `.vt-casilla` | `/apocalipsis` (invitado), `/partido-nuevo` (tipo, duración, niveles, jugadores) e `/inscripcion` (las cuatro preguntas de Sí/No y de partidos por semana), desde el 2026-12-03. Hasta entonces `/partido-nuevo` pintaba su `legend` en la página, pegado a sus opciones, e `/inscripcion` usaba `.vt-label` |
 | **Los campos de un formulario, uno debajo de otro** | `.vt-campos`: columna con `--vt-md` entre campo y campo. Un `<p>` dentro lleva `.vt-mb-0`, o su margen se suma al hueco | `/apocalipsis` (invitado), `/cuenta`, `/inscripcion`, `/partido-nuevo`, `/tablon` (con su filo arriba en `.panel-form`) y los formularios del panel de la portada (`.vt-admin__form`, que solo le añade `min-width:0`); las cinco tenían su copia hasta el 2026-12-03 |
 | **Cabecera de pantalla** | `<header class="vt-cabecera">` con `h1.vt-gold` (el nombre de la pantalla) y `.vt-label` opcional. Sin logo: sólo lo lleva la portada | todas menos `/portada`, `/cuenta` y `/comunidad` |
@@ -100,13 +100,12 @@ atributo `hidden` esconde
 siempre**: `theme.css` lleva `[hidden]{display:none !important}`, así que para
 mostrar y esconder se usa `hidden`, nunca `style.display`.
 
-Pendiente desde el 2026-12-03, cuando nacieron `.vt-campos`, `.vt-casillas` y
-el grupo con `<legend>` para el formulario de invitados de `/apocalipsis`. Las
-mismas piezas siguen copiadas en su página:
+Pendiente:
 
-- **Fila de casillas**: `.opciones` de `/inscripcion`. La
-  `.event-type-filter` de `/statistics` lleva además relleno y una versión
-  compacta en el móvil: mirar si es la misma pieza antes de migrarla.
+- **Casilla compacta en el móvil**: `/statistics` achica en su página las
+  casillas de su fila de tipos (12 px y `6px 10px` por debajo de 600 px). Es
+  aspecto, no sitio; si otra pantalla la necesita, nace en `theme.css` como
+  variante de `.vt-casilla`. Su fila ya es `.vt-casillas` desde el 2026-12-03.
 
 Al encontrar una pieza nueva pintada en su página, se apunta aquí antes de
 migrarla.

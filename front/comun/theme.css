@@ -921,8 +921,9 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 @media (hover:hover){.vt-casilla:hover{border-color:var(--vt-gold-dark)}}
 .vt-casilla:active{border-color:var(--vt-gold-dark);transition-duration:0s}
 .vt-casilla:has(input:checked){border-color:var(--vt-gold);color:var(--vt-text-strong)}
-/* Varias casillas seguidas: en fila, y saltan de linea si no caben. */
-.vt-casillas{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
+/* Varias casillas seguidas: en fila, y saltan de linea si no caben.
+ * Centradas en alto por si va algo mas en la fila (el boton de /statistics). */
+.vt-casillas{display:flex;flex-wrap:wrap;gap:var(--vt-sm);align-items:center}
 
 /* -------------------------------------------------------------- filtros -- */
 

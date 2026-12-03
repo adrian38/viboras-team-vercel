@@ -19,7 +19,6 @@
 <link rel="stylesheet" href="/front/comun/theme.css">
 
 <style>
-.opciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
 .listo{display:none;margin-top:var(--vt-lg);padding:var(--vt-md);border:1px solid var(--vt-border-gold);border-radius:var(--vt-r);background:rgba(245,158,11,0.08)}
 .listo.visible{display:block}
 #error{margin-top:var(--vt-md)}
@@ -66,7 +65,7 @@
       </div>
       <fieldset class="vt-field">
         <legend>¿Hiciste la prueba de nivel en BK?</legend>
-        <div class="opciones">
+        <div class="vt-casillas">
           <label class="vt-casilla"><input type="radio" name="bkTest" value="si" required> Sí</label>
           <label class="vt-casilla"><input type="radio" name="bkTest" value="no"> No</label>
         </div>
@@ -83,21 +82,21 @@
       </div>
       <fieldset class="vt-field">
         <legend>¿Te interesa jugar liga?</legend>
-        <div class="opciones">
+        <div class="vt-casillas">
           <label class="vt-casilla"><input type="radio" name="league" value="si" required> Sí</label>
           <label class="vt-casilla"><input type="radio" name="league" value="no"> No</label>
         </div>
       </fieldset>
       <fieldset class="vt-field">
         <legend>¿Te interesa jugar torneos?</legend>
-        <div class="opciones">
+        <div class="vt-casillas">
           <label class="vt-casilla"><input type="radio" name="tournaments" value="si" required> Sí</label>
           <label class="vt-casilla"><input type="radio" name="tournaments" value="no"> No</label>
         </div>
       </fieldset>
       <fieldset class="vt-field">
         <legend>¿Cuántos partidos de ranking jugarías a la semana?</legend>
-        <div class="opciones">
+        <div class="vt-casillas">
           <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="ninguno" required> Ninguno</label>
           <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="1-2"> 1-2</label>
           <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="3-4"> 3-4</label>
