@@ -15,7 +15,7 @@ function celdaNum(texto, soloAncho = false) {
 }
 
 function claseDeColumna(t, i) {
-  if (i === 1) return null;
+  if (i === 1) return '';
   return 'vt-num' + (SOLO_ANCHO.includes(t) ? ' vt-solo-ancho' : '');
 }
 
