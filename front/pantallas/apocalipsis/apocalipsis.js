@@ -59,12 +59,8 @@ function etiquetaDePareja(p) {
 
 // --- Hablar con el servidor ------------------------------------------------
 
-async function pedir(url, opciones) {
-  const res = await fetch(url, opciones);
-  let cuerpo = null;
-  try { cuerpo = await res.json(); } catch { cuerpo = null; }
-  return { ok: res.ok && cuerpo && cuerpo.ok !== false, status: res.status, cuerpo };
-}
+// { ok, status, cuerpo } sin lanzar: front/comun/vt-api.js.
+const pedir = vtApi.respuesta;
 
 function avisar(texto) {
   document.getElementById('aviso').textContent = texto || '';

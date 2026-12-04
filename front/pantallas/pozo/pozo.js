@@ -52,12 +52,8 @@ function soyDe(partido) {
 
 // --- Carga ---------------------------------------------------------------
 
-async function pedir(url, opciones) {
-  const res = await fetch(url, opciones);
-  let cuerpo = null;
-  try { cuerpo = await res.json(); } catch { cuerpo = null; }
-  return { ok: res.ok && cuerpo && cuerpo.ok !== false, cuerpo };
-}
+// { ok, status, cuerpo } sin lanzar: front/comun/vt-api.js.
+const pedir = vtApi.respuesta;
 
 async function cargarLista() {
   const { cuerpo } = await pedir('/api/read?action=getPozos&ts=' + Date.now());
