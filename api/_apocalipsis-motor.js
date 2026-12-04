@@ -22,18 +22,14 @@ export const rondaDeSemis = (t) => t.jornadas + 1;
 export const rondaFinal = (t) => t.jornadas + JORNADAS_ELIMINATORIAS;
 export const esEliminatoria = (t, round) => round > t.jornadas;
 
-// Cada pareja del grupo A se cruza con una del B en cada jornada, rotando:
-// en la jornada j la A(i) juega contra la B(i + j). Con tantas jornadas como
-// parejas por grupo como mucho, no se repite ningun cruce y nadie juega dos
-// veces en la misma jornada.
+// Cada pareja del grupo A se cruza con una del B en cada jornada. Con tantas
+// jornadas como parejas por grupo como mucho, no se repite ningun cruce y
+// nadie juega dos veces en la misma jornada. La primera jornada es la de la
+// tabla del documento (A1-B1 en la pista 1).
 //
-// La pista tambien rota, para que nadie pase la manana en la misma: la A(i)
-// juega en la pista i - j. Asi las del A bajan una pista por jornada y las
-// del B se mueven dos. Es un reparto razonable, no una regla; la primera
-// jornada es la de la tabla del documento (A1-B1 en la pista 1).
 // Rival y pista de la pareja i del grupo A en la jornada j (desde 0). Las dos
 // cosas a la vez: ningun cruce se repite y ninguna pareja, de A ni de B,
-// vuelve a una pista en la que ya jugo.
+// vuelve a una pista en la que ya jugo. Es un reparto razonable, no una regla.
 //
 // Con 5 por grupo basta sumar y restar (modulo 5): la pareja de B que juega
 // en la pista c cambia de pista porque 2 es invertible modulo 5. Con 4 eso
@@ -234,7 +230,7 @@ export const ESTADOS = {
   clasificatoria: 'Fase clasificatoria',
   semifinales: 'Semifinales',
   final: 'Jornada final',
-  finalizado: 'Finalizado',
+  finalizado: 'Torneo terminado',  // lo mismo que dice /pozo
   cancelado: 'Cancelado'
 };
 
