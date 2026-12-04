@@ -69,9 +69,10 @@ los textos de sus opciones, que salen de `describirInscripcion()` en
   activo, amarillo pendiente, rojo rechazado, gris de baja o sin cuenta.
 - **Buscador** por nombre, correo, nombre completo o teléfono, y **filtro por
   estado** que sólo ofrece los estados que hay en los datos, con cuántos.
-- **«Bloqueado» no aparece.** `blockUser` existe en el API pero ninguna
-  pantalla lo usa, y en la base no había ninguna cuenta bloqueada. Una
-  primera versión lo ofrecía y Adrián lo señaló como estado que no existe.
+- **«Bloqueado» sólo aparece si alguna fila tiene ese estado.** En el clon
+  de dev sí hay cuentas bloqueadas. El desplegable sale de los estados que
+  devuelve `exportPlayers`; la paleta de los distintivos sólo les da color.
+  La edición enseña ese estado en lectura, igual que antes.
 
 **«Editar» abre su propia pantalla** (en la primera versión se desplegaba
 dentro de la fila y era incómodo), con todos los datos, y guarda con

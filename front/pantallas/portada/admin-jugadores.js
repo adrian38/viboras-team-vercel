@@ -9,8 +9,6 @@
 //
 // Detalle: ai_context/exportar_jugadores.md
 (function () {
-  // Sólo los estados que existen en la app. «Bloqueado» no está: la acción
-  // existe en el API pero ninguna pantalla la usa.
   var COLORES = {
     'Activo': 'var(--vt-win)', 'Pendiente': 'var(--vt-yellow)', 'Rechazado': 'var(--vt-loss)',
     'De baja': 'var(--vt-faint)', 'Invitado': 'var(--vt-gold-light)', 'Sin cuenta': 'var(--vt-silver)'
@@ -124,11 +122,11 @@
 
   // El filtro sólo ofrece los estados que hay en los datos, con cuántos.
   function filtros() {
-    var cuantos = {};
-    estado.filas.forEach(function (f) { cuantos[f.estado] = (cuantos[f.estado] || 0) + 1; });
-    var pares = [['', 'Todos los estados']].concat(Object.keys(COLORES).filter(function (e) { return cuantos[e]; })
-      .map(function (e) { return [e, e + ' (' + cuantos[e] + ')']; }));
-    if (!cuantos[estado.filtro]) estado.filtro = '';
+    const cuantos = new Map();
+    estado.filas.forEach((f) => cuantos.set(f.estado, (cuantos.get(f.estado) || 0) + 1));
+    const estados = [...cuantos.keys()].sort((a, b) => a.localeCompare(b, 'es'));
+    const pares = [['', 'Todos los estados'], ...estados.map((e) => [e, `${e} (${cuantos.get(e)})`])];
+    if (!cuantos.has(estado.filtro)) estado.filtro = '';
     var buscar = el('input', { className: 'vt-input', type: 'search', placeholder: 'Buscar nombre, correo o teléfono', value: estado.texto });
     var cual = selector(pares, estado.filtro);
     buscar.oninput = function () { estado.texto = buscar.value; pintarLista(); };
