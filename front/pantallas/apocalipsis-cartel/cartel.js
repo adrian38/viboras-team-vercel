@@ -134,14 +134,22 @@ function avisar(texto) {
 async function arrancar() {
   const id = Number(new URLSearchParams(location.search).get('id'));
   if (!Number.isInteger(id) || id <= 0) { avisar('Falta el torneo: entra desde su pantalla, en «Cuadro».'); return; }
-  const { ok, cuerpo } = await vtApi.respuesta(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`);
-  if (!ok) { avisar((cuerpo && cuerpo.message) || 'No se pudo cargar el torneo.'); return; }
-  const cartel = pintarCartel(cuerpo);
-  // Como las fotos del tablon: se toca y se abre a pantalla completa, donde se
-  // agranda con dos dedos. Sin role=button: el cartel entero es contenido.
-  cartel.addEventListener('click', () => vtVisor.abrir(cartel));
+  let torneo;
+  try {
+    torneo = await vtApi.pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`, undefined,
+      'No se pudo cargar el torneo. Inténtalo otra vez.');
+  } catch (error) {
+    avisar(error.message);
+    return;
+  }
+  const cartel = pintarCartel(torneo);
+  const ampliar = document.getElementById('ampliar');
+  const abrir = () => vtVisor.abrir(cartel, 'Cartel del Apocalipsis');
+  cartel.addEventListener('click', abrir);
+  ampliar.addEventListener('click', abrir);
   document.getElementById('cartel').replaceWith(cartel);
-  document.getElementById('nota').hidden = cuerpo.estado === 'finalizado';
+  ampliar.hidden = false;
+  document.getElementById('nota').hidden = torneo.estado === 'finalizado';
 }
 
 document.addEventListener('DOMContentLoaded', () => {

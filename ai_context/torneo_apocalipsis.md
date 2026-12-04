@@ -166,9 +166,12 @@ Dos cosas que costó ver:
   cada una fundida con una máscara hacia el gris del centro.
 - **Escala como una imagen**: todo va en `cqw`. En un móvil de 320 px el
   cartel mide 296 px y las letras unos 5 px; se lee ampliando con los dedos.
-  Por eso, al tocarlo se abre en el visor de las fotos del tablón
-  (`vtVisor.abrir`, con una copia del cartel), donde se amplía hasta 4
-  veces con dos dedos y un toque lo cierra (Adrián, 2026-12-04).
+  Se abre tocándolo o con «Ampliar cartel», que también funciona por teclado.
+  El visor compartido (`vtVisor.abrir`) amplía la copia hasta 4 veces con dos
+  dedos. Si cambia el tamaño de la ventana, vuelve a encajar y centrar la
+  copia. Los nombres saltan de línea en el cuadro y la clasificación.
+- Si falla la petición, `vtApi.pedir` da un mensaje para la nota de error.
+  «Ampliar cartel» aparece sólo después de pintar el torneo.
 
 Comprobado en local el 2026-12-04 con torneos de 16 y 20 jugadores en
 preparación, grupos, semifinales, final a medias y terminado: ninguna pieza

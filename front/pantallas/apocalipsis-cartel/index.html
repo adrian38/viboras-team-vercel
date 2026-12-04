@@ -126,15 +126,13 @@
 .cartel__hueco:only-child{border-radius:.5cqw}
 .cartel__hueco--gana{background:var(--vt-gold-light)}
 .cartel__nombres{flex:1;min-width:0;display:flex;flex-direction:column;font-size:1.45cqw;font-weight:700;line-height:1.05}
-.cartel__nombres > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cartel__nombres > span{overflow-wrap:anywhere}
 .cartel__hueco--vacio .cartel__nombres{color:var(--vt-faint)}
 .cartel__orden{flex:0 0 auto;font-size:1.3cqw;font-weight:800;color:var(--vt-gold-dark)}
 .cartel__juegos{flex:0 0 auto;font-size:2.2cqw;font-weight:800}
 
 .cartel__premio{display:flex;flex-direction:column;align-items:center;gap:.8cqw}
 .cartel__premio > .cartel__caja{align-self:stretch}
-/* El ganador, entero: su columna es la mas estrecha. */
-.cartel__premio .cartel__nombres > span{white-space:normal;overflow-wrap:anywhere}
 .cartel__medalla{
   display:flex;align-items:center;justify-content:center;
   width:5.5cqw;height:5.5cqw;border-radius:50%;
@@ -163,7 +161,7 @@
   flex:1;min-width:0;padding:0 1cqw;border-radius:.35cqw;
   font-size:1.6cqw;font-weight:700;line-height:2.4cqw;
   background:var(--vt-text);color:var(--vt-bg);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  overflow-wrap:anywhere;
 }
 
 #nota{text-align:center}
@@ -185,7 +183,7 @@
   <header class="vt-cabecera">
     <button class="vt-volver" type="button" data-volver="/apocalipsis"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
     <h1 class="vt-gold">Cartel del Apocalipsis</h1>
-    <span class="vt-label">Tócalo para ampliarlo</span>
+    <button id="ampliar" type="button" class="vt-btn vt-btn--ghost vt-btn--sm" aria-haspopup="dialog" hidden>Ampliar cartel</button>
   </header>
   <script src="/front/comun/vt-volver.js"></script>
 
