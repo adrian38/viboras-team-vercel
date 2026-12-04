@@ -128,17 +128,24 @@ function pintarPregunta(ids, pregunta, otros) {
   return { caja, pregunta, elegidos };
 }
 
-async function enviarTodo(ids, controles, boton) {
+// Lo que hay que leer antes de seguir (no haber elegido nada, un rechazo del
+// servidor) va en la nota de error, que se queda; el toast solo confirma.
+// Mientras se envia, el texto de estado. Catalogo: ai_context/
+// catalogo_de_componentes.md.
+async function enviarTodo(ids, controles, envio) {
+  const { boton, aviso, estado } = envio;
   boton.disabled = true;
-  window.vtToast('Enviando…', 10000);
+  aviso.textContent = '';
+  estado.hidden = false;
   try {
     const cantidades = await Promise.all(controles.map((c) => enviar(ids, c.pregunta, c.elegidos)));
     const total = cantidades.reduce((suma, n) => suma + n, 0);
-    if (!total) window.vtToast('Elige al menos una respuesta.');
+    if (!total) aviso.textContent = 'Elige al menos una respuesta.';
     else window.vtToast(total < 6 ? 'Guardado. Te quedan respuestas por completar.' : 'Guardado. ¡Gracias!');
   } catch (e) {
-    window.vtToast(e.message, 5000);
+    aviso.textContent = e.message;
   } finally {
+    estado.hidden = true;
     boton.disabled = false;
   }
 }
@@ -204,8 +211,14 @@ function pintarPartido(caja, datos) {
   boton.type = 'button';
   boton.appendChild(el('span', '', 'Enviar valoración'));
   boton.appendChild(iconoFlecha('M14 5l7 7m0 0l-7 7m7-7H3', '2.5'));
-  boton.addEventListener('click', () => enviarTodo(ids, controles, boton));
+  const aviso = el('p', 'vt-nota-aviso vt-nota-aviso--error');
+  aviso.setAttribute('role', 'alert');
+  const estado = el('p', 'vt-estado', 'Enviando…');
+  estado.hidden = true;
+  boton.addEventListener('click', () => enviarTodo(ids, controles, { boton, aviso, estado }));
+  caja.appendChild(aviso);
   caja.appendChild(boton);
+  caja.appendChild(estado);
 }
 
 async function iniciar() {
