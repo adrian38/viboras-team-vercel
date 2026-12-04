@@ -1144,7 +1144,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   padding:0 0 2px 32px;
   font-size:12px;color:var(--vt-muted);
 }
-.vt-orden__detalle .vt-select{width:auto}
+.vt-orden__detalle .vt-select{width:auto;max-width:100%}
+/* Un dato del puesto con su rotulo delante, uno por linea dentro de un
+ * .vt-orden__cuerpo--pila: el drive y el reves de una pareja. El rotulo lleva
+ * ancho fijo para que los dos desplegables empiecen a la misma altura. */
+.vt-orden__linea{display:flex;align-items:center;gap:6px;min-width:0}
+.vt-orden__linea > .vt-orden__nota{width:2.6rem}
+.vt-orden__linea > .vt-select,.vt-orden__linea > .vt-orden__cuerpo{flex:1;min-width:0}
 
 /* ---------------------------------------------------------------- tabla -- */
 

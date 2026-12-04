@@ -35,27 +35,24 @@ function candidatos() {
 
 const esInvitado = (nombre) => (estado.datos.invitados || []).includes(nombre);
 
-// Leida, va al lado del nombre; editable, debajo del desplegable, que ocupa
-// la celda.
-function marcaDeInvitado(editable) {
-  const chip = el('span', { class: 'vt-chip' + (editable ? '' : ' apo__invitado'), texto: 'Invitado' });
-  return editable ? el('div', { class: 'vt-mt-xs' }, chip) : chip;
-}
-
 function fichaPorNombre(nombre) {
   const d = estado.datos;
   return [...d.jugadores, ...d.reservas].find((j) => j.nombre === nombre) || null;
 }
 
+// Una lista larga de nombres: con vtCombo, como «Añadir jugador», para poder
+// buscar escribiendo. Va dentro de su caja porque vtCombo le pone el campo
+// de texto al lado.
 function selectorDeNombre(actual, alCambiar) {
   const b = borradorDeJugadores();
   const usados = new Set([...b.jugadores, ...b.reservas].map((j) => j.nombre));
-  const caja = el('select', { class: 'vt-select', 'aria-label': 'Jugador', onchange: () => alCambiar(caja.value) });
+  const caja = el('select', { class: 'vt-select', 'aria-label': 'Jugador', onchange: () => { if (caja.value !== actual) alCambiar(caja.value); } });
   const nombres = candidatos();
   for (const n of nombres) if (n === actual || !usados.has(n)) caja.append(el('option', { value: n, texto: n }));
   if (!nombres.includes(actual)) caja.append(el('option', { value: actual, texto: actual }));
   caja.value = actual;
-  return caja;
+  setTimeout(() => window.vtCombo && window.vtCombo.montar(caja), 0);
+  return el('div', { class: 'vt-orden__cuerpo' }, caja);
 }
 
 function selectorDeLado(fila) {
@@ -65,20 +62,33 @@ function selectorDeLado(fila) {
   return caja;
 }
 
+// Debajo del nombre, lo que en una tabla eran columnas: el lado con el que
+// juega (se cambia aqui), el de su perfil, rating, categoria y pareja. Lo que
+// no hay no se pone: un nombre recien elegido todavia no trae su ficha.
+function detalleDeInscrito(fila, f, editable, esReserva) {
+  const lado = editable && fila.lado !== null
+    ? [el('span', { texto: 'Lado' }), selectorDeLado(fila)]
+    : el('span', { texto: 'Lado: ' + (LADO[fila.lado] || 'el del perfil') });
+  const pareja = !esReserva && f && (f.codigo || f.pareja) ? 'pareja ' + (f.codigo || f.pareja) : null;
+  const datos = [
+    !f ? null : (f.ladoPerfil ? `perfil: ${LADO[f.ladoPerfil]}` : 'sin lado en el perfil'),
+    f && Number.isFinite(f.rating) ? `rating ${rating(f)}` : null,
+    f && f.categoria ? f.categoria : null,
+    pareja
+  ].filter(Boolean).join(' · ');
+  return el('div', { class: 'vt-orden__detalle' }, lado, el('span', { texto: datos }),
+    (f && f.invitado) || esInvitado(fila.nombre) ? el('span', { class: 'vt-chip', texto: 'Invitado' }) : null);
+}
+
 function filaDeInscrito(fila, i, lista, editable, esReserva) {
   const f = fichaPorNombre(fila.nombre);
-  const perfil = f && f.ladoPerfil ? `perfil: ${LADO[f.ladoPerfil]}` : 'sin lado en el perfil';
-  const celdas = [
-    el('td', { class: 'vt-num', texto: String(i + 1) }),
-    el('td', {}, editable ? selectorDeNombre(fila.nombre, (n) => { lista[i] = { nombre: n, lado: null }; pintarParticipantes(); }) : fila.nombre,
-      (f && f.invitado) || esInvitado(fila.nombre) ? marcaDeInvitado(editable) : null),
-    el('td', {}, editable && fila.lado !== null ? selectorDeLado(fila) : (LADO[fila.lado] || 'el del perfil'), el('div', { class: 'vt-small', texto: perfil })),
-    el('td', { class: 'vt-num', texto: String(rating(f)) }),
-    el('td', { texto: f && f.categoria ? f.categoria : '—' })
-  ];
-  if (!esReserva) celdas.push(el('td', { texto: f && f.codigo ? f.codigo : (f && f.pareja ? 'Pareja ' + f.pareja : '—') }));
-  if (editable) celdas.push(el('td', {}, accionesDeInscrito(i, lista, esReserva)));
-  return el('tr', {}, celdas);
+  return el('li', { class: 'vt-orden__fila' },
+    el('span', { class: 'vt-orden__num', texto: String(i + 1) }),
+    editable
+      ? selectorDeNombre(fila.nombre, (n) => { lista[i] = { nombre: n, lado: null }; pintarParticipantes(); })
+      : el('span', { class: 'vt-orden__nombre', texto: fila.nombre }),
+    editable ? accionesDeInscrito(i, lista, esReserva) : null,
+    detalleDeInscrito(fila, f, editable, esReserva));
 }
 
 function accionesDeInscrito(i, lista, esReserva) {
@@ -87,21 +97,16 @@ function accionesDeInscrito(i, lista, esReserva) {
   const plazas = estado.datos.formato.jugadores;
   return [
     esReserva
-      ? (b.jugadores.length < plazas ? botonPeque('↑', () => mover(b.reservas, b.jugadores), 'vt-btn--quiet', 'Inscribir') : null)
-      : botonPeque('↓', () => mover(b.jugadores, b.reservas), 'vt-btn--quiet', 'Pasar a reservas'),
-    botonPeque('✕', () => { lista.splice(i, 1); pintarParticipantes(); }, 'vt-btn--danger', 'Quitar')
+      ? (b.jugadores.length < plazas ? botonPeque('↑', () => mover(b.reservas, b.jugadores), 'vt-btn--quiet vt-orden__accion', 'Inscribir') : null)
+      : botonPeque('↓', () => mover(b.jugadores, b.reservas), 'vt-btn--quiet vt-orden__accion', 'Pasar a reservas'),
+    botonPeque('✕', () => { lista.splice(i, 1); pintarParticipantes(); }, 'vt-btn--danger vt-orden__accion', 'Quitar')
   ];
 }
 
-function tablaDeInscritos(lista, editable, esReserva) {
-  const cabeza = ['#', 'Jugador', 'Lado', 'Rating', 'Categoría'];
-  if (!esReserva) cabeza.push('Pareja');
-  if (editable) cabeza.push('');
-  return el('div', { class: 'vt-table-wrap' },
-    el('table', { class: 'vt-table apo__tabla' },
-      el('thead', {}, el('tr', {}, cabeza.map((t) => el('th', { texto: t })))),
-      el('tbody', {}, lista.length ? lista.map((f, i) => filaDeInscrito(f, i, lista, editable, esReserva))
-        : el('tr', {}, el('td', { class: 'vt-vacio', colspan: String(cabeza.length), texto: 'Nadie todavía' })))));
+function listaDeInscritos(lista, editable, esReserva) {
+  return el('ol', { class: 'vt-orden' }, lista.length
+    ? lista.map((f, i) => filaDeInscrito(f, i, lista, editable, esReserva))
+    : el('li', { class: 'vt-vacio', texto: 'Nadie todavía' }));
 }
 
 function anadirJugador() {
@@ -140,8 +145,8 @@ function pintarParticipantes() {
   const libres = d.formato.jugadores - b.jugadores.length;
   caja.append(titulo('Participantes'),
     el('p', { class: 'vt-muted', texto: `${b.jugadores.length} de ${d.formato.jugadores} · ${libres > 0 ? libres + ' plazas libres' : 'completo'} · ${b.reservas.length} en reserva` }),
-    tablaDeInscritos(b.jugadores, editable, false));
-  if (b.reservas.length || editable) caja.append(el('h4', { class: 'apo__sub', texto: 'Reservas' }), tablaDeInscritos(b.reservas, editable, true));
+    listaDeInscritos(b.jugadores, editable, false));
+  if (b.reservas.length || editable) caja.append(el('h4', { class: 'apo__sub', texto: 'Reservas' }), listaDeInscritos(b.reservas, editable, true));
   if (!editable) return;
   caja.append(anadirJugador(), formularioDeInvitado(),
     el('p', { class: 'vt-small vt-mt-sm', texto: 'El lado es el de este torneo y no cambia el perfil. Quien entra nuevo arranca con el de su perfil. Cambiar a uno por otro en su fila conserva las parejas; quitar o añadir las deshace.' }),
@@ -221,14 +226,21 @@ function ponerEnPareja(i, sitio, id) {
 
 function selectorDeHueco(i, sitio, id) {
   const caja = el('select', { class: 'vt-select', 'aria-label': (sitio === 'drive' ? 'Drive' : 'Revés') + ' de la pareja ' + (i + 1), onchange: () => ponerEnPareja(i, sitio, Number(caja.value)) });
-  for (const j of estado.datos.jugadores) caja.append(el('option', { value: String(j.id), texto: `${j.nombre} (${rating(j)})` }));
+  for (const j of estado.datos.jugadores) caja.append(el('option', { value: String(j.id), texto: j.nombre }));
   caja.value = String(id);
   return caja;
 }
 
 function huecoLeido(p, sitio) {
   const j = p[sitio];
-  return el('span', {}, `${j.nombre} (${rating(j)}) `, j.fueraDeLado ? el('span', { class: 'vt-chip vt-chip--rojo', texto: 'fuera de su lado' }) : null);
+  return el('span', { class: 'vt-orden__cuerpo' }, `${j.nombre} (${rating(j)}) `, j.fueraDeLado ? el('span', { class: 'vt-chip vt-chip--rojo', texto: 'fuera de su lado' }) : null);
+}
+
+// Un hueco de la pareja con su rotulo delante: en una tabla lo decia la
+// cabecera de la columna.
+function hueco(p, i, sitio, editable) {
+  return el('div', { class: 'vt-orden__linea' }, el('span', { class: 'vt-orden__nota', texto: sitio === 'drive' ? 'drive' : 'revés' }),
+    editable ? selectorDeHueco(i, sitio, p[sitio]) : huecoLeido(p, sitio));
 }
 
 function filaDePareja(p, i, editable) {
@@ -236,13 +248,15 @@ function filaDePareja(p, i, editable) {
   const media = editable
     ? ((jugadorPorId(p.drive)?.rating ?? NaN) + (jugadorPorId(p.reves)?.rating ?? NaN)) / 2
     : guardada.media;
-  return el('tr', {},
-    el('td', { class: 'vt-num', texto: String(i + 1) }),
-    el('td', {}, editable ? selectorDeHueco(i, 'drive', p.drive) : huecoLeido(p, 'drive')),
-    el('td', {}, editable ? selectorDeHueco(i, 'reves', p.reves) : huecoLeido(p, 'reves')),
-    el('td', { class: 'vt-num', texto: Number.isFinite(media) ? String(Math.round(media)) : '—' }),
-    el('td', { class: 'vt-num', texto: !editable && guardada.codigo ? guardada.codigo : '—' }),
-    editable ? el('td', {}, botonPeque('⇄', () => { const x = borradorDeParejas()[i]; [x.drive, x.reves] = [x.reves, x.drive]; pintarParejas(); }, 'vt-btn--quiet', 'Cambiar de lado')) : null);
+  // Editable, el rating de cada uno va aqui y no en su desplegable, donde
+  // cortaba el nombre a 375 px.
+  const ratings = editable ? `ratings ${rating(jugadorPorId(p.drive))} y ${rating(jugadorPorId(p.reves))}` : null;
+  const datos = [ratings, `media ${Number.isFinite(media) ? Math.round(media) : '—'}`, !editable && guardada.codigo ? 'grupo ' + guardada.codigo : null];
+  return el('li', { class: 'vt-orden__fila' },
+    el('span', { class: 'vt-orden__num', texto: String(i + 1) }),
+    el('div', { class: 'vt-orden__cuerpo vt-orden__cuerpo--pila' }, hueco(p, i, 'drive', editable), hueco(p, i, 'reves', editable)),
+    editable ? botonPeque('⇄', () => { const x = borradorDeParejas()[i]; [x.drive, x.reves] = [x.reves, x.drive]; pintarParejas(); }, 'vt-btn--quiet vt-orden__accion', 'Cambiar de lado') : null,
+    el('div', { class: 'vt-orden__detalle', texto: datos.filter(Boolean).join(' · ') }));
 }
 
 async function generar(op, metodo) {
@@ -272,9 +286,7 @@ function pintarParejas() {
       botonPeque('Sorteo', () => generar('generarParejas', 'aleatorio'), 'vt-btn--ghost')));
   }
   if (!lista.length) { caja.append(el('p', { class: 'vt-vacio', texto: 'Todavía no hay parejas.' })); return; }
-  caja.append(el('div', { class: 'vt-table-wrap vt-mt-sm' }, el('table', { class: 'vt-table apo__tabla' },
-    el('thead', {}, el('tr', {}, ['#', 'Drive', 'Revés', 'Media', 'Grupo', editable ? '' : null].filter((t) => t !== null).map((t) => el('th', { texto: t })))),
-    el('tbody', {}, lista.map((p, i) => filaDePareja(p, i, editable))))));
+  caja.append(el('ol', { class: 'vt-orden' }, lista.map((p, i) => filaDePareja(p, i, editable))));
   if (d.diferencia !== null) caja.append(el('p', { class: 'vt-small vt-mt-sm', texto: `Media de la pareja: la de los ratings de sus dos jugadores. Entre la más fuerte y la más floja hay ${Math.round(d.diferencia)} puntos.` }));
   if (editable) caja.append(accionesDeParejas());
 }
@@ -303,18 +315,22 @@ function intercambiar(n, otro) {
   pintarGrupos();
 }
 
-function listaDeGrupo(letra, ns, editable) {
+function filaDeGrupo(letra, n, i, editable) {
+  const p = parejaPorN(n);
   const otros = borradorDeGrupos()[letra === 'A' ? 'B' : 'A'];
+  const cambio = editable ? el('select', { class: 'vt-select', 'aria-label': 'Cambiar con', onchange: (ev) => intercambiar(n, Number(ev.target.value)) },
+    el('option', { value: '', texto: 'Cambiar con…' }), otros.map((o) => el('option', { value: String(o), texto: nombresDePareja(parejaPorN(o)) }))) : null;
+  return el('li', { class: 'vt-orden__fila' },
+    el('span', { class: 'vt-orden__num', texto: `${letra}${i + 1}` }),
+    el('span', { class: 'vt-orden__cuerpo', texto: nombresDePareja(p) }),
+    el('span', { class: 'vt-orden__nota', texto: Number.isFinite(p.media) ? 'media ' + Math.round(p.media) : 'sin media' }),
+    editable ? el('div', { class: 'vt-orden__detalle' }, cambio) : null);
+}
+
+function listaDeGrupo(letra, ns, editable) {
   const medias = ns.map((n) => parejaPorN(n).media).filter(Number.isFinite);
-  const filas = ns.map((n, i) => {
-    const p = parejaPorN(n);
-    const cambio = editable ? el('select', { class: 'vt-select', 'aria-label': 'Cambiar con', onchange: (ev) => intercambiar(n, Number(ev.target.value)) },
-      el('option', { value: '', texto: 'Cambiar con…' }), otros.map((o) => el('option', { value: String(o), texto: nombresDePareja(parejaPorN(o)) }))) : null;
-    return el('tr', {}, el('td', { class: 'vt-num', texto: `${letra}${i + 1}` }), el('td', { texto: nombresDePareja(p) }),
-      el('td', { class: 'vt-num', texto: Number.isFinite(p.media) ? String(Math.round(p.media)) : '—' }), editable ? el('td', {}, cambio) : null);
-  });
   return el('div', {}, el('h4', { class: 'apo__sub', texto: `Grupo ${letra}${medias.length === ns.length && ns.length ? ' · media ' + Math.round(medias.reduce((s, x) => s + x, 0) / medias.length) : ''}` }),
-    el('div', { class: 'vt-table-wrap' }, el('table', { class: 'vt-table apo__tabla' }, el('tbody', {}, filas))));
+    el('ol', { class: 'vt-orden' }, ns.map((n, i) => filaDeGrupo(letra, n, i, editable))));
 }
 
 function pintarGrupos() {
