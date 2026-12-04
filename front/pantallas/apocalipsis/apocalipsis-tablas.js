@@ -18,12 +18,13 @@ function filaDeGrupo(f) {
     celdaNum(f.puesto),
     el('td', {}, nombresDePareja(f.pareja), ' ',
       f.empate ? el('span', { class: 'vt-chip vt-chip--rojo', texto: 'empate' }) : null),
-    celdaNum(f.jugados), celdaNum(f.ganados), celdaNum(f.empatados), celdaNum(f.perdidos),
+    celdaNum(f.jugados), celdaNum(f.ganados), celdaNum(f.perdidos),
     celdaNum(f.favor), celdaNum(f.contra), celdaNum(conSigno(f.favor - f.contra)), celdaNum(f.puntos));
 }
 
 function tablaDeGrupo(letra, filas) {
-  const cabeza = ['#', 'Pareja', 'PJ', 'G', 'E', 'P', 'JF', 'JC', 'Dif', 'Pts'];
+  // Sin columna de empatados: un empate a juegos no se puede apuntar.
+  const cabeza = ['#', 'Pareja', 'PJ', 'G', 'P', 'JF', 'JC', 'Dif', 'Pts'];
   return el('div', {},
     el('h4', { class: 'apo__sub', texto: 'Grupo ' + letra }),
     el('div', { class: 'vt-table-wrap' },
@@ -139,7 +140,7 @@ function filaFinal(f) {
     el('td', { class: 'vt-num' }, el('span', { class: 'vt-puesto' + medalla, texto: String(f.puesto) })),
     el('td', { texto: nombresDePareja(f.pareja) }),
     el('td', { class: 'vt-num', texto: f.pareja.grupo || '' }),
-    celdaNum(f.jugados), celdaNum(f.ganados), celdaNum(f.empatados), celdaNum(f.perdidos),
+    celdaNum(f.jugados), celdaNum(f.ganados), celdaNum(f.perdidos),
     celdaNum(f.favor), celdaNum(f.contra), celdaNum(conSigno(f.favor - f.contra)));
 }
 
@@ -148,7 +149,7 @@ function pintarFinal() {
   const caja = vaciar('final');
   caja.hidden = !d.final;
   if (!d.final) return;
-  const cabeza = ['#', 'Pareja', 'Grupo', 'PJ', 'G', 'E', 'P', 'JF', 'JC', 'Dif'];
+  const cabeza = ['#', 'Pareja', 'Grupo', 'PJ', 'G', 'P', 'JF', 'JC', 'Dif'];
   const podio = d.final.slice(0, 3).map((f) => el('p', {}, el('span', { class: `vt-puesto vt-puesto--${f.puesto}`, texto: String(f.puesto) }), ' ', nombresDePareja(f.pareja)));
   caja.append(titulo('Clasificación final'), ...podio,
     el('div', { class: 'vt-table-wrap vt-mt-md' },
@@ -172,9 +173,9 @@ function pintarReglas() {
   const p = d.config.puntuacion;
   const lineas = [
     `Fase de grupos: ${d.config.jornadas} jornadas. Cada pareja juega una vez por jornada contra una del otro grupo, sin repetir rival.`,
-    `Puntos: ganar ${p.victoria}, empatar ${p.empate}, perder ${p.derrota}. Desempates: ${d.criterios.join(' → ')}; lo que siga empatado, a mano.`,
+    `Puntos: ganar ${p.victoria}, perder ${p.derrota}. Desempates: ${d.criterios.join(' → ')}; lo que siga empatado, a mano.`,
     'Semifinales: 1.º A contra 2.º B y 1.º B contra 2.º A. El resto, 3.º contra 3.º, 4.º contra 4.º…',
-    'En las eliminatorias un empate a juegos no vale: un administrador dice quién pasa.',
+    'Un empate a juegos no vale: se juega la bola de oro y se apunta cómo queda.',
     d.formato.porGrupo === 5 ? 'Puestos 7.º y 8.º: de las tres candidatas pasan dos de grupos distintos; si se repite grupo, la mejor clasificada en la fase de grupos.' : null,
     'Los partidos no cuentan para el rating. El torneo cuenta su punto de Actividad en el ranking, como un pozo.'
   ].filter(Boolean);

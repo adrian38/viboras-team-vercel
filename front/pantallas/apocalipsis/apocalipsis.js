@@ -281,32 +281,35 @@ function cajaDeEquipo(partido, lado, valor) {
   return { fila, campo };
 }
 
+// Un empate no se guarda: se juega la bola de oro, como en el pozo. La
+// pantalla lo dice y deja el boton de guardar apagado mientras los dos
+// numeros sean iguales (Silvia y Adrián, 2026-12-04).
 function editorDeMarcador(partido) {
   const uno = cajaDeEquipo(partido, 1, partido.juegos1);
   const dos = cajaDeEquipo(partido, 2, partido.juegos2);
-  const eliminatoria = estado.datos.jornadas.find((j) => j.partidos.includes(partido)).fase !== 'clasificatoria';
   const nota = el('div');
   const acciones = el('div', { class: 'vt-acciones' });
   const refrescar = () => {
     const a = uno.campo.value.trim();
     const b = dos.campo.value.trim();
+    const empatan = a !== '' && Number(a) === Number(b) && b !== '';
     nota.textContent = '';
-    if (a !== '' && a === b && eliminatoria) {
-      nota.append(el('div', { class: 'empate' }, el('p', { class: 'empate__texto', texto: 'En la eliminatoria alguien tiene que pasar: al guardar te pregunto quién.' })));
+    if (empatan) {
+      nota.append(el('div', { class: 'empate' }, el('p', { class: 'empate__texto', texto: 'Vais empatados a juegos: jugad la bola de oro y apuntad cómo queda.' })));
     }
     acciones.textContent = '';
-    acciones.append(...botonesDelEditor(partido, a, b, eliminatoria));
+    acciones.append(...botonesDelEditor(partido, a, b, empatan));
   };
   for (const c of [uno.campo, dos.campo]) c.addEventListener('input', refrescar);
   refrescar();
   return el('div', { class: 'marcador' }, uno.fila, dos.fila, nota, acciones);
 }
 
-function botonesDelEditor(partido, a, b, eliminatoria) {
-  const listo = a !== '' && b !== '';
+function botonesDelEditor(partido, a, b, empatan) {
+  const listo = a !== '' && b !== '' && !empatan;
   const botones = [el('button', {
     type: 'button', class: 'vt-btn', disabled: listo ? null : 'disabled',
-    onclick: () => guardarMarcador(partido, Number(a), Number(b), eliminatoria)
+    onclick: () => enviarMarcador(partido, { juegos1: Number(a), juegos2: Number(b) })
   }, icono('scoreboard'), 'Guardar resultado')];
   if (partido.juegos1 !== null) {
     botones.push(el('button', {
@@ -318,20 +321,6 @@ function botonesDelEditor(partido, a, b, eliminatoria) {
   }
   botones.push(el('button', { type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', texto: 'Cancelar', onclick: () => { estado.editando = null; pintarJornadas(); } }));
   return botones;
-}
-
-async function guardarMarcador(partido, juegos1, juegos2, eliminatoria) {
-  const datos = { juegos1, juegos2 };
-  if (juegos1 === juegos2 && eliminatoria) {
-    const ganador = await vtDialogo.elegir({
-      titulo: '¿Quién pasa?',
-      texto: 'Empate en un partido eliminatorio. Di qué pareja ganó el desempate.',
-      opciones: [{ texto: equipoDe(partido, 1), valor: partido.pareja1.n }, { texto: equipoDe(partido, 2), valor: partido.pareja2.n }]
-    });
-    if (ganador === null) return;
-    datos.ganador = ganador;
-  }
-  enviarMarcador(partido, datos);
 }
 
 async function enviarMarcador(partido, datos) {

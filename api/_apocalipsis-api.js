@@ -16,7 +16,7 @@ import { ensureAuthSchema } from './_auth.js';
 import { ensureRatingSchema } from './_rating.js';
 import { fechaValida, nombreLibre } from './_pozo-api.js';
 import { GRUPOS } from './_apocalipsis-reglas.js';
-import { PERMITIDAS, estadoDe, esEliminatoria, parejaDelEquipo, problemasParaEmpezar, clasificacionCerrada } from './_apocalipsis-motor.js';
+import { PERMITIDAS, estadoDe, problemasParaEmpezar, clasificacionCerrada } from './_apocalipsis-motor.js';
 import { clasificacionFinal } from './_apocalipsis-cuadro.js';
 import {
   Conflicto, aplicar, crearEvento, empezar, ensureApocalipsisSchema, fichasDe, guardarConfig, guardarMarcador,
@@ -105,10 +105,13 @@ async function crear(body, res) {
 
 // --- Resultados y fases ----------------------------------------------------
 
+// Un empate a juegos no vale: se juega la bola de oro, como en el pozo
+// (api/_pozo-api.js). Silvia y Adrián, 2026-12-04.
 function problemaDelMarcador(juegos1, juegos2) {
   for (const n of [juegos1, juegos2]) {
     if (!Number.isInteger(n) || n < 0 || n > JUEGOS_MAX) return `Los juegos son números enteros de 0 a ${JUEGOS_MAX}.`;
   }
+  if (juegos1 === juegos2) return 'Un empate no vale: jugad la bola de oro y apuntad cómo queda.';
   return null;
 }
 
@@ -169,23 +172,14 @@ function empateQueDeshace(res, config, partidos) {
 async function resultado(body, res, evento, partidos) {
   const partido = partidos.find((p) => p.id === toInt(body?.matchId));
   if (!partido) { res.status(404).json({ ok: false, error: 'no_existe' }); return; }
-  const t = torneoDe(evento.config);
   const borrar = Boolean(body?.borrar);
   const juegos1 = borrar ? null : toInt(body?.juegos1);
   const juegos2 = borrar ? null : toInt(body?.juegos2);
   const problema = borrar ? null : problemaDelMarcador(juegos1, juegos2);
   if (problema) { res.status(400).json({ ok: false, error: 'marcador', message: problema }); return; }
+  // Quien pasaba en un empate de antes deja de valer al corregir su marcador.
   const resoluciones = { ...(evento.config.resoluciones || {}) };
   delete resoluciones[partido.id];
-  if (!borrar && juegos1 === juegos2 && esEliminatoria(t, partido.round)) {
-    const ns = [parejaDelEquipo(t, partido.team1)?.n, parejaDelEquipo(t, partido.team2)?.n];
-    const ganador = toInt(body?.ganador);
-    if (!ns.includes(ganador)) {
-      res.status(400).json({ ok: false, error: 'falta_ganador', message: 'En la eliminatoria alguien tiene que pasar: di qué pareja gana el desempate.' });
-      return;
-    }
-    resoluciones[partido.id] = ganador;
-  }
   const manual = manualConCorreccion(evento.config, body?.desempates);
   if (!manual) { res.status(400).json({ ok: false, error: 'datos', message: 'El orden tiene que ser de parejas de ese grupo, cada una una vez.' }); return; }
   const config = { ...evento.config, resoluciones, manual };

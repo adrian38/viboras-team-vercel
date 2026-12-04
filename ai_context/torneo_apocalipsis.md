@@ -140,11 +140,19 @@ jugará en cada pista, sin nombres.
 Todo vive en `_apocalipsis-reglas.js` para cambiarlo en un sitio, y la
 pantalla lo dice en «Reglas de este torneo». **El grupo no lo ha confirmado**:
 
-- Puntos 3 / 1 / 0, configurables por torneo.
+- Puntos: ganar 3, perder 0, configurables por torneo. El 1 del empate sigue
+  en la configuración y sólo cuenta para un empate guardado antes del 2026-12-04.
 - Desempates: puntos → diferencia → juegos a favor → partidos ganados; lo que
   siga empatado lo ordena un administrador. Orden configurable.
-- Un empate a juegos sólo vale en la fase de grupos. En una eliminatoria el
-  administrador dice quién pasa (`config.resoluciones`).
+- **Un empate a juegos no vale, en ninguna fase** (Silvia y Adrián,
+  2026-12-04; esto sí está decidido): se juega la bola de oro y se apunta
+  cómo queda, igual que en el pozo. El API lo rechaza con el mismo mensaje y
+  el editor deja «Guardar» apagado; las tablas ya no tienen columna de
+  empatados. Hasta ese día un empate valía en grupos (con su punto) y en una
+  eliminatoria el administrador decía quién pasaba (`config.resoluciones`).
+  El motor, la vista y `tools/apocalipsis.mjs` siguen sabiendo contar un
+  empate guardado antes: no había ninguno (el torneo 6 de `dev` tenía 20
+  marcadores y ningún empate), pero así uno viejo no rompe la tabla.
 - Parejas: equilibradas (un jugador del bloque alto con uno del bajo,
   respetando drive / revés / ambos), sorteo o a mano. Si los lados no cuadran,
   se avisa con nombres y no se arregla en silencio.
