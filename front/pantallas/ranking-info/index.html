@@ -29,6 +29,9 @@
 /* La tabla del ejemplo de fiabilidad: .vt-table en su .vt-table-wrap. */
 .vt-table-wrap{margin:var(--vt-md) 0 var(--vt-lg)}
 .points-table td.pts{font-weight:700;color:var(--vt-gold);font-variant-numeric:tabular-nums}
+/* «Opiniones recibidas» en una linea empujaba la tabla 30 px fuera de su caja
+   a 375 px: en el movil, la cabecera parte. */
+@media(max-width:560px){.points-table th{white-space:normal}}
 </style>
 </head>
 <body>

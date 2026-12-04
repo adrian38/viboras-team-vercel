@@ -6,8 +6,17 @@
 
 // --- Grupos ----------------------------------------------------------------
 
-function celdaNum(texto) {
-  return el('td', { class: 'vt-num', texto: String(texto) });
+// JF y JC se esconden en el movil (.vt-solo-ancho): la fila ya dice su
+// diferencia, y con ellas la tabla no cabia en 375 px.
+const SOLO_ANCHO = ['JF', 'JC'];
+
+function celdaNum(texto, soloAncho = false) {
+  return el('td', { class: 'vt-num' + (soloAncho ? ' vt-solo-ancho' : ''), texto: String(texto) });
+}
+
+function claseDeColumna(t, i) {
+  if (i === 1) return null;
+  return 'vt-num' + (SOLO_ANCHO.includes(t) ? ' vt-solo-ancho' : '');
 }
 
 function filaDeGrupo(f) {
@@ -19,7 +28,7 @@ function filaDeGrupo(f) {
     el('td', {}, nombresDePareja(f.pareja), ' ',
       f.empate ? el('span', { class: 'vt-chip vt-chip--rojo', texto: 'empate' }) : null),
     celdaNum(f.jugados), celdaNum(f.ganados), celdaNum(f.perdidos),
-    celdaNum(f.favor), celdaNum(f.contra), celdaNum(conSigno(f.favor - f.contra)), celdaNum(f.puntos));
+    celdaNum(f.favor, true), celdaNum(f.contra, true), celdaNum(conSigno(f.favor - f.contra)), celdaNum(f.puntos));
 }
 
 function tablaDeGrupo(letra, filas) {
@@ -29,7 +38,7 @@ function tablaDeGrupo(letra, filas) {
     el('h4', { class: 'apo__sub', texto: 'Grupo ' + letra }),
     el('div', { class: 'vt-table-wrap' },
       el('table', { class: 'vt-table apo__tabla' },
-        el('thead', {}, el('tr', {}, cabeza.map((t, i) => el('th', { class: i === 1 ? null : 'vt-num', texto: t })))),
+        el('thead', {}, el('tr', {}, cabeza.map((t, i) => el('th', { class: claseDeColumna(t, i), texto: t })))),
         el('tbody', {}, filas.map(filaDeGrupo)))));
 }
 
@@ -141,7 +150,7 @@ function filaFinal(f) {
     el('td', { texto: nombresDePareja(f.pareja) }),
     el('td', { class: 'vt-num', texto: f.pareja.grupo || '' }),
     celdaNum(f.jugados), celdaNum(f.ganados), celdaNum(f.perdidos),
-    celdaNum(f.favor), celdaNum(f.contra), celdaNum(conSigno(f.favor - f.contra)));
+    celdaNum(f.favor, true), celdaNum(f.contra, true), celdaNum(conSigno(f.favor - f.contra)));
 }
 
 function pintarFinal() {
@@ -154,7 +163,7 @@ function pintarFinal() {
   caja.append(titulo('Clasificación final'), ...podio,
     el('div', { class: 'vt-table-wrap vt-mt-md' },
       el('table', { class: 'vt-table apo__tabla' },
-        el('thead', {}, el('tr', {}, cabeza.map((t, i) => el('th', { class: i === 1 ? null : 'vt-num', texto: t })))),
+        el('thead', {}, el('tr', {}, cabeza.map((t, i) => el('th', { class: claseDeColumna(t, i), texto: t })))),
         el('tbody', {}, d.final.map(filaFinal)))),
     el('p', { class: 'vt-small vt-mt-sm', texto: 'El puesto lo decide el último partido de cada pareja. Los dos de una pareja comparten puesto.' }));
   for (const f of d.final) {
