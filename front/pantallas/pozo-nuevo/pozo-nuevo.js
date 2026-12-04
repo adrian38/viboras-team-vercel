@@ -374,6 +374,7 @@ async function arrancar() {
     return;
   }
   document.getElementById('fecha').value = hoy();
+  window.vtControles?.actualizar(document.getElementById('fecha'));
   document.getElementById('nombre').value = await nombrePorDefecto();
   const res = await fetch('/api/read?action=getNames&ts=' + Date.now());
   const cuerpo = await res.json().catch(() => null);

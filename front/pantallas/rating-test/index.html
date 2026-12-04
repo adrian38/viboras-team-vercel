@@ -38,7 +38,7 @@ h1 { margin: 0 0 var(--vt-sm); }
 
 /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
    su ancho y su sitio. */
-#importDate { width: auto; }
+.controls .vt-fecha-campo { width: auto; }
 #resultsInput {
   min-height: 220px;
   resize: vertical;
@@ -130,7 +130,7 @@ H,I,J,A,0.3,3-5</textarea>
         <button class="vt-btn vt-btn--ghost" id="importRealBtn" type="button">Importar real</button>
         <label>
           <span>Fecha:</span>
-          <input id="importDate" class="vt-input" type="date">
+          <input id="importDate" class="vt-input vt-fecha-campo" type="date">
         </label>
       </div>
       <button class="vt-btn" id="calculateBtn" type="button">Calcular</button>
@@ -143,5 +143,6 @@ H,I,J,A,0.3,3-5</textarea>
 </div>
 
 <script src="/front/pantallas/rating-test/rating-test.js"></script>
+<script type="module" src="/front/comun/vt-controles.js"></script>
 </body>
 </html>

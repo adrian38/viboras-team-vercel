@@ -1015,8 +1015,8 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
 .vt-select option{background:var(--vt-surface-2);color:var(--vt-text)}
 
 /* Selector de opción única (vt-selector.js). La lista usa el diálogo común. */
-.vt-selector{min-width:0;min-height:44px;text-align:left;overflow-wrap:anywhere}
-.vt-selector:disabled{opacity:.45;cursor:not-allowed}
+.vt-selector,.vt-fecha__boton{min-width:0;min-height:44px;text-align:left;overflow-wrap:anywhere}
+.vt-selector:disabled,.vt-fecha__boton:disabled{opacity:.45;cursor:not-allowed}
 .vt-selector__opciones{
   display:grid;gap:var(--vt-xs);padding:3px;
   max-height:50vh;max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;
@@ -1035,6 +1035,40 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
   border:4px solid var(--vt-gold);
 }
 
+/* El calendario usa el diálogo común y días con su etiqueta completa. */
+.vt-fecha__boton{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);cursor:pointer}
+.vt-fecha__boton .ms{color:var(--vt-muted)}
+.vt-fecha__navegacion{
+  display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;
+  gap:var(--vt-xs);align-items:center;text-align:center;margin-bottom:var(--vt-sm);
+}
+.vt-fecha__navegacion>span{text-transform:capitalize}
+.vt-fecha__flecha{padding:0;width:32px;min-height:40px;font-size:20px}
+.vt-fecha__dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--vt-xs);text-align:center}
+.vt-fecha__dias abbr{color:var(--vt-muted);font-size:12px;text-decoration:none}
+.vt-fecha__dia{padding:0;min-width:0;min-height:36px;font-size:14px}
+.vt-fecha__dia[aria-current="date"]{border-color:var(--vt-gold)}
+.vt-fecha__dia[aria-pressed="true"]{background:var(--vt-gold);color:var(--vt-bg)}
+
+/* La caja y el botón son de la app; el sistema elige el archivo y conserva
+   los permisos de fotos y documentos. */
+.vt-fichero{width:100%;min-width:0;font:inherit;color:var(--vt-muted)}
+.vt-fichero::file-selector-button{
+  margin-right:var(--vt-sm);padding:10px 12px;min-height:44px;
+  background:var(--vt-surface-3);color:var(--vt-text);
+  border:1px solid var(--vt-border-strong);border-radius:var(--vt-r);
+  font:inherit;font-weight:600;cursor:pointer;
+}
+@media (hover:hover){.vt-fichero::file-selector-button:hover{background:var(--vt-surface-4)}}
+.vt-fichero:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+
+/* El resumen conserva la apertura y el teclado de <details>. */
+.vt-plegable > summary{list-style:none;cursor:pointer}
+.vt-plegable > summary::-webkit-details-marker{display:none}
+.vt-plegable > summary::after{content:'▾';float:right;color:var(--vt-muted)}
+.vt-plegable[open] > summary::after{content:'▴'}
+.vt-plegable > summary:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:-2px}
+
 /* El icono del calendario nativo es negro sobre negro. */
 .vt-input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55);cursor:pointer}
 /* En iPhone el selector de fecha trae un ancho minimo propio y, dentro de
@@ -1052,6 +1086,22 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
 }
 
 input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;height:16px;cursor:pointer}
+@media (forced-colors:none){
+  .vt-casilla input:is([type=checkbox],[type=radio]){
+    appearance:none;flex:none;display:inline-grid;place-items:center;
+    border:1px solid var(--vt-muted);border-radius:var(--vt-r-sm);background:var(--vt-surface-2);
+  }
+  .vt-casilla input[type=radio]{border-radius:var(--vt-r-full)}
+  .vt-casilla input:checked{border-color:var(--vt-gold);background:var(--vt-gold)}
+  .vt-casilla input[type=checkbox]:checked::after{
+    content:"";width:4px;height:8px;transform:rotate(45deg);
+    border:solid var(--vt-bg);border-width:0 2px 2px 0;
+  }
+  .vt-casilla input[type=radio]:checked::after{
+    content:"";width:6px;height:6px;border-radius:var(--vt-r-full);background:var(--vt-bg);
+  }
+  .vt-casilla input:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:3px}
+}
 
 /* ------------------------------------------------- buscador de opciones -- */
 

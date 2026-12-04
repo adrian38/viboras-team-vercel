@@ -115,6 +115,7 @@ async function cargarTorneo(id) {
   estado.id = ok ? id : null;
   estado.borrador = {};
   if (ok) document.getElementById('torneoSelect').value = String(id);
+  if (ok) window.vtControles?.actualizar(document.getElementById('torneoSelect'));
   return ok;
 }
 
@@ -247,7 +248,7 @@ function pintarJornadas() {
     // Abierta la que esta en juego y la del partido que se esta corrigiendo:
     // si no, el editor se pinta dentro de una jornada plegada y no se ve.
     const abrir = (abierta && abierta.numero === j.numero) || j.partidos.some((p) => p.id === estado.editando);
-    const detalle = el('details', { class: 'ronda', open: abrir ? 'open' : null },
+    const detalle = el('details', { class: 'ronda vt-plegable', open: abrir ? 'open' : null },
       el('summary', {}, el('h4', { texto: cabeza })));
     for (const p of j.partidos) detalle.append(filaDePartido(p));
     caja.append(detalle);

@@ -63,6 +63,7 @@ async function cargarPozo(id) {
   // del mismo antes de guardar— no se arrastra.
   estado.lista = null;
   document.getElementById('pozoSelect').value = String(id);
+  window.vtControles?.actualizar(document.getElementById('pozoSelect'));
   return true;
 }
 
@@ -257,7 +258,7 @@ function pintarRondas() {
         el('p', { class: 'vt-muted', texto: 'Se formará cuando la ronda anterior tenga todos los resultados.' })));
       continue;
     }
-    const detalle = el('details', { class: 'ronda' });
+    const detalle = el('details', { class: 'ronda vt-plegable' });
     if (ultima && ronda.numero === ultima.numero) detalle.setAttribute('open', 'open');
     detalle.append(el('summary', {}, el('h4', { texto: `Ronda ${ronda.numero}` })));
     for (const partido of ronda.partidos) detalle.append(filaDePartido(partido));

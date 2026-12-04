@@ -190,6 +190,7 @@ function abrirAlta() {
   document.getElementById('titulo').value = '';
   document.getElementById('texto').value = '';
   document.getElementById('categoria').value = 'general';
+  window.vtControles?.actualizar(document.getElementById('categoria'));
   document.getElementById('estadoForm').textContent = '';
   document.getElementById('btnPublicar').textContent = 'Publicar aviso';
   limpiarFoto();
@@ -204,6 +205,7 @@ function abrirEdicion(a) {
   document.getElementById('titulo').value = a.titulo;
   document.getElementById('texto').value = a.texto;
   document.getElementById('categoria').value = a.categoria;
+  window.vtControles?.actualizar(document.getElementById('categoria'));
   document.getElementById('estadoForm').textContent = '';
   document.getElementById('btnPublicar').textContent = 'Guardar cambios';
   limpiarFoto();

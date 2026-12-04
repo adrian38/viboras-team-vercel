@@ -106,16 +106,16 @@ function showPozoPanel(){
       <div class="pozo-form-grid">
         <div class="vt-field">
           <label for="pozoStartDate">Fecha inicio</label>
-          <input id="pozoStartDate" type="date" class="vt-input register-input" />
+          <input id="pozoStartDate" type="date" class="vt-input vt-fecha-campo register-input" />
         </div>
         <div class="vt-field">
           <label for="pozoEndDate">Fecha fin</label>
-          <input id="pozoEndDate" type="date" class="vt-input register-input" />
+          <input id="pozoEndDate" type="date" class="vt-input vt-fecha-campo register-input" />
         </div>
       </div>
       <div class="vt-field">
         <label for="pozoCsvFile">CSV del torneo</label>
-        <input id="pozoCsvFile" type="file" accept=".csv,text/csv" />
+        <input id="pozoCsvFile" type="file" class="vt-fichero" accept=".csv,text/csv" />
       </div>
       <p class="vt-small">
         Formato del fichero CSV (sin cabecera): jugador1;jugador2;jugador3;jugador4;juegos_pareja1;juegos_pareja2
@@ -142,16 +142,16 @@ function showCompasPanel(){
       <div class="pozo-form-grid">
         <div class="vt-field">
           <label for="compasStartDate">Fecha inicio</label>
-          <input id="compasStartDate" type="date" class="vt-input register-input" />
+          <input id="compasStartDate" type="date" class="vt-input vt-fecha-campo register-input" />
         </div>
         <div class="vt-field">
           <label for="compasEndDate">Fecha fin</label>
-          <input id="compasEndDate" type="date" class="vt-input register-input" />
+          <input id="compasEndDate" type="date" class="vt-input vt-fecha-campo register-input" />
         </div>
       </div>
       <div class="vt-field">
         <label for="compasCsvFile">CSV del torneo</label>
-        <input id="compasCsvFile" type="file" accept=".csv,text/csv" />
+        <input id="compasCsvFile" type="file" class="vt-fichero" accept=".csv,text/csv" />
       </div>
       <p class="vt-small">
         Formato del fichero CSV (sin cabecera): ronda;bracket;jugador1;jugador2;jugador3;jugador4;juegos_pareja1;juegos_pareja2

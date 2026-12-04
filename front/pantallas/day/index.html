@@ -62,7 +62,7 @@
 .selected:active{background:var(--vt-yellow);border-color:var(--vt-yellow);transition-duration:0s}
 
 #warning{margin:10px 0;font-size:0.95rem;color:var(--vt-error)}
-#name{max-width:380px;margin:var(--vt-md) auto 0;text-align:center}
+.vt-dia-jugador{max-width:380px;margin:var(--vt-md) auto 0;text-align:center}
 
 .acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center;margin-top:var(--vt-lg)}
 
@@ -99,7 +99,7 @@
       Atención: si queda menos de 48 horas es posible que no haya pistas disponibles
     </div>
 
-    <select id="name" class="vt-select"></select>
+    <select id="name" class="vt-select vt-dia-jugador" aria-label="Jugador"></select>
 
     <div id="info" class="vt-small vt-mt-sm">
       Marca todas las horas en las que puedes jugar
@@ -116,5 +116,6 @@
 
 <script src="/front/pantallas/day/day.js"></script>
 
+<script type="module" src="/front/comun/vt-controles.js"></script>
 </body>
 </html>

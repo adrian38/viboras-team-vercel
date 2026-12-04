@@ -185,7 +185,9 @@
     await cargar();
   }
 
-  document.getElementById('graficasFichero').addEventListener('change', subir);
+  const fichero = document.getElementById('graficasFichero');
+  document.getElementById('graficasElegir').addEventListener('click', () => fichero.click());
+  fichero.addEventListener('change', subir);
   window.vtGraficas = { mostrar };
 
   // /statistics?vista=graficas abre directamente la pestana: es el enlace

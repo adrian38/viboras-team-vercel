@@ -272,9 +272,11 @@ function rellenarCon(partido) {
   // en-CA da la fecha como YYYY-MM-DD y en-GB la hora como HH:MM en 24 h,
   // que es justo lo que piden <input type=date> y <input type=time>.
   $('fecha').value = d.toLocaleDateString('en-CA', opciones);
+  window.vtControles?.actualizar($('fecha'));
   pintarHoras(d.toLocaleTimeString('en-GB', { ...opciones, hour: '2-digit', minute: '2-digit', hour12: false }));
   document.querySelector(`input[name=duracion][value="${partido.duracion}"]`).checked = true;
   $('sede').value = partido.sede;
+  window.vtControles?.actualizar($('sede'));
   $('sedeLibre').value = partido.sede === 'otro' ? partido.sedeNombre : '';
   marcarNiveles(partido.niveles);
   marcarTipo(partido.tipo);

@@ -113,7 +113,7 @@
   <div class="vt-card vt-card--accent">
     <div class="form-row">
       <div class="label-inline">Fecha</div>
-      <input id="date" class="vt-input" type="date">
+      <input id="date" class="vt-input vt-fecha-campo" type="date">
     </div>
 
     <div class="teams">
@@ -121,16 +121,16 @@
       <div class="vt-panel team-card team-1">
         <div class="vt-sec-title team-title">Equipo 1</div>
         <div class="players">
-          <select id="p1a" class="vt-select"></select>
-          <select id="p1b" class="vt-select"></select>
+          <select id="p1a" class="vt-select" data-vt-busqueda></select>
+          <select id="p1b" class="vt-select" data-vt-busqueda></select>
         </div>
       </div>
 
       <div class="vt-panel team-card team-2">
         <div class="vt-sec-title team-title">Equipo 2</div>
         <div class="players">
-          <select id="p2a" class="vt-select"></select>
-          <select id="p2b" class="vt-select"></select>
+          <select id="p2a" class="vt-select" data-vt-busqueda></select>
+          <select id="p2b" class="vt-select" data-vt-busqueda></select>
         </div>
       </div>
 
@@ -178,5 +178,6 @@
 
 <script src="/front/pantallas/submit-result/submit-result.js"></script>
 
+<script type="module" src="/front/comun/vt-controles.js"></script>
 </body>
 </html>
