@@ -21,7 +21,6 @@
 
 <style>
 /* Solo el sitio de cada cosa: el aspecto es de theme.css. */
-.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--vt-md)}
 .criterios{list-style:none;margin:var(--vt-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .criterios .vt-panel{padding:var(--vt-xs) var(--vt-sm)}
 </style>
@@ -58,7 +57,7 @@
 
     <div class="vt-card vt-card--accent">
       <div class="vt-sec-title"><h3>El torneo</h3></div>
-      <div class="rejilla" id="nombreYFecha">
+      <div class="vt-rejilla" id="nombreYFecha">
         <div class="vt-field">
           <label for="nombre">Nombre</label>
           <input id="nombre" class="vt-input" type="text" maxlength="120" placeholder="Apocalipsis de diciembre">
@@ -69,7 +68,7 @@
         </div>
       </div>
       <p id="nombreFijo" class="vt-muted" hidden></p>
-      <div class="rejilla vt-mt-md">
+      <div class="vt-rejilla vt-mt-md">
         <div class="vt-field">
           <label for="participantes">Jugadores</label>
           <select id="participantes" class="vt-select">
@@ -89,12 +88,16 @@
           <input id="duracion" class="vt-input" type="number" inputmode="numeric" min="5" max="90" value="20">
         </div>
         <div class="vt-field">
+          <!-- Listas y no <input type="time">, como la hora de /partido-nuevo:
+               las pistas se reservan por hora en punto, y el reloj del sistema
+               se abre en Android como un dialogo que la pagina no maqueta.
+               Las opciones las pone apocalipsis-nuevo.js. -->
           <label for="horaInicio">Empieza</label>
-          <input id="horaInicio" class="vt-input" type="time">
+          <select id="horaInicio" class="vt-select"></select>
         </div>
         <div class="vt-field">
           <label for="horaFin">Acaba</label>
-          <input id="horaFin" class="vt-input" type="time">
+          <select id="horaFin" class="vt-select"></select>
         </div>
         <div class="vt-field">
           <label for="precio">Precio por jugador (€)</label>
@@ -111,7 +114,7 @@
         es la semifinal 1 y la final. Aquí se escribe la pista del club que le toca a cada una, para
         que cada jugador sepa a cuál ir.
       </p>
-      <div class="rejilla" id="pistas"></div>
+      <div class="vt-rejilla" id="pistas"></div>
     </div>
 
     <div class="vt-card vt-mt-lg">
@@ -121,7 +124,7 @@
         y se pueden cambiar a mano antes de empezar. Ninguno de los dos métodos es todavía una regla
         del torneo.
       </p>
-      <div class="rejilla">
+      <div class="vt-rejilla">
         <div class="vt-field">
           <label for="metodoParejas">Parejas</label>
           <select id="metodoParejas" class="vt-select">
@@ -145,17 +148,13 @@
       <div class="vt-sec-title"><h3>Clasificación de los grupos</h3></div>
       <p class="vt-small">
         Provisional: el grupo todavía no ha decidido cuánto vale cada resultado ni el orden de los
-        desempates. Vienen puestos los del documento del torneo. Lo que siga empatado lo ordena un
-        administrador.
+        desempates. Vienen puestos los del documento del torneo. Un empate a juegos no vale: se
+        juega la bola de oro. Lo que siga empatado en la tabla lo ordena un administrador.
       </p>
-      <div class="rejilla">
+      <div class="vt-rejilla">
         <div class="vt-field">
           <label for="victoria">Ganar</label>
           <input id="victoria" class="vt-input" type="number" inputmode="numeric" min="0" max="10">
-        </div>
-        <div class="vt-field">
-          <label for="empate">Empatar</label>
-          <input id="empate" class="vt-input" type="number" inputmode="numeric" min="0" max="10">
         </div>
         <div class="vt-field">
           <label for="derrota">Perder</label>

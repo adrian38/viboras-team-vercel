@@ -957,6 +957,10 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 
 /* Los campos de un formulario, uno debajo de otro y con aire entre ellos. */
 .vt-campos{display:flex;flex-direction:column;gap:var(--vt-md)}
+/* Los campos cortos de un formulario en rejilla: dos o mas por fila donde
+ * caben y uno debajo de otro en el movil. 170 px es lo que deja dos columnas
+ * solo cuando un desplegable no se corta (a 375 px sale una). */
+.vt-rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--vt-md)}
 .vt-field{display:flex;flex-direction:column;gap:var(--vt-xs)}
 /* Un grupo de opciones (casillas o radios) no tiene un <label for>: es un
  * <fieldset class="vt-field"> con su <legend>, que lleva el aspecto de la

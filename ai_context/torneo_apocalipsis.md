@@ -141,7 +141,9 @@ Todo vive en `_apocalipsis-reglas.js` para cambiarlo en un sitio, y la
 pantalla lo dice en «Reglas de este torneo». **El grupo no lo ha confirmado**:
 
 - Puntos: ganar 3, perder 0, configurables por torneo. El 1 del empate sigue
-  en la configuración y sólo cuenta para un empate guardado antes del 2026-12-04.
+  en la configuración y sólo cuenta para un empate guardado antes del 2026-12-04;
+  `/apocalipsis-nuevo` ya no lo pregunta y manda el que había, entre perder y
+  ganar, que es lo que valida el servidor.
 - Desempates: puntos → diferencia → juegos a favor → partidos ganados; lo que
   siga empatado lo ordena un administrador. Orden configurable.
 - **Un empate a juegos no vale, en ninguna fase** (Silvia y Adrián,

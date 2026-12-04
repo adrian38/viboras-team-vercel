@@ -22,7 +22,7 @@ const POR_DEFECTO = {
 const PISTAS_POR_FORMATO = { 16: 4, 20: 5 };
 const ELIMINATORIAS = 2;
 
-const estado = { id: null, desempates: [...POR_DEFECTO.desempates], pistas: [] };
+const estado = { id: null, desempates: [...POR_DEFECTO.desempates], pistas: [], empate: POR_DEFECTO.puntuacion.empate };
 const $ = (id) => document.getElementById(id);
 
 function el(tag, props, ...hijos) {
@@ -86,6 +86,22 @@ function pintarCriterios() {
 
 // --- Horario -----------------------------------------------------------------
 
+// Las pistas se reservan por hora en punto, como en /partido-nuevo, y de 7:00
+// a 23:00. Una hora guardada antes que no este en la lista se conserva: abrir
+// la configuracion no puede cambiarla por la espalda.
+const PRIMERA_HORA = 7;
+const ULTIMA_HORA = 23;
+
+function pintarHoras(select, actual) {
+  const horas = [];
+  for (let h = PRIMERA_HORA; h <= ULTIMA_HORA; h += 1) horas.push(`${String(h).padStart(2, '0')}:00`);
+  if (actual && !horas.includes(actual)) horas.push(actual);
+  horas.sort();
+  select.textContent = '';
+  select.append(el('option', { value: '', texto: 'Sin hora' }), ...horas.map((h) => el('option', { value: h, texto: h })));
+  select.value = actual || '';
+}
+
 function minutos(hhmm) {
   const p = /^(\d{2}):(\d{2})$/.exec(hhmm || '');
   return p ? Number(p[1]) * 60 + Number(p[2]) : null;
@@ -116,6 +132,16 @@ function fechaEnFormato() {
   return p ? `${p[3]}/${p[2]}/${p[1]}` : '';
 }
 
+// Un empate a juegos no se puede apuntar desde el 2026-12-04, asi que la
+// pantalla ya no lo pregunta. El servidor sigue guardando su punto (cuenta
+// solo un empate guardado antes) y exige ganar >= empatar >= perder: se manda
+// el que habia, dentro de ese margen.
+function puntosDelEmpate() {
+  const ganar = Number($('victoria').value);
+  const perder = Number($('derrota').value);
+  return Math.min(Math.max(estado.empate, perder), ganar);
+}
+
 function cuerpo() {
   return {
     participantes: Number($('participantes').value),
@@ -127,7 +153,7 @@ function cuerpo() {
     pistas: leerPistas(),
     metodoParejas: $('metodoParejas').value,
     metodoGrupos: $('metodoGrupos').value,
-    puntuacion: { victoria: $('victoria').value, empate: $('empate').value, derrota: $('derrota').value },
+    puntuacion: { victoria: $('victoria').value, empate: puntosDelEmpate(), derrota: $('derrota').value },
     desempates: estado.desempates
   };
 }
@@ -162,11 +188,14 @@ async function guardar() {
 // --- Arranque ----------------------------------------------------------------
 
 function poner(config) {
-  for (const campo of ['participantes', 'jornadas', 'duracion', 'horaInicio', 'horaFin', 'metodoParejas', 'metodoGrupos']) {
+  for (const campo of ['participantes', 'jornadas', 'duracion', 'metodoParejas', 'metodoGrupos']) {
     if (config[campo] !== null && config[campo] !== undefined) $(campo).value = String(config[campo]);
   }
+  pintarHoras($('horaInicio'), config.horaInicio || '');
+  pintarHoras($('horaFin'), config.horaFin || '');
   $('precio').value = config.precio === null || config.precio === undefined ? '' : String(config.precio);
-  for (const k of ['victoria', 'empate', 'derrota']) $(k).value = String(config.puntuacion[k]);
+  for (const k of ['victoria', 'derrota']) $(k).value = String(config.puntuacion[k]);
+  estado.empate = Number(config.puntuacion.empate);
   estado.desempates = [...config.desempates];
   estado.pistas = [...(config.pistas || [])];
 }
