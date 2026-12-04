@@ -22,14 +22,6 @@
 <link rel="stylesheet" href="/front/comun/vt-torneo.css">
 
 <style>
-/* `hidden` tiene que ganar. Las clases de theme.css declaran su propio
-   `display` (.vt-btn es inline-flex, .vt-field es flex) y eso pisa el
-   display:none que el navegador da al atributo: sin esta regla, el botón de
-   crear se le veía a todo el mundo aunque llevara `hidden`. theme.css lo
-   arregla selector a selector (.vt-nav__num[hidden], .vt-avisos[hidden]);
-   aquí basta con una regla para la página. */
-[hidden]{display:none !important}
-
 .tabla__yo td{background:var(--vt-surface-3);font-weight:600}
 /* El hueco que sobra se lo lleva «Jugador», no el «#».
    `.vt-table` es `width:100%` y no declara ninguna anchura, asi que el
