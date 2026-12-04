@@ -46,33 +46,8 @@
 .pozo__acciones{gap:var(--vt-sm);justify-content:center}
 .pozo__resumen{margin:0;display:inline}
 
-/* Los puestos del torneo, para cambiar jugadores. Mismo dibujo que la lista
-   de /pozo-nuevo —el número manda, porque de él salen las parejas— pero cada
-   puesto es un desplegable: lo que se cambia es quién lo ocupa. */
-.puestos{list-style:none;margin:var(--vt-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
-.puestos__pista{
-  margin-top:var(--vt-sm);
-  font-family:var(--vt-font-head);font-size:12px;font-weight:700;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--vt-muted);
-}
-.puesto{
-  display:flex;align-items:center;gap:6px;
-  padding:4px 8px;
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r);
-}
-.puesto--pareja2{margin-top:var(--vt-sm)}
-.puesto__num{
-  flex:0 0 auto;width:26px;height:26px;
-  display:inline-flex;align-items:center;justify-content:center;
-  border-radius:var(--vt-r-full);
-  background:var(--vt-surface-4);
-  font-family:var(--vt-font-head);font-size:14px;font-weight:700;
-}
-.puesto__quien{flex:1;min-width:0}
-.puesto__lado{flex:0 0 auto;font-size:11px;color:var(--vt-muted);white-space:nowrap}
-.puesto__accion{flex:0 0 auto;padding:4px 7px;min-width:0}
+/* Los puestos del torneo, para cambiar jugadores: .vt-orden de theme.css,
+   la misma lista de /pozo-nuevo, con un desplegable en cada puesto. */
 /* Plegado, como las rondas: es mantenimiento y lo normal es no abrirlo. */
 #jugadores > summary{cursor:pointer;list-style:none}
 #jugadores > summary::-webkit-details-marker{display:none}
@@ -136,7 +111,7 @@
   <details id="jugadores" class="vt-card" hidden>
     <summary><h3 class="pozo__resumen">Cambiar jugadores</h3></summary>
     <p class="vt-muted vt-mt-sm" id="jugadoresTexto"></p>
-    <ol class="puestos" id="puestos"></ol>
+    <ol class="vt-orden" id="puestos"></ol>
     <div id="avisoJugadores" class="vt-nota-aviso vt-nota-aviso--error vt-mt-sm" role="alert"></div>
     <div class="vt-acciones">
       <button class="vt-btn" id="guardarJugadores" type="button" disabled><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">save</span>Guardar jugadores</button>

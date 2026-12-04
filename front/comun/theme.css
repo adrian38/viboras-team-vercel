@@ -1071,6 +1071,81 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-combo__opcion--elegida{color:var(--vt-gold);font-weight:600}
 .vt-combo__vacio{padding:11px 12px;color:var(--vt-muted);font-size:14px;line-height:20px}
 
+/* ------------------------------------------------ lista con su orden -- */
+
+/* Una lista en la que el orden manda y cada puesto se toca: los jugadores de
+ * un pozo (de su orden salen las pistas y las parejas), los inscritos, las
+ * parejas y los grupos de un Apocalipsis. Nacio como .puesto en /pozo y
+ * .elegido en /pozo-nuevo, que eran la misma copia; aqui desde el 2026-12-04.
+ *
+ *   <ol class="vt-orden">
+ *     <li class="vt-orden__titulo">Pista 4</li>
+ *     <li class="vt-orden__fila">
+ *       <span class="vt-orden__num">1</span>
+ *       <span class="vt-orden__nombre">Nombre</span> (o un .vt-select en .vt-orden__cuerpo)
+ *       <span class="vt-orden__nota">drive</span>
+ *       <button class="vt-btn vt-btn--quiet vt-btn--sm vt-orden__accion">↑</button>
+ *       <div class="vt-orden__detalle">lo que no cabe en la fila</div>
+ *     </li>
+ *   </ol>
+ *
+ * Una tabla no sirve para esto en el movil: con un desplegable por fila y
+ * sus acciones, la de inscritos medía 683 px en los 303 de la tarjeta y la ✕
+ * de quitar quedaba fuera de la vista. Lo que no cabe en la fila baja a
+ * .vt-orden__detalle, que ocupa la linea entera bajo el nombre. */
+.vt-orden{list-style:none;margin:var(--vt-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.vt-orden__titulo{
+  margin-top:var(--vt-sm);
+  font-family:var(--vt-font-head);font-size:12px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--vt-muted);
+}
+.vt-orden__fila{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:4px 8px;
+  background:var(--vt-surface-2);
+  border:1px solid var(--vt-border);
+  border-radius:var(--vt-r);
+}
+/* Separa un bloque del anterior: la segunda pareja de una pista. */
+.vt-orden__fila--aparte{margin-top:var(--vt-sm)}
+.vt-orden__num{
+  flex:0 0 auto;width:26px;height:26px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:var(--vt-r-full);
+  background:var(--vt-surface-4);
+  font-family:var(--vt-font-head);font-size:14px;font-weight:700;
+}
+.vt-orden__cuerpo{flex:1;min-width:0}
+/* Dos desplegables uno encima de otro (el drive y el reves de una pareja). */
+.vt-orden__cuerpo--pila{display:flex;flex-direction:column;gap:4px}
+.vt-orden__nombre{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-orden__nota{flex:0 0 auto;font-size:11px;color:var(--vt-muted);white-space:nowrap}
+/* El lado que alguien tiene en su perfil, en pequeno junto a su nombre: en
+ * la fila y en los botones de elegir jugador de /pozo-nuevo. */
+.vt-lado-perfil{flex:0 0 auto;margin-left:2px;font-size:11px;color:var(--vt-faint)}
+/* El lado con el que juega, cuando tocarlo lo cambia. En naranja si no es el
+ * de su perfil. */
+.vt-orden__lado{
+  flex:0 0 auto;
+  padding:2px 8px;
+  border:1px solid var(--vt-border-strong);
+  border-radius:var(--vt-r-full);
+  background:var(--vt-surface-3);
+  color:var(--vt-text);
+  font-family:var(--vt-font-body);font-size:11px;
+  cursor:pointer;
+}
+.vt-orden__lado--choca{color:var(--vt-orange);border-color:var(--vt-orange)}
+.vt-orden__accion{flex:0 0 auto;padding:4px 7px;min-width:0}
+/* La linea de debajo, alineada con el nombre (26 px del numero y 6 de hueco). */
+.vt-orden__detalle{
+  flex:1 0 100%;
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--vt-sm);
+  padding:0 0 2px 32px;
+  font-size:12px;color:var(--vt-muted);
+}
+.vt-orden__detalle .vt-select{width:auto}
+
 /* ---------------------------------------------------------------- tabla -- */
 
 .vt-table-wrap{overflow-x:auto;border-radius:var(--vt-r-lg);border:1px solid var(--vt-border)}

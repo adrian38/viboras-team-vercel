@@ -363,7 +363,7 @@ function moverPuesto(i, salto) {
 }
 
 function selectorDePuesto(nombre, i, opciones) {
-  const caja = el('select', { class: 'vt-select puesto__quien', 'aria-label': `Quién juega en el puesto ${i + 1}` });
+  const caja = el('select', { class: 'vt-select vt-orden__cuerpo', 'aria-label': `Quién juega en el puesto ${i + 1}` });
   for (const uno of opciones) caja.append(el('option', { value: uno, texto: uno }));
   caja.value = nombre;
   caja.addEventListener('change', () => ponerEn(i, caja.value));
@@ -372,13 +372,13 @@ function selectorDePuesto(nombre, i, opciones) {
 
 function filaDePuesto(nombre, i, opciones) {
   const flecha = (texto, salto, etiqueta) => el('button', {
-    type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm puesto__accion',
+    type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm vt-orden__accion',
     'aria-label': `${etiqueta} a ${nombre}`, texto, onclick: () => moverPuesto(i, salto)
   });
-  return el('li', { class: 'puesto' + (i % JUGADORES_POR_PISTA === 2 ? ' puesto--pareja2' : '') },
-    el('span', { class: 'puesto__num', texto: String(i + 1) }),
+  return el('li', { class: 'vt-orden__fila' + (i % JUGADORES_POR_PISTA === 2 ? ' vt-orden__fila--aparte' : '') },
+    el('span', { class: 'vt-orden__num', texto: String(i + 1) }),
     selectorDePuesto(nombre, i, opciones),
-    el('span', { class: 'puesto__lado', texto: i % 2 === 0 ? 'drive' : 'revés' }),
+    el('span', { class: 'vt-orden__nota', texto: i % 2 === 0 ? 'drive' : 'revés' }),
     flecha('↑', -1, 'Subir'),
     flecha('↓', 1, 'Bajar'));
 }
@@ -388,7 +388,7 @@ function pintarPuestos() {
   const opciones = opcionesDelPuesto();
   estado.lista.forEach((nombre, i) => {
     if (i % JUGADORES_POR_PISTA === 0) {
-      lista.append(el('li', { class: 'puestos__pista', texto: `Pista ${pistaDelPuesto(i)}` }));
+      lista.append(el('li', { class: 'vt-orden__titulo', texto: `Pista ${pistaDelPuesto(i)}` }));
     }
     lista.append(filaDePuesto(nombre, i, opciones));
   });
