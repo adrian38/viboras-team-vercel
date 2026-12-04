@@ -51,6 +51,7 @@
   --vt-text:#e3e2e6;
   --vt-text-strong:#ffffff;
   --vt-muted:#9ca3af;
+  --vt-badge-color:var(--vt-muted);
   --vt-faint:#64748b;
 
   /* Verde de WhatsApp. No es de la paleta y no se usa como color de la app:
@@ -391,6 +392,8 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
   text-transform:uppercase;
 }
 .vt-badge__dot{width:6px;height:6px;border-radius:var(--vt-r-full);background:currentColor}
+/* Estado con color determinado por los datos, como en el panel de jugadores. */
+.vt-badge--estado{background:transparent;color:var(--vt-badge-color);border-color:currentColor}
 
 .vt-chip{
   display:inline-flex;

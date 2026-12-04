@@ -285,7 +285,7 @@ function botonesVerContrasena(){
     caja.appendChild(input)
     const boton = document.createElement('button')
     boton.type = 'button'
-    boton.className = 'ver-clave'
+    boton.className = 'vt-btn vt-btn--quiet vt-btn--icon ver-clave'
     boton.setAttribute('aria-label', 'Mostrar contraseña')
     boton.innerHTML = '<span class="ms notranslate" translate="no" aria-hidden="true">visibility</span>'
     boton.onclick = () => {

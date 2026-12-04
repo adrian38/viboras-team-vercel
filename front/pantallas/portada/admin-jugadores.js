@@ -9,9 +9,12 @@
 //
 // Detalle: ai_context/exportar_jugadores.md
 (function () {
+  const el = vtDom.el;
+  const pedir = vtApi.pedir;
   var COLORES = {
     'Activo': 'var(--vt-win)', 'Pendiente': 'var(--vt-yellow)', 'Rechazado': 'var(--vt-loss)',
-    'De baja': 'var(--vt-faint)', 'Invitado': 'var(--vt-gold-light)', 'Sin cuenta': 'var(--vt-silver)'
+    'Bloqueado': 'var(--vt-muted)', 'De baja': 'var(--vt-faint)',
+    'Invitado': 'var(--vt-gold-light)', 'Sin cuenta': 'var(--vt-silver)'
   };
   var ROLES = { member: 'Jugador', admin: 'Admin' };
 
@@ -21,10 +24,10 @@
     '.aj-filtros input{flex:1 1 160px;width:auto}.aj-filtros select{flex:0 1 auto;width:auto}' +
     '.aj-lista{display:flex;flex-direction:column;gap:8px}.aj-editar{min-width:90px}' +
     '.aj-cuenta{font-size:12px;color:var(--vt-muted)}' +
-    '.aj-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:var(--vt-surface-deep);border:1px solid var(--vt-border);border-left:4px solid var(--aj-color)}' +
+    '.aj-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:var(--vt-surface-deep);border:1px solid var(--vt-border);border-left:4px solid var(--vt-badge-color)}' +
     '.aj-nombre{color:var(--vt-text);font-weight:600;overflow-wrap:anywhere}' +
     '.aj-sub{font-size:12px;color:var(--vt-muted);overflow-wrap:anywhere}' +
-    '.aj-estado{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--aj-color);border:1px solid var(--aj-color);border-radius:999px;padding:1px 8px;margin-right:6px}' +
+    '.aj-nombre .vt-badge{margin-inline-end:var(--vt-xs)}' +
     '.aj-seccion{font-family:var(--vt-font-head);font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--vt-gold-light);margin:8px 0 0;grid-column:1/-1}' +
     '.aj-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
     '.aj-form label,.aj-dato{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--vt-muted)}' +
@@ -48,21 +51,12 @@
 
   function estilos() {
     if (document.getElementById('ajEstilos')) return;
-    document.head.appendChild(el('style', { id: 'ajEstilos', textContent: CSS }));
-  }
-
-  function el(tag, props, hijos) {
-    var n = document.createElement(tag);
-    Object.keys(props || {}).forEach(function (k) {
-      n[k] = props[k];
-    });
-    (hijos || []).forEach(function (h) { if (h) n.appendChild(typeof h === 'string' ? document.createTextNode(h) : h); });
-    return n;
+    document.head.appendChild(el('style', { id: 'ajEstilos', texto: CSS }));
   }
 
   function selector(pares, valor) {
-    var s = el('select', { className: 'vt-select' });
-    pares.forEach(function (p) { s.appendChild(el('option', { value: p[0], textContent: p[1] })); });
+    var s = el('select', { class: 'vt-select' });
+    pares.forEach(function (p) { s.appendChild(el('option', { value: p[0], texto: p[1] })); });
     s.value = valor;
     return s;
   }
@@ -99,16 +93,16 @@
   function fila(f) {
     var a = ambienteDe(f);
     var sub = [f.email, f.userId ? ROLES[f.role] : null, a ? resumenAmbiente(a) : null].filter(Boolean).join(' · ');
-    var editar = el('button', { className: 'vt-btn vt-btn--ghost aj-editar', textContent: 'Editar' });
+    var editar = el('button', { class: 'vt-btn vt-btn--ghost aj-editar', texto: 'Editar' });
     editar.onclick = function () { pantallaEditar(f); };
-    var caja = el('div', { className: 'aj-fila' }, [
+    var caja = el('div', { class: 'aj-fila' }, [
       el('div', {}, [
-        el('div', { className: 'aj-nombre' }, [el('span', { className: 'aj-estado', textContent: f.estado }), f.name || '(sin nombre)']),
-        sub ? el('div', { className: 'aj-sub', textContent: sub }) : null
+        el('div', { class: 'aj-nombre' }, [el('span', { class: 'vt-badge vt-badge--estado', texto: f.estado }), f.name || '(sin nombre)']),
+        sub ? el('div', { class: 'aj-sub', texto: sub }) : null
       ]),
       editar
     ]);
-    caja.style.setProperty('--aj-color', COLORES[f.estado] || 'var(--vt-faint)');
+    caja.style.setProperty('--vt-badge-color', COLORES[f.estado] || 'var(--vt-muted)');
     return caja;
   }
 
@@ -127,19 +121,18 @@
     const estados = [...cuantos.keys()].sort((a, b) => a.localeCompare(b, 'es'));
     const pares = [['', 'Todos los estados'], ...estados.map((e) => [e, `${e} (${cuantos.get(e)})`])];
     if (!cuantos.has(estado.filtro)) estado.filtro = '';
-    var buscar = el('input', { className: 'vt-input', type: 'search', placeholder: 'Buscar nombre, correo o teléfono', value: estado.texto });
+    var buscar = el('input', { class: 'vt-input', type: 'search', placeholder: 'Buscar nombre, correo o teléfono', value: estado.texto });
     var cual = selector(pares, estado.filtro);
     buscar.oninput = function () { estado.texto = buscar.value; pintarLista(); };
     cual.onchange = function () { estado.filtro = cual.value; pintarLista(); };
-    return el('div', { className: 'aj-filtros' }, [buscar, cual, el('span', { className: 'aj-cuenta' })]);
+    return el('div', { class: 'aj-filtros' }, [buscar, cual, el('span', { class: 'aj-cuenta' })]);
   }
 
   // El ambiente es un extra: si falla, la lista sale igual, sin él.
   async function cargarAmbiente() {
     estado.ambiente = {};
     try {
-      var r = await fetch('/api/read?action=getAmbiente', { headers: { accept: 'application/json' } });
-      var j = r.ok ? await r.json() : {};
+      var j = await pedir('/api/read?action=getAmbiente');
       (j.ambiente || []).forEach(function (a) { estado.ambiente[a.player_id] = a; });
     } catch (err) { console.warn('Sin datos de ambiente', err); }
   }
@@ -147,10 +140,9 @@
   async function cargar() {
     var yo = await window.vtMe;
     estado.yo = yo && yo.email;
-    var pedidas = await Promise.all([fetch('/api/read?action=exportPlayers', { headers: { accept: 'application/json' } }), cargarAmbiente()]);
-    var r = pedidas[0];
-    if (!r.ok) throw new Error(r.status === 403 ? 'sólo para administradores' : 'HTTP ' + r.status);
-    var datos = await r.json();
+    var [datos] = await Promise.all([
+      pedir('/api/read?action=exportPlayers', undefined, 'Inténtalo otra vez.'), cargarAmbiente()
+    ]);
     estado.inscripcion = datos.inscripcion || [];
     estado.filas = (datos.players || []).sort(function (a, b) {
       return String(a.name).localeCompare(String(b.name), 'es', { sensitivity: 'base' });
@@ -161,28 +153,31 @@
     estilos();
     var caja = cabecera('Jugadores', function () { window.showAdminMenu(); });
     estado.caja = caja;
-    caja.appendChild(el('div', { className: 'aj-lista', textContent: 'Cargando…' }));
+    var estadoCarga = el('p', { class: 'vt-estado', role: 'status', texto: 'Cargando…' });
+    caja.appendChild(estadoCarga);
     try {
       await cargar();
-      caja.insertBefore(filtros(), caja.firstChild);
-      pintarLista();
     } catch (err) {
-      caja.querySelector('.aj-lista').textContent = 'No se pudo cargar la lista: ' + err.message;
+      estadoCarga.textContent = 'No se pudo cargar la lista. ' + err.message;
+      return;
     }
+    if (!estadoCarga.isConnected) return;
+    estadoCarga.replaceWith(filtros(), el('div', { class: 'aj-lista' }));
+    pintarLista();
   }
 
   // ---- Editar ----
 
   function dato(titulo, valor) {
-    return el('div', { className: 'aj-dato' }, [titulo, el('span', { textContent: valor || '—' })]);
+    return el('div', { class: 'aj-dato' }, [titulo, el('span', { texto: valor || '—' })]);
   }
 
   function seccionFicha(f, form, campos) {
     if (!f.playerId) return;
-    form.appendChild(el('h3', { className: 'aj-seccion', textContent: 'Jugador' }));
-    campos.name = el('input', { className: 'vt-input', type: 'text', value: f.name, maxLength: 60 });
+    form.appendChild(el('h3', { class: 'aj-seccion', texto: 'Jugador' }));
+    campos.name = el('input', { class: 'vt-input', type: 'text', value: f.name, maxlength: 60 });
     campos.active = selector([['si', 'En activo'], ['no', 'Dado de baja']], f.playerActive === false ? 'no' : 'si');
-    form.appendChild(el('label', { className: 'aj-ancho' }, ['Nombre en las tablas', campos.name]));
+    form.appendChild(el('label', { class: 'aj-ancho' }, ['Nombre en las tablas', campos.name]));
     form.appendChild(el('label', {}, ['Situación', campos.active]));
   }
 
@@ -199,9 +194,9 @@
   // admin podría quedarse fuera. El tipo también se elige en una pendiente:
   // es el que se le da al aprobarla.
   function seccionCuenta(f, form, campos) {
-    form.appendChild(el('h3', { className: 'aj-seccion', textContent: 'Cuenta' }));
+    form.appendChild(el('h3', { class: 'aj-seccion', texto: 'Cuenta' }));
     if (!f.userId) {
-      form.appendChild(el('div', { className: 'aj-sub aj-ancho', textContent: 'Todavía no tiene cuenta en la app.' }));
+      form.appendChild(el('div', { class: 'aj-sub aj-ancho', texto: 'Todavía no tiene cuenta en la app.' }));
       return;
     }
     var propia = estado.yo && estado.yo === f.email;
@@ -228,47 +223,47 @@
   function seccionAmbiente(f, form) {
     if (!f.playerId) return;
     var a = ambienteDe(f);
-    form.appendChild(el('h3', { className: 'aj-seccion', textContent: 'Ambiente' }));
+    form.appendChild(el('h3', { class: 'aj-seccion', texto: 'Ambiente' }));
     if (!a) {
-      form.appendChild(el('div', { className: 'aj-sub aj-ancho', textContent: 'Todavía nadie ha valorado su ambiente.' }));
+      form.appendChild(el('div', { class: 'aj-sub aj-ancho', texto: 'Todavía nadie ha valorado su ambiente.' }));
       return;
     }
     form.appendChild(dato('👍 Buen rollo', String(a.buen_rollo)));
     form.appendChild(dato('😐 Neutro', String(a.neutro)));
     form.appendChild(dato('👎 No tan bien', String(a.mejorable)));
-    form.appendChild(el('div', { className: 'aj-sub aj-ancho', textContent: 'Votos anónimos de sus compañeros de pista al terminar cada partido.' }));
+    form.appendChild(el('div', { class: 'aj-sub aj-ancho', texto: 'Votos anónimos de sus compañeros de pista al terminar cada partido.' }));
   }
 
   function seccionInscripcion(f, form, campos) {
     if (!f.userId) return;
-    form.appendChild(el('h3', { className: 'aj-seccion', textContent: 'Inscripción' }));
+    form.appendChild(el('h3', { class: 'aj-seccion', texto: 'Inscripción' }));
     campos.form = {};
     estado.inscripcion.forEach(function (p) {
       var valor = (f.form || {})[p.campo] || '';
       var control = p.opciones
         ? selector([['', '—']].concat(p.opciones), valor)
-        : el('input', { className: 'vt-input', type: p.campo === 'phone' ? 'tel' : 'text', value: valor, maxLength: 100 });
+        : el('input', { class: 'vt-input', type: p.campo === 'phone' ? 'tel' : 'text', value: valor, maxlength: 100 });
       campos.form[p.campo] = control;
-      form.appendChild(el('label', { className: p.campo === 'fullName' ? 'aj-ancho' : '' }, [p.titulo, control]));
+      form.appendChild(el('label', { class: p.campo === 'fullName' ? 'aj-ancho' : '' }, [p.titulo, control]));
     });
   }
 
   function pantallaEditar(f) {
     var caja = cabecera('Editar jugador', abrir);
     var campos = {};
-    var form = el('div', { className: 'aj-form' });
-    var marca = el('div', { className: 'aj-nombre aj-ancho' }, [el('span', { className: 'aj-estado', textContent: f.estado }), f.name || '(sin nombre)']);
-    marca.style.setProperty('--aj-color', COLORES[f.estado] || 'var(--vt-faint)');
+    var form = el('div', { class: 'aj-form' });
+    var marca = el('div', { class: 'aj-nombre aj-ancho' }, [el('span', { class: 'vt-badge vt-badge--estado', texto: f.estado }), f.name || '(sin nombre)']);
+    marca.style.setProperty('--vt-badge-color', COLORES[f.estado] || 'var(--vt-muted)');
     form.appendChild(marca);
     seccionFicha(f, form, campos);
     seccionAmbiente(f, form);
     seccionCuenta(f, form, campos);
     seccionInscripcion(f, form, campos);
-    var guardar = el('button', { className: 'vt-btn', textContent: 'Guardar' });
-    var volver = el('button', { className: 'vt-btn vt-btn--ghost', textContent: 'Volver a la lista' });
+    var guardar = el('button', { class: 'vt-btn', texto: 'Guardar' });
+    var volver = el('button', { class: 'vt-btn vt-btn--ghost', texto: 'Volver a la lista' });
     guardar.onclick = function () { enviar(f, campos, guardar); };
     volver.onclick = abrir;
-    form.appendChild(el('div', { className: 'aj-botones' }, [volver, guardar]));
+    form.appendChild(el('div', { class: 'aj-botones' }, [volver, guardar]));
     caja.appendChild(form);
   }
 
@@ -287,13 +282,10 @@
     return cuerpo;
   }
 
-  async function post(url, cuerpo) {
-    var r = await fetch(url, {
+  function post(url, cuerpo) {
+    return pedir(url, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo)
-    });
-    var j = await r.json().catch(function () { return {}; });
-    if (!r.ok || !j.ok) throw new Error(j.message || 'HTTP ' + r.status);
-    return j;
+    }, 'Inténtalo otra vez.');
   }
 
   // Aprobar y rechazar van por las mismas acciones que /cuenta: crean la
