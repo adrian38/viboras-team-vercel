@@ -85,12 +85,18 @@
     });
 
     const soltar = (ev) => {
-      dedos.delete(ev.pointerId);
+      if (!dedos.delete(ev.pointerId)) return;
       if (dedos.size) return;
       if (!arrastrado && !pellizcado) cerrar();
     };
     visor.addEventListener('pointerup', soltar);
     visor.addEventListener('pointercancel', soltar);
+
+    return () => {
+      dedos.clear();
+      Object.assign(gesto, { escala: 1, x: 0, y: 0, previo: null });
+      pintar();
+    };
   }
 
   // Un <dialog> modal, que al estar en la top layer no necesita z-index, y un
@@ -119,17 +125,20 @@
   // vuelta porque no encoge en proporcion exacta (los bordes no escalan, el
   // texto parte de otra manera): a 812x375 la primera dejaba 11 px de mas.
   function encajar(copia, lienzo) {
-    for (let vuelta = 0; vuelta < 4 && copia.offsetHeight > lienzo.clientHeight; vuelta++) {
-      copia.style.width = Math.floor(copia.offsetWidth * lienzo.clientHeight / copia.offsetHeight) + 'px';
+    copia.style.removeProperty('width');
+    const alto = Math.max(1, lienzo.clientHeight - 1); // offsetHeight redondea las fracciones.
+    for (let vuelta = 0; vuelta < 4 && copia.offsetHeight > alto; vuelta++) {
+      copia.style.width = Math.floor(copia.offsetWidth * alto / copia.offsetHeight) + 'px';
     }
   }
 
-  function abrir(origen) {
+  function abrir(origen, titulo) {
     if (!origen) return;
     const esFoto = origen.tagName === 'IMG';
     if (esFoto && !origen.src) return;
     const visor = document.createElement('dialog');
     visor.className = 'vt-visor';
+    visor.setAttribute('aria-label', titulo || 'Visor a pantalla completa');
     const grande = esFoto ? fotoGrande(origen) : copiaDe(origen);
     let lienzo = null;
     if (esFoto) visor.appendChild(grande);
@@ -143,16 +152,25 @@
     // se acumula—, pero no en el mismo toque: quitarlo corta el fundido de
     // salida. Por reloj y no por el evento `close`, que en el navegador de
     // pruebas no llego nunca.
+    let ajuste;
     const cerrar = () => {
       if (!visor.open) return;
+      ajuste?.disconnect();
       visor.close();
       setTimeout(() => visor.remove(), FUNDIDO_VISOR);
     };
-    activarPellizco(visor, grande, cerrar);
+    const reiniciarZoom = activarPellizco(visor, grande, cerrar);
     visor.addEventListener('cancel', cerrar);
     document.body.appendChild(visor);
     visor.showModal();
-    if (lienzo) encajar(grande, lienzo);
+    if (lienzo) {
+      // Al girar la pantalla se vuelve a mostrar el cartel entero, centrado.
+      ajuste = new ResizeObserver(() => {
+        encajar(grande, lienzo);
+        reiniciarZoom();
+      });
+      ajuste.observe(lienzo);
+    }
   }
 
   // Deja un <img> listo para abrirse en el visor con el dedo, el raton o el

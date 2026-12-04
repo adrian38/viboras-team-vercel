@@ -16,6 +16,7 @@
 // Sin base de datos ni HTTP: entran y salen objetos.
 
 export const LADOS = ['drive', 'reves', 'ambos'];
+export const METODOS_AUTOMATICOS_DE_PAREJAS = ['equilibrado', 'aleatorio', 'sorteo_mitades'];
 
 export const puedeDrive = (lado) => lado !== 'reves';
 export const puedeReves = (lado) => lado !== 'drive';
@@ -68,6 +69,44 @@ export function parejasAleatorias(jugadores, nParejas, azar = Math.random) {
   const d = barajar(drives, azar);
   const r = barajar(reves, azar);
   return d.map((j, i) => ({ drive: j.id, reves: r[i].id }));
+}
+
+// Con 8 o 10 parejas, basta una máscara para los jugadores de la mitad baja
+// ya usados. Contar las combinaciones restantes permite sortear sólo entre
+// cruces completos compatibles, dando a cada emparejamiento la misma opción.
+function sorteoPorMitades(jugadores, nParejas, azar) {
+  const orden = [...jugadores].sort((a, b) => (b.rating - a.rating) || (a.id - b.id));
+  const altos = orden.slice(0, nParejas);
+  const bajos = orden.slice(nParejas);
+  const compatibles = altos.map((alto) => bajos.map((bajo, i) => ({
+    bajo, bit: 1 << i,
+    altoDrive: puedeDrive(alto.lado) && puedeReves(bajo.lado),
+    altoReves: puedeReves(alto.lado) && puedeDrive(bajo.lado)
+  })).filter((cruce) => cruce.altoDrive || cruce.altoReves));
+  const memo = new Map();
+  function combinaciones(i, usados) {
+    if (i === nParejas) return 1;
+    if (!memo.has(usados)) {
+      const total = compatibles[i].reduce((suma, { bit }) =>
+        suma + ((usados & bit) ? 0 : combinaciones(i + 1, usados | bit)), 0);
+      memo.set(usados, total);
+    }
+    return memo.get(usados);
+  }
+  // El reparto completo existe si hay como máximo nParejas fijos por lado:
+  // cada fijo tiene suficientes candidatos del otro lado en la mitad opuesta.
+  let usados = 0;
+  return altos.map((alto, i) => {
+    let boleto = Math.floor(azar() * combinaciones(i, usados));
+    const cruce = compatibles[i].find(({ bit }) => {
+      if (usados & bit) return false;
+      boleto -= combinaciones(i + 1, usados | bit);
+      return boleto < 0;
+    });
+    usados |= cruce.bit;
+    const altoDrive = cruce.altoDrive && (!cruce.altoReves || azar() < 0.5);
+    return altoDrive ? { drive: alto.id, reves: cruce.bajo.id } : { drive: cruce.bajo.id, reves: alto.id };
+  });
 }
 
 // --- Sorteo equilibrado ----------------------------------------------------
@@ -154,10 +193,11 @@ export function formarParejas(jugadores, nParejas, metodo, azar = Math.random) {
   const lados = conflictoDeLados(jugadores, nParejas);
   if (lados) return { conflicto: { tipo: 'lados', ...lados } };
   if (metodo === 'aleatorio') return { parejas: parejasAleatorias(jugadores, nParejas, azar) };
-  if (metodo === 'equilibrado') {
+  if (metodo === 'equilibrado' || metodo === 'sorteo_mitades') {
     const sinRating = jugadores.filter((j) => !Number.isFinite(j.rating)).map((j) => j.id);
     if (sinRating.length) return { conflicto: { tipo: 'rating', jugadores: sinRating } };
-    return { parejas: parejasEquilibradas(jugadores, nParejas) };
+    if (metodo === 'equilibrado') return { parejas: parejasEquilibradas(jugadores, nParejas) };
+    return { parejas: sorteoPorMitades(jugadores, nParejas, azar) };
   }
   return { conflicto: { tipo: 'metodo', mensaje: 'Las parejas a mano se guardan, no se generan.' } };
 }

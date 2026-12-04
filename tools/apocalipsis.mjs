@@ -10,7 +10,7 @@
 import { FORMATOS, PUNTUACION_PROVISIONAL, DESEMPATES_PROVISIONALES, seleccionPuestos7y8 } from '../api/_apocalipsis-reglas.js';
 import { azarSembrado, formarParejas, repartirGrupos, revisarParejas, conflictoDeLados } from '../api/_apocalipsis-parejas.js';
 import {
-  calendarioClasificatorio, aPartido, parejaDelEquipo, clasificacionDeGrupo, clasificacionCerrada, estadoDe,
+  calendarioClasificatorio, aPartido, parejaDelEquipo, clasificacionDeGrupo, clasificacionCerrada, estadoDe, faltaEnClasificatoria,
   problemasParaEmpezar, resultadoDe, rondaDeSemis, rondaFinal
 } from '../api/_apocalipsis-motor.js';
 import { eliminatoriasDeseadas, clasificacionFinal, planDeSincronizacion } from '../api/_apocalipsis-cuadro.js';
@@ -221,6 +221,42 @@ for (const [nombre, cadena] of [
   ok(Math.max(...medias) - Math.min(...medias) < 37, 'equilibrado: menos de un escalon de diferencia entre parejas');
 }
 
+// --- Sorteo por mitades ----------------------------------------------------
+
+for (const total of [16, 20]) {
+  const mitad = total / 2;
+  const jugadores = jugadoresDePrueba(total, lados('drra'.repeat(total / 4)));
+  const combinaciones = new Set();
+  for (let semilla = 0; semilla < 16; semilla++) {
+    const { parejas } = formarParejas(jugadores, mitad, 'sorteo_mitades', azarSembrado(semilla));
+    ok(parejasValidas(jugadores, parejas), `sorteo de ${total}, semilla ${semilla}: respeta los lados y usa a todos`);
+    ok(parejas.every((p) => (p.drive <= mitad) !== (p.reves <= mitad)),
+      `sorteo de ${total}, semilla ${semilla}: una persona de cada mitad`);
+    combinaciones.add(JSON.stringify(parejas.map((p) => [Math.min(p.drive, p.reves), Math.max(p.drive, p.reves)])));
+  }
+  ok(combinaciones.size > 1, `sorteo de ${total}: cambia quién juega con quién`);
+
+  const fijos = jugadoresDePrueba(total, lados('d'.repeat(mitad) + 'r'.repeat(mitad)));
+  const { parejas } = formarParejas(fijos, mitad, 'sorteo_mitades', azarSembrado(42));
+  ok(parejas.length === mitad && parejas.every((p) => p.drive <= mitad && p.reves > mitad),
+    `sorteo de ${total}: mitad alta entera de drive y baja de revés`);
+  const alLimite = fijos.map((j) => ({ ...j, lado: j.id === mitad + 1 ? 'drive' : j.lado }));
+  ok(formarParejas(alLimite, mitad, 'sorteo_mitades').conflicto?.tipo === 'lados', `sorteo de ${total}: detecta exceso de drives`);
+  ok(formarParejas(fijos.slice(1), mitad, 'sorteo_mitades').conflicto?.tipo === 'plazas', `sorteo de ${total}: requiere todas las plazas`);
+}
+
+{
+  const todosIguales = jugadoresDePrueba(16, lados('a'.repeat(16))).map((j) => ({ ...j, rating: 1000 }));
+  const primero = formarParejas(todosIguales, 8, 'sorteo_mitades', azarSembrado(42));
+  const inverso = formarParejas([...todosIguales].reverse(), 8, 'sorteo_mitades', azarSembrado(42));
+  ok(JSON.stringify(primero) === JSON.stringify(inverso), 'sorteo por mitades: el empate de rating se resuelve por id');
+  ok(primero.parejas.every((p) => (p.drive <= 8) !== (p.reves <= 8)), 'sorteo por mitades: corta bien con ratings iguales');
+  const sinRating = todosIguales.map((j) => ({ ...j, rating: j.id === 8 ? null : j.rating }));
+  ok(formarParejas(sinRating, 8, 'sorteo_mitades').conflicto?.jugadores.join() === '8', 'sorteo por mitades: identifica a quien no tiene rating');
+  ok(parejasValidas(sinRating, formarParejas(sinRating, 8, 'aleatorio', azarSembrado(42)).parejas),
+    'sorteo libre: sigue siendo posible sin rating');
+}
+
 // --- Escenario 5: empates ---------------------------------------------------
 
 {
@@ -253,6 +289,19 @@ for (const [nombre, cadena] of [
   const empatadas = tabla.filter((f) => f.empate).map((f) => f.n).sort();
   ok(empatadas.join() === [a1, a2].sort().join() && tabla[0].empate && tabla[1].empate, 'empate de dos en un grupo: se marcan esas dos, arriba');
   ok(!clasificacionCerrada(t, partidos).ok, 'empate que toca el acceso a semifinales: bloquea');
+}
+
+{
+  // A 0-0 todas empatan en todo, pero no hay nada que ordenar todavia: la
+  // pantalla solo pide el orden con la fase de grupos jugada entera.
+  const t = torneoListo(16);
+  let partidos = iniciar(t);
+  ok(clasificacionDeGrupo(t, partidos, 'A').every((f) => f.empate), 'sin jugar: todas igualadas en todo');
+  ok(faltaEnClasificatoria(t, partidos) !== null, 'sin jugar: la fase no esta jugada');
+  for (let r = 1; r <= 2; r++) partidos = jugarRonda(partidos, r, sinEmpates(t));
+  ok(faltaEnClasificatoria(t, partidos) !== null, 'a media fase: todavia no');
+  partidos = jugarRonda(partidos, 3, sinEmpates(t));
+  ok(faltaEnClasificatoria(t, partidos) === null, 'fase de grupos jugada: ya toca ordenar');
 }
 
 {

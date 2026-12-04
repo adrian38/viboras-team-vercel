@@ -7,7 +7,7 @@
 import { CRITERIOS, GRUPOS } from './_apocalipsis-reglas.js';
 import { conflictoDeLados, revisarParejas } from './_apocalipsis-parejas.js';
 import {
-  ESTADOS, PERMITIDAS, clasificacionCerrada, clasificacionDeGrupo, esEliminatoria, estadoDe,
+  ESTADOS, PERMITIDAS, clasificacionCerrada, clasificacionDeGrupo, esEliminatoria, estadoDe, faltaEnClasificatoria,
   parejaDelEquipo, problemasParaEmpezar, resultadoDe, rondaDeSemis, rondaFinal
 } from './_apocalipsis-motor.js';
 import { clasificacionFinal, eliminatoriasDeseadas, nombreDelCruce } from './_apocalipsis-cuadro.js';
@@ -128,11 +128,17 @@ function balanceDe(t, partidos, n) {
   return fila;
 }
 
+// `empate`: igualadas en todo y sin orden a mano (no se sombrean como «pasa»).
+// `porOrdenar`: ademas, la fase de grupos ya esta jugada y toca ordenarlas.
+// Antes, a 0-0 o a media fase, la etiqueta en cada fila y el boton de ordenar
+// solo eran ruido: ordenar entonces no decide nada.
 function vistaClasificaciones(t, partidos, parejas) {
   const porN = new Map(parejas.map((p) => [p.n, p]));
+  const jugada = !faltaEnClasificatoria(t, partidos);
   const salida = {};
   for (const letra of GRUPOS) {
-    salida[letra] = clasificacionDeGrupo(t, partidos, letra).map((f) => ({ ...f, pareja: porN.get(f.n) }));
+    salida[letra] = clasificacionDeGrupo(t, partidos, letra)
+      .map((f) => ({ ...f, porOrdenar: Boolean(jugada && f.empate), pareja: porN.get(f.n) }));
   }
   return salida;
 }

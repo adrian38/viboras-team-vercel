@@ -166,9 +166,12 @@ Dos cosas que costó ver:
   cada una fundida con una máscara hacia el gris del centro.
 - **Escala como una imagen**: todo va en `cqw`. En un móvil de 320 px el
   cartel mide 296 px y las letras unos 5 px; se lee ampliando con los dedos.
-  Por eso, al tocarlo se abre en el visor de las fotos del tablón
-  (`vtVisor.abrir`, con una copia del cartel), donde se amplía hasta 4
-  veces con dos dedos y un toque lo cierra (Adrián, 2026-12-04).
+  Se abre tocándolo o con «Ampliar cartel», que también funciona por teclado.
+  El visor compartido (`vtVisor.abrir`) amplía la copia hasta 4 veces con dos
+  dedos. Si cambia el tamaño de la ventana, vuelve a encajar y centrar la
+  copia. Los nombres saltan de línea en el cuadro y la clasificación.
+- Si falla la petición, `vtApi.pedir` da un mensaje para la nota de error.
+  «Ampliar cartel» aparece sólo después de pintar el torneo.
 
 Comprobado en local el 2026-12-04 con torneos de 16 y 20 jugadores en
 preparación, grupos, semifinales, final a medias y terminado: ninguna pieza
@@ -185,7 +188,13 @@ pantalla lo dice en «Reglas de este torneo». **El grupo no lo ha confirmado**:
   `/apocalipsis-nuevo` ya no lo pregunta y manda el que había, entre perder y
   ganar, que es lo que valida el servidor.
 - Desempates: puntos → diferencia → juegos a favor → partidos ganados; lo que
-  siga empatado lo ordena un administrador. Orden configurable.
+  siga empatado lo ordena un administrador. Orden configurable. La etiqueta
+  «empate» y «Ordenar las empatadas» salen **sólo con la fase de grupos
+  jugada entera** (`porOrdenar` en la vista, `faltaEnClasificatoria` en el
+  motor). Hasta el 2026-12-04 salían en cuanto dos filas igualaban, es decir,
+  en todas las filas antes del primer partido: a 0-0 todas empatan en todo.
+  A media fase las igualadas siguen sin sombrearse como «pasa», pero sin
+  etiqueta.
 - **Un empate a juegos no vale, en ninguna fase** (Silvia y Adrián,
   2026-12-04; esto sí está decidido): se juega la bola de oro y se apunta
   cómo queda, igual que en el pozo. El API lo rechaza con el mismo mensaje y
@@ -195,12 +204,31 @@ pantalla lo dice en «Reglas de este torneo». **El grupo no lo ha confirmado**:
   El motor, la vista y `tools/apocalipsis.mjs` siguen sabiendo contar un
   empate guardado antes: no había ninguno (el torneo 6 de `dev` tenía 20
   marcadores y ningún empate), pero así uno viejo no rompe la tabla.
-- Parejas: equilibradas (un jugador del bloque alto con uno del bajo,
-  respetando drive / revés / ambos), sorteo o a mano. Si los lados no cuadran,
-  se avisa con nombres y no se arregla en silencio.
+- Parejas: equilibradas por rating, sorteo libre, sorteo por mitades o a mano.
+  Los métodos automáticos respetan drive / revés / ambos. Si sobran jugadores
+  fijos de un lado, se avisa con sus nombres.
 - Grupos: equilibrados (serpiente A B B A sobre la media), sorteo o a mano.
 - 7.º y 8.º con 20: de las tres candidatas pasan dos de grupos distintos; si se
   repite grupo, la mejor clasificada en la fase de grupos.
+
+## Sorteo por mitades
+
+Adrián y Dani distinguieron el sorteo libre del que querían probar para el
+siguiente torneo (2026-12-04). «Sorteo por mitades» ordena a los inscritos por
+`players.rating` de mayor a menor, por id si empatan, y forma dos mitades de
+8 o de 10. Cada pareja mezcla una persona de cada mitad.
+
+El motor cuenta los emparejamientos completos que quedan tras cada cruce
+compatible. Sortea cada cruce en proporción a ese número, de modo que cada
+emparejamiento válido tiene la misma probabilidad. Si ambos pueden jugar
+a los dos lados, también se sortea quién juega en drive. Si a alguien le
+falta rating, se indica quién y se puede elegir el sorteo libre.
+
+El método se puede guardar en la configuración de parejas o lanzar con su
+botón en la preparación. El servidor reserva `conflicto` para revisiones
+concurrentes y usa `parejas_imposibles` cuando el sorteo rechaza los datos,
+para que la pantalla muestre el motivo real. El método de grupos es
+independiente.
 
 ## Corregir un resultado
 

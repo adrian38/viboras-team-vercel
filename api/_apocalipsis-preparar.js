@@ -14,10 +14,11 @@ import {
   CRITERIOS, DESEMPATES_PROVISIONALES, DURACION_POR_DEFECTO, FORMATOS, JORNADAS_CLASIFICATORIAS,
   JORNADAS_POR_DEFECTO, MARCADORES, PUNTUACION_PROVISIONAL
 } from './_apocalipsis-reglas.js';
-import { LADOS, formarParejas, repartirGrupos, revisarParejas } from './_apocalipsis-parejas.js';
+import { LADOS, METODOS_AUTOMATICOS_DE_PAREJAS, formarParejas, repartirGrupos, revisarParejas } from './_apocalipsis-parejas.js';
 import { fichasDe } from './_apocalipsis.js';
 
-export const METODOS = ['equilibrado', 'aleatorio', 'manual'];
+const METODOS_DE_PAREJAS = [...METODOS_AUTOMATICOS_DE_PAREJAS, 'manual'];
+const METODOS_DE_GRUPOS = ['equilibrado', 'aleatorio', 'manual'];
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const mal = (message, extra = {}) => ({ status: 400, error: 'datos', message, ...extra });
@@ -84,7 +85,7 @@ export function leerConfiguracion(body) {
   if ((horaInicio && !HORA.test(horaInicio)) || (horaFin && !HORA.test(horaFin))) return { error: 'Las horas van como HH:MM.' };
   const metodoParejas = String(body?.metodoParejas || 'equilibrado');
   const metodoGrupos = String(body?.metodoGrupos || 'equilibrado');
-  if (!METODOS.includes(metodoParejas) || !METODOS.includes(metodoGrupos)) return { error: 'Ese método no existe.' };
+  if (!METODOS_DE_PAREJAS.includes(metodoParejas) || !METODOS_DE_GRUPOS.includes(metodoGrupos)) return { error: 'Ese método no existe.' };
   const partes = [leerPistas(body?.pistas, formato), leerPuntuacion(body?.puntuacion), leerDesempates(body?.desempates), leerPrecio(body?.precio)];
   const fallo = partes.find((p) => p.error);
   if (fallo) return fallo;
@@ -217,12 +218,12 @@ function numerar(parejas, fichas) {
 
 export async function generarParejas(body, previa) {
   const metodo = String(body?.metodo || previa.metodoParejas);
-  if (!['equilibrado', 'aleatorio'].includes(metodo)) return mal('Las parejas a mano se hacen en la lista, no se generan.');
+  if (!METODOS_AUTOMATICOS_DE_PAREJAS.includes(metodo)) return mal('Las parejas a mano se hacen en la lista, no se generan.');
   const { fichas, lista } = await conRating(previa.jugadores);
   const r = formarParejas(lista, FORMATOS[previa.participantes].parejas, metodo);
   if (r.conflicto) {
     const nombres = (r.conflicto.jugadores || []).map((id) => fichas.get(id)?.nombre || String(id));
-    return { status: 409, error: 'conflicto', conflicto: { ...r.conflicto, nombres }, message: mensajeDeConflicto(r.conflicto, nombres) };
+    return { status: 409, error: 'parejas_imposibles', conflicto: { ...r.conflicto, nombres }, message: mensajeDeConflicto(r.conflicto, nombres) };
   }
   return { config: { ...previa, ...sinParejas(), metodoParejas: metodo, parejas: numerar(r.parejas, fichas) } };
 }
@@ -232,7 +233,7 @@ function mensajeDeConflicto(c, nombres) {
     const lado = c.lado === 'drive' ? 'drive' : 'revés';
     return `Hay más jugadores que solo juegan al ${lado} que parejas: sobran ${c.sobran}. Cambia el lado de alguno para este torneo o haz las parejas a mano. Son: ${nombres.join(', ')}.`;
   }
-  if (c.tipo === 'rating') return `Sin rating no se puede equilibrar: ${nombres.join(', ')}. Usa el sorteo o hazlas a mano.`;
+  if (c.tipo === 'rating') return `Falta el rating de ${nombres.join(', ')}. Usa el sorteo libre o haz las parejas a mano.`;
   return c.mensaje || 'No salen las parejas.';
 }
 

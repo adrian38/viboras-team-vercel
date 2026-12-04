@@ -93,8 +93,8 @@ que hay.
   de mirarlo a ojo. También por qué `/statistics` se desplaza de lado con el
   nombre fijo.
 - `exportar_jugadores.md`: el Excel de jugadores de los administradores, por
-  qué sale de `/rating` y no de `/cuenta`, qué estados tiene (y por qué no hay
-  «Rechazado») y a qué fecha calcula el rating. También cómo `excel-export.js`
+  qué sale de `/rating`, a qué fecha calcula el rating y cómo el filtro del
+  panel saca sus estados del API. También cómo `excel-export.js`
   escribe los `.xlsx` sin librerías, que usan las dos descargas de la app.
 - `exportar_encuestas_desde_el_escritorio.md`: la carpeta `exportar-encuestas/`,
   que saca a Excel y CSV quién votó a quién en cada partido y se le puede dar a
@@ -138,7 +138,7 @@ que hay.
   dos grupos, semifinales y una jornada final en la que todas juegan por su
   puesto): dónde vive cada pieza, el CHECK de `events.type` y la columna JSONB
   que se añadieron, por qué el calendario de grupos de 4 cuenta en binario,
-  qué reglas son provisionales, cómo se corrige un resultado sin perder el
+  cómo se sortean las parejas por mitades, cómo se corrige un resultado sin perder el
   cuadro, por qué cada escritura lleva un número de revisión, y qué se probó y
   qué no.
 - `partidos_de_torneo_no_se_editan_como_sueltos.md`: un partido de pozo es una

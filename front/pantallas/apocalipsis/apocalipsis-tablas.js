@@ -26,7 +26,7 @@ function filaDeGrupo(f) {
   return el('tr', { class: clase },
     celdaNum(f.puesto),
     el('td', {}, nombresDePareja(f.pareja), ' ',
-      f.empate ? el('span', { class: 'vt-chip vt-chip--rojo', texto: 'empate' }) : null),
+      f.porOrdenar ? el('span', { class: 'vt-chip vt-chip--rojo', texto: 'empate' }) : null),
     celdaNum(f.jugados), celdaNum(f.ganados), celdaNum(f.perdidos),
     celdaNum(f.favor, true), celdaNum(f.contra, true), celdaNum(conSigno(f.favor - f.contra)), celdaNum(f.puntos));
 }
@@ -63,7 +63,7 @@ async function pedirOrden(letra, empatadas, explicacion) {
 }
 
 async function ordenarEmpatadas(letra) {
-  const empatadas = estado.datos.clasificaciones[letra].filter((f) => f.empate).map((f) => f.n);
+  const empatadas = estado.datos.clasificaciones[letra].filter((f) => f.porOrdenar).map((f) => f.n);
   const orden = await pedirOrden(letra, empatadas, 'Empatan en todos los criterios. Elige la que queda mejor clasificada.');
   if (orden && await escribir('desempate', { grupo: letra, orden })) { window.vtToast('Empate resuelto'); await recargar(); }
 }
@@ -77,7 +77,7 @@ function pintarClasificaciones() {
   const rejilla = el('div', { class: 'apo__grupos' });
   for (const letra of ['A', 'B']) {
     const caja2 = tablaDeGrupo(letra, d.clasificaciones[letra]);
-    if (puede('desempate') && d.clasificaciones[letra].some((f) => f.empate)) {
+    if (puede('desempate') && d.clasificaciones[letra].some((f) => f.porOrdenar)) {
       caja2.append(el('div', { class: 'vt-acciones' },
         el('button', { type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', onclick: () => ordenarEmpatadas(letra) }, icono('sort'), 'Ordenar las empatadas')));
     }
