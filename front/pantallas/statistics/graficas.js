@@ -22,12 +22,8 @@
   let cargadas = false;
   let soyAdmin = false;
 
-  function el(tag, clase, texto) {
-    const n = document.createElement(tag);
-    if (clase) n.className = clase;
-    if (texto !== undefined) n.textContent = texto;
-    return n;
-  }
+  // front/comun/vt-dom.js
+  const el = vtDom.nodo;
 
   function fecha(cuando) {
     return new Date(cuando).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });

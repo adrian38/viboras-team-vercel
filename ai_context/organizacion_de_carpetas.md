@@ -33,7 +33,8 @@ y utilidades que ya tienen más de un consumidor. Desde el 2026-11-30 también
 vive ahí `vt-api.js`: `buzon`, `tablon`, `statistics` y `valorar` comparten con
 él el mismo contrato JSON (`ok`, `message` y error HTTP) en vez de mantener
 cuatro copias de `pedir()`; `pozo` y `apocalipsis`, que leen
-el código HTTP, usan desde el 2026-12-04 su `vtApi.respuesta`, que no lanza. `vt-resultados.js` hace lo mismo con la carga del
+el código HTTP, usan desde el 2026-12-04 su `vtApi.respuesta`, que no lanza. Ese mismo día bajó
+`vt-dom.js`, con las dos formas de `el()` que repetían nueve pantallas. `vt-resultados.js` hace lo mismo con la carga del
 selector de jugadores y los chips de resultado de `history` y `tournaments`;
 el cálculo de quién gana sigue en cada pantalla porque los formatos no deciden
 el vencedor de la misma manera. `avisos-push` es la excepción de carga: no lo

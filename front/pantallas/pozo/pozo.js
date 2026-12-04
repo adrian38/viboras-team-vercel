@@ -13,20 +13,8 @@ const JUGADORES_POR_PISTA = 4;
 // guardarlos; `nombres`, los del grupo, para los desplegables.
 const estado = { pozos: [], id: null, datos: null, editando: null, lista: null, nombres: [] };
 
-function el(tag, props, ...hijos) {
-  const nodo = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (k === 'class') nodo.className = v;
-    else if (k === 'texto') nodo.textContent = v;
-    else if (k === 'onclick') nodo.addEventListener('click', v);
-    else if (v !== null && v !== undefined) nodo.setAttribute(k, v);
-  }
-  for (const hijo of hijos.flat()) {
-    if (hijo === null || hijo === undefined || hijo === false) continue;
-    nodo.append(typeof hijo === 'string' ? document.createTextNode(hijo) : hijo);
-  }
-  return nodo;
-}
+// front/comun/vt-dom.js
+const el = vtDom.el;
 
 function icono(nombre, pequeno) {
   const span = el('span', { class: 'ms' + (pequeno ? ' ms--sm' : '') + ' notranslate', translate: 'no', 'aria-hidden': 'true' });

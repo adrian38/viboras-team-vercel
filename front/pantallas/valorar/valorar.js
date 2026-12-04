@@ -20,12 +20,8 @@ const PREGUNTAS = [
   }
 ];
 
-function el(tag, clase, texto) {
-  const n = document.createElement(tag);
-  if (clase) n.className = clase;
-  if (texto !== undefined) n.textContent = texto;
-  return n;
-}
+// front/comun/vt-dom.js
+const el = vtDom.nodo;
 
 function iconoCandado() {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

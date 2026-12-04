@@ -25,17 +25,8 @@ const ELIMINATORIAS = 2;
 const estado = { id: null, desempates: [...POR_DEFECTO.desempates], pistas: [], empate: POR_DEFECTO.puntuacion.empate };
 const $ = (id) => document.getElementById(id);
 
-function el(tag, props, ...hijos) {
-  const nodo = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (k === 'class') nodo.className = v;
-    else if (k === 'texto') nodo.textContent = v;
-    else if (k === 'onclick') nodo.addEventListener('click', v);
-    else if (v !== null && v !== undefined) nodo.setAttribute(k, v);
-  }
-  for (const hijo of hijos.flat()) if (hijo) nodo.append(hijo);
-  return nodo;
-}
+// front/comun/vt-dom.js
+const el = vtDom.el;
 
 // --- Pistas ------------------------------------------------------------------
 

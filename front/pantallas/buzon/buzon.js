@@ -14,12 +14,8 @@ const TIPOS = { queja: 'Queja', sugerencia: 'Sugerencia' };
 // izquierda, porque la elegida por defecto va siempre la primera.
 let tipoElegido = 'sugerencia';
 
-function el(tag, clase, texto) {
-  const n = document.createElement(tag);
-  if (clase) n.className = clase;
-  if (texto !== undefined) n.textContent = texto;
-  return n;
-}
+// front/comun/vt-dom.js
+const el = vtDom.nodo;
 
 function elegirTipo(boton) {
   tipoElegido = boton.dataset.tipo;

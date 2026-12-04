@@ -14,12 +14,8 @@ const LADOS = { drive: 'Drive', reves: 'Revés', ambos: 'Ambos' };
 let jugadores = [];
 let filtro = 'todos';
 
-function el(tag, clase, texto) {
-  const n = document.createElement(tag);
-  if (clase) n.className = clase;
-  if (texto !== undefined) n.textContent = texto;
-  return n;
-}
+// front/comun/vt-dom.js
+const el = vtDom.nodo;
 
 // Dos letras como mucho: la primera de cada palabra del nombre.
 function iniciales(nombre) {

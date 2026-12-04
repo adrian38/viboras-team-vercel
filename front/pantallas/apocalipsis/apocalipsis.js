@@ -10,21 +10,8 @@
 
 const estado = { torneos: [], id: null, datos: null, editando: null, nombres: [], borrador: {} };
 
-function el(tag, props, ...hijos) {
-  const nodo = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (k === 'class') nodo.className = v;
-    else if (k === 'texto') nodo.textContent = v;
-    else if (k === 'onclick') nodo.addEventListener('click', v);
-    else if (k === 'onchange') nodo.addEventListener('change', v);
-    else if (v !== null && v !== undefined && v !== false) nodo.setAttribute(k, v);
-  }
-  for (const hijo of hijos.flat()) {
-    if (hijo === null || hijo === undefined || hijo === false) continue;
-    nodo.append(typeof hijo === 'string' ? document.createTextNode(hijo) : hijo);
-  }
-  return nodo;
-}
+// front/comun/vt-dom.js
+const el = vtDom.el;
 
 function icono(nombre) {
   return el('span', { class: 'ms ms--sm notranslate', translate: 'no', 'aria-hidden': 'true', texto: nombre });

@@ -24,12 +24,8 @@ const INTENTOS = [[1600, 0.8], [1600, 0.7], [1280, 0.7], [1024, 0.65], [800, 0.6
 // aqui.
 const SUBIDA_MAXIMA = 1400000;
 
-function el(tag, clase, texto) {
-  const n = document.createElement(tag);
-  if (clase) n.className = clase;
-  if (texto !== undefined) n.textContent = texto;
-  return n;
-}
+// front/comun/vt-dom.js
+const el = vtDom.nodo;
 
 function icono(nombre) {
   const n = el('span', 'ms ms--sm notranslate', nombre);
