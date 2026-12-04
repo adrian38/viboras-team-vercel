@@ -112,7 +112,11 @@ function pintarCuadro() {
   const caja = vaciar('cuadro');
   caja.hidden = !d.parejasConfirmadas || !d.grupos.A.length;
   if (caja.hidden) return;
-  caja.append(titulo('Cuadro'));
+  const cabeza = titulo('Cuadro');
+  const volver = encodeURIComponent(`/apocalipsis?id=${d.evento.id}`);
+  cabeza.append(el('a', { class: 'vt-btn vt-btn--quiet vt-btn--sm apo__cartel', href: `/apocalipsis-cartel?id=${d.evento.id}&volver=${volver}` },
+    icono('emoji_events'), 'Ver cartel'));
+  caja.append(cabeza);
   for (const j of d.jornadas.filter((x) => x.fase !== 'clasificatoria')) {
     caja.append(el('h4', { class: 'apo__sub', texto: `${j.fase === 'semifinales' ? 'Semifinales y cruces' : 'Jornada final'}${j.horario ? ' · ' + j.horario : ''}` }));
     if (j.formada) { for (const p of j.partidos) caja.append(filaDePartido(p, false)); continue; }
