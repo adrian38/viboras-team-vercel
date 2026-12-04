@@ -960,7 +960,7 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 /* Los campos cortos de un formulario en rejilla: dos o mas por fila donde
  * caben y uno debajo de otro en el movil. 170 px es lo que deja dos columnas
  * solo cuando un desplegable no se corta (a 375 px sale una). */
-.vt-rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--vt-md)}
+.vt-rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:var(--vt-md)}
 .vt-field{display:flex;flex-direction:column;gap:var(--vt-xs)}
 /* Un grupo de opciones (casillas o radios) no tiene un <label for>: es un
  * <fieldset class="vt-field"> con su <legend>, que lleva el aspecto de la
@@ -1137,9 +1137,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 }
 .vt-orden__lado--choca{color:var(--vt-orange);border-color:var(--vt-orange)}
 .vt-orden__accion{flex:0 0 auto;padding:4px 7px;min-width:0}
-/* La linea de debajo, alineada con el nombre (26 px del numero y 6 de hueco). */
+/* La linea de debajo, alineada con el nombre (26 px del numero y 6 de hueco).
+ * min-width:0 para que un desplegable con una opcion larga se acorte con la
+ * fila y no la empuje fuera de la tarjeta (a 320 px pasaba). */
 .vt-orden__detalle{
-  flex:1 0 100%;
+  flex:1 0 100%;min-width:0;
   display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--vt-sm);
   padding:0 0 2px 32px;
   font-size:12px;color:var(--vt-muted);
@@ -1190,9 +1192,16 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  * Por debajo de 560 px, una columna que no hace falta para entender la
  * fila se esconde con .vt-solo-ancho: JF y JC en las clasificaciones del
  * Apocalipsis, que ya dicen su diferencia. Una tabla cuyas columnas son todas
- * datos (/statistics) se desliza de lado con el nombre fijo. */
+ * datos (/statistics) se desliza de lado con el nombre fijo.
+ *
+ * Y en las pantallas de 320 px de ancho (un movil pequeno, o con la
+ * pantalla ampliada), 4 px a los lados: la clasificacion final del
+ * Apocalipsis pedia 282 px en una caja de 260. */
 @media(max-width:720px){
   :where(.vt-table) th,:where(.vt-table) td{padding:8px 6px}
+}
+@media(max-width:360px){
+  :where(.vt-table) th,:where(.vt-table) td{padding:8px 4px}
 }
 @media(max-width:560px){
   .vt-table .vt-solo-ancho{display:none}
