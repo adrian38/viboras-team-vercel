@@ -1013,6 +1013,28 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
   cursor:pointer;
 }
 .vt-select option{background:var(--vt-surface-2);color:var(--vt-text)}
+
+/* Selector de opción única (vt-selector.js). La lista usa el diálogo común. */
+.vt-selector{min-width:0;min-height:44px;text-align:left;overflow-wrap:anywhere}
+.vt-selector:disabled{opacity:.45;cursor:not-allowed}
+.vt-selector__opciones{
+  display:grid;gap:var(--vt-xs);padding:3px;
+  max-height:50vh;max-height:50dvh;overflow-y:auto;overscroll-behavior:contain;
+}
+.vt-selector__opcion{
+  justify-content:space-between;gap:var(--vt-sm);min-height:44px;
+  font:inherit;font-size:16px;line-height:22px;letter-spacing:normal;
+  text-align:left;text-transform:none;overflow-wrap:anywhere;
+}
+.vt-selector__opcion::after{
+  content:"";flex:none;width:14px;height:14px;
+  border:1px solid var(--vt-muted);border-radius:var(--vt-r-full);
+}
+.vt-selector__opcion[aria-pressed="true"]{border-color:var(--vt-gold);color:var(--vt-gold-light)}
+.vt-selector__opcion[aria-pressed="true"]::after{
+  border:4px solid var(--vt-gold);
+}
+
 /* El icono del calendario nativo es negro sobre negro. */
 .vt-input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.55);cursor:pointer}
 /* En iPhone el selector de fecha trae un ancho minimo propio y, dentro de
