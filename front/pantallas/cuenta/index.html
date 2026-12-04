@@ -66,7 +66,9 @@
 .inscripcion-estado{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);flex-wrap:wrap;padding:10px 12px;border:1px solid var(--vt-border);border-radius:var(--vt-r);background:var(--vt-surface-2);font-size:14px}
 .inscripcion-estado a{color:var(--vt-gold-light);font-weight:600}
 .inscripcion-estado.hecho{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
-.enlace{background:none;border:0;padding:4px 0;color:var(--vt-gold-light);font:inherit;font-size:13px;cursor:pointer;align-self:center;text-decoration:underline}
+/* «¿Has olvidado la contraseña?» y «Volver a entrar» son .vt-enlace-accion
+   (theme.css); aqui solo su sitio. */
+.enlace{align-self:center;padding:4px 0}
 /* Sin font-size propio: por debajo de 16 px el iPhone amplia la pagina al
    tocarlo (theme.css, .vt-input). */
 .pendiente .vt-select{width:auto;min-height:0;padding-top:6px;padding-bottom:6px}
@@ -449,7 +451,7 @@
       <button class="vt-btn" type="submit" id="btnEntrar">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">login</span>Entrar
       </button>
-      <button class="enlace" type="button" id="btnOlvido">¿Has olvidado la contraseña?</button>
+      <button class="vt-enlace-accion enlace" type="button" id="btnOlvido">¿Has olvidado la contraseña?</button>
       <div class="separador oculto" id="sepEntrar">o</div>
       <div class="google" id="googleEntrar"></div>
     </form>
@@ -464,7 +466,7 @@
         <input class="vt-input" type="email" id="olvidoCorreo" autocomplete="username" required>
       </div>
       <button class="vt-btn" type="submit" id="btnOlvidoEnviar">Enviar enlace</button>
-      <button class="enlace" type="button" id="btnOlvidoVolver">Volver a entrar</button>
+      <button class="vt-enlace-accion enlace" type="button" id="btnOlvidoVolver">Volver a entrar</button>
     </form>
 
     <form id="formRestablecer" class="vt-campos oculto" autocomplete="on">
