@@ -138,7 +138,7 @@ que hay.
   dos grupos, semifinales y una jornada final en la que todas juegan por su
   puesto): dónde vive cada pieza, el CHECK de `events.type` y la columna JSONB
   que se añadieron, por qué el calendario de grupos de 4 cuenta en binario,
-  qué reglas son provisionales, cómo se corrige un resultado sin perder el
+  cómo se sortean las parejas por mitades, cómo se corrige un resultado sin perder el
   cuadro, por qué cada escritura lleva un número de revisión, y qué se probó y
   qué no.
 - `partidos_de_torneo_no_se_editan_como_sueltos.md`: un partido de pozo es una

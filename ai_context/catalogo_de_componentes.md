@@ -33,7 +33,7 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | Para… | Clase o pieza | Dónde se ve |
 | --- | --- | --- |
 | Acción principal | `.vt-btn` (dorado) | todas; desde el 2026-11-30 no queda ningún botón pintado en su página (eran `.btn`, `.back-btn`, `.small-btn`, `.update-btn`, `.info-btn`, `.nav-btn`… en nueve pantallas) |
-| Acción secundaria | `.vt-btn--ghost` | todas |
+| Acción secundaria | `.vt-btn--ghost` | todas; los métodos de generar parejas del Apocalipsis usan también `.vt-btn--sm` y la fila compartida `.vt-row` |
 | Acción discreta, enlace con forma de botón | `.vt-btn--quiet` | portada, partido, pozo, páginas de info |
 | Borrar, quitar | `.vt-btn--danger` | tablón, gráficas |
 | Mandar al grupo de WhatsApp | `.vt-btn--whatsapp`; el botón dice lo que hace y lo comparte en el mismo gesto («Guardar y compartir», «Apuntar y compartir», «Guardar cambios y compartir»), con la etiqueta de `vtCompartirPartido.etiqueta()` (en escritorio, «copiar»). Compartir solo, sin nada que guardar, dice «Compartir por WhatsApp» | partidos, partido, editar partido; en partidos abiertos, debajo de la acción de cada tarjeta y para cualquiera |

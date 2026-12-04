@@ -283,7 +283,9 @@ function pintarParejas() {
   if (puede('parejas')) {
     caja.append(el('div', { class: 'vt-row' },
       botonPeque('Equilibradas por rating', () => generar('generarParejas', 'equilibrado'), 'vt-btn--ghost'),
-      botonPeque('Sorteo', () => generar('generarParejas', 'aleatorio'), 'vt-btn--ghost')));
+      botonPeque('Sorteo libre', () => generar('generarParejas', 'aleatorio'), 'vt-btn--ghost'),
+      botonPeque('Sorteo por mitades', () => generar('generarParejas', 'sorteo_mitades'), 'vt-btn--ghost')));
+    caja.append(el('p', { class: 'vt-small vt-mt-sm', texto: 'Por mitades: sortea una persona de la mitad alta del rating con una de la mitad baja, respetando los lados.' }));
   }
   if (!lista.length) { caja.append(el('p', { class: 'vt-vacio', texto: 'Todavía no hay parejas.' })); return; }
   caja.append(el('ol', { class: 'vt-orden' }, lista.map((p, i) => filaDePareja(p, i, editable))));
