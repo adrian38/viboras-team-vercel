@@ -14,6 +14,9 @@ que hay.
 
 ## El código
 
+- `pantalla_de_administracion.md`: rutas de jugadores, torneos y buzón, y
+  cómo se reutiliza el buscador en listas y selectores.
+
 - `tamano_del_codigo_y_trinquete.md`: los techos de 60 líneas por función y 600
   de JavaScript por fichero, por qué en un `.html` se mide el JavaScript y no el
   total, cómo el baseline perdona lo que ya existía y sólo encoge, y qué no ve

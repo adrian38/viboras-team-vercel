@@ -1062,6 +1062,19 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
 @media (hover:hover){.vt-fichero::file-selector-button:hover{background:var(--vt-surface-4)}}
 .vt-fichero:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
 
+/* Búsqueda en una lista visible, con lupa y una acción para limpiar. */
+.vt-busqueda{position:relative;min-width:0}
+.vt-busqueda > .ms{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:var(--vt-muted);pointer-events:none;
+}
+.vt-busqueda > .vt-input{padding-inline:36px 46px;min-width:0}
+.vt-busqueda > .vt-input::-webkit-search-cancel-button{appearance:none}
+.vt-busqueda .vt-busqueda__limpiar{
+  position:absolute;top:2px;right:2px;min-height:0;
+  border-color:transparent;
+}
+
 /* El resumen conserva la apertura y el teclado de <details>. */
 .vt-plegable > summary{list-style:none;cursor:pointer}
 .vt-plegable > summary::-webkit-details-marker{display:none}

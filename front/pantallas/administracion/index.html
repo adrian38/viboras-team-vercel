@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Administración · Viboras Team</title>
+<link rel="icon" href="/image.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials">
+<meta name="apple-mobile-web-app-title" content="Viboras">
+<meta name="theme-color" content="#121316">
+<script src="/front/comun/splash.js"></script>
+<script src="/front/comun/pwa.js" defer></script>
+<script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-cargando.js"></script>
+<link rel="stylesheet" href="/front/comun/theme.css">
+<link rel="stylesheet" href="/front/pantallas/administracion/administracion.css">
+</head>
+<body>
+<nav class="vt-nav" aria-label="Navegación principal">
+<div class="vt-nav__lista">
+<a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
+<a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
+<a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
+<a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
+</div>
+</nav>
+<main class="vt-page">
+<header class="vt-cabecera">
+  <button class="vt-volver" id="adminVolver" type="button" data-volver="/" hidden><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span><span>Atrás</span></button>
+  <h1 class="vt-gold" id="adminTitulo">Administración</h1>
+</header>
+<section class="vt-card" id="adminAcceso" hidden>
+  <p class="vt-nota-aviso vt-nota-aviso--error">Esta sección requiere una cuenta de administrador.</p>
+  <div class="vt-acciones"><a class="vt-btn" href="/cuenta">Ir a mi cuenta</a></div>
+</section>
+<div class="vt-rejilla" data-vista="inicio" hidden>
+  <section class="vt-card">
+    <div class="vt-sec-title"><h2>Jugadores y cuentas</h2></div>
+    <p class="vt-muted">Busca jugadores, revisa solicitudes y edita fichas.</p>
+    <div class="vt-acciones"><a class="vt-btn vt-btn--ghost" href="?vista=jugadores"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">group</span>Ver jugadores y cuentas</a></div>
+  </section>
+  <section class="vt-card">
+    <div class="vt-sec-title"><h2>Torneos</h2></div>
+    <p class="vt-muted">Crea un torneo, importa resultados o gestiona un torneo existente.</p>
+    <div class="vt-acciones"><a class="vt-btn vt-btn--ghost" href="?vista=torneos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">emoji_events</span>Gestionar torneos</a></div>
+  </section>
+  <section class="vt-card">
+    <div class="vt-sec-title"><h2>Buzón</h2></div>
+    <p class="vt-muted">Revisa las sugerencias y quejas del grupo.</p>
+    <div class="vt-acciones"><a class="vt-btn vt-btn--ghost" href="/buzon?vista=recibidos&amp;volver=%2Fadministracion"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">feedback</span>Abrir recibidos</a></div>
+  </section>
+</div>
+<section data-vista="jugadores" id="adminJugadores" hidden>
+  <div id="adminListaJugadores">
+    <div class="vt-acciones vt-mb-sm"><a class="vt-btn" href="?vista=alta"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">person_add</span>Nuevo jugador</a></div>
+    <div id="adminDirectorio"></div>
+  </div>
+  <div id="adminFicha" hidden></div>
+</section>
+<section class="vt-card" data-vista="alta" hidden>
+  <form class="vt-campos" id="adminAlta">
+    <div class="vt-field"><label for="nombre-jugador">Nombre completo</label><input id="nombre-jugador" name="nombre-jugador" type="text" class="vt-input"  required></div>
+    <p class="vt-nota-aviso vt-nota-aviso--error" role="alert" hidden></p>
+    <div class="vt-acciones"><button class="vt-btn" type="submit"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">person_add</span>Registrar jugador</button></div>
+  </form>
+</section>
+<div class="vt-rejilla" data-vista="torneos" hidden>
+  <section class="vt-card">
+    <div class="vt-sec-title"><h2>Crear y gestionar</h2></div>
+    <div class="vt-acciones">
+      <a class="vt-btn vt-btn--ghost" href="/pozo?volver=%2Fadministracion%3Fvista%3Dtorneos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">emoji_events</span>Ver pozos</a>
+      <a class="vt-btn vt-btn--ghost" href="/apocalipsis?volver=%2Fadministracion%3Fvista%3Dtorneos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">emoji_events</span>Ver Apocalipsis</a>
+      <a class="vt-btn vt-btn--ghost" href="/pozo-nuevo?volver=%2Fadministracion%3Fvista%3Dtorneos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">add</span>Crear pozo</a>
+      <a class="vt-btn vt-btn--ghost" href="/apocalipsis-nuevo?volver=%2Fadministracion%3Fvista%3Dtorneos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">add</span>Crear Apocalipsis</a>
+    </div>
+  </section>
+  <section class="vt-card">
+    <div class="vt-sec-title"><h2>Importar resultados</h2></div>
+    <div class="vt-acciones">
+      <a class="vt-btn vt-btn--ghost" href="?vista=importar-pozo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Importar Pozo</a>
+      <a class="vt-btn vt-btn--ghost" href="?vista=importar-compas"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Importar Compás</a>
+    </div>
+  </section>
+  <section class="vt-card">
+    <div class="vt-sec-title"><h2>Eliminar un torneo</h2></div>
+    <div class="vt-acciones"><a class="vt-btn vt-btn--danger" href="?vista=borrar"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">close</span>Borrar torneo</a></div>
+  </section>
+</div>
+<section class="vt-card" data-vista="importar-pozo" hidden>
+  <form class="vt-campos" data-importar="Pozo">
+    <div class="vt-field"><label for="nombre-importar-pozo">Nombre del torneo</label><input id="nombre-importar-pozo" name="nombre-importar-pozo" type="text" class="vt-input"  required></div>
+    <div class="vt-rejilla"><div class="vt-field"><label for="inicio-importar-pozo">Fecha de inicio</label><input id="inicio-importar-pozo" name="inicio-importar-pozo" type="date" class="vt-input vt-fecha-campo"  required></div> <div class="vt-field"><label for="fin-importar-pozo">Fecha de fin</label><input id="fin-importar-pozo" name="fin-importar-pozo" type="date" class="vt-input vt-fecha-campo"  required></div></div>
+    <div class="vt-field"><label for="csv-importar-pozo">Archivo CSV</label><input id="csv-importar-pozo" name="csv-importar-pozo" type="file" class="vt-fichero" accept=".csv,text/csv" required></div>
+    <details class="vt-plegable vt-panel"><summary>Formato del CSV</summary>
+      <p class="vt-small admin-csv">Sin cabecera. Si hay empate a juegos, añade un + al resultado de la pareja ganadora.</p>
+      <code class="admin-csv">jugador1;jugador2;jugador3;jugador4;juegos_pareja1;juegos_pareja2</code>
+    </details>
+    <p class="vt-nota-aviso vt-nota-aviso--error" role="alert" hidden></p>
+    <div class="vt-acciones"><button class="vt-btn" type="submit"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Importar torneo</button></div>
+  </form>
+</section>
+<section class="vt-card" data-vista="importar-compas" hidden>
+  <form class="vt-campos" data-importar="Compas">
+    <div class="vt-field"><label for="nombre-importar-compas">Nombre del torneo</label><input id="nombre-importar-compas" name="nombre-importar-compas" type="text" class="vt-input"  required></div>
+    <div class="vt-rejilla"><div class="vt-field"><label for="inicio-importar-compas">Fecha de inicio</label><input id="inicio-importar-compas" name="inicio-importar-compas" type="date" class="vt-input vt-fecha-campo"  required></div> <div class="vt-field"><label for="fin-importar-compas">Fecha de fin</label><input id="fin-importar-compas" name="fin-importar-compas" type="date" class="vt-input vt-fecha-campo"  required></div></div>
+    <div class="vt-field"><label for="csv-importar-compas">Archivo CSV</label><input id="csv-importar-compas" name="csv-importar-compas" type="file" class="vt-fichero" accept=".csv,text/csv" required></div>
+    <details class="vt-plegable vt-panel"><summary>Formato del CSV</summary>
+      <p class="vt-small admin-csv">Sin cabecera. Valores de bracket: E, W, N, S, NE, SE, NW o SW.</p>
+      <code class="admin-csv">ronda;bracket;jugador1;jugador2;jugador3;jugador4;juegos_pareja1;juegos_pareja2</code>
+    </details>
+    <p class="vt-nota-aviso vt-nota-aviso--error" role="alert" hidden></p>
+    <div class="vt-acciones"><button class="vt-btn" type="submit"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Importar torneo</button></div>
+  </form>
+</section>
+<section class="vt-card" data-vista="borrar" hidden>
+  <form class="vt-campos" id="adminBorrar">
+    <div class="vt-field">
+      <label for="borrarTorneoSelect">Torneo</label>
+      <select class="vt-select" id="borrarTorneoSelect" required disabled></select>
+    </div>
+    <p class="vt-estado" id="adminTorneosEstado" role="status"></p>
+    <p class="vt-nota-aviso">Al borrar el torneo se eliminan sus partidos, marcadores y valoraciones.</p>
+    <p class="vt-nota-aviso vt-nota-aviso--error" role="alert" hidden></p>
+    <div class="vt-acciones"><button class="vt-btn vt-btn--danger" type="submit" disabled>Borrar torneo</button></div>
+  </form>
+</section>
+</main>
+<script src="/front/comun/vt-dom.js"></script>
+<script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-dialogo.js"></script>
+<script src="/front/comun/vt-volver.js"></script>
+<script src="/front/comun/vt-busqueda.js"></script>
+<script src="/front/pantallas/administracion/admin-jugadores.js"></script>
+<script src="/front/pantallas/administracion/administracion.js"></script>
+<script type="module" src="/front/comun/vt-controles.js"></script>
+</body>
+</html>

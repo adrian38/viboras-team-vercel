@@ -37,6 +37,10 @@
       "destination": "/front/pantallas/buzon"
     },
     {
+      "source": "/administracion",
+      "destination": "/front/pantallas/administracion"
+    },
+    {
       "source": "/comunidad",
       "destination": "/front/pantallas/comunidad"
     },

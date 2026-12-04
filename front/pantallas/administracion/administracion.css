@@ -1,0 +1,15 @@
+.admin-csv{overflow-wrap:anywhere}
+.admin-estado{margin:0}
+.admin-filtros{margin-bottom:var(--vt-md)}
+.admin-resultados{list-style:none;padding:0;margin:0}
+.admin-resultados > li{margin:0;min-width:0}
+.admin-fila{min-width:0;overflow-wrap:anywhere}
+.admin-fila p,.admin-fila h2{margin:0}
+.admin-fila h2{font-size:18px}
+.admin-fila .vt-btn{margin-top:var(--vt-xs)}
+.admin-dato{margin:0;overflow-wrap:anywhere}
+.admin-dato dd{margin:0}
+.admin-ficha-grid > *{min-width:0}
+@media(min-width:640px){
+  .admin-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--vt-sm)}
+}

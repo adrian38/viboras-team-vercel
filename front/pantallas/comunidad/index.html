@@ -37,11 +37,6 @@ body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
 .cabeza .vt-label{color:var(--vt-gold-soft)}
 .contador{border:0;border-radius:var(--vt-r-full);background:var(--vt-surface-3);color:var(--vt-gold-soft);white-space:nowrap;font-family:var(--vt-font-head)}
 .contador::before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--vt-gold)}
-.buscador{position:relative;margin-top:var(--vt-md)}
-.buscador .vt-input{padding:12px 40px;background:var(--vt-surface);border:0;border-radius:var(--vt-r-md)}
-.buscador .ms{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--vt-muted);pointer-events:none}
-.buscador .vt-input{color:var(--vt-text)}
-.buscador .vt-input::placeholder{color:var(--vt-faint)}
 
 /* Los filtros son .vt-filtros (theme.css); aqui solo su sitio. */
 #filtros{margin:var(--vt-md) 0}
@@ -144,10 +139,9 @@ body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
       </div>
       <span class="vt-chip vt-chip--gold contador" id="cuantos">—</span>
     </div>
-    <div class="buscador">
-      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">search</span>
+    <div class="vt-mt-md">
       <label class="vt-solo-lector" for="buscar">Buscar jugador</label>
-      <input class="vt-input" id="buscar" type="search" placeholder="Buscar compañero por nombre o nivel…">
+      <input class="vt-input" id="buscar" type="search" data-vt-busqueda placeholder="Nombre o nivel">
     </div>
 
     <div class="vt-filtros" id="filtros" role="group" aria-label="Filtrar jugadores"></div>
@@ -163,5 +157,6 @@ body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
 <script src="/front/comun/vt-foto.js"></script>
 <script src="/front/pantallas/comunidad/comunidad.js"></script>
 
+<script src="/front/comun/vt-busqueda.js"></script>
 </body>
 </html>

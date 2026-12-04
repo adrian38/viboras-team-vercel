@@ -144,11 +144,11 @@ function pasaElFiltro(j) {
 // El filtro y la búsqueda se aplican juntos: elegir «Drive» y escribir un
 // nombre tiene que cruzar las dos cosas, no quedarse con la última.
 function aplicar() {
-  const busca = document.getElementById('buscar').value.trim().toLowerCase();
+  const busca = vtBusqueda.normalizar(document.getElementById('buscar').value);
   const lista = document.getElementById('lista');
   lista.textContent = '';
   const visibles = jugadores.filter((j) => {
-    const texto = [j.nombre, j.categoria, LADOS[j.lado]].filter(Boolean).join(' ').toLowerCase();
+    const texto = vtBusqueda.normalizar([j.nombre, j.categoria, LADOS[j.lado]].filter(Boolean).join(' '));
     return pasaElFiltro(j) && texto.includes(busca);
   });
   if (!visibles.length) {

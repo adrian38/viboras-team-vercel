@@ -14,11 +14,10 @@ Quitar un pozo equivocado era SQL a mano contra Neon.
 | La lista de tipos que son un torneo | `EVENTOS_DE_TORNEO`, en `api/_db.js` |
 | El listado para el panel (sólo admin) | `getTournaments`, en `api/read.js` |
 | El borrado | `deleteTournament`, en `api/league-admin.js` |
-| La pantalla | «Borrar torneo» del panel de `/`, en `front/pantallas/portada/portada.js` |
+| La pantalla | `/administracion?vista=borrar`, en `front/pantallas/administracion/` |
 
-Está en el panel de administración de la portada, debajo de «Nuevo torneo
-Pozo», porque es donde se crean: deshacer vive al lado de hacer. `/tournaments`
-sigue siendo de sólo lectura.
+Se abre desde Torneos, en Administración. `/tournaments` sigue siendo de sólo
+lectura.
 
 ## Qué borra, exactamente
 
