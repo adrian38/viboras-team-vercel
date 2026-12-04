@@ -442,3 +442,30 @@ Dos detalles que cuestan de encontrar:
 `navigator.share` existe también en Edge y Chrome de Windows, pero lo que abre
 es la hoja del sistema, donde WhatsApp no aparece aunque esté instalado. Y
 como la promesa se resuelve bien, el respaldo no llegaba a correr nunca.
+
+## `/partidos-abiertos`: compartir cualquiera, y filtro por sitio (2026-12-03)
+
+Hasta aquí esa pantalla no compartía: se pensó que lo que se comparte es un
+partido tuyo. Silvia pidió lo contrario el 2026-12-02 —pasar al grupo un
+partido al que le falta gente aunque no juegues ni lo organices— y Adrián lo
+quiso **debajo** de la acción de la tarjeta («Apuntarme» o «Avísame si queda
+plaza»). El servidor no cambió: `uno` ya devolvía cualquier partido a quien
+tenga ficha. El mensaje sale sin cabecera, porque nadie se ha movido.
+
+Pidió también filtrar completos y con sitio. Son las mismas pestañas que
+«Por jugar / Jugados» de `/partidos`: `.vt-segmentos`, las dos siempre, con
+su cuenta, y siempre una elegida, de entrada «Con sitio». Primero salieron
+como `.vt-filtros`, pastillas sueltas, y Adrián las rechazó porque no se
+parecían a los segmentos del resto de la app; con ellas cambió también
+`/partidos`, que las tenía así desde el 2026-11-30. El dato es `libres`, el
+mismo que pinta «Completo» en la tarjeta. El subtítulo decía «y aún tienen
+sitio» y enseñaba completos; ahora dice lo que hace la consulta: los del
+grupo en los que no estás.
+
+Ese mismo día quedó igual en las tres pantallas el partido completo en el
+que no tengo plaza: botón de esperar (o de salir de la espera) y debajo el
+de compartir, con la nota «Te avisamos si queda plaza» si ya espero. Antes
+`/partido` ponía compartir arriba y la espera como enlace, `/partidos` una
+fila de texto sin compartir, y `/partidos-abiertos` botones. Las piezas
+están en `vtPartido.botonEspera` y `vtCompartirPartido.boton`, para que no
+vuelvan a separarse (catálogo, fila «Partido completo y sin plaza mía»).

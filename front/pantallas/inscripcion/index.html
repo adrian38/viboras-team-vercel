@@ -19,8 +19,6 @@
 <link rel="stylesheet" href="/front/comun/theme.css">
 
 <style>
-.campos{display:flex;flex-direction:column;gap:var(--vt-md);margin-top:var(--vt-lg)}
-.opciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
 .listo{display:none;margin-top:var(--vt-lg);padding:var(--vt-md);border:1px solid var(--vt-border-gold);border-radius:var(--vt-r);background:rgba(245,158,11,0.08)}
 .listo.visible{display:block}
 #error{margin-top:var(--vt-md)}
@@ -56,7 +54,7 @@
 
     <!-- Las opciones tienen que coincidir con OPCIONES de
          api/_inscripcion.js, que es quien las valida. -->
-    <form id="formInscripcion" class="campos" autocomplete="on">
+    <form id="formInscripcion" class="vt-campos vt-mt-lg" autocomplete="on">
       <div class="vt-field">
         <label for="fFullName">Nombre y apellidos</label>
         <input class="vt-input" type="text" id="fFullName" name="fullName" maxlength="100" autocomplete="name" required>
@@ -65,13 +63,13 @@
         <label for="fPhone">Teléfono (para el grupo de WhatsApp)</label>
         <input class="vt-input" type="tel" id="fPhone" name="phone" maxlength="20" autocomplete="tel" inputmode="tel" required>
       </div>
-      <div class="vt-field">
-        <span class="vt-label">¿Hiciste la prueba de nivel en BK?</span>
-        <div class="opciones">
+      <fieldset class="vt-field">
+        <legend>¿Hiciste la prueba de nivel en BK?</legend>
+        <div class="vt-casillas">
           <label class="vt-casilla"><input type="radio" name="bkTest" value="si" required> Sí</label>
           <label class="vt-casilla"><input type="radio" name="bkTest" value="no"> No</label>
         </div>
-      </div>
+      </fieldset>
       <div class="vt-field">
         <label for="fBkLevel">Nivel Bilbao Kirolak</label>
         <select class="vt-select" id="fBkLevel" name="bkLevel" required>
@@ -82,29 +80,29 @@
           <option value="entreno">Entreno</option>
         </select>
       </div>
-      <div class="vt-field">
-        <span class="vt-label">¿Te interesa jugar liga?</span>
-        <div class="opciones">
+      <fieldset class="vt-field">
+        <legend>¿Te interesa jugar liga?</legend>
+        <div class="vt-casillas">
           <label class="vt-casilla"><input type="radio" name="league" value="si" required> Sí</label>
           <label class="vt-casilla"><input type="radio" name="league" value="no"> No</label>
         </div>
-      </div>
-      <div class="vt-field">
-        <span class="vt-label">¿Te interesa jugar torneos?</span>
-        <div class="opciones">
+      </fieldset>
+      <fieldset class="vt-field">
+        <legend>¿Te interesa jugar torneos?</legend>
+        <div class="vt-casillas">
           <label class="vt-casilla"><input type="radio" name="tournaments" value="si" required> Sí</label>
           <label class="vt-casilla"><input type="radio" name="tournaments" value="no"> No</label>
         </div>
-      </div>
-      <div class="vt-field">
-        <span class="vt-label">¿Cuántos partidos de ranking jugarías a la semana?</span>
-        <div class="opciones">
+      </fieldset>
+      <fieldset class="vt-field">
+        <legend>¿Cuántos partidos de ranking jugarías a la semana?</legend>
+        <div class="vt-casillas">
           <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="ninguno" required> Ninguno</label>
           <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="1-2"> 1-2</label>
           <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="3-4"> 3-4</label>
           <label class="vt-casilla"><input type="radio" name="rankingPerWeek" value="+4"> +4</label>
         </div>
-      </div>
+      </fieldset>
       <div class="vt-field">
         <label for="fAvailability">Disponibilidad para jugar</label>
         <select class="vt-select" id="fAvailability" name="availability" required>

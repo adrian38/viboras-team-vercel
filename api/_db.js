@@ -5,7 +5,7 @@ import { sql } from '@vercel/postgres';
 // tener tres listas que se separan: `write.js` veta por el la edicion suelta
 // de sus partidos (`vetadoPorTorneo`), `read.js` lista con el los torneos del
 // panel y `league-admin.js` solo borra eventos de estos tipos.
-export const EVENTOS_DE_TORNEO = ['pozo', 'compas', 'doble_ko'];
+export const EVENTOS_DE_TORNEO = ['pozo', 'compas', 'doble_ko', 'apocalipsis'];
 
 let schemaReady = null;
 

@@ -558,6 +558,14 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
   width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-out;
   touch-action:none;user-select:none;-webkit-user-select:none;
 }
+/* Un trozo de pagina en vez de una foto (el cartel del Apocalipsis): su
+   copia, centrada. El lienzo ocupa la pantalla y tambien lleva
+   `touch-action:none`, porque los dedos pueden caer fuera de la copia. */
+.vt-visor__lienzo{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:zoom-out;
+}
+.vt-visor__copia{flex:0 0 auto}
 @media(prefers-reduced-motion:reduce){
   .vt-visor,.vt-visor::backdrop{transition:none}
 }
@@ -921,6 +929,9 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 @media (hover:hover){.vt-casilla:hover{border-color:var(--vt-gold-dark)}}
 .vt-casilla:active{border-color:var(--vt-gold-dark);transition-duration:0s}
 .vt-casilla:has(input:checked){border-color:var(--vt-gold);color:var(--vt-text-strong)}
+/* Varias casillas seguidas: en fila, y saltan de linea si no caben.
+ * Centradas en alto por si va algo mas en la fila (el boton de /statistics). */
+.vt-casillas{display:flex;flex-wrap:wrap;gap:var(--vt-sm);align-items:center}
 
 /* -------------------------------------------------------------- filtros -- */
 
@@ -928,7 +939,7 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
  * «Torneo (3)», «Drive». No son segmentos: cuantas salen depende de los datos
  * y pueden ser seis o siete. Por eso se reparten el ancho de la fila y, si no
  * caben, saltan de linea en vez de desplazarse de lado: ninguna se queda
- * escondida fuera del borde. Las usan /partidos, /comunidad y /tablon; hasta
+ * escondida fuera del borde. Las usan /comunidad y /tablon; hasta
  * el 2026-11-30 eran tres CSS distintos.
  *
  * El marcado es `<div class="vt-filtros" role="group">` con un
@@ -952,8 +963,22 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 
 /* ------------------------------------------------------------ formulario -- */
 
+/* Los campos de un formulario, uno debajo de otro y con aire entre ellos. */
+.vt-campos{display:flex;flex-direction:column;gap:var(--vt-md)}
+/* Los campos cortos de un formulario en rejilla: dos o mas por fila donde
+ * caben y uno debajo de otro en el movil. 170 px es lo que deja dos columnas
+ * solo cuando un desplegable no se corta (a 375 px sale una). */
+.vt-rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:var(--vt-md)}
 .vt-field{display:flex;flex-direction:column;gap:var(--vt-xs)}
-.vt-field > label{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted)}
+/* Un grupo de opciones (casillas o radios) no tiene un <label for>: es un
+ * <fieldset class="vt-field"> con su <legend>, que lleva el aspecto de la
+ * etiqueta. El legend no es hijo flex del fieldset y el gap no le llega: de
+ * ahi su margen. */
+fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
+.vt-field > legend{padding:0;margin-bottom:var(--vt-xs)}
+/* Una casilla puede ir suelta dentro del grupo («Todos los niveles» en
+ * /partido-nuevo): es una opcion, no la etiqueta. */
+.vt-field > label:not(.vt-casilla),.vt-field > legend{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted)}
 
 /* 16 px y no menos: Safari en iPhone amplia la pagina al tocar un campo con
    letra mas pequena, y la deja ampliada al salir. Con 15 px pasaba en el
@@ -1054,6 +1079,89 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-combo__opcion--elegida{color:var(--vt-gold);font-weight:600}
 .vt-combo__vacio{padding:11px 12px;color:var(--vt-muted);font-size:14px;line-height:20px}
 
+/* ------------------------------------------------ lista con su orden -- */
+
+/* Una lista en la que el orden manda y cada puesto se toca: los jugadores de
+ * un pozo (de su orden salen las pistas y las parejas), los inscritos, las
+ * parejas y los grupos de un Apocalipsis. Nacio como .puesto en /pozo y
+ * .elegido en /pozo-nuevo, que eran la misma copia; aqui desde el 2026-12-04.
+ *
+ *   <ol class="vt-orden">
+ *     <li class="vt-orden__titulo">Pista 4</li>
+ *     <li class="vt-orden__fila">
+ *       <span class="vt-orden__num">1</span>
+ *       <span class="vt-orden__nombre">Nombre</span> (o un .vt-select en .vt-orden__cuerpo)
+ *       <span class="vt-orden__nota">drive</span>
+ *       <button class="vt-btn vt-btn--quiet vt-btn--sm vt-orden__accion">↑</button>
+ *       <div class="vt-orden__detalle">lo que no cabe en la fila</div>
+ *     </li>
+ *   </ol>
+ *
+ * Una tabla no sirve para esto en el movil: con un desplegable por fila y
+ * sus acciones, la de inscritos medía 683 px en los 303 de la tarjeta y la ✕
+ * de quitar quedaba fuera de la vista. Lo que no cabe en la fila baja a
+ * .vt-orden__detalle, que ocupa la linea entera bajo el nombre. */
+.vt-orden{list-style:none;margin:var(--vt-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.vt-orden__titulo{
+  margin-top:var(--vt-sm);
+  font-family:var(--vt-font-head);font-size:12px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--vt-muted);
+}
+.vt-orden__fila{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:4px 8px;
+  background:var(--vt-surface-2);
+  border:1px solid var(--vt-border);
+  border-radius:var(--vt-r);
+}
+/* Separa un bloque del anterior: la segunda pareja de una pista. */
+.vt-orden__fila--aparte{margin-top:var(--vt-sm)}
+.vt-orden__num{
+  flex:0 0 auto;width:26px;height:26px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:var(--vt-r-full);
+  background:var(--vt-surface-4);
+  font-family:var(--vt-font-head);font-size:14px;font-weight:700;
+}
+.vt-orden__cuerpo{flex:1;min-width:0}
+/* Dos desplegables uno encima de otro (el drive y el reves de una pareja). */
+.vt-orden__cuerpo--pila{display:flex;flex-direction:column;gap:4px}
+.vt-orden__nombre{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-orden__nota{flex:0 0 auto;font-size:11px;color:var(--vt-muted);white-space:nowrap}
+/* El lado que alguien tiene en su perfil, en pequeno junto a su nombre: en
+ * la fila y en los botones de elegir jugador de /pozo-nuevo. */
+.vt-lado-perfil{flex:0 0 auto;margin-left:2px;font-size:11px;color:var(--vt-faint)}
+/* El lado con el que juega, cuando tocarlo lo cambia. En naranja si no es el
+ * de su perfil. */
+.vt-orden__lado{
+  flex:0 0 auto;
+  padding:2px 8px;
+  border:1px solid var(--vt-border-strong);
+  border-radius:var(--vt-r-full);
+  background:var(--vt-surface-3);
+  color:var(--vt-text);
+  font-family:var(--vt-font-body);font-size:11px;
+  cursor:pointer;
+}
+.vt-orden__lado--choca{color:var(--vt-orange);border-color:var(--vt-orange)}
+.vt-orden__accion{flex:0 0 auto;padding:4px 7px;min-width:0}
+/* La linea de debajo, alineada con el nombre (26 px del numero y 6 de hueco).
+ * min-width:0 para que un desplegable con una opcion larga se acorte con la
+ * fila y no la empuje fuera de la tarjeta (a 320 px pasaba). */
+.vt-orden__detalle{
+  flex:1 0 100%;min-width:0;
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--vt-sm);
+  padding:0 0 2px 32px;
+  font-size:12px;color:var(--vt-muted);
+}
+.vt-orden__detalle .vt-select{width:auto;max-width:100%}
+/* Un dato del puesto con su rotulo delante, uno por linea dentro de un
+ * .vt-orden__cuerpo--pila: el drive y el reves de una pareja. El rotulo lleva
+ * ancho fijo para que los dos desplegables empiecen a la misma altura. */
+.vt-orden__linea{display:flex;align-items:center;gap:6px;min-width:0}
+.vt-orden__linea > .vt-orden__nota{width:2.6rem}
+.vt-orden__linea > .vt-select,.vt-orden__linea > .vt-orden__cuerpo{flex:1;min-width:0}
+
 /* ---------------------------------------------------------------- tabla -- */
 
 .vt-table-wrap{overflow-x:auto;border-radius:var(--vt-r-lg);border:1px solid var(--vt-border)}
@@ -1083,6 +1191,29 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
    respecto a los que llevan signo. Es tambien lo que hace /ranking. Las
    columnas que llevan `width:1%` siguen encogiendo a su contenido. */
 .vt-table .vt-num{font-variant-numeric:tabular-nums;text-align:center}
+
+/* En el movil, la misma tabla mas apretada. /ranking, /tournaments y
+ * /statistics lo hacian cada una en su pagina (8px 6px, 8px 6px y 8px 8px);
+ * desde el 2026-12-04 es esto. /rating aprieta mas, a 4 px, porque sus
+ * columnas son de ancho fijo: ai_context/tabla_de_rating_en_movil.md.
+ *
+ * Por debajo de 560 px, una columna que no hace falta para entender la
+ * fila se esconde con .vt-solo-ancho: JF y JC en las clasificaciones del
+ * Apocalipsis, que ya dicen su diferencia. Una tabla cuyas columnas son todas
+ * datos (/statistics) se desliza de lado con el nombre fijo.
+ *
+ * Y en las pantallas de 320 px de ancho (un movil pequeno, o con la
+ * pantalla ampliada), 4 px a los lados: la clasificacion final del
+ * Apocalipsis pedia 282 px en una caja de 260. */
+@media(max-width:720px){
+  :where(.vt-table) th,:where(.vt-table) td{padding:8px 6px}
+}
+@media(max-width:360px){
+  :where(.vt-table) th,:where(.vt-table) td{padding:8px 4px}
+}
+@media(max-width:560px){
+  .vt-table .vt-solo-ancho{display:none}
+}
 
 /* Podio: oro, plata, bronce en las tres primeras posiciones. */
 .vt-rank-1{color:var(--vt-gold);font-weight:700}

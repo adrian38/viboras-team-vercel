@@ -5,7 +5,10 @@
 // es `.vt-visor` en front/comun/theme.css.
 // Detalle: ai_context/tablon_de_avisos.md
 //
-// Uso: vtVisor.abrir(img) con un <img> que ya tenga su src.
+// Uso: vtVisor.abrir(img) con un <img> que ya tenga su src, o
+// vtVisor.abrir(nodo) con un trozo de pagina (el cartel de
+// /apocalipsis-cartel): se abre una copia, entera en la pantalla, y el
+// pellizco la agranda igual que a una foto. Desde el 2026-12-04.
 (function () {
   // Lo que dura el fundido del visor en theme.css (.18s). Si cambia alli,
   // cambia aqui: retirar el <dialog> antes corta la salida.
@@ -35,7 +38,7 @@
   // se mueve cierra. El gesto va a mano con pointer events porque el
   // navegador no hace zoom dentro de un <dialog> de la top layer; por eso la
   // foto lleva `touch-action:none` en la hoja de estilos.
-  function activarPellizco(visor, img, cerrar) {
+  function activarPellizco(visor, pieza, cerrar) {
     const dedos = new Map();
     const gesto = { escala: 1, x: 0, y: 0, previo: null };
     let origen = null;
@@ -43,11 +46,11 @@
     let pellizcado = false;
 
     const pintar = () => {
-      const mx = img.clientWidth * (gesto.escala - 1) / 2;
-      const my = img.clientHeight * (gesto.escala - 1) / 2;
+      const mx = pieza.clientWidth * (gesto.escala - 1) / 2;
+      const my = pieza.clientHeight * (gesto.escala - 1) / 2;
       gesto.x = Math.min(mx, Math.max(-mx, gesto.x));
       gesto.y = Math.min(my, Math.max(-my, gesto.y));
-      img.style.transform = `translate(${gesto.x}px, ${gesto.y}px) scale(${gesto.escala})`;
+      pieza.style.transform = `translate(${gesto.x}px, ${gesto.y}px) scale(${gesto.escala})`;
     };
 
     const medir = () => {
@@ -93,15 +96,49 @@
   // Un <dialog> modal, que al estar en la top layer no necesita z-index, y un
   // toque o Escape lo cierran. Se crea y se destruye en cada apertura: no hay
   // estado que mantener.
-  function abrir(img) {
-    if (!img || !img.src) return;
-    const visor = document.createElement('dialog');
-    visor.className = 'vt-visor';
+  function fotoGrande(img) {
     const grande = document.createElement('img');
     grande.className = 'vt-visor__foto';
     grande.src = img.src;
     grande.alt = img.alt;
-    visor.appendChild(grande);
+    return grande;
+  }
+
+  // La copia va centrada en un lienzo que ocupa la pantalla. Lo que el gesto
+  // mueve es la copia, no el lienzo: el punto medio de los dedos se mide
+  // contra el centro del visor, que es el de la copia.
+  function copiaDe(nodo) {
+    const copia = nodo.cloneNode(true);
+    copia.classList.add('vt-visor__copia');
+    copia.removeAttribute('id');
+    return copia;
+  }
+
+  // Ancha como la pantalla, salvo que asi no quepa de alto (en horizontal o
+  // en el ordenador): entonces se estrecha hasta caber entera. Mas de una
+  // vuelta porque no encoge en proporcion exacta (los bordes no escalan, el
+  // texto parte de otra manera): a 812x375 la primera dejaba 11 px de mas.
+  function encajar(copia, lienzo) {
+    for (let vuelta = 0; vuelta < 4 && copia.offsetHeight > lienzo.clientHeight; vuelta++) {
+      copia.style.width = Math.floor(copia.offsetWidth * lienzo.clientHeight / copia.offsetHeight) + 'px';
+    }
+  }
+
+  function abrir(origen) {
+    if (!origen) return;
+    const esFoto = origen.tagName === 'IMG';
+    if (esFoto && !origen.src) return;
+    const visor = document.createElement('dialog');
+    visor.className = 'vt-visor';
+    const grande = esFoto ? fotoGrande(origen) : copiaDe(origen);
+    let lienzo = null;
+    if (esFoto) visor.appendChild(grande);
+    else {
+      lienzo = document.createElement('div');
+      lienzo.className = 'vt-visor__lienzo';
+      lienzo.appendChild(grande);
+      visor.appendChild(lienzo);
+    }
     // Retirarlo hay que retirarlo —un <dialog> cerrado que se queda en el DOM
     // se acumula—, pero no en el mismo toque: quitarlo corta el fundido de
     // salida. Por reloj y no por el evento `close`, que en el navegador de
@@ -115,6 +152,7 @@
     visor.addEventListener('cancel', cerrar);
     document.body.appendChild(visor);
     visor.showModal();
+    if (lienzo) encajar(grande, lienzo);
   }
 
   // Deja un <img> listo para abrirse en el visor con el dedo, el raton o el

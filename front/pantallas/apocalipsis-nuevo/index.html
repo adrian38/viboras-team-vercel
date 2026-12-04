@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Crear un Apocalipsis</title>
+<link rel="icon" href="/image.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials">
+<script src="/front/comun/splash.js"></script>
+<script src="/front/comun/pwa.js" defer></script>
+<script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-dom.js"></script>
+<meta name="apple-mobile-web-app-title" content="Viboras">
+<meta name="theme-color" content="#121316">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/front/comun/theme.css">
+
+<style>
+/* Solo el sitio de cada cosa: el aspecto es de theme.css. */
+.criterios{list-style:none;margin:var(--vt-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.criterios .vt-panel{padding:var(--vt-xs) var(--vt-sm)}
+</style>
+</head>
+<body>
+<nav class="vt-nav" aria-label="Navegación principal">
+<div class="vt-nav__lista">
+<a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
+<a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
+<a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
+<a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
+</div>
+</nav>
+
+<div class="vt-page vt-page--narrow">
+
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/apocalipsis"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold" id="titulo">Crear un Apocalipsis</h1>
+    <span class="vt-label">Administración</span>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
+
+  <div id="soloAdmin" class="vt-card" hidden>
+    <div class="vt-sec-title"><h3>Esto es cosa de administradores</h3></div>
+    <p class="vt-muted">Crear y preparar un torneo lo hace un administrador. Tú puedes verlo en Torneos.</p>
+    <div class="vt-acciones">
+      <button class="vt-btn" type="button" onclick="window.location.href='/apocalipsis'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Ir a los torneos</button>
+    </div>
+  </div>
+
+  <div id="formulario" hidden>
+
+    <div class="vt-card vt-card--accent">
+      <div class="vt-sec-title"><h3>El torneo</h3></div>
+      <div class="vt-rejilla" id="nombreYFecha">
+        <div class="vt-field">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" class="vt-input" type="text" maxlength="120" placeholder="Apocalipsis de diciembre">
+        </div>
+        <div class="vt-field">
+          <label for="fecha">Día</label>
+          <input id="fecha" class="vt-input" type="date">
+        </div>
+      </div>
+      <p id="nombreFijo" class="vt-muted" hidden></p>
+      <div class="vt-rejilla vt-mt-md">
+        <div class="vt-field">
+          <label for="participantes">Jugadores</label>
+          <select id="participantes" class="vt-select">
+            <option value="16">16 · 8 parejas, 4 pistas</option>
+            <option value="20">20 · 10 parejas, 5 pistas</option>
+          </select>
+        </div>
+        <div class="vt-field">
+          <label for="jornadas">Jornadas de grupos</label>
+          <select id="jornadas" class="vt-select">
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div class="vt-field">
+          <label for="duracion">Minutos por partido</label>
+          <input id="duracion" class="vt-input" type="number" inputmode="numeric" min="5" max="90" value="20">
+        </div>
+        <div class="vt-field">
+          <!-- Listas y no <input type="time">, como la hora de /partido-nuevo:
+               las pistas se reservan por hora en punto, y el reloj del sistema
+               se abre en Android como un dialogo que la pagina no maqueta.
+               Las opciones las pone apocalipsis-nuevo.js. -->
+          <label for="horaInicio">Empieza</label>
+          <select id="horaInicio" class="vt-select"></select>
+        </div>
+        <div class="vt-field">
+          <label for="horaFin">Acaba</label>
+          <select id="horaFin" class="vt-select"></select>
+        </div>
+        <div class="vt-field">
+          <label for="precio">Precio por jugador (€)</label>
+          <input id="precio" class="vt-input" type="number" inputmode="decimal" min="0" max="1000" step="0.5" placeholder="Sin precio">
+        </div>
+      </div>
+      <p id="avisoHorario" class="vt-nota-aviso vt-mt-sm" hidden></p>
+    </div>
+
+    <div class="vt-card vt-mt-lg">
+      <div class="vt-sec-title"><h3>Pistas</h3></div>
+      <p class="vt-small">
+        En la app las pistas son la 1, la 2… y cada número es un cruce: en las eliminatorias la 1
+        es la semifinal 1 y la final. Aquí se escribe la pista del club que le toca a cada una, para
+        que cada jugador sepa a cuál ir.
+      </p>
+      <div class="vt-rejilla" id="pistas"></div>
+    </div>
+
+    <div class="vt-card vt-mt-lg">
+      <div class="vt-sec-title"><h3>Parejas y grupos</h3></div>
+      <p class="vt-small">
+        Cómo se van a proponer cuando estén todos los jugadores. Las parejas y los grupos se revisan
+        y se pueden cambiar a mano antes de empezar. Ninguno de los dos métodos es todavía una regla
+        del torneo.
+      </p>
+      <div class="vt-rejilla">
+        <div class="vt-field">
+          <label for="metodoParejas">Parejas</label>
+          <select id="metodoParejas" class="vt-select">
+            <option value="equilibrado">Equilibradas por rating</option>
+            <option value="aleatorio">Sorteo</option>
+            <option value="manual">A mano</option>
+          </select>
+        </div>
+        <div class="vt-field">
+          <label for="metodoGrupos">Grupos</label>
+          <select id="metodoGrupos" class="vt-select">
+            <option value="equilibrado">Equilibrados por rating</option>
+            <option value="aleatorio">Sorteo</option>
+            <option value="manual">A mano</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="vt-card vt-mt-lg">
+      <div class="vt-sec-title"><h3>Clasificación de los grupos</h3></div>
+      <p class="vt-small">
+        Provisional: el grupo todavía no ha decidido cuánto vale cada resultado ni el orden de los
+        desempates. Vienen puestos los del documento del torneo. Un empate a juegos no vale: se
+        juega la bola de oro. Lo que siga empatado en la tabla lo ordena un administrador.
+      </p>
+      <div class="vt-rejilla">
+        <div class="vt-field">
+          <label for="victoria">Ganar</label>
+          <input id="victoria" class="vt-input" type="number" inputmode="numeric" min="0" max="10">
+        </div>
+        <div class="vt-field">
+          <label for="derrota">Perder</label>
+          <input id="derrota" class="vt-input" type="number" inputmode="numeric" min="0" max="10">
+        </div>
+      </div>
+      <p class="vt-small vt-mt-md vt-mb-0">Desempates, en este orden:</p>
+      <ol id="criterios" class="criterios"></ol>
+      <p class="vt-small vt-mt-md vt-mb-0">
+        Los partidos de este torneo no cuentan para el rating, como los de todos los torneos. El
+        torneo sí cuenta su punto de Actividad en el ranking, igual que un pozo.
+      </p>
+    </div>
+
+    <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error vt-mt-md" role="alert"></div>
+
+    <div class="vt-acciones">
+      <button class="vt-btn" id="guardarBtn" type="button"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span><span id="guardarTexto">Crear el torneo</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="/front/pantallas/apocalipsis-nuevo/apocalipsis-nuevo.js"></script>
+</body>
+</html>

@@ -98,7 +98,7 @@ function showPozoPanel(){
   verAdmin(false)
   if(header) header.innerText = 'Nuevo torneo Pozo'
   content.innerHTML = `
-    <div class="vt-admin__form">
+    <div class="vt-campos vt-admin__form">
       <div class="vt-field">
         <label for="pozoName">Nombre del torneo</label>
         <input id="pozoName" class="vt-input register-input" placeholder="Ej: Pozo DD/MM/AAAA" />
@@ -134,7 +134,7 @@ function showCompasPanel(){
   verAdmin(false)
   if(header) header.innerText = 'Nuevo torneo Compás'
   content.innerHTML = `
-    <div class="vt-admin__form">
+    <div class="vt-campos vt-admin__form">
       <div class="vt-field">
         <label for="compasName">Nombre del torneo</label>
         <input id="compasName" class="vt-input register-input" placeholder="Ej: Compás DD/MM/AAAA" />
@@ -173,7 +173,7 @@ function showBorrarTorneoPanel(){
   verAdmin(false)
   if(header) header.innerText = 'Borrar torneo'
   content.innerHTML = `
-    <div class="vt-admin__form">
+    <div class="vt-campos vt-admin__form">
       <div class="vt-field">
         <label for="borrarTorneoSelect">Torneo</label>
         <select id="borrarTorneoSelect" class="vt-select register-input"></select>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cartel del Apocalipsis</title>
+<link rel="icon" href="/image.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials">
+<script src="/front/comun/splash.js"></script>
+<script src="/front/comun/pwa.js" defer></script>
+<script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-dom.js"></script>
+<script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-visor.js"></script>
+<meta name="apple-mobile-web-app-title" content="Viboras">
+<meta name="theme-color" content="#121316">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/front/comun/theme.css">
+
+<style>
+/* El cartel es una imagen compuesta, no un control de la app: sus cajas,
+   medallas y casillas imitan el cartel en papel del grupo y no se usan en
+   ninguna otra pantalla, por eso viven aqui y no en theme.css
+   (ai_context/catalogo_de_componentes.md, «Cartel del Apocalipsis").
+   Los colores son los --vt-* de siempre.
+
+   Todo se mide en cqw, centesimas del ancho del cartel: asi escala entero,
+   como una imagen, del movil a la pantalla ancha. */
+.cartel{
+  container-type:inline-size;
+  /* Con container-type el ancho no sale del contenido: hay que darselo. */
+  width:100%;max-width:900px;margin:0 auto;
+  /* Sin aspect-ratio: el alto lo da el contenido. Con la proporcion de la
+     imagen el cartel se quedaba en 961 px a 900 de ancho y la clasificacion
+     seguia hasta 1171, por encima de la nota de debajo. */
+  /* El fondo, el que dio Adrian (fondo.jpeg), en WebP: la mitad de peso.
+     El cuadro es mas alto que la imagen, y con cover la imagen crecia y el
+     logo bajaba hasta pisar el titulo. Por eso va dos veces a su ancho, sin
+     agrandarse: en ::before pegada arriba (el logo) y en ::after pegada abajo
+     (las palas y la nieve), cada una fundida hacia el gris del centro. */
+  position:relative;isolation:isolate;
+  background:var(--vt-surface-deep);
+  border-radius:var(--vt-r-lg);
+  font-family:var(--vt-font-head);
+  line-height:1.1;
+  /* Se toca para verlo en el visor (cartel.js). */
+  cursor:zoom-in;
+}
+.cartel::before,.cartel::after{
+  content:'';position:absolute;z-index:-1;left:0;right:0;
+  aspect-ratio:1213/1296;
+  background:url(/front/pantallas/apocalipsis-cartel/fondo.webp) center/100% auto no-repeat;
+  border-radius:inherit;
+}
+/* La mascara solo mira la opacidad: el color da igual. */
+.cartel::before{
+  top:0;background-position:top center;
+  -webkit-mask-image:linear-gradient(var(--vt-bg) 50%,transparent 85%);
+  mask-image:linear-gradient(var(--vt-bg) 50%,transparent 85%);
+}
+.cartel::after{
+  bottom:0;background-position:bottom center;
+  -webkit-mask-image:linear-gradient(to top,var(--vt-bg) 35%,transparent 55%);
+  mask-image:linear-gradient(to top,var(--vt-bg) 35%,transparent 55%);
+}
+/* El hueco de arriba es el del logo del fondo, que acaba al 39 % del ancho:
+   como en el cartel en papel, el cuadro empieza justo debajo. */
+.cartel > *{margin-left:3cqw;margin-right:3cqw}
+.cartel__titulo{
+  display:flex;justify-content:center;gap:2cqw;
+  margin-top:38.5cqw;margin-bottom:1.2cqw;
+  font-size:2.1cqw;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--vt-gold-light);
+  text-shadow:0 0 1cqw var(--vt-bg),0 0 .4cqw var(--vt-bg);
+}
+
+.cartel__cuadro{display:grid;grid-template-columns:9fr 13fr 13fr 14fr 13fr 13fr 9fr;column-gap:1.4cqw}
+.cartel__col{display:flex;flex-direction:column;justify-content:space-around;gap:1.2cqw;min-width:0}
+.cartel__col--centro{justify-content:flex-start}
+
+.cartel__caja{
+  position:relative;
+  background:var(--vt-surface-deep);
+  border:.3cqw solid var(--vt-gold);
+  border-radius:.8cqw;
+  box-shadow:0 0 1.6cqw rgba(245,158,11,0.35);
+}
+/* La raya dorada que une cada caja con la columna de al lado, hacia el
+   centro, como las flechas del cartel. */
+.cartel__col--izq .cartel__caja::after,
+.cartel__col--der .cartel__caja::before{
+  content:'';position:absolute;top:50%;
+  width:1.4cqw;height:.3cqw;background:var(--vt-gold);
+}
+.cartel__col--izq .cartel__caja::after{left:100%}
+.cartel__col--der .cartel__caja::before{right:100%}
+
+.cartel__cabeza{
+  padding:.4cqw .6cqw;
+  font-size:1.45cqw;font-weight:800;text-transform:uppercase;text-align:center;
+  color:var(--vt-text-strong);
+  border-radius:.5cqw .5cqw 0 0;
+}
+.cartel__caja--pista .cartel__cabeza{background:var(--vt-yellow);color:var(--vt-bg)}
+.cartel__pista{
+  padding:0 .6cqw .4cqw;
+  font-size:1.15cqw;font-weight:700;text-align:center;
+  background:var(--vt-yellow);color:var(--vt-bg);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cartel__caja:not(.cartel__caja--pista) .cartel__pista{background:transparent;color:var(--vt-gold-light)}
+
+.cartel__hueco{
+  display:flex;align-items:center;gap:.6cqw;
+  min-height:3.6cqw;padding:.25cqw .6cqw;
+  background:var(--vt-text);color:var(--vt-bg);
+  border-top:.25cqw solid var(--vt-gold-dark);
+}
+.cartel__hueco:first-child{border-top:0}
+.cartel__hueco:last-child{border-radius:0 0 .5cqw .5cqw}
+.cartel__hueco:only-child{border-radius:.5cqw}
+.cartel__hueco--gana{background:var(--vt-gold-light)}
+.cartel__nombres{flex:1;min-width:0;display:flex;flex-direction:column;font-size:1.45cqw;font-weight:700;line-height:1.05}
+.cartel__nombres > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cartel__hueco--vacio .cartel__nombres{color:var(--vt-faint)}
+.cartel__orden{flex:0 0 auto;font-size:1.3cqw;font-weight:800;color:var(--vt-gold-dark)}
+.cartel__juegos{flex:0 0 auto;font-size:2.2cqw;font-weight:800}
+
+.cartel__premio{display:flex;flex-direction:column;align-items:center;gap:.8cqw}
+.cartel__premio > .cartel__caja{align-self:stretch}
+/* El ganador, entero: su columna es la mas estrecha. */
+.cartel__premio .cartel__nombres > span{white-space:normal;overflow-wrap:anywhere}
+.cartel__medalla{
+  display:flex;align-items:center;justify-content:center;
+  width:5.5cqw;height:5.5cqw;border-radius:50%;
+  font-size:3cqw;font-weight:800;color:var(--vt-bg);
+  border:.45cqw solid var(--vt-gold-light);
+  box-shadow:0 0 1.6cqw rgba(245,158,11,0.5);
+}
+.cartel__medalla--oro{background:radial-gradient(circle at 35% 30%,var(--vt-yellow),var(--vt-gold-dark))}
+.cartel__medalla--bronce{background:radial-gradient(circle at 35% 30%,var(--vt-gold-soft),var(--vt-bronze));border-color:var(--vt-gold-soft)}
+.cartel__medalla--plata{background:radial-gradient(circle at 35% 30%,var(--vt-text-strong),var(--vt-silver));border-color:var(--vt-text)}
+
+/* Abajo, entre las dos palas del fondo. Cada fila, como en el cartel en
+   papel: el numero en amarillo y la barra clara, dentro de un marco oscuro. */
+.cartel__clasificacion{width:44cqw;margin:2cqw auto 4cqw}
+.cartel__cabeza--grande{
+  font-size:2.1cqw;background:var(--vt-surface-deep);
+  border:.3cqw solid var(--vt-gold);border-radius:.8cqw;
+}
+.cartel__fila{
+  display:flex;gap:.4cqw;margin-top:.5cqw;padding:.25cqw;
+  background:var(--vt-surface-deep);
+  border:.25cqw solid var(--vt-gold);border-radius:.6cqw;
+}
+.cartel__num{flex:0 0 5cqw;border-radius:.35cqw;text-align:center;font-size:1.8cqw;font-weight:800;line-height:2.4cqw;background:var(--vt-yellow);color:var(--vt-bg)}
+.cartel__fila-nombre{
+  flex:1;min-width:0;padding:0 1cqw;border-radius:.35cqw;
+  font-size:1.6cqw;font-weight:700;line-height:2.4cqw;
+  background:var(--vt-text);color:var(--vt-bg);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+#nota{text-align:center}
+</style>
+</head>
+<body>
+<nav class="vt-nav" aria-label="Navegación principal">
+<div class="vt-nav__lista">
+<a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
+<a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
+<a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
+<a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
+</div>
+</nav>
+
+<div class="vt-page">
+
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/apocalipsis"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
+    <h1 class="vt-gold">Cartel del Apocalipsis</h1>
+    <span class="vt-label">Tócalo para ampliarlo</span>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
+
+  <p id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert"></p>
+  <div id="cartel"></div>
+  <p id="nota" class="vt-small vt-muted vt-mt-sm" hidden>Las casillas se rellenan según se apuntan los resultados en el torneo.</p>
+</div>
+
+<script src="/front/pantallas/apocalipsis-cartel/cartel.js"></script>
+</body>
+</html>

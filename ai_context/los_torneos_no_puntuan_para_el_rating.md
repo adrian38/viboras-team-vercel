@@ -46,7 +46,8 @@ pedirlos habría dejado a los torneos sin su punto, que sí es regla del grupo.
 
 La lista está escrita dos veces a propósito: `EVENTOS_DE_TORNEO` en
 `api/_db.js` para el servidor y `TORNEOS` en `vt-glicko.js` para el front, que
-no importa del API. Son `pozo`, `compas` y `doble_ko`.
+no importa del API. Son `pozo`, `compas`, `doble_ko` y, desde el 2026-12-03,
+`apocalipsis` (`torneo_apocalipsis.md`).
 
 `/players` arma su propia serie diaria con su propio bucle (el motor común no
 incluye `calculateEngineRatings`: `motor_de_rating_duplicado.md`), así que

@@ -14,6 +14,9 @@ let tournamentDateMap = new Map()
 // Dos clasificaciones distintas del mismo torneo es justo lo que no puede
 // ensenar la app, asi que para esos se enlaza a su pantalla.
 let pozosPropios = new Set()
+// Lo mismo para los Apocalipsis: su clasificacion son grupos y un cuadro, y
+// la buena esta en /apocalipsis.
+let apocalipsisPropios = new Set()
 
 function formatEventDates(startDate, endDate){
   const normalize = (value) => {
@@ -44,7 +47,8 @@ function formatEventDates(startDate, endDate){
 // clasificacion son victorias y juegos, y los partidos no se ven en ningun
 // otro sitio.
 function esPozoConPantallaPropia(eventId){
-  return pozosPropios.has(String(eventId || '').trim())
+  const id = String(eventId || '').trim()
+  return pozosPropios.has(id) || apocalipsisPropios.has(id)
 }
 
 function pintarElSelectorDeVista(){
@@ -123,7 +127,7 @@ function setupEventSelector(events, matches){
 
 async function loadData(){
   try {
-    const url = `/api/read?action=getResults&eventType=pozo,compas,doble_ko&ts=${Date.now()}`
+    const url = `/api/read?action=getResults&eventType=pozo,compas,doble_ko,apocalipsis&ts=${Date.now()}`
     const res = await fetch(url)
     const db = await res.json()
 
@@ -132,6 +136,7 @@ async function loadData(){
       end: event.end_date || event.endDate || ''
     }]))
 
+    apocalipsisPropios = new Set((db.events || []).filter(e => e.type === 'apocalipsis').map(e => String(e.id)))
     parsedMatches = parseMatches(db.matches || [])
     setupEventSelector(db.events || [], parsedMatches)
     await loadPozosPropios()
@@ -299,8 +304,22 @@ function computeRating(matches, eventType = ''){
   return out
 }
 
+function enlazarApocalipsis(container, eventId){
+  container.innerHTML = ''
+  const aviso = document.createElement('div')
+  aviso.className = 'vt-estado'
+  aviso.textContent = 'Este Apocalipsis lleva sus grupos, su cuadro y su clasificación final en su pantalla.'
+  const enlace = document.createElement('button')
+  enlace.className = 'vt-btn'
+  enlace.textContent = 'Ver el torneo'
+  enlace.addEventListener('click', () => { window.location = '/apocalipsis?id=' + encodeURIComponent(eventId) + '&volver=%2Ftournaments' })
+  container.appendChild(aviso)
+  container.appendChild(enlace)
+}
+
 function renderRating(matches, eventType = '', eventId = ''){
   const container = document.getElementById('ratingContainer')
+  if (apocalipsisPropios.has(String(eventId))) return enlazarApocalipsis(container, eventId)
   if (pozosPropios.has(String(eventId))) {
     container.innerHTML = ''
     const aviso = document.createElement('div')

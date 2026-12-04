@@ -60,8 +60,12 @@
     </button>
   </div>
 
-  <!-- Los filtros los pinta partidos.js: los dos siempre, con su cuenta. -->
-  <div class="vt-filtros" id="filtros" role="group" aria-label="Filtrar mis partidos"></div>
+  <!-- Las dos pestanas, con su cuenta: partidos.js las vuelve a pintar al
+       cargar. Escritas aqui para que la barra no salga vacia mientras. -->
+  <div class="vt-segmentos" id="filtros" role="tablist" aria-label="Filtrar mis partidos">
+    <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="true">Por jugar</button>
+    <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false">Jugados</button>
+  </div>
 
   <!-- Aqui pinta partidos.js una tarjeta por partido. Vacio hasta que
        responde el API: no hay maqueta de relleno que ensenar. -->

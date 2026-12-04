@@ -24,7 +24,7 @@ async function preparar() {
   await ensurePozoSchema();
 }
 
-function fechaValida(texto) {
+export function fechaValida(texto) {
   const p = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
   if (!p) return false;
   const d = new Date(Date.UTC(Number(p[3]), Number(p[2]) - 1, Number(p[1])));
@@ -169,7 +169,7 @@ async function siembraDeNombres(nombres) {
 // le dice un nombre que si esta libre. La tabla tiene decenas de filas, asi
 // que se traen todos los nombres y se compara aqui: un LIKE obligaria a
 // escapar el % y el _ que pueda llevar el nombre que escribio.
-async function nombreLibre(base) {
+export async function nombreLibre(base) {
   const { rows } = await sql`SELECT name FROM events`;
   const usados = new Set(rows.map((r) => r.name));
   if (!usados.has(base)) return base;

@@ -21,15 +21,8 @@
 <meta name="theme-color" content="#121316">
 
 <style>
-.form{display:flex;flex-direction:column;gap:var(--vt-md)}
-/* El grupo de la duracion no tiene un <label for>, porque no es un campo
-   sino dos radios: su titulo va en el <legend> del <fieldset>, que lleva el
-   mismo aspecto que las etiquetas de `.vt-field`. */
-.form fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:var(--vt-xs)}
-.form legend{
-  padding:0;font-size:12px;line-height:16px;font-weight:600;
-  letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted);
-}
+/* Los grupos sin <label for> (tipo, duracion, niveles, jugadores) son
+   <fieldset class="vt-field"> con su <legend> (theme.css). */
 
 /* Duracion: dos opciones, una siempre elegida. Es .vt-segmentos con sus
    <input type=radio> de verdad (theme.css). */
@@ -64,7 +57,7 @@ fieldset > .vt-casilla{display:flex}
   <script src="/front/comun/vt-volver.js"></script>
 
   <div class="vt-card">
-    <form class="form" id="form" novalidate>
+    <form class="vt-campos" id="form" novalidate>
 
       <div class="vt-field">
         <label for="fecha">Día</label>
@@ -92,13 +85,13 @@ fieldset > .vt-casilla{display:flex}
       <!-- Ranking o amistoso. Los segmentos los pone partido-nuevo.js con los
            que manda el servidor; el primero, Ranking, va marcado. De un
            amistoso no se sube el resultado (Adrian, 2026-12-01). -->
-      <fieldset>
+      <fieldset class="vt-field">
         <legend>Tipo de partido</legend>
         <div class="vt-segmentos" id="tipos"></div>
         <p class="pie-nota" id="tipoNota"></p>
       </fieldset>
 
-      <fieldset>
+      <fieldset class="vt-field">
         <legend>Duración</legend>
         <div class="vt-segmentos duracion">
           <input type="radio" name="duracion" id="dur60" value="60" checked>
@@ -120,7 +113,7 @@ fieldset > .vt-casilla{display:flex}
         <input class="vt-input" type="text" id="sedeLibre" maxlength="60" placeholder="Nombre del club o del polideportivo">
       </div>
 
-      <fieldset>
+      <fieldset class="vt-field">
         <legend>Niveles que pueden venir</legend>
         <label class="vt-casilla">
           <input type="checkbox" id="todosLosNiveles" checked>
@@ -136,7 +129,7 @@ fieldset > .vt-casilla{display:flex}
            administrador, `puedoQuitar` en la respuesta de `uno`). Los chips
            son .vt-chip--quitar (theme.css); quitar uno no hace nada hasta
            guardar. Los pinta partido-nuevo.js. -->
-      <fieldset id="campoJugadores" hidden>
+      <fieldset class="vt-field" id="campoJugadores" hidden>
         <legend>Jugadores</legend>
         <div class="vt-chips" id="jugadores"></div>
         <p class="pie-nota" id="jugadoresNota">Toca la ✕ de quien quieras quitar. No se quita hasta que guardes; si te equivocas, sal sin guardar.</p>

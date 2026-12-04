@@ -11,6 +11,7 @@
 <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
 <script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-dom.js"></script>
 <!-- El motor del rating, para ordenar la lista por ranking. El mismo fichero
      que /rating y /players, con sus dos acompanantes y en el mismo orden: si
      esta pantalla calculara el ranking de otra manera, diria un orden que no
@@ -25,67 +26,20 @@
 <link rel="stylesheet" href="/front/comun/theme.css">
 
 <style>
-/* Igual que en /pozo: las clases de theme.css declaran display y pisarían el
-   display:none del atributo `hidden`. */
-[hidden]{display:none !important}
 
-.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--vt-md)}
 
-/* Los jugadores que quedan por elegir: botones que caben en cualquier ancho. */
+/* Los jugadores que quedan por elegir: botones que caben en cualquier ancho.
+   El aspecto es el de .vt-well; aqui solo el sitio y la altura. */
 .disponibles{
   display:flex;flex-wrap:wrap;gap:var(--vt-sm);
   max-height:220px;overflow-y:auto;
   padding:var(--vt-sm);
-  background:var(--vt-surface-deep);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r);
 }
 
-/* Los elegidos, en orden: el número manda, porque de él salen las parejas. */
-.elegidos{list-style:none;margin:var(--vt-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
-/* Seis cosas en una fila y 375 px de movil: los huecos y los tres botones de
-   colocar van justos a proposito, para que el nombre no se quede sin sitio. */
-.elegido{
-  display:flex;align-items:center;gap:6px;
-  padding:4px 8px;
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r);
-}
-.elegido__num{
-  flex:0 0 auto;width:26px;height:26px;
-  display:inline-flex;align-items:center;justify-content:center;
-  border-radius:var(--vt-r-full);
-  background:var(--vt-surface-4);
-  font-family:var(--vt-font-head);font-size:14px;font-weight:700;
-}
-.elegido__nombre{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* El lado no es adorno: es lo que se va a jugar, asi que se ve tambien en el
-   movil, que es donde se monta el torneo. */
-.elegido__pista{font-size:11px;color:var(--vt-muted);white-space:nowrap}
-/* El lado del puesto. Es un boton: tocarlo cambia a ese jugador con su
-   pareja, que es la unica manera de cambiarle el lado sin dejar dos drives
+/* Los elegidos, en orden: .vt-orden de theme.css. El número manda, porque de
+   él salen las parejas, y el lado es un botón: tocarlo cambia a ese jugador
+   con su pareja, la única manera de cambiarle el lado sin dejar dos drives
    juntos. En naranja cuando no es el que tiene puesto en su perfil. */
-.elegido__lado{
-  flex:0 0 auto;
-  padding:2px 8px;
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r-full);
-  background:var(--vt-surface-3);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);font-size:11px;
-  cursor:pointer;
-}
-.elegido__lado--choca{color:var(--vt-orange);border-color:var(--vt-orange)}
-.elegido--pareja2{margin-top:var(--vt-sm)}
-.elegido__accion{flex:0 0 auto;padding:4px 7px;min-width:0}
-/* El lado que cada uno tiene puesto en su perfil. */
-.suyo{flex:0 0 auto;margin-left:2px;font-size:11px;color:var(--vt-faint)}
-.elegidos__pista{
-  margin-top:var(--vt-sm);
-  font-family:var(--vt-font-head);font-size:12px;font-weight:700;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--vt-muted);
-}
 
 
 @media(max-width:620px){
@@ -127,7 +81,7 @@
 
     <div class="vt-card vt-card--accent">
       <div class="vt-sec-title"><h3>El torneo</h3></div>
-      <div class="rejilla">
+      <div class="vt-rejilla">
         <div class="vt-field">
           <label for="nombre">Nombre</label>
           <input id="nombre" class="vt-input" type="text" maxlength="120" placeholder="Pozo de noviembre">
@@ -173,15 +127,15 @@
       </p>
       <p class="vt-small">
         El lado pequeño junto a cada nombre es el que tiene puesto en su perfil; los que no lo han
-        elegido no llevan ninguno. Manda el de esta lista: toca <span class="elegido__lado">drive</span>
-        o <span class="elegido__lado">revés</span> para cambiarlo de lado con su pareja, y sale en
+        elegido no llevan ninguno. Manda el de esta lista: toca <span class="vt-orden__lado">drive</span>
+        o <span class="vt-orden__lado">revés</span> para cambiarlo de lado con su pareja, y sale en
         naranja cuando no es el suyo.
       </p>
       <div class="vt-field vt-mb-sm">
         <label for="buscar">Buscar jugador</label>
         <input id="buscar" class="vt-input" type="search" placeholder="Escribe un nombre" autocomplete="off">
       </div>
-      <div id="disponibles" class="disponibles"></div>
+      <div id="disponibles" class="vt-well disponibles"></div>
       <p class="vt-mt-md vt-mb-0"><span id="cuenta" class="vt-chip">0 jugadores</span></p>
       <div class="vt-acciones vt-mt-sm">
         <button class="vt-btn vt-btn--ghost vt-btn--sm" id="ordenarBtn" type="button">
@@ -189,7 +143,7 @@
           <span id="ordenarTexto">Ordenar por ranking</span>
         </button>
       </div>
-      <ol id="elegidos" class="elegidos"></ol>
+      <ol id="elegidos" class="vt-orden"></ol>
     </div>
 
     <div class="vt-card vt-mt-lg">

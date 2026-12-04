@@ -158,11 +158,11 @@ function pintarBotones() {
     $('menores').innerHTML = menor('borrarme', 'Borrarme sin avisar');
     return;
   }
-  // Completo y fuera: lo unico que queda es esperar o pasar el mensaje.
-  $('acciones').innerHTML = boton('vt-btn--whatsapp', 'compartir', 'share', window.vtCompartirPartido.etiqueta());
-  $('menores').innerHTML = partido.enEspera
-    ? menor('no-esperarme', 'Salir de la lista de espera')
-    : menor('esperarme', 'Avísame si queda plaza');
+  // Completo y fuera: lo unico que queda es esperar o pasar el mensaje. El
+  // boton de esperar y, debajo, el de compartir: lo mismo que en las tarjetas
+  // de /partidos y /partidos-abiertos (Adrian, 2026-12-03).
+  $('acciones').innerHTML = window.vtPartido.botonEspera(partido) + window.vtCompartirPartido.boton(partido.id);
+  $('menores').innerHTML = '';
 }
 
 function pintarTarjeta() {
@@ -179,7 +179,7 @@ function pintar() {
   pintarTarjeta();
   pintarAcciones();
   if (partido.cancelado) nota('Este partido se canceló.');
-  else if (partido.enEspera && !partido.estoyDentro) nota('Te avisamos si queda plaza. No estás apuntado.');
+  else if (partido.enEspera && !partido.estoyDentro) nota(window.vtPartido.ESPERA_NOTA);
   else nota('');
 }
 

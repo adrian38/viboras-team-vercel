@@ -134,6 +134,13 @@ que hay.
   de la hoja dicen lo contrario), el empate a juegos que la hoja se quedaba en
   silencio, por qué las rondas no existen hasta que se pueden formar, quién
   puede corregir qué y a qué pantallas afecta sin querer.
+- `torneo_apocalipsis.md`: el Apocalipsis de `/apocalipsis` (parejas fijas,
+  dos grupos, semifinales y una jornada final en la que todas juegan por su
+  puesto): dónde vive cada pieza, el CHECK de `events.type` y la columna JSONB
+  que se añadieron, por qué el calendario de grupos de 4 cuenta en binario,
+  qué reglas son provisionales, cómo se corrige un resultado sin perder el
+  cuadro, por qué cada escritura lleva un número de revisión, y qué se probó y
+  qué no.
 - `partidos_de_torneo_no_se_editan_como_sueltos.md`: un partido de pozo es una
   fila de `matches` como las demás, así que `submitResult` y `deleteResult` lo
   alcanzaban y sus cuatro jugadores se saltaban el «lo sube un administrador»;

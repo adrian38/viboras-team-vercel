@@ -13,20 +13,8 @@ const JUGADORES_POR_PISTA = 4;
 // guardarlos; `nombres`, los del grupo, para los desplegables.
 const estado = { pozos: [], id: null, datos: null, editando: null, lista: null, nombres: [] };
 
-function el(tag, props, ...hijos) {
-  const nodo = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (k === 'class') nodo.className = v;
-    else if (k === 'texto') nodo.textContent = v;
-    else if (k === 'onclick') nodo.addEventListener('click', v);
-    else if (v !== null && v !== undefined) nodo.setAttribute(k, v);
-  }
-  for (const hijo of hijos.flat()) {
-    if (hijo === null || hijo === undefined || hijo === false) continue;
-    nodo.append(typeof hijo === 'string' ? document.createTextNode(hijo) : hijo);
-  }
-  return nodo;
-}
+// front/comun/vt-dom.js
+const el = vtDom.el;
 
 function icono(nombre, pequeno) {
   const span = el('span', { class: 'ms' + (pequeno ? ' ms--sm' : '') + ' notranslate', translate: 'no', 'aria-hidden': 'true' });
@@ -52,12 +40,8 @@ function soyDe(partido) {
 
 // --- Carga ---------------------------------------------------------------
 
-async function pedir(url, opciones) {
-  const res = await fetch(url, opciones);
-  let cuerpo = null;
-  try { cuerpo = await res.json(); } catch { cuerpo = null; }
-  return { ok: res.ok && cuerpo && cuerpo.ok !== false, cuerpo };
-}
+// { ok, status, cuerpo } sin lanzar: front/comun/vt-api.js.
+const pedir = vtApi.respuesta;
 
 async function cargarLista() {
   const { cuerpo } = await pedir('/api/read?action=getPozos&ts=' + Date.now());
@@ -252,9 +236,10 @@ function filaDePartido(partido) {
 
   if (puedoEditar() && estado.editando !== partido.id) {
     fila.append(el('button', {
-      type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', 'aria-label': 'Editar la pista ' + partido.pista,
+      type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm partido__accion',
+      'aria-label': (partido.juegos1 === null ? 'Apuntar' : 'Corregir') + ' el resultado de la pista ' + partido.pista,
       onclick: () => { estado.editando = partido.id; pintar(); }
-    }, icono('edit_note', true)));
+    }, icono('edit_note', true), partido.juegos1 === null ? 'Apuntar resultado' : 'Corregir resultado'));
   }
   if (estado.editando === partido.id) return el('div', {}, fila, editorDeMarcador(partido));
   return fila;
@@ -363,7 +348,7 @@ function moverPuesto(i, salto) {
 }
 
 function selectorDePuesto(nombre, i, opciones) {
-  const caja = el('select', { class: 'vt-select puesto__quien', 'aria-label': `Quién juega en el puesto ${i + 1}` });
+  const caja = el('select', { class: 'vt-select vt-orden__cuerpo', 'aria-label': `Quién juega en el puesto ${i + 1}` });
   for (const uno of opciones) caja.append(el('option', { value: uno, texto: uno }));
   caja.value = nombre;
   caja.addEventListener('change', () => ponerEn(i, caja.value));
@@ -372,13 +357,13 @@ function selectorDePuesto(nombre, i, opciones) {
 
 function filaDePuesto(nombre, i, opciones) {
   const flecha = (texto, salto, etiqueta) => el('button', {
-    type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm puesto__accion',
+    type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm vt-orden__accion',
     'aria-label': `${etiqueta} a ${nombre}`, texto, onclick: () => moverPuesto(i, salto)
   });
-  return el('li', { class: 'puesto' + (i % JUGADORES_POR_PISTA === 2 ? ' puesto--pareja2' : '') },
-    el('span', { class: 'puesto__num', texto: String(i + 1) }),
+  return el('li', { class: 'vt-orden__fila' + (i % JUGADORES_POR_PISTA === 2 ? ' vt-orden__fila--aparte' : '') },
+    el('span', { class: 'vt-orden__num', texto: String(i + 1) }),
     selectorDePuesto(nombre, i, opciones),
-    el('span', { class: 'puesto__lado', texto: i % 2 === 0 ? 'drive' : 'revés' }),
+    el('span', { class: 'vt-orden__nota', texto: i % 2 === 0 ? 'drive' : 'revés' }),
     flecha('↑', -1, 'Subir'),
     flecha('↓', 1, 'Bajar'));
 }
@@ -388,7 +373,7 @@ function pintarPuestos() {
   const opciones = opcionesDelPuesto();
   estado.lista.forEach((nombre, i) => {
     if (i % JUGADORES_POR_PISTA === 0) {
-      lista.append(el('li', { class: 'puestos__pista', texto: `Pista ${pistaDelPuesto(i)}` }));
+      lista.append(el('li', { class: 'vt-orden__titulo', texto: `Pista ${pistaDelPuesto(i)}` }));
     }
     lista.append(filaDePuesto(nombre, i, opciones));
   });

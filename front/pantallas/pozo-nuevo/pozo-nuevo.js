@@ -30,20 +30,8 @@ function comoSeLee(lado) {
   return lado === 'reves' ? 'revés' : 'drive';
 }
 
-function el(tag, props, ...hijos) {
-  const nodo = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (k === 'class') nodo.className = v;
-    else if (k === 'texto') nodo.textContent = v;
-    else if (k === 'onclick') nodo.addEventListener('click', v);
-    else if (v !== null && v !== undefined) nodo.setAttribute(k, v);
-  }
-  for (const hijo of hijos.flat()) {
-    if (hijo === null || hijo === undefined || hijo === false) continue;
-    nodo.append(typeof hijo === 'string' ? document.createTextNode(hijo) : hijo);
-  }
-  return nodo;
-}
+// front/comun/vt-dom.js
+const el = vtDom.el;
 
 function pistas() {
   return Number(document.getElementById('pistas').value);
@@ -72,7 +60,7 @@ function pintarDisponibles() {
     caja.append(el('button', {
       type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm',
       onclick: () => { estado.elegidos.push(nombre); pintarJugadores(); }
-    }, nombre, suyo ? el('span', { class: 'suyo', texto: comoSeLee(suyo) }) : null));
+    }, nombre, suyo ? el('span', { class: 'vt-lado-perfil', texto: comoSeLee(suyo) }) : null));
   }
 }
 
@@ -96,7 +84,7 @@ function pistaDelPuesto(i) {
 
 function cabeceraDePista(i) {
   return el('li', {
-    class: 'elegidos__pista',
+    class: 'vt-orden__titulo',
     texto: i < hacenFalta() ? `Pista ${pistaDelPuesto(i)}` : 'Sobran'
   });
 }
@@ -108,7 +96,7 @@ function botonDeLado(nombre, i) {
   const suyo = ladoDelPerfil(nombre);
   return el('button', {
     type: 'button',
-    class: 'elegido__lado' + (suyo && suyo !== juega ? ' elegido__lado--choca' : ''),
+    class: 'vt-orden__lado' + (suyo && suyo !== juega ? ' vt-orden__lado--choca' : ''),
     'aria-label': `${nombre} juega al ${comoSeLee(juega)}; tocar para cambiarlo de lado con su pareja`,
     texto: comoSeLee(juega),
     onclick: () => mover(i, i % 2 === 0 ? 1 : -1)
@@ -118,15 +106,15 @@ function botonDeLado(nombre, i) {
 function filaDeElegido(nombre, i) {
   const juega = i < hacenFalta();
   const suyo = ladoDelPerfil(nombre);
-  return el('li', { class: 'elegido' + (i % JUGADORES_POR_PISTA === 2 ? ' elegido--pareja2' : '') },
-    el('span', { class: 'elegido__num', texto: String(i + 1) }),
-    el('span', { class: 'elegido__nombre', texto: nombre }),
-    suyo ? el('span', { class: 'suyo', texto: comoSeLee(suyo) }) : null,
-    juega ? botonDeLado(nombre, i) : el('span', { class: 'elegido__pista', texto: 'sobra' }),
-    el('button', { type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm elegido__accion', 'aria-label': 'Subir a ' + nombre, texto: '↑', onclick: () => mover(i, -1) }),
-    el('button', { type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm elegido__accion', 'aria-label': 'Bajar a ' + nombre, texto: '↓', onclick: () => mover(i, 1) }),
+  return el('li', { class: 'vt-orden__fila' + (i % JUGADORES_POR_PISTA === 2 ? ' vt-orden__fila--aparte' : '') },
+    el('span', { class: 'vt-orden__num', texto: String(i + 1) }),
+    el('span', { class: 'vt-orden__nombre', texto: nombre }),
+    suyo ? el('span', { class: 'vt-lado-perfil', texto: comoSeLee(suyo) }) : null,
+    juega ? botonDeLado(nombre, i) : el('span', { class: 'vt-orden__nota', texto: 'sobra' }),
+    el('button', { type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm vt-orden__accion', 'aria-label': 'Subir a ' + nombre, texto: '↑', onclick: () => mover(i, -1) }),
+    el('button', { type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm vt-orden__accion', 'aria-label': 'Bajar a ' + nombre, texto: '↓', onclick: () => mover(i, 1) }),
     el('button', {
-      type: 'button', class: 'vt-btn vt-btn--danger vt-btn--sm elegido__accion', 'aria-label': 'Quitar a ' + nombre, texto: '✕',
+      type: 'button', class: 'vt-btn vt-btn--danger vt-btn--sm vt-orden__accion', 'aria-label': 'Quitar a ' + nombre, texto: '✕',
       onclick: () => { estado.elegidos.splice(i, 1); pintarJugadores(); }
     }));
 }

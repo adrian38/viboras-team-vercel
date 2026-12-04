@@ -20,7 +20,7 @@
       const type = String(m.event_type || '').toLowerCase();
       const eventId = m.event_id == null ? null : Number(m.event_id);
       if (cutoff >= threshold) {
-        return ['ranked', 'grupo_liga', 'pozo', 'compas', 'doble_ko'].includes(type)
+        return ['ranked', 'grupo_liga', 'pozo', 'compas', 'doble_ko', 'apocalipsis'].includes(type)
           && eventId !== 23 && eventId !== 24;
       }
       if (type === 'legacy') return true;

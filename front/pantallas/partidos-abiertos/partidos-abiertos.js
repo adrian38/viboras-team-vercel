@@ -1,39 +1,67 @@
 // Los partidos que ha convocado el grupo y en los que no estoy.
 //
-// Es la pantalla de apuntarse, y por eso cada tarjeta ofrece una sola cosa:
-// entrar, o ponerse a la espera si ya esta lleno. Compartir no esta aqui —
-// esta en /partido y en /partidos— porque lo que se comparte es un partido
-// tuyo, no el de otro.
+// Es la pantalla de apuntarse: cada tarjeta ofrece entrar, o ponerse a la
+// espera si ya esta lleno. Y debajo, compartirlo por WhatsApp, aunque no
+// juegues ni lo organices: lo pidio Silvia el 2026-12-02 para pasar al grupo
+// un partido al que le falta gente, y Adrian lo quiso debajo del «Avísame».
+// El servidor ya lo deja: `uno` devuelve cualquier partido a cualquiera.
 const lista = document.getElementById('lista');
 let miId = null;
 let partidos = [];
 
+// La accion de la tarjeta y, debajo, compartir: siempre los dos botones.
+// Completo, el de esperar plaza es la pieza comun de las tres pantallas de
+// partidos (vtPartido.botonEspera), con su nota si ya espero.
 function accionesDe(partido) {
+  const compartir = window.vtCompartirPartido.boton(partido.id);
   if (partido.libres > 0) {
     return `<div class="vt-partido__acciones">
       <button type="button" class="vt-btn vt-btn--ancho" data-accion="apuntarme" data-id="${partido.id}">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">person_add</span>Apuntarme
-      </button></div>`;
+      </button>${compartir}</div>`;
   }
-  if (partido.enEspera) {
-    return `<div class="vt-partido__menores">
-      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">hourglass_empty</span>
-      <span class="vt-small">Te avisamos si queda plaza. No estás apuntado.</span>
-      <button type="button" class="vt-enlace-accion" data-accion="no-esperarme" data-id="${partido.id}">Salir de la lista</button>
-    </div>`;
-  }
-  return `<div class="vt-partido__acciones">
-    <button type="button" class="vt-btn vt-btn--ghost vt-btn--ancho" data-accion="esperarme" data-id="${partido.id}">
-      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">hourglass_empty</span>Avísame si queda plaza
-    </button></div>`;
+  const nota = partido.enEspera ? window.vtPartido.notaEspera() : '';
+  return `${nota}<div class="vt-partido__acciones">${window.vtPartido.botonEspera(partido)}${compartir}</div>`;
 }
 
+// Las mismas pestanas que /partidos (`.vt-segmentos`), con la misma regla:
+// las dos salen siempre con su cuenta y siempre hay una elegida, de entrada
+// la primera. «Con sitio» primero porque es la
+// pantalla de apuntarse; los completos siguen aqui para su lista de espera.
+// El dato es `libres`, el mismo que pinta «Completo» en la tarjeta.
+// El cuarto campo es lo que se dice cuando el filtro deja la lista vacia.
+const FILTROS = [
+  ['con-sitio', 'Con sitio', (p) => p.libres > 0, 'Ahora mismo no hay ninguno con sitio.'],
+  ['completos', 'Completos', (p) => p.libres <= 0, 'Ahora mismo no hay ninguno completo.']
+];
+let filtro = 'con-sitio';
+
+function pintarFiltros() {
+  document.getElementById('filtros').innerHTML = FILTROS.map(([clave, nombre, pasa]) => `
+    <button type="button" class="vt-segmentos__opcion" role="tab" data-filtro="${clave}" aria-selected="${clave === filtro}">
+      ${nombre} (${partidos.filter(pasa).length})</button>`).join('');
+}
+
+document.getElementById('filtros').addEventListener('click', (ev) => {
+  const boton = ev.target.closest('[data-filtro]');
+  if (!boton) return;
+  filtro = boton.dataset.filtro;
+  pintar();
+});
+
 function pintar() {
+  pintarFiltros();
   if (!partidos.length) {
     lista.innerHTML = '<p class="vt-vacio">Ahora mismo nadie del grupo tiene un partido abierto.</p>';
     return;
   }
-  lista.innerHTML = partidos.map((p) => `
+  const elegido = FILTROS.find(([clave]) => clave === filtro);
+  const visibles = partidos.filter(elegido[2]);
+  if (!visibles.length) {
+    lista.innerHTML = `<p class="vt-vacio">${elegido[3]}</p>`;
+    return;
+  }
+  lista.innerHTML = visibles.map((p) => `
     <article class="vt-card vt-partido" data-partido="${p.id}">
       ${window.vtPartido.cuerpo(p, { miId })}
       ${accionesDe(p)}
@@ -75,8 +103,18 @@ async function apuntarme(id) {
   window.location = `/partido?id=${id}&volver=%2Fpartidos-abiertos`;
 }
 
+// Como en /partidos: el partido se pide al servidor antes de componer el
+// mensaje, porque el pintado puede tener un minuto y haber cambiado quien va.
+// Sin cabecera de «se ha apuntado»: aqui nadie se ha movido.
+async function compartir(id) {
+  const r = await window.vtPartido.llamar(`uno&id=${Number(id)}`);
+  if (!r.ok) { errorEn(id, r.mensaje); return; }
+  await window.vtCompartirPartido.compartir(r.datos.partido);
+}
+
 const ACCIONES = {
   apuntarme,
+  compartir,
   esperarme: async (id) => {
     const r = await window.vtPartido.llamar('esperarme', { id: Number(id) });
     await cargar();

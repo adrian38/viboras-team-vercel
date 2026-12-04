@@ -15,7 +15,7 @@ import { ensureAvisosSchema } from './_avisos.js';
 
 // Los tipos de evento que /rating pide, que son todos los que puntuan y los
 // torneos, porque el motor ya se encarga de descartar estos ultimos.
-export const TIPOS_DE_RATING = ['ranked', 'grupo_liga', 'pozo', 'compas', 'doble_ko', 'legacy'];
+export const TIPOS_DE_RATING = ['ranked', 'grupo_liga', 'pozo', 'compas', 'doble_ko', 'apocalipsis', 'legacy'];
 
 export async function nombresDeJugadores(incluirInactivos) {
   await ensureSchema();
