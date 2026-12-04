@@ -166,8 +166,9 @@ Dos cosas que costó ver:
   cada una fundida con una máscara hacia el gris del centro.
 - **Escala como una imagen**: todo va en `cqw`. En un móvil de 320 px el
   cartel mide 296 px y las letras unos 5 px; se lee ampliando con los dedos.
-  Es la decisión de que se vea el cartel entero; si se quiere legible sin
-  ampliar, la salida es un ancho mínimo con desplazamiento lateral.
+  Por eso, al tocarlo se abre en el visor de las fotos del tablón
+  (`vtVisor.abrir`, con una copia del cartel), donde se amplía hasta 4
+  veces con dos dedos y un toque lo cierra (Adrián, 2026-12-04).
 
 Comprobado en local el 2026-12-04 con torneos de 16 y 20 jugadores en
 preparación, grupos, semifinales, final a medias y terminado: ninguna pieza

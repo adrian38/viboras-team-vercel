@@ -13,6 +13,7 @@
 <script src="/front/comun/vt-cargando.js"></script>
 <script src="/front/comun/vt-dom.js"></script>
 <script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-visor.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
@@ -47,6 +48,8 @@
   border-radius:var(--vt-r-lg);
   font-family:var(--vt-font-head);
   line-height:1.1;
+  /* Se toca para verlo en el visor (cartel.js). */
+  cursor:zoom-in;
 }
 .cartel::before,.cartel::after{
   content:'';position:absolute;z-index:-1;left:0;right:0;
@@ -182,7 +185,7 @@
   <header class="vt-cabecera">
     <button class="vt-volver" type="button" data-volver="/apocalipsis"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span>Atrás</button>
     <h1 class="vt-gold">Cartel del Apocalipsis</h1>
-    <span class="vt-label">El cuadro del torneo</span>
+    <span class="vt-label">Tócalo para ampliarlo</span>
   </header>
   <script src="/front/comun/vt-volver.js"></script>
 

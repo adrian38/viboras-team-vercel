@@ -558,6 +558,14 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
   width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-out;
   touch-action:none;user-select:none;-webkit-user-select:none;
 }
+/* Un trozo de pagina en vez de una foto (el cartel del Apocalipsis): su
+   copia, centrada. El lienzo ocupa la pantalla y tambien lleva
+   `touch-action:none`, porque los dedos pueden caer fuera de la copia. */
+.vt-visor__lienzo{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:zoom-out;
+}
+.vt-visor__copia{flex:0 0 auto}
 @media(prefers-reduced-motion:reduce){
   .vt-visor,.vt-visor::backdrop{transition:none}
 }

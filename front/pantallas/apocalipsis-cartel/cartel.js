@@ -136,7 +136,11 @@ async function arrancar() {
   if (!Number.isInteger(id) || id <= 0) { avisar('Falta el torneo: entra desde su pantalla, en «Cuadro».'); return; }
   const { ok, cuerpo } = await vtApi.respuesta(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`);
   if (!ok) { avisar((cuerpo && cuerpo.message) || 'No se pudo cargar el torneo.'); return; }
-  document.getElementById('cartel').replaceWith(pintarCartel(cuerpo));
+  const cartel = pintarCartel(cuerpo);
+  // Como las fotos del tablon: se toca y se abre a pantalla completa, donde se
+  // agranda con dos dedos. Sin role=button: el cartel entero es contenido.
+  cartel.addEventListener('click', () => vtVisor.abrir(cartel));
+  document.getElementById('cartel').replaceWith(cartel);
   document.getElementById('nota').hidden = cuerpo.estado === 'finalizado';
 }
 
