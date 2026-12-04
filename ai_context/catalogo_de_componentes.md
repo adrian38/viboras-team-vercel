@@ -109,6 +109,11 @@ Pendiente:
   casillas de su fila de tipos (12 px y `6px 10px` por debajo de 600 px). Es
   aspecto, no sitio; si otra pantalla la necesita, nace en `theme.css` como
   variante de `.vt-casilla`. Su fila ya es `.vt-casillas` desde el 2026-12-03.
+- **Recuadro de estado con enlace**: `/cuenta` pinta en su página
+  `.inscripcion-estado` (caja de `--vt-surface-2` con borde, texto y enlace a
+  los lados) y su variante `.hecho`, con borde y texto en oro. Es un
+  `.vt-panel` con una variante dorada que `theme.css` no tiene; visto el
+  2026-12-04 y sin migrar porque ninguna otra pantalla lo usa todavía.
 
 Al encontrar una pieza nueva pintada en su página, se apunta aquí antes de
 migrarla.
