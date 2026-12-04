@@ -21,6 +21,7 @@ juegan por un puesto. Cinco partidos por pareja; nadie queda eliminado.
 | Pruebas del motor (en `npm run check`) | `tools/apocalipsis.mjs` |
 | Pantalla del torneo | `front/pantallas/apocalipsis/` |
 | Crear y configurar (administradores) | `front/pantallas/apocalipsis-nuevo/` |
+| El cuadro en forma de cartel, sólo para ver | `front/pantallas/apocalipsis-cartel/` |
 
 `read.js` y `write.js` sólo tienen el `case`: `getApocalipsisLista`,
 `getApocalipsis` y `write?action=apocalipsis` con un `op` (`crear`,
@@ -134,6 +135,40 @@ sustitución, los grupos que había se quedan.
 Las fases no se forman solas: un administrador pulsa «Formar semifinales» y
 «Formar la jornada final» (`t.fases`). Hasta entonces el cuadro enseña qué se
 jugará en cada pista, sin nombres.
+
+## El cartel
+
+`/apocalipsis-cartel?id=N` (botón «Ver cartel» en la tarjeta «Cuadro»)
+pinta el mismo `getApocalipsis` como el cartel en papel del grupo, sobre el
+fondo que dio Adrián (`fondo.webp`, 378 KB, sacado de su `fondo.jpeg` de
+1213×1296). **Sólo pinta**: los resultados se apuntan en `/apocalipsis`
+(decisión de Adrián, 2026-12-04). Lo que aún no se ha jugado sale en blanco;
+no hay casilla rellena con un dato que la base no tenga.
+
+| Casilla | De dónde sale |
+| --- | --- |
+| Grupo A y B, en el centro | `clasificaciones`, cuando la jornada de semifinales está formada; antes sólo «1.º», «2.º»… vacíos |
+| Cajas amarillas (Semifinal 1, 2, Terceros, Cuartos, Quintos) | la jornada `semifinales`, pista a pista; sin formar, «1.º A / 2.º B» como `cruceSinFormar` de la pantalla |
+| Cajas de puesto (Final, bronce, 5.º, 7.º, 9.º) | la jornada `final`, pista a pista: 1 final, 2 bronce, 3 el 5.º, 4 el 7.º, 5 el 9.º |
+| Medallas 1, 3, 5, 7, 9 | quien gana (`gana`) cada partido de esa pista de la final |
+| Clasificación final 01…N | `final`, que el API sólo da con el torneo `finalizado` |
+
+Dos cosas que costó ver:
+
+- **El cuadro es más alto que la imagen** (con 20 jugadores, 1,5 veces su
+  ancho contra 1,07 de la imagen). Con `background-size:cover` la imagen
+  crecía y el logo bajaba hasta pisar el título. Va dos veces a su ancho:
+  `::before` pegada arriba (el logo) y `::after` pegada abajo (las palas),
+  cada una fundida con una máscara hacia el gris del centro.
+- **Escala como una imagen**: todo va en `cqw`. En un móvil de 320 px el
+  cartel mide 296 px y las letras unos 5 px; se lee ampliando con los dedos.
+  Es la decisión de que se vea el cartel entero; si se quiere legible sin
+  ampliar, la salida es un ancho mínimo con desplazamiento lateral.
+
+Comprobado en local el 2026-12-04 con torneos de 16 y 20 jugadores en
+preparación, grupos, semifinales, final a medias y terminado: ninguna pieza
+sale del cartel a 320 px ni a 900, y las cajas del torneo 20 coinciden una a
+una con su `getApocalipsis`.
 
 ## Lo provisional
 

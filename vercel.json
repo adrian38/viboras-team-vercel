@@ -77,6 +77,10 @@
       "destination": "/front/pantallas/apocalipsis-nuevo"
     },
     {
+      "source": "/apocalipsis-cartel",
+      "destination": "/front/pantallas/apocalipsis-cartel"
+    },
+    {
       "source": "/pozo",
       "destination": "/front/pantallas/pozo"
     },
