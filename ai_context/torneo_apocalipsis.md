@@ -155,8 +155,12 @@ no hay casilla rellena con un dato que la base no tenga.
 
 Dos cosas que costó ver:
 
-- **El cuadro es más alto que la imagen** (con 20 jugadores, 1,5 veces su
-  ancho contra 1,07 de la imagen). Con `background-size:cover` la imagen
+- **El alto lo da el contenido, no la imagen.** Con `aspect-ratio` de la
+  imagen, a 900 px el cartel se quedaba en 961 de alto y la clasificación
+  seguía hasta 1171, encima de la nota de debajo (Adrián, 2026-12-04). Se
+  compactó como el cartel en papel: el cuadro empieza justo bajo el logo y
+  ahora mide 1,2 veces su ancho con 16 jugadores y 1,35 con 20.
+- **Aun así es más alto que la imagen** (1,07). Con `background-size:cover` la imagen
   crecía y el logo bajaba hasta pisar el título. Va dos veces a su ancho:
   `::before` pegada arriba (el logo) y `::after` pegada abajo (las palas),
   cada una fundida con una máscara hacia el gris del centro.
