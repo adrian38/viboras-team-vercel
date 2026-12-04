@@ -221,9 +221,10 @@ function filaDePartido(partido, editable = true) {
       partido.empate && partido.gana ? el('span', { class: 'partido__cruce', texto: `Desempate: pasa ${partido.gana === partido.pareja1.n ? equipoDe(partido, 1) : equipoDe(partido, 2)}` }) : null));
   if (editable && puede('resultado') && estado.editando !== partido.id) {
     fila.append(el('button', {
-      type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', 'aria-label': 'Apuntar el resultado de la pista ' + partido.pista,
+      type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm partido__accion',
+      'aria-label': (partido.juegos1 === null ? 'Apuntar' : 'Corregir') + ' el resultado de la pista ' + partido.pista,
       onclick: () => { estado.editando = partido.id; pintarJornadas(); }
-    }, icono('edit_note')));
+    }, icono('edit_note'), partido.juegos1 === null ? 'Apuntar resultado' : 'Corregir resultado'));
   }
   if (editable && estado.editando === partido.id) return el('div', {}, fila, editorDeMarcador(partido));
   return fila;

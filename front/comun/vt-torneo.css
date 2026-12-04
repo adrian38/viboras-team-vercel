@@ -37,6 +37,10 @@
   color:var(--vt-gold);white-space:nowrap;text-align:center;
 }
 .pendiente{font-size:12px;color:var(--vt-faint);white-space:nowrap;text-align:center}
+/* Apuntar o corregir el marcador de esa pista (solo administradores). A la
+   derecha en pantalla ancha; en el movil baja a su linea, bajo los nombres:
+   al lado les quitaba tanto sitio que una pareja ocupaba tres lineas. */
+.partido__accion{flex:0 0 auto}
 
 .ronda{
   background:var(--vt-surface-2);
@@ -84,7 +88,9 @@
 .empate__texto{margin:0;font-size:14px;font-weight:600;color:var(--vt-error)}
 
 @media(max-width:620px){
-  .partido{gap:var(--vt-sm)}
+  .partido{gap:var(--vt-sm);flex-wrap:wrap}
+  .partido__pista + *{flex:1 1 calc(100% - 30px - var(--vt-sm))}
+  .partido__accion{margin-left:calc(30px + var(--vt-sm))}
   .partido__equipos{grid-template-columns:1fr;gap:2px;text-align:left}
   .partido__equipo:last-of-type{text-align:left}
   .resultado{text-align:left;font-size:20px}

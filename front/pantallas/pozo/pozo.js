@@ -236,9 +236,10 @@ function filaDePartido(partido) {
 
   if (puedoEditar() && estado.editando !== partido.id) {
     fila.append(el('button', {
-      type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', 'aria-label': 'Editar la pista ' + partido.pista,
+      type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm partido__accion',
+      'aria-label': (partido.juegos1 === null ? 'Apuntar' : 'Corregir') + ' el resultado de la pista ' + partido.pista,
       onclick: () => { estado.editando = partido.id; pintar(); }
-    }, icono('edit_note', true)));
+    }, icono('edit_note', true), partido.juegos1 === null ? 'Apuntar resultado' : 'Corregir resultado'));
   }
   if (estado.editando === partido.id) return el('div', {}, fila, editorDeMarcador(partido));
   return fila;
