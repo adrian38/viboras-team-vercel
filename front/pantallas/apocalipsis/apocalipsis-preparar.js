@@ -315,7 +315,7 @@ function intercambiar(n, otro) {
   pintarGrupos();
 }
 
-function filaDeGrupo(letra, n, i, editable) {
+function filaDeGrupoAPreparar(letra, n, i, editable) {
   const p = parejaPorN(n);
   const otros = borradorDeGrupos()[letra === 'A' ? 'B' : 'A'];
   const cambio = editable ? el('select', { class: 'vt-select', 'aria-label': 'Cambiar con', onchange: (ev) => intercambiar(n, Number(ev.target.value)) },
@@ -330,7 +330,7 @@ function filaDeGrupo(letra, n, i, editable) {
 function listaDeGrupo(letra, ns, editable) {
   const medias = ns.map((n) => parejaPorN(n).media).filter(Number.isFinite);
   return el('div', {}, el('h4', { class: 'apo__sub', texto: `Grupo ${letra}${medias.length === ns.length && ns.length ? ' · media ' + Math.round(medias.reduce((s, x) => s + x, 0) / medias.length) : ''}` }),
-    el('ol', { class: 'vt-orden' }, ns.map((n, i) => filaDeGrupo(letra, n, i, editable))));
+    el('ol', { class: 'vt-orden' }, ns.map((n, i) => filaDeGrupoAPreparar(letra, n, i, editable))));
 }
 
 function pintarGrupos() {
