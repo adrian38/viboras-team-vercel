@@ -156,7 +156,7 @@ function pintarCabecera() {
 function pistaDelClub(partido) {
   const nombre = partido.pistaClub;
   if (!nombre || [String(partido.pista), 'pista ' + partido.pista].includes(nombre.toLowerCase())) return null;
-  return /^pista/i.test(nombre) ? nombre : 'pista ' + nombre;
+  return /^pista\b/i.test(nombre) ? nombre : 'pista ' + nombre;
 }
 
 function pistaParaLeer(partido) {
