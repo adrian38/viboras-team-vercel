@@ -10,7 +10,7 @@
 import { FORMATOS, PUNTUACION_PROVISIONAL, DESEMPATES_PROVISIONALES, seleccionPuestos7y8 } from '../api/_apocalipsis-reglas.js';
 import { azarSembrado, formarParejas, repartirGrupos, revisarParejas, conflictoDeLados } from '../api/_apocalipsis-parejas.js';
 import {
-  calendarioClasificatorio, aPartido, parejaDelEquipo, clasificacionDeGrupo, clasificacionCerrada, estadoDe,
+  calendarioClasificatorio, aPartido, parejaDelEquipo, clasificacionDeGrupo, clasificacionCerrada, estadoDe, faltaEnClasificatoria,
   problemasParaEmpezar, resultadoDe, rondaDeSemis, rondaFinal
 } from '../api/_apocalipsis-motor.js';
 import { eliminatoriasDeseadas, clasificacionFinal, planDeSincronizacion } from '../api/_apocalipsis-cuadro.js';
@@ -253,6 +253,19 @@ for (const [nombre, cadena] of [
   const empatadas = tabla.filter((f) => f.empate).map((f) => f.n).sort();
   ok(empatadas.join() === [a1, a2].sort().join() && tabla[0].empate && tabla[1].empate, 'empate de dos en un grupo: se marcan esas dos, arriba');
   ok(!clasificacionCerrada(t, partidos).ok, 'empate que toca el acceso a semifinales: bloquea');
+}
+
+{
+  // A 0-0 todas empatan en todo, pero no hay nada que ordenar todavia: la
+  // pantalla solo pide el orden con la fase de grupos jugada entera.
+  const t = torneoListo(16);
+  let partidos = iniciar(t);
+  ok(clasificacionDeGrupo(t, partidos, 'A').every((f) => f.empate), 'sin jugar: todas igualadas en todo');
+  ok(faltaEnClasificatoria(t, partidos) !== null, 'sin jugar: la fase no esta jugada');
+  for (let r = 1; r <= 2; r++) partidos = jugarRonda(partidos, r, sinEmpates(t));
+  ok(faltaEnClasificatoria(t, partidos) !== null, 'a media fase: todavia no');
+  partidos = jugarRonda(partidos, 3, sinEmpates(t));
+  ok(faltaEnClasificatoria(t, partidos) === null, 'fase de grupos jugada: ya toca ordenar');
 }
 
 {

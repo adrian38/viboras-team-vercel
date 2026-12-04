@@ -155,15 +155,24 @@ export function pendientesClasificatoria(t, partidos) {
   return partidos.filter((p) => !esEliminatoria(t, p.round) && !resultadoDe(t, p));
 }
 
+// Lo que falta para que la fase clasificatoria este jugada entera, o null si
+// no falta nada. Hasta entonces un empate en la tabla no se ordena: el
+// calendario no depende de ella y un partido mas lo puede deshacer.
+export function faltaEnClasificatoria(t, partidos) {
+  const esperados = t.grupos.A.length * t.jornadas;
+  const deLaFase = partidos.filter((p) => !esEliminatoria(t, p.round));
+  if (deLaFase.length !== esperados) return 'Faltan partidos de la fase clasificatoria.';
+  const pendientes = pendientesClasificatoria(t, partidos).length;
+  if (pendientes) return `Faltan ${pendientes} resultados de la fase clasificatoria.`;
+  return null;
+}
+
 // La fase clasificatoria esta cerrada cuando estan todos sus partidos, todos
 // tienen resultado y ningun puesto sigue empatado. Cualquier puesto cuenta:
 // todos deciden un cruce de la jornada siguiente.
 export function clasificacionCerrada(t, partidos) {
-  const esperados = t.grupos.A.length * t.jornadas;
-  const deLaFase = partidos.filter((p) => !esEliminatoria(t, p.round));
-  if (deLaFase.length !== esperados) return { ok: false, motivo: 'Faltan partidos de la fase clasificatoria.' };
-  const pendientes = pendientesClasificatoria(t, partidos).length;
-  if (pendientes) return { ok: false, motivo: `Faltan ${pendientes} resultados de la fase clasificatoria.` };
+  const falta = faltaEnClasificatoria(t, partidos);
+  if (falta) return { ok: false, motivo: falta };
   for (const letra of GRUPOS) {
     const empatadas = clasificacionDeGrupo(t, partidos, letra).filter((f) => f.empate);
     if (empatadas.length) {

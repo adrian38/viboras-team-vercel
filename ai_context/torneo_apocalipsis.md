@@ -185,7 +185,13 @@ pantalla lo dice en «Reglas de este torneo». **El grupo no lo ha confirmado**:
   `/apocalipsis-nuevo` ya no lo pregunta y manda el que había, entre perder y
   ganar, que es lo que valida el servidor.
 - Desempates: puntos → diferencia → juegos a favor → partidos ganados; lo que
-  siga empatado lo ordena un administrador. Orden configurable.
+  siga empatado lo ordena un administrador. Orden configurable. La etiqueta
+  «empate» y «Ordenar las empatadas» salen **sólo con la fase de grupos
+  jugada entera** (`porOrdenar` en la vista, `faltaEnClasificatoria` en el
+  motor). Hasta el 2026-12-04 salían en cuanto dos filas igualaban, es decir,
+  en todas las filas antes del primer partido: a 0-0 todas empatan en todo.
+  A media fase las igualadas siguen sin sombrearse como «pasa», pero sin
+  etiqueta.
 - **Un empate a juegos no vale, en ninguna fase** (Silvia y Adrián,
   2026-12-04; esto sí está decidido): se juega la bola de oro y se apunta
   cómo queda, igual que en el pozo. El API lo rechaza con el mismo mensaje y
