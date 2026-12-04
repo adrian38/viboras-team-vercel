@@ -783,6 +783,7 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
   line-height:20px;
   font-weight:700;
   letter-spacing:0.02em;
+  text-decoration:none;
   cursor:pointer;
   transition:background .15s ease,border-color .15s ease,box-shadow .15s ease,transform .1s ease;
 }
@@ -1333,7 +1334,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* Cabecera de pantalla: la misma en todas menos la portada.
  *
  *   <header class="vt-cabecera">
- *     <button class="vt-volver" type="button" data-volver="/ranking">Atras</button>
+ *     <button class="vt-volver" type="button" data-volver="/ranking" aria-label="Atrás">…</button>
  *     <h1 class="vt-gold">Nombre de la pantalla</h1>
  *     <span class="vt-label">Subtitulo, si hace falta</span>
  *   </header>
@@ -1346,30 +1347,76 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  * - Un «Atras» que lleva a una de esas cinco tampoco: la barra ya lo hace.
  *   Lo decide vt-volver.js, que esconde el boton cuando el destino es una
  *   pestana.
- * El «Atras» va arriba a la izquierda, en su propia linea: absoluto encima
- * de un titulo largo lo tapaba. */
+ * Con «Atrás», el título y el subtítulo comparten una columna que puede
+ * encoger sin superponerse al botón. */
 .vt-cabecera{display:flex;flex-direction:column;align-items:center;gap:var(--vt-xs);text-align:center}
 .vt-cabecera h1{margin:0;overflow-wrap:anywhere}
-.vt-volver{
-  align-self:flex-start;
-  margin-bottom:var(--vt-xs);
-  display:inline-flex;
+.vt-cabecera:has(> .vt-volver:not([hidden])){
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr);
+  gap:0 var(--vt-sm);
+  text-align:start;
   align-items:center;
-  gap:var(--vt-xs);
-  padding:6px 12px;
-  background:transparent;
-  border:1px solid var(--vt-border-strong);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-body);
-  font-size:13px;font-weight:700;
-  cursor:pointer;
-  transition:border-color .15s ease,color .15s ease;
+  min-height:44px;
 }
-@media (hover:hover){.vt-volver:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
-.vt-volver:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
+.vt-cabecera:has(> .vt-volver:not([hidden])) > :not(.vt-volver){grid-column:2;min-width:0}
+.vt-cabecera:has(> .vt-volver:not([hidden])) > .vt-label{margin-top:var(--vt-xs)}
+.vt-cabecera:has(> .vt-label:not([hidden])) > .vt-volver{grid-row:1 / span 2}
+.vt-volver{
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  grid-column:1;
+  grid-row:1;
+  background:var(--vt-surface-3);
+  border:1px solid var(--vt-border-gold);
+  border-radius:var(--vt-r-full);
+  color:var(--vt-gold-light);
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+}
+.vt-volver .ms{width:1em;overflow:hidden}
+@media (hover:hover){.vt-volver:hover{background:var(--vt-surface-4);border-color:var(--vt-gold)}}
+.vt-volver:active{background:var(--vt-surface-2);border-color:var(--vt-gold);transition-duration:0s}
 .vt-volver:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
 .vt-volver[hidden]{display:none}
+
+/* Fila navegable: el texto y sus datos forman un único destino táctil. */
+.vt-fila-enlace{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:var(--vt-sm);
+  width:100%;
+  min-height:56px;
+  padding:var(--vt-sm) var(--vt-md);
+  border:1px solid var(--vt-border);
+  border-radius:var(--vt-r-lg);
+  background:var(--vt-surface-2);
+  color:var(--vt-text);
+  font:inherit;
+  text-align:start;
+  text-decoration:none;
+  cursor:pointer;
+}
+.vt-fila-enlace:has(> .vt-fila-enlace__icono){grid-template-columns:40px minmax(0,1fr) auto}
+.vt-fila-enlace__icono{
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  border-radius:var(--vt-r);
+  background:var(--vt-surface-3);
+  color:var(--vt-gold-light);
+}
+.vt-fila-enlace__cuerpo{display:grid;min-width:0;gap:2px;overflow-wrap:anywhere}
+.vt-fila-enlace__titulo{color:var(--vt-text-strong);font-size:16px;line-height:22px;font-weight:700}
+.vt-fila-enlace__flecha{color:var(--vt-muted)}
+.vt-fila-enlace:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
+@media (hover:hover){.vt-fila-enlace:hover{background:var(--vt-surface-3);border-color:var(--vt-border-gold)}}
+.vt-fila-enlace:active{background:var(--vt-surface-4);border-color:var(--vt-border-gold)}
 
 /* Confirmacion comun de guardados: superpuesta para no mover formularios. */
 .vt-toast{

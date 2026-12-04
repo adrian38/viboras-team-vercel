@@ -19,6 +19,11 @@ Las vistas de Administración comparten un documento y se pueden abrir por URL
 con `?vista=`. La página desplaza con el documento, también en móvil. Su ruta
 está en `vercel.json`. El servidor de Docker la descubre por la carpeta.
 
+El inicio y las importaciones abren destinos con `.vt-fila-enlace`. El
+directorio abre la ficha al tocar la fila y muestra sus votos de ambiente
+dentro de la ficha. Las acciones de Pozo y Apocalipsis se agrupan por tipo;
+las secciones de torneos e importaciones se apilan hasta 720 px.
+
 `vt-busqueda.js` envuelve campos de búsqueda de listas visibles y conserva el
 evento `input` al limpiarlos. Comunidad, el selector de jugadores del Pozo
 nuevo y el directorio administrativo usan el mismo campo. Los diálogos de

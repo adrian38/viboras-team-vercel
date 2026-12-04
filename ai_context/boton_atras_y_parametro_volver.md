@@ -11,6 +11,11 @@ repetía con su nombre (`goBack`, `volverAtras`, `volver`, `volverA`):
 2. si no, el `data-volver` del botón, que es la pantalla madre;
 3. si no, la portada.
 
+El botón redondo de 44 × 44 px lleva la flecha con el nombre accesible «Atrás».
+Cuando se muestra, el título queda a su lado y el subtítulo se alinea con el
+título. El espacio se reparte en la rejilla, así que los títulos largos pueden
+envolver sin tapar la flecha.
+
 **Y si ese destino es una de las cinco pestañas de la barra de abajo**
 (`/`, `/tablon`, `/partidos`, `/comunidad`, `/cuenta`), el botón no sale: la
 barra ya lleva ahí. Es la regla que Adrián aplicó a `/comunidad` y `/cuenta`

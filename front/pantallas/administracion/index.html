@@ -26,35 +26,44 @@
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
 </nav>
-<main class="vt-page">
+<main class="vt-page vt-page--narrow admin-pagina">
 <header class="vt-cabecera">
-  <button class="vt-volver" id="adminVolver" type="button" data-volver="/" hidden><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">arrow_back</span><span>Atrás</span></button>
+  <button class="vt-volver" id="adminVolver" type="button" data-volver="/" hidden aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
   <h1 class="vt-gold" id="adminTitulo">Administración</h1>
+  <span class="vt-label" id="adminContexto" hidden></span>
 </header>
 <section class="vt-card" id="adminAcceso" hidden>
   <p class="vt-nota-aviso vt-nota-aviso--error">Esta sección requiere una cuenta de administrador.</p>
   <div class="vt-acciones"><a class="vt-btn" href="/cuenta">Ir a mi cuenta</a></div>
 </section>
-<div class="vt-rejilla" data-vista="inicio" hidden>
-  <section class="vt-card">
-    <div class="vt-sec-title"><h2>Jugadores y cuentas</h2></div>
-    <p class="vt-muted">Busca jugadores, revisa solicitudes y edita fichas.</p>
-    <div class="vt-acciones"><a class="vt-btn vt-btn--ghost" href="?vista=jugadores"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">group</span>Ver jugadores y cuentas</a></div>
-  </section>
-  <section class="vt-card">
-    <div class="vt-sec-title"><h2>Torneos</h2></div>
-    <p class="vt-muted">Crea un torneo, importa resultados o gestiona un torneo existente.</p>
-    <div class="vt-acciones"><a class="vt-btn vt-btn--ghost" href="?vista=torneos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">emoji_events</span>Gestionar torneos</a></div>
-  </section>
-  <section class="vt-card">
-    <div class="vt-sec-title"><h2>Buzón</h2></div>
-    <p class="vt-muted">Revisa las sugerencias y quejas del grupo.</p>
-    <div class="vt-acciones"><a class="vt-btn vt-btn--ghost" href="/buzon?vista=recibidos&amp;volver=%2Fadministracion"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">feedback</span>Abrir recibidos</a></div>
-  </section>
-</div>
+<nav class="admin-accesos" data-vista="inicio" aria-label="Áreas de administración" hidden>
+  <a class="vt-fila-enlace" href="?vista=jugadores" aria-labelledby="adminEntradaJugadores" aria-describedby="adminAyudaJugadores">
+    <span class="vt-fila-enlace__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span>
+    <span class="vt-fila-enlace__cuerpo">
+      <span class="vt-fila-enlace__titulo" id="adminEntradaJugadores">Jugadores y cuentas</span>
+      <span class="vt-small" id="adminAyudaJugadores">Fichas, altas y solicitudes</span>
+    </span>
+    <span class="ms ms--sm notranslate vt-fila-enlace__flecha" translate="no" aria-hidden="true">chevron_right</span>
+  </a>
+  <a class="vt-fila-enlace" href="?vista=torneos" aria-labelledby="adminEntradaTorneos" aria-describedby="adminAyudaTorneos">
+    <span class="vt-fila-enlace__icono"><span class="ms notranslate" translate="no" aria-hidden="true">emoji_events</span></span>
+    <span class="vt-fila-enlace__cuerpo">
+      <span class="vt-fila-enlace__titulo" id="adminEntradaTorneos">Torneos</span>
+      <span class="vt-small" id="adminAyudaTorneos">Crear torneos e importar resultados</span>
+    </span>
+    <span class="ms ms--sm notranslate vt-fila-enlace__flecha" translate="no" aria-hidden="true">chevron_right</span>
+  </a>
+  <a class="vt-fila-enlace" href="/buzon?vista=recibidos&amp;volver=%2Fadministracion" aria-labelledby="adminEntradaBuzon" aria-describedby="adminAyudaBuzon">
+    <span class="vt-fila-enlace__icono"><span class="ms notranslate" translate="no" aria-hidden="true">feedback</span></span>
+    <span class="vt-fila-enlace__cuerpo">
+      <span class="vt-fila-enlace__titulo" id="adminEntradaBuzon">Buzón</span>
+      <span class="vt-small" id="adminAyudaBuzon">Sugerencias y quejas recibidas</span>
+    </span>
+    <span class="ms ms--sm notranslate vt-fila-enlace__flecha" translate="no" aria-hidden="true">chevron_right</span>
+  </a>
+</nav>
 <section data-vista="jugadores" id="adminJugadores" hidden>
   <div id="adminListaJugadores">
-    <div class="vt-acciones vt-mb-sm"><a class="vt-btn" href="?vista=alta"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">person_add</span>Nuevo jugador</a></div>
     <div id="adminDirectorio"></div>
   </div>
   <div id="adminFicha" hidden></div>
@@ -66,27 +75,42 @@
     <div class="vt-acciones"><button class="vt-btn" type="submit"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">person_add</span>Registrar jugador</button></div>
   </form>
 </section>
-<div class="vt-rejilla" data-vista="torneos" hidden>
+<div class="admin-torneos" data-vista="torneos" hidden>
   <section class="vt-card">
-    <div class="vt-sec-title"><h2>Crear y gestionar</h2></div>
-    <div class="vt-acciones">
-      <a class="vt-btn vt-btn--ghost" href="/pozo?volver=%2Fadministracion%3Fvista%3Dtorneos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">emoji_events</span>Ver pozos</a>
-      <a class="vt-btn vt-btn--ghost" href="/apocalipsis?volver=%2Fadministracion%3Fvista%3Dtorneos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">emoji_events</span>Ver Apocalipsis</a>
-      <a class="vt-btn vt-btn--ghost" href="/pozo-nuevo?volver=%2Fadministracion%3Fvista%3Dtorneos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">add</span>Crear pozo</a>
-      <a class="vt-btn vt-btn--ghost" href="/apocalipsis-nuevo?volver=%2Fadministracion%3Fvista%3Dtorneos"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">add</span>Crear Apocalipsis</a>
+    <div class="vt-sec-title"><h2>Torneos en la app</h2></div>
+    <div class="admin-accesos">
+      <div class="vt-panel admin-torneo">
+        <h3>Pozo americano</h3>
+        <div class="admin-torneo-acciones">
+          <a class="vt-btn vt-btn--ghost vt-btn--sm" href="/pozo?volver=%2Fadministracion%3Fvista%3Dtorneos" aria-label="Ver pozos">Ver torneos</a>
+          <a class="vt-btn vt-btn--sm" href="/pozo-nuevo?volver=%2Fadministracion%3Fvista%3Dtorneos" aria-label="Crear pozo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">add</span>Crear</a>
+        </div>
+      </div>
+      <div class="vt-panel admin-torneo">
+        <h3>Apocalipsis</h3>
+        <div class="admin-torneo-acciones">
+          <a class="vt-btn vt-btn--ghost vt-btn--sm" href="/apocalipsis?volver=%2Fadministracion%3Fvista%3Dtorneos" aria-label="Ver Apocalipsis">Ver torneos</a>
+          <a class="vt-btn vt-btn--sm" href="/apocalipsis-nuevo?volver=%2Fadministracion%3Fvista%3Dtorneos" aria-label="Crear Apocalipsis"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">add</span>Crear</a>
+        </div>
+      </div>
     </div>
   </section>
   <section class="vt-card">
     <div class="vt-sec-title"><h2>Importar resultados</h2></div>
-    <div class="vt-acciones">
-      <a class="vt-btn vt-btn--ghost" href="?vista=importar-pozo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Importar Pozo</a>
-      <a class="vt-btn vt-btn--ghost" href="?vista=importar-compas"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Importar Compás</a>
+    <div class="admin-accesos">
+      <a class="vt-fila-enlace" href="?vista=importar-pozo" aria-label="Importar Pozo">
+        <span class="vt-fila-enlace__icono"><span class="ms notranslate" translate="no" aria-hidden="true">cloud_upload</span></span>
+        <span class="vt-fila-enlace__titulo">Pozo · CSV</span>
+        <span class="ms ms--sm notranslate vt-fila-enlace__flecha" translate="no" aria-hidden="true">chevron_right</span>
+      </a>
+      <a class="vt-fila-enlace" href="?vista=importar-compas" aria-label="Importar Compás">
+        <span class="vt-fila-enlace__icono"><span class="ms notranslate" translate="no" aria-hidden="true">cloud_upload</span></span>
+        <span class="vt-fila-enlace__titulo">Compás · CSV</span>
+        <span class="ms ms--sm notranslate vt-fila-enlace__flecha" translate="no" aria-hidden="true">chevron_right</span>
+      </a>
     </div>
   </section>
-  <section class="vt-card">
-    <div class="vt-sec-title"><h2>Eliminar un torneo</h2></div>
-    <div class="vt-acciones"><a class="vt-btn vt-btn--danger" href="?vista=borrar"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">close</span>Borrar torneo</a></div>
-  </section>
+  <div class="admin-borrar"><a class="vt-btn vt-btn--danger vt-btn--sm" href="?vista=borrar"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">close</span>Borrar torneo</a></div>
 </div>
 <section class="vt-card" data-vista="importar-pozo" hidden>
   <form class="vt-campos" data-importar="Pozo">

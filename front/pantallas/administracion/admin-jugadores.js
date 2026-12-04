@@ -25,10 +25,6 @@
     return a && (a.buen_rollo || a.neutro || a.mejorable) ? a : null;
   }
 
-  function resumenAmbiente(a) {
-    return '👍 ' + a.buen_rollo + ' · 😐 ' + a.neutro + ' · 👎 ' + a.mejorable;
-  }
-
   function selector(pares, valor) {
     var s = el('select', { class: 'vt-select' });
     pares.forEach(function (p) { s.appendChild(el('option', { value: p[0], texto: p[1] })); });
@@ -57,26 +53,28 @@
   }
 
   function fila(f) {
-    const a = ambienteDe(f);
-    const sub = [f.email, f.userId ? ROLES[f.role] : null, a ? resumenAmbiente(a) : null].filter(Boolean).join(' · ');
     const nombre = f.name || '(sin nombre)';
-    return el('li', { class: 'vt-panel admin-fila' },
-      el('div', { class: 'vt-campos' },
-        el('div', { class: 'vt-between' }, el('h2', { texto: nombre }), distintivo(f)),
-        sub && el('p', { class: 'vt-small vt-muted', texto: sub })),
-      el('button', { type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm',
-        'aria-label': 'Editar ' + nombre, texto: 'Editar', onclick: (evento) => {
-          estado.disparador = evento.currentTarget;
-          history.pushState({ fichaAdministracion: clave(f) }, '');
-          pantallaEditar(f);
-        } }));
+    const rol = f.userId && ROLES[f.role];
+    return el('li', {}, el('button', { type: 'button', class: 'vt-fila-enlace',
+      'aria-label': 'Editar ' + nombre, onclick: (evento) => {
+        estado.disparador = evento.currentTarget;
+        history.pushState({ fichaAdministracion: clave(f) }, '');
+        pantallaEditar(f);
+      } },
+      el('span', { class: 'vt-fila-enlace__cuerpo' },
+        el('span', { class: 'vt-fila-enlace__titulo', texto: nombre }),
+        f.email && el('span', { class: 'vt-small', texto: f.email }),
+        el('span', { class: 'admin-fila-meta' }, distintivo(f), rol && el('span', { class: 'vt-small', texto: rol }))),
+      el('span', { class: 'ms ms--sm notranslate vt-fila-enlace__flecha', translate: 'no', 'aria-hidden': 'true', texto: 'chevron_right' })));
   }
 
   function pintarLista() {
     const lista = estado.caja.querySelector('ul');
     const filas = visibles();
     lista.replaceChildren(...filas.map(fila));
-    estado.caja.querySelector('[role=status]').textContent = filas.length + ' de ' + estado.filas.length;
+    const estadoLista = estado.caja.querySelector('[role=status]');
+    const filtrada = estado.filtro || estado.texto;
+    estadoLista.textContent = filtrada && filas.length ? filas.length + (filas.length === 1 ? ' resultado' : ' resultados') : '';
     estado.caja.querySelector('.vt-vacio').hidden = filas.length > 0;
   }
 
@@ -95,8 +93,10 @@
           for (const boton of botones.children) boton.setAttribute('aria-pressed', String(boton === evento.currentTarget));
           pintarLista();
         } })));
+    const alta = el('a', { class: 'vt-btn vt-btn--ghost vt-btn--sm', href: '?vista=alta' },
+      el('span', { class: 'ms ms--sm notranslate', translate: 'no', 'aria-hidden': 'true', texto: 'person_add' }), 'Nuevo jugador');
     const panel = el('div', { class: 'vt-card vt-campos admin-filtros' }, buscar, botones,
-      el('p', { class: 'vt-estado admin-estado', role: 'status' }));
+      el('div', { class: 'admin-directorio-pie' }, el('p', { class: 'vt-estado admin-estado', role: 'status' }), alta));
     vtBusqueda.montar(buscar);
     return panel;
   }
@@ -128,6 +128,7 @@
     document.getElementById('adminFicha').hidden = true;
     document.getElementById('adminListaJugadores').hidden = false;
     document.getElementById('adminTitulo').textContent = 'Jugadores y cuentas';
+    document.getElementById('adminContexto').textContent = 'Administración';
     window.vtVolver.poner(document.getElementById('adminVolver'), '/administracion');
   }
 
@@ -143,7 +144,7 @@
       caja.append(el('button', { type: 'button', class: 'vt-btn vt-btn--ghost', texto: 'Reintentar', onclick: abrir }));
       return;
     }
-    caja.replaceChildren(filtros(), el('ul', { class: 'vt-campos admin-resultados' }),
+    caja.replaceChildren(filtros(), el('ul', { class: 'admin-resultados', 'aria-label': 'Jugadores y cuentas' }),
       el('p', { class: 'vt-vacio', texto: 'No hay jugadores ni cuentas para esta búsqueda.' }));
     pintarLista();
     const ficha = recuperarFicha && estado.filas.find((f) => clave(f) === history.state?.fichaAdministracion);
@@ -254,6 +255,7 @@
     document.getElementById('adminListaJugadores').hidden = true;
     caja.hidden = false;
     titulo.textContent = f.name || 'Ficha de jugador';
+    document.getElementById('adminContexto').textContent = 'Jugadores y cuentas';
     titulo.tabIndex = -1;
     const atras = document.getElementById('adminVolver');
     atras.hidden = false;

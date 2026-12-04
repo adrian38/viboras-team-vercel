@@ -1,15 +1,21 @@
+.admin-pagina > .vt-cabecera{align-items:start;text-align:start}
+.admin-pagina > .vt-cabecera:has(> .vt-volver:not([hidden])){align-items:center}
+.admin-accesos,.admin-torneos,.admin-resultados{display:grid;gap:var(--vt-sm)}
+.admin-torneos{align-items:start;gap:var(--vt-md)}
+.admin-torneo{display:grid;gap:var(--vt-sm)}
+.admin-torneo-acciones{display:flex;flex-wrap:wrap;gap:var(--vt-xs)}
+.admin-borrar{grid-column:1/-1}
 .admin-csv{overflow-wrap:anywhere}
 .admin-estado{margin:0}
-.admin-filtros{margin-bottom:var(--vt-md)}
+.admin-filtros{margin-bottom:var(--vt-sm)}
+.admin-directorio-pie,.admin-fila-meta{display:flex;align-items:center;flex-wrap:wrap;gap:var(--vt-sm)}
+.admin-directorio-pie > a{margin-inline-start:auto}
+.admin-fila-meta{margin-top:var(--vt-xs)}
 .admin-resultados{list-style:none;padding:0;margin:0}
 .admin-resultados > li{margin:0;min-width:0}
-.admin-fila{min-width:0;overflow-wrap:anywhere}
-.admin-fila p,.admin-fila h2{margin:0}
-.admin-fila h2{font-size:18px}
-.admin-fila .vt-btn{margin-top:var(--vt-xs)}
 .admin-dato{margin:0;overflow-wrap:anywhere}
 .admin-dato dd{margin:0}
 .admin-ficha-grid > *{min-width:0}
-@media(min-width:640px){
-  .admin-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--vt-sm)}
+@media(min-width:720px){
+  .admin-torneos{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

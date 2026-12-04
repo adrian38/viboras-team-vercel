@@ -110,6 +110,8 @@
     const vista = Object.hasOwn(vistas, pedida) ? pedida : 'inicio';
     const [titulo, volver] = vistas[vista];
     $('adminTitulo').textContent = titulo;
+    $('adminContexto').hidden = vista === 'inicio';
+    $('adminContexto').textContent = volver === torneos ? 'Torneos' : vista === 'alta' ? 'Jugadores y cuentas' : 'Administración';
     document.title = titulo + ' · Administración';
     window.vtVolver.poner($('adminVolver'), volver);
     document.querySelector('[data-vista="' + vista + '"]').hidden = false;
