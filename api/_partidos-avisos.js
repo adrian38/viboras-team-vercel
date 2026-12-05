@@ -124,11 +124,15 @@ export async function avisarQuitado(fila, quien, aQuien, quedan, excepto = null)
 // dice «X ha cancelado»: nadie lo cancelo.
 export async function avisarCanceladoVacio(fila, enEspera) {
   const texto = `El partido del ${partidoDice(fila)} se ha cancelado: no queda nadie apuntado.`;
-  await crearAviso(enEspera, texto, enlaceDe(fila.id), { partidoCanceladoId: fila.id });
+  await crearAviso(enEspera, texto, enlaceDe(fila.id), contextoCancelacion(fila.id));
 }
 
 export async function avisarCancelado(fila, quien, jugadores, enEspera) {
   const destinos = [...jugadores, ...enEspera].filter((id) => id !== quien.id);
   const texto = `${quien.nombre} ha cancelado el partido del ${partidoDice(fila)}.`;
-  await crearAviso(destinos, texto, enlaceDe(fila.id), { partidoCanceladoId: fila.id });
+  await crearAviso(destinos, texto, enlaceDe(fila.id), contextoCancelacion(fila.id));
+}
+
+function contextoCancelacion(id) {
+  return { partidoCanceladoId: id, contexto: { evento: 'cancelacion', partidoId: id } };
 }

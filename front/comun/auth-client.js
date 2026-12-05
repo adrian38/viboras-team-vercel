@@ -72,41 +72,53 @@
   // Tus avisos: solo en las paginas que tengan #vtAvisos (hoy /tablon), y solo
   // con sesion. Todo con textContent: los avisos llevan nombres que escribio
   // quien se registro.
-  function pintarAvisos(caja, items) {
+  function filaDeAviso(it) {
+    var a = document.createElement('a');
+    a.className = 'vt-avisos__item';
+    a.href = it.enlace || '/cuenta';
+    a.textContent = it.texto;
+    if (it.id && it.marcarVisto !== false) {
+      a.addEventListener('click', function () {
+        navigator.sendBeacon('/api/avisos?action=visto&id=' + encodeURIComponent(it.id));
+      });
+    }
+    return a;
+  }
+
+  function pintarGrupo(panel, items, seccion, titulo) {
+    if (!items.length) return;
+    var grupo = document.createElement('section');
+    grupo.className = 'vt-avisos__grupo vt-avisos__grupo--' + seccion;
+    var cabecera = document.createElement('h5');
+    cabecera.className = 'vt-avisos__titulo';
+    cabecera.textContent = titulo;
+    grupo.appendChild(cabecera);
+    items.forEach(function (it) { grupo.appendChild(filaDeAviso(it)); });
+    panel.appendChild(grupo);
+  }
+
+  function pintarAvisos(caja, items, recargar) {
     var panel = caja.querySelector('.vt-avisos__lista');
     caja.hidden = false;
     panel.textContent = '';
     if (!items.length) {
       var vacio = document.createElement('div');
-      vacio.className = 'vt-avisos__vacio';
+      vacio.className = 'vt-vacio';
       vacio.textContent = 'No tienes avisos.';
       panel.appendChild(vacio);
     }
-    items.forEach(function (it) {
-      var a = document.createElement('a');
-      a.className = 'vt-avisos__item';
-      a.href = it.enlace || '/cuenta';
-      a.textContent = it.texto;
-      // Los avisos guardados (los que traen id) se dan por vistos al pulsarlos.
-      // sendBeacon sobrevive a la navegacion que dispara el propio enlace.
-      if (it.id) {
-        a.addEventListener('click', function () {
-          navigator.sendBeacon('/api/avisos?action=visto&id=' + encodeURIComponent(it.id));
-        });
-      }
-      panel.appendChild(a);
-    });
+    var otros = items.filter(function (it) { return !it.seccion || it.seccion === 'otros'; });
+    pintarGrupo(panel, items.filter(function (it) { return it.seccion === 'ahora'; }), 'ahora', 'Ahora');
+    pintarGrupo(panel, items.filter(function (it) { return it.seccion === 'pendientes'; }), 'pendientes', 'Pendientes');
+    pintarGrupo(panel, otros, 'otros', 'Otros avisos');
     // «Limpiar», arriba a la derecha de la tarjeta. Se repinta entera cada
     // vez, asi que primero se quita el de la vuelta anterior.
     var acciones = caja.querySelector('.vt-avisos__acciones');
     if (acciones) {
       var viejo = acciones.querySelector('.vt-avisos__accion--limpiar');
       if (viejo) viejo.remove();
-      if (items.length) acciones.appendChild(botonLimpiar(caja));
+      if (otros.length) acciones.appendChild(botonLimpiar(recargar));
     }
-    // La linea de estado de los avisos push y, si estan activos, su boton
-    // «Probar» al lado de «Limpiar» (avisos-push.js).
-    if (window.vtPush) window.vtPush.pintarEnLista(panel);
   }
 
   // El badge del icono de la app instalada (Badging API). Dice exactamente lo
@@ -146,7 +158,7 @@
   // puede contrastar contra nada.
   function pintarNumero(items, partidosSemana) {
     pintarBadgeDelIcono(items.length);
-    pintarNumeroDe('/tablon', items.length, function (n) { return 'Avisos, ' + n + ' sin leer'; });
+    pintarNumeroDe('/tablon', items.length, function (n) { return 'Avisos, ' + n; });
     // Lo que cuenta la pestana «Partidos»: partidos en los que tienes plaza,
     // aun no jugados, de ahora al domingo. Lo calcula el servidor
     // (api/_partidos-lista.js); aqui no se cuenta nada.
@@ -155,18 +167,16 @@
     });
   }
 
-  // Descarta lo que hay ahora; lo que llegue despues vuelve a salir
-  // (api/_campana.js). Si falla, la lista se queda como estaba.
-  function botonLimpiar(caja) {
+  // El servidor decide qué avisos informativos se pueden descartar.
+  function botonLimpiar(recargar) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'vt-btn vt-btn--sm vt-btn--quiet vt-avisos__accion vt-avisos__accion--limpiar';
-    b.textContent = 'Limpiar';
-    b.title = 'Descarta los avisos que hay ahora';
+    b.textContent = 'Limpiar otros';
     b.addEventListener('click', function () {
       b.disabled = true;
       fetch('/api/auth?action=clearNotifications', { method: 'POST', headers: { accept: 'application/json' } })
-        .then(function (r) { if (r.ok) { pintarAvisos(caja, []); pintarNumeroDe('/tablon', 0, String); pintarBadgeDelIcono(0); } else b.disabled = false; })
+        .then(function (r) { if (r.ok) recargar(); else b.disabled = false; })
         .catch(function () { b.disabled = false; });
     });
     return b;
@@ -186,16 +196,26 @@
   // el numero de la pestana, que esta en las veinte paginas. Si falla, la
   // pestana se queda sin numero —que es lo honrado— y la lista dice que no
   // hay avisos.
+  var cargaAvisos = 0;
+  var relojAvisos;
+
   function cargarAvisos(user) {
     if (!user) return;
+    var carga = ++cargaAvisos;
+    clearTimeout(relojAvisos);
     var caja = document.getElementById('vtAvisos');
     fetch('/api/auth?action=notifications', { headers: { accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { return j || {}; })
       .catch(function () { return {}; })
       .then(function (j) {
+        if (carga !== cargaAvisos) return;
         var items = j.items || [];
-        if (caja) pintarAvisos(caja, items);
+        var recargar = function () { cargarAvisos(user); };
+        if (caja) pintarAvisos(caja, items, recargar);
+        if (caja && j.actualizarEn && document.visibilityState === 'visible') {
+          relojAvisos = setTimeout(recargar, Math.max(1000, j.actualizarEn - Date.now()));
+        }
         pintarNumero(items, j.partidosSemana);
       });
   }

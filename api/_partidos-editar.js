@@ -50,13 +50,16 @@ export async function olvidarSegundaFranja(id) {
 // `cuandoDice` y no `partidoDice`, que lleva la sede dentro y la repetiria
 // cuando ademas se ha cambiado de sitio. La usa tambien `editar`, que la
 // devuelve para que la pantalla diga lo mismo en el mensaje de WhatsApp.
+const cambiaHorario = (antes, ahora) => +new Date(antes.empieza_at) !== +new Date(ahora.empieza_at)
+  || antes.duracion_min !== ahora.duracion_min;
+const cambiaSede = (antes, ahora) => antes.sede !== ahora.sede || antes.sede_libre !== ahora.sede_libre;
+
 export function cambios(antes, ahora) {
   const lista = [];
-  if (new Date(antes.empieza_at).getTime() !== new Date(ahora.empieza_at).getTime()
-    || antes.duracion_min !== ahora.duracion_min) {
+  if (cambiaHorario(antes, ahora)) {
     lista.push(`ahora es el ${cuandoDice(ahora)}`);
   }
-  if (antes.sede !== ahora.sede || antes.sede_libre !== ahora.sede_libre) {
+  if (cambiaSede(antes, ahora)) {
     lista.push(`se juega en ${nombreDeSede(ahora)} y no en ${nombreDeSede(antes)}`);
   }
   // Si cuenta o no para el ranking si le importa a quien juega: avisa.
@@ -72,7 +75,9 @@ export async function avisarCambio(antes, ahora, quien, jugadores) {
   const lista = cambios(antes, ahora);
   if (!lista.length) return;
   const texto = `${quien.nombre} ha cambiado el partido del ${partidoDice(antes)}: ${lista.join(', ')}.`;
-  await crearAviso(jugadores.filter((p) => p !== quien.id), texto, `/partido?id=${ahora.id}`);
+  const afectaAlPlan = cambiaHorario(antes, ahora) || cambiaSede(antes, ahora);
+  const contexto = afectaAlPlan ? { evento: 'cambio', partidoId: ahora.id } : undefined;
+  await crearAviso(jugadores.filter((p) => p !== quien.id), texto, `/partido?id=${ahora.id}`, { contexto });
 }
 
 // Lista de espera. Entrar no es apuntarse, y la pantalla lo dice con esas
@@ -93,5 +98,5 @@ export async function salirDeEspera(partidoId, playerId) {
 export async function avisarPlazaLibre(fila, enEspera) {
   if (!enEspera.length) return;
   const texto = `Ha quedado una plaza libre en el partido del ${partidoDice(fila)}. Corre.`;
-  await crearAviso(enEspera, texto, `/partido?id=${fila.id}`);
+  await crearAviso(enEspera, texto, `/partido?id=${fila.id}`, { contexto: { evento: 'plaza', partidoId: fila.id } });
 }

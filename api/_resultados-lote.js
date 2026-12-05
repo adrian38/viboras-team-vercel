@@ -105,7 +105,7 @@ async function preparar(resultados) {
 async function avisarLote(user, partidos, ids) {
   for (const [i, m] of partidos.entries()) {
     const jugadores = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id];
-    await avisarResultadoNuevo(user, jugadores, m.date).catch((err) => console.error('Aviso de resultado', err));
+    await avisarResultadoNuevo(user, jugadores, m.date, ids[i]).catch((err) => console.error('Aviso de resultado', err));
     await avisarPartidoNuevo(user, jugadores, m.date, ids[i]).catch((err) => console.error('Aviso de valoración', err));
   }
   await recalcularSinRuido('resultados nuevos');

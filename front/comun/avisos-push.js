@@ -320,7 +320,7 @@
   }
 
   function repintarTarjeta() {
-    var p = document.querySelector('#vtAvisos .vt-avisos__lista');
+    var p = document.querySelector('#vtAvisos .vt-avisos__estado');
     if (p) pintarEnLista(p);
   }
 
@@ -339,8 +339,8 @@
 
   window.vtPush = { activar: activar, baja: baja, pintarEnLista: pintarEnLista };
 
-  var panel = document.querySelector('#vtAvisos .vt-avisos__lista');
-  if (panel && panel.firstChild) pintarEnLista(panel);
+  var panel = document.querySelector('#vtAvisos .vt-avisos__estado');
+  if (panel) pintarEnLista(panel);
 
   window.vtMe.then(function (user) {
     if (!user) return;

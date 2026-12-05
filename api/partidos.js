@@ -8,7 +8,7 @@
 import { readBody, toInt } from './_db.js';
 import { exigirSesion, sinCache } from './_auth.js';
 import {
-  ensurePartidosSchema, sedesParaLaPagina, nivelesParaLaPagina, sedeValida, nivelesParaGuardar, NIVELES,
+  ensurePartidosSchema, sedesParaLaPagina, nivelesParaLaPagina, sedeValida, nivelesParaGuardar, nivelQueFalta,
   tipoValido, tiposParaLaPagina,
   DURACIONES, SEDE_LIBRE_MAXIMA, MARGEN_MINUTOS, DIAS_MAXIMOS, POR_DIA,
   instanteDe, partidoQueSePisa, creadosHoy, crearPartido, tomarPlaza, soltarPlaza,
@@ -20,7 +20,6 @@ import {
   avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado, avisarNuevoOrganizador,
   avisarCanceladoVacio
 } from './_partidos-avisos.js';
-import { categoriaDe } from './_rating.js';
 import {
   editarPartido, recalcularAvisos, olvidarSegundaFranja, avisarCambio, cambios,
   entrarEnEspera, salirDeEspera, avisarPlazaLibre
@@ -36,26 +35,6 @@ const HORA = /^([01]\d|2[0-3]):00$/;
 function error(res, codigo, estado, mensaje) {
   res.status(estado).json({ ok: false, error: codigo, message: mensaje });
   return null;
-}
-
-// El filtro de nivel. Devuelve el mensaje que impide entrar, o null.
-//
-// Se compara contra la CATEGORIA GUARDADA, que sale del mismo motor que
-// /rating (api/_rating.js). Decisión de Adrián: no se salta nadie, ni quien
-// convoca ni los administradores. Lo único que no hace es echar a quien ya
-// está dentro: el filtro actúa al entrar, y un rating que se mueva luego no
-// saca a nadie de un partido al que ya le dijeron que sí.
-//
-// Sin categoría calculada se deja pasar. Es lo honrado: significa que el
-// recálculo nunca ha corrido, no que el jugador no dé el nivel, y dejar
-// fuera a alguien por una tabla vacía sería inventarse un motivo.
-async function nivelQueFalta(partido, playerId) {
-  if (!Array.isArray(partido.niveles) || !partido.niveles.length) return null;
-  const categoria = await categoriaDe(playerId);
-  if (!categoria) return null;
-  const permitidos = partido.niveles.map((n) => NIVELES[n]).filter(Boolean);
-  if (permitidos.includes(categoria)) return null;
-  return `Este partido es para ${permitidos.join(', ')} y tu nivel ahora es ${categoria}.`;
 }
 
 // Quien provoca el movimiento, como lo nombran los avisos. El nombre sale de

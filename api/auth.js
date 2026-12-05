@@ -273,7 +273,7 @@ async function notifications(req, res) {
   res.status(200).json({ ok: true, ...(user ? await resumenDeCampana(user) : { items: [] }) });
 }
 
-// «Limpiar todas» de la campanita: descarta lo que hay ahora, no lo que venga.
+// Descarta los avisos informativos de la bandeja personal.
 async function clearNotifications(req, res) {
   const user = await usuarioDeLaPeticion(req);
   if (!user) {
