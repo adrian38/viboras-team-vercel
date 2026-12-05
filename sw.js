@@ -136,6 +136,56 @@ function avisarClientes(cantidad) {
     });
 }
 
+async function partidoCancelado(id) {
+  const control = new AbortController();
+  const limite = setTimeout(() => control.abort(), 2500);
+  try {
+    const res = await fetch('/api/partidos?action=uno&id=' + encodeURIComponent(id), {
+      cache: 'no-store', credentials: 'same-origin', signal: control.signal
+    });
+    if (!res.ok) return false;
+    return (await res.json()).partido?.cancelado === true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(limite);
+  }
+}
+
+async function mostrarAvisoPush(d) {
+  // Si el recordatorio ya estaba en tránsito al cancelar, reutiliza la
+  // notificación de cancelación cuando siga en la bandeja. Los navegadores
+  // exigen mostrar un aviso visible al recibir un push.
+  const anteriores = d.recordatorioPartidoId || d.partidoCanceladoId
+    ? await self.registration.getNotifications({ tag: d.tag }).catch(() => [])
+    : [];
+  const anterior = anteriores.find(n => n.data?.cancelacion);
+  const cancelado = d.recordatorioPartidoId && (anterior || await partidoCancelado(d.recordatorioPartidoId));
+  const esCancelacion = Boolean(cancelado || d.partidoCanceladoId);
+  // Con `tag`, un aviso que sustituye a otro de la bandeja entra en silencio
+  // salvo `renotify`. `vibrate` solo lo usa Chrome en Android; en Android 8+
+  // puede mandar el canal del sistema, y iOS y escritorio lo ignoran.
+  const opciones = {
+    body: cancelado ? (anterior?.body || 'El partido se ha cancelado.') : (d.body || ''),
+    icon: '/icon-192.png',
+    tag: d.tag || undefined,
+    renotify: Boolean(d.tag) && !cancelado && !anterior,
+    vibrate: [200, 100, 200],
+    data: {
+      url: cancelado ? `/partido?id=${d.recordatorioPartidoId}` : (d.url || '/'),
+      receiptToken: d.receiptToken || null,
+      cancelacion: esCancelacion
+    }
+  };
+  const recibido = confirmarPrueba(d.receiptToken, 'recibido');
+  const mostrado = self.registration.showNotification(d.title || 'Víboras Team', opciones)
+    .then(() => confirmarPrueba(d.receiptToken, 'mostrado'));
+  const pendientes = cancelado ? undefined : d.unread;
+  return Promise.all([
+    recibido, mostrado, pintarBadge(pendientes), avisarClientes(pendientes)
+  ]);
+}
+
 self.addEventListener('push', (event) => {
   let d = {};
   try {
@@ -143,23 +193,7 @@ self.addEventListener('push', (event) => {
   } catch (e) {
     d = { body: event.data ? event.data.text() : '' };
   }
-  // Con `tag`, un aviso que sustituye a otro de la bandeja entra en silencio
-  // salvo `renotify`. `vibrate` solo lo usa Chrome en Android; en Android 8+
-  // puede mandar el canal del sistema, y iOS y escritorio lo ignoran.
-  const opciones = {
-    body: d.body || '',
-    icon: '/icon-192.png',
-    tag: d.tag || undefined,
-    renotify: Boolean(d.tag),
-    vibrate: [200, 100, 200],
-    data: { url: d.url || '/', receiptToken: d.receiptToken || null }
-  };
-  const recibido = confirmarPrueba(d.receiptToken, 'recibido');
-  const mostrado = self.registration.showNotification(d.title || 'Víboras Team', opciones)
-    .then(() => confirmarPrueba(d.receiptToken, 'mostrado'));
-  event.waitUntil(Promise.all([
-    recibido, mostrado, pintarBadge(d.unread), avisarClientes(d.unread)
-  ]));
+  event.waitUntil(mostrarAvisoPush(d));
 });
 
 // Solo enlaces de la propia app: lo que venga de fuera abre la portada.

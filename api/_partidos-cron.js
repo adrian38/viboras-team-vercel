@@ -27,7 +27,7 @@
 //
 // Detalle: ai_context/recordatorios_y_cron.md
 import { sql } from '@vercel/postgres';
-import { crearAviso } from './_avisos.js';
+import { crearRecordatorio } from './_avisos.js';
 import { partidoDice, cuandoDice } from './_partidos-avisos.js';
 
 // Mas alla de esto no se manda nada, solo se marca. Un cron parado medio dia,
@@ -93,7 +93,8 @@ async function vencidos() {
 async function marcar(partidoId, clave, omitido) {
   const { rows } = await sql`
     INSERT INTO partido_avisos (partido_id, clave, omitido)
-    VALUES (${partidoId}, ${clave}, ${omitido})
+    SELECT p.id, ${clave}, ${omitido} FROM partidos_previstos p
+    WHERE p.id = ${partidoId} AND p.cancelado_at IS NULL AND p.cerrado_at IS NULL
     ON CONFLICT DO NOTHING
     RETURNING partido_id`;
   return rows.length > 0;
@@ -144,8 +145,7 @@ async function mandar(fila) {
   const jugadores = await apuntadosDe(fila.id);
   if (!jugadores.length) return false;
   if (fila.clave === 'resultado' && (jugadores.length < 4 || fila.tipo === 'amistoso')) return false;
-  await crearAviso(jugadores, textoDe(fila.clave, fila), enlaceDe(fila.clave, fila.id));
-  return true;
+  return crearRecordatorio(fila.id, jugadores, textoDe(fila.clave, fila), enlaceDe(fila.clave, fila.id));
 }
 
 // Una pasada entera.

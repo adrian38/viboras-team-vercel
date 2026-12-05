@@ -5,7 +5,7 @@
 // (tools/code-size-baseline.json). Es el mismo arreglo que ensureAuthSchema.
 // Detalle: ai_context/valoraciones_y_avisos.md
 import { sql } from '@vercel/postgres';
-import { ensureSchema } from './_db.js';
+import { ensurePartidosSchema } from './_partidos.js';
 import { pushAJugadores, pushAAdmins } from './_push.js';
 
 let listo = null;
@@ -13,7 +13,7 @@ let listo = null;
 // Una fila por (partido, quien vota, a quien vota). Ambiente y nivel van en la
 // misma fila pero se contestan por separado: cada uno puede ser NULL.
 async function crearTablas() {
-  await ensureSchema();
+  await ensurePartidosSchema();
   await sql`
     CREATE TABLE IF NOT EXISTS match_feedback (
       id SERIAL PRIMARY KEY,
@@ -40,6 +40,8 @@ async function crearTablas() {
       visto_at TIMESTAMPTZ
     )
   `;
+  await sql`ALTER TABLE avisos ADD COLUMN IF NOT EXISTS recordatorio_partido_id
+    INTEGER REFERENCES partidos_previstos(id) ON DELETE CASCADE`;
 }
 
 async function estadoNeutro() {
@@ -167,10 +169,12 @@ export async function avisosDeJugador(playerId) {
   if (!playerId) return [];
   await ensureAvisosSchema();
   const { rows } = await sql`
-    SELECT id, texto, enlace, created_at FROM avisos
-    WHERE player_id = ${playerId} AND visto_at IS NULL
-      AND created_at > now() - interval '30 days'
-    ORDER BY created_at DESC LIMIT 20
+    SELECT a.id, a.texto, a.enlace, a.created_at FROM avisos a
+    LEFT JOIN partidos_previstos p ON p.id = a.recordatorio_partido_id
+    WHERE a.player_id = ${playerId} AND a.visto_at IS NULL
+      AND a.created_at > now() - interval '30 days'
+      AND (a.recordatorio_partido_id IS NULL OR (p.cancelado_at IS NULL AND p.cerrado_at IS NULL))
+    ORDER BY a.created_at DESC LIMIT 20
   `;
   const items = rows.map((r) => ({ tipo: 'aviso', id: r.id, clave: `aviso:${r.id}`, texto: r.texto, cuando: r.created_at, enlace: r.enlace }));
   // Se filtra antes de cortar: cinco partidos ya valorados no tapan uno viejo.
@@ -194,13 +198,33 @@ export async function marcarAvisoVisto(playerId, avisoId) {
 // de aqui no se sale sin mandar tambien el push, a la vez. Adrian: toda
 // entrada de la campanita tiene que nacer con su push, no por convencion de
 // cada sitio que la crea, sino porque no hay otra forma de crearla.
-export async function crearAviso(playerIds, texto, enlace) {
+export async function crearAviso(playerIds, texto, enlace, { partidoCanceladoId } = {}) {
   await ensureAvisosSchema();
   const destinos = [...new Set(playerIds.filter(Boolean))];
   for (const id of destinos) {
     await sql`INSERT INTO avisos (player_id, texto, enlace) VALUES (${id}, ${texto}, ${enlace})`;
   }
-  return pushAJugadores(destinos, { texto, enlace });
+  return pushAJugadores(destinos, { texto, enlace, partidoCanceladoId });
+}
+
+// La convocatoria se comprueba al insertar. El cron pudo haberla leído
+// antes de que alguien la cancelase. Un aviso sin destinatarios no tiene push.
+export async function crearRecordatorio(partidoId, playerIds, texto, enlace) {
+  await ensureAvisosSchema();
+  const { rows } = await sql`
+    WITH vigente AS (
+      SELECT id FROM partidos_previstos
+      WHERE id = ${partidoId} AND cancelado_at IS NULL AND cerrado_at IS NULL
+      FOR SHARE
+    )
+    INSERT INTO avisos (player_id, texto, enlace, recordatorio_partido_id)
+    SELECT DISTINCT pl.player_id, ${texto}, ${enlace}, v.id
+    FROM vigente v JOIN partido_plazas pl ON pl.partido_id = v.id
+    WHERE pl.player_id = ANY(${playerIds}::integer[])
+    RETURNING player_id`;
+  if (!rows.length) return false;
+  await pushAJugadores(rows.map((r) => r.player_id), { texto, enlace, recordatorioPartidoId: partidoId });
+  return true;
 }
 
 // Aviso guardado (campanita) + push a los jugadores del partido, menos a
