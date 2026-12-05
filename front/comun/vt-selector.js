@@ -1,69 +1,93 @@
-// Selector desplegable para un <select> simple con etiqueta explícita.
-// El select conserva el valor y recibe input/change. Tras cambiar su valor
-// u opciones por código, llamar a actualizar() para refrescar el botón.
-(function () {
-  const { el } = window.vtDom;
-  const montados = new WeakMap();
+// Desplegable de selección única, con el <select> original como valor.
+import { cambiar, montar as montarCampo } from './vt-campo.js';
+import './vt-busqueda.js';
 
-  function elegir(select, titulo, disparador, actualizar) {
-    const seleccion = select.selectedIndex;
-    const opciones = Array.from(select.options, (opcion, indice) => el('button', {
-      type: 'submit', value: String(indice),
-      class: 'vt-btn vt-btn--ghost vt-selector__opcion',
-      'aria-pressed': String(indice === seleccion),
-      disabled: opcion.matches(':disabled'),
-      texto: opcion.label
-    }));
-    const cancelar = el('button', { type: 'submit', value: '', class: 'vt-btn vt-btn--quiet', texto: 'Cancelar' });
-    const dialogo = el('dialog', { class: 'vt-dialogo', 'aria-label': titulo },
-      el('h2', { texto: titulo }),
-      el('form', { method: 'dialog' },
-        el('div', { class: 'vt-selector__opciones' }, opciones),
-        el('div', { class: 'vt-dialogo__botones' }, cancelar)));
-    dialogo.addEventListener('close', () => {
-      const resultado = dialogo.returnValue;
-      dialogo.remove();
-      if (resultado !== '' && select.selectedIndex !== Number(resultado)) {
-        select.selectedIndex = Number(resultado);
-        actualizar();
-        select.dispatchEvent(new Event('input', { bubbles: true }));
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      disparador.focus();
-    });
-    const inicial = opciones[seleccion];
-    (inicial && !inicial.disabled ? inicial : opciones.find((opcion) => !opcion.disabled) || cancelar)
-      .setAttribute('autofocus', '');
-    document.body.append(dialogo);
-    dialogo.showModal();
-  }
+const { el } = window.vtDom;
 
-  function montar(select) {
-    if (montados.has(select)) return montados.get(select);
-    if (!window.HTMLDialogElement?.prototype.showModal || select.multiple || select.size > 1 || select.required) return;
-    const etiqueta = [...select.labels].find((label) => label.htmlFor === select.id);
-    if (!select.id || !etiqueta) return;
-    const titulo = etiqueta.textContent.trim();
-    const disparador = el('button', {
-      id: select.id + '-selector', class: 'vt-select vt-selector', type: 'button', 'aria-haspopup': 'dialog',
-      onclick: () => elegir(select, titulo, disparador, actualizar)
-    });
-    function actualizar() {
-      const valor = select.selectedOptions[0]?.label || '';
-      disparador.textContent = valor;
-      disparador.setAttribute('aria-label', [titulo, valor].filter(Boolean).join(', '));
-      disparador.disabled = select.matches(':disabled') || !select.options.length;
+function moverFoco(evento, opciones) {
+  const teclas = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
+  if (!teclas.includes(evento.key)) return;
+  const habilitadas = opciones.filter((opcion) => !opcion.disabled && !opcion.hidden);
+  const indice = habilitadas.indexOf(evento.target);
+  if (indice < 0) return;
+  const ultimo = habilitadas.length - 1;
+  const destinos = { ArrowUp: Math.max(0, indice - 1), ArrowDown: Math.min(ultimo, indice + 1), Home: 0, End: ultimo };
+  evento.preventDefault();
+  habilitadas[destinos[evento.key]].focus();
+}
+
+function buscarOpciones(opciones, filas) {
+  const buscar = el('input', { type: 'search', class: 'vt-input', 'aria-label': 'Buscar opciones', placeholder: 'Buscar en la lista' });
+  const vacio = el('p', { class: 'vt-vacio', role: 'status', hidden: true, texto: 'No hay resultados para esta búsqueda.' });
+  const caja = el('div', { class: 'vt-mb-sm' }, buscar);
+  window.vtBusqueda.montar(buscar);
+  const textos = opciones.map((opcion) => window.vtBusqueda.normalizar(opcion.textContent));
+  buscar.addEventListener('input', () => {
+    const texto = window.vtBusqueda.normalizar(buscar.value);
+    opciones.forEach((opcion, indice) => { opcion.hidden = !textos[indice].includes(texto); });
+    vacio.hidden = opciones.some((opcion) => !opcion.hidden);
+  });
+  buscar.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter' || evento.key === 'ArrowDown') {
+      evento.preventDefault();
+      opciones.find((opcion) => !opcion.hidden && !opcion.disabled)?.focus();
     }
-    actualizar();
-    select.after(disparador);
-    select.hidden = true;
-    etiqueta.htmlFor = disparador.id;
-    select.addEventListener('change', actualizar);
-    select.form?.addEventListener('reset', () => setTimeout(actualizar, 0));
-    const selector = { actualizar };
-    montados.set(select, selector);
-    return selector;
-  }
+  });
+  filas.append(vacio);
+  return caja;
+}
 
-  window.vtSelector = { montar };
-})();
+export function elegirOpcion(titulo, lista, seleccion, alCerrar) {
+  const opciones = lista.map((opcion, indice) => el('button', {
+    type: 'submit', value: String(indice),
+    class: 'vt-btn vt-btn--ghost vt-selector__opcion',
+    'aria-pressed': String(indice === seleccion),
+    disabled: opcion.deshabilitada,
+    texto: opcion.texto
+  }));
+  const cancelar = el('button', { type: 'submit', value: '', class: 'vt-btn vt-btn--quiet', texto: 'Cancelar' });
+  const filas = el('div', { class: 'vt-selector__opciones' }, opciones);
+  filas.addEventListener('keydown', (evento) => moverFoco(evento, opciones));
+  const dialogo = el('dialog', { class: 'vt-dialogo', 'aria-label': titulo },
+    el('h2', { texto: titulo }),
+    el('form', { method: 'dialog' },
+      opciones.length > 20 && buscarOpciones(opciones, filas),
+      filas,
+      el('div', { class: 'vt-dialogo__botones' }, cancelar)));
+  dialogo.addEventListener('close', () => {
+    const resultado = dialogo.returnValue;
+    dialogo.remove();
+    alCerrar(resultado === '' ? -1 : Number(resultado));
+  });
+  const inicial = opciones[seleccion];
+  const foco = inicial && !inicial.disabled ? inicial : opciones.find((opcion) => !opcion.disabled) || cancelar;
+  foco.setAttribute('autofocus', '');
+  document.body.append(dialogo);
+  dialogo.showModal();
+}
+
+function elegir(select, titulo, disparador) {
+  const originales = Array.from(select.options);
+  const lista = originales.map((opcion) => ({ texto: opcion.label, deshabilitada: opcion.matches(':disabled') }));
+  elegirOpcion(titulo, lista, select.selectedIndex, (resultado) => {
+    const opcion = originales[resultado];
+    const indice = Array.from(select.options).indexOf(opcion);
+    if (indice >= 0 && !opcion.matches(':disabled') && !select.matches(':disabled')) {
+      cambiar(select, indice, 'selectedIndex');
+    }
+    disparador.focus();
+  });
+}
+
+export function montar(select) {
+  if (select.multiple || select.size > 1 || select.vtCombo || select.hasAttribute('data-vt-busqueda')) return;
+  return montarCampo(select, {
+    clase: 'vt-selector',
+    alternativo: 'Elegir opción',
+    texto: (campo) => campo.selectedOptions[0]?.label || '',
+    abrir: elegir,
+    observar: { attributes: true, childList: true, characterData: true, subtree: true }
+  });
+}
+
+window.vtSelector = { montar };

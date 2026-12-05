@@ -51,7 +51,7 @@ function calificacion(j) {
 function cabezaDeJugador(j) {
   const cabeza = el('div', 'jugador__cabeza');
   const circulo = el('div', 'jugador__iniciales', iniciales(j.nombre));
-  window.vtFoto.pintar(circulo, j.id, j.foto);
+  window.vtFoto.pintar(circulo, j.id, j.foto, j.nombre);
   cabeza.appendChild(circulo);
   const identidad = el('div', 'jugador__id');
   const linea = el('div', 'jugador__linea');
@@ -107,7 +107,7 @@ function pintarJugador(j) {
   // de .vt-btn lleva transform, que encoge esa capa al boton en mitad del
   // toque y el clic se pierde.
   caja.addEventListener('click', (e) => {
-    if (e.target.closest('a')) return;
+    if (e.target.closest('a, button')) return;
     window.location.href = perfil.href;
   });
   return caja;
@@ -144,11 +144,11 @@ function pasaElFiltro(j) {
 // El filtro y la búsqueda se aplican juntos: elegir «Drive» y escribir un
 // nombre tiene que cruzar las dos cosas, no quedarse con la última.
 function aplicar() {
-  const busca = document.getElementById('buscar').value.trim().toLowerCase();
+  const busca = vtBusqueda.normalizar(document.getElementById('buscar').value);
   const lista = document.getElementById('lista');
   lista.textContent = '';
   const visibles = jugadores.filter((j) => {
-    const texto = [j.nombre, j.categoria, LADOS[j.lado]].filter(Boolean).join(' ').toLowerCase();
+    const texto = vtBusqueda.normalizar([j.nombre, j.categoria, LADOS[j.lado]].filter(Boolean).join(' '));
     return pasaElFiltro(j) && texto.includes(busca);
   });
   if (!visibles.length) {

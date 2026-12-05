@@ -160,7 +160,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // administrador, traerte los mensajes. Si solo se tapara la rama de admin,
   // quien no lo es se quedaria mirando la pagina tapada hasta el rescate.
   vtCargando.arranque(
-    () => window.vtMe.then((me) => (me && me.role === 'admin') ? pintarRecibidos() : null),
+    async () => {
+      const usuario = await window.vtMe;
+      if (usuario?.role !== 'admin') return;
+      if (new URLSearchParams(location.search).get('vista') === 'recibidos') {
+        document.getElementById('escribirMensaje').hidden = true;
+      }
+      await pintarRecibidos();
+    },
     'Cargando el buzón'
   );
 });

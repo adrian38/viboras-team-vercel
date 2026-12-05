@@ -57,9 +57,9 @@ reclama el mismo nombre. Es lo que hay en la base.
 
 ## La pantalla «Jugadores» del panel lee la misma lista
 
-Desde el 2026-10-17, el panel de administración (`index.html`) tiene una
-entrada propia **«Jugadores»**, aparte de «Nuevo jugador», que se quedó sólo
-con el formulario de registrar. La pinta `admin-jugadores.js` con
+**Jugadores y cuentas** vive en `/administracion?vista=jugadores`. «Nuevo
+jugador» abre su formulario de registro en otra vista. La lista la pinta
+`front/pantallas/administracion/admin-jugadores.js` con
 `exportPlayers`; por eso las filas llevan `userId`, `playerId`,
 `playerActive` y `status`, y la respuesta trae `inscripcion`: las preguntas y
 los textos de sus opciones, que salen de `describirInscripcion()` en

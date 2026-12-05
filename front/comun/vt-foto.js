@@ -17,19 +17,32 @@ const SUBIDA_MAXIMA = 300000
 // Pone la foto del jugador `id` en `nodo` si `version` dice que la tiene, y
 // quita la que hubiera si no. Llamarla DESPUES de escribir las iniciales:
 // innerText borra el <img>.
-function pintar(nodo, id, version){
+function pintar(nodo, id, version, nombreParaAmpliar){
   if(!nodo) return
   nodo.classList.add('vt-foto')
   const vieja = nodo.querySelector(':scope > img')
   if(vieja) vieja.remove()
+  nodo.querySelector(':scope > .vt-foto__ampliar')?.remove()
   if(!id || !version) return
   const img = document.createElement('img')
   img.alt = ''
   img.decoding = 'async'
   img.loading = 'lazy'
   img.onerror = () => img.remove()
+  if(nombreParaAmpliar) img.addEventListener('load', () => ponerAmpliacion(nodo, img, nombreParaAmpliar), { once: true })
   img.src = '/api/perfil?action=foto&id=' + encodeURIComponent(id) + '&v=' + encodeURIComponent(version)
   nodo.appendChild(img)
+}
+
+function ponerAmpliacion(nodo, img, nombre){
+  if(img.parentNode !== nodo) return
+  const boton = document.createElement('button')
+  boton.type = 'button'
+  boton.className = 'vt-foto__ampliar'
+  boton.setAttribute('aria-label', 'Ampliar foto de ' + nombre)
+  boton.setAttribute('aria-haspopup', 'dialog')
+  boton.onclick = () => window.vtVisor.abrir(img, 'Foto de ' + nombre, { controles: true })
+  nodo.appendChild(boton)
 }
 
 function cargarImagen(fichero){

@@ -36,4 +36,12 @@ client_secret_*.json
 # cadena de conexion abre la base entera, y lo que saca lleva nombres, correos
 # y telefonos del grupo.
 exportar-encuestas/conexion.txt
+exportar-encuestas/conexion.zip
 exportar-encuestas/salida/
+
+# Adjuntos de Codex e imágenes locales de referencia
+/.codex-attachments/
+/brand_christmas.jpeg
+/fondo.jpeg
+/google_auth.png
+/google_email.png

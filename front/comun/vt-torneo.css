@@ -49,14 +49,7 @@
   margin-bottom:var(--vt-sm);
   overflow:hidden;
 }
-.ronda > summary{
-  padding:var(--vt-sm) var(--vt-md);
-  cursor:pointer;
-  list-style:none;
-}
-.ronda > summary::-webkit-details-marker{display:none}
-.ronda > summary::after{content:'▾';float:right;color:var(--vt-muted)}
-.ronda[open] > summary::after{content:'▴'}
+.ronda > summary{padding:var(--vt-sm) var(--vt-md)}
 .ronda h4{margin:0;display:inline}
 .ronda--futura{padding:var(--vt-sm) var(--vt-md);opacity:.6}
 .ronda--futura h4{margin:0 0 2px}

@@ -238,7 +238,8 @@ function meterResultado(id) {
   const f = new Date(partido.empieza).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric' });
   const nombres = partido.plazas.map((p) => p.nombre || '');
   const q = new URLSearchParams({
-    fecha: f, p1a: nombres[0], p1b: nombres[1], p2a: nombres[2], p2b: nombres[3], previsto: String(partido.id)
+    fecha: f, p1a: nombres[0], p1b: nombres[1], p2a: nombres[2], p2b: nombres[3], previsto: String(partido.id),
+    volver: '/partidos'
   });
   window.location = `/submit-result?${q.toString()}`;
 }

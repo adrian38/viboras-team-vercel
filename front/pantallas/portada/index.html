@@ -19,13 +19,9 @@
      Chrome emita beforeinstallprompt. Detalle: ai_context/instalar_la_app.md -->
 <script src="/front/comun/instalar.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
-<script src="/front/comun/vt-dialogo.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 <style>
-/* El panel de administracion lo monta openAdmin() con HTML en linea, y casi
-   todo su color sale de var(--card) y var(--muted). Redefinirlas aqui lo
-   pasa a oscuro entero sin tocar el script. */
 :root{
   --card:var(--vt-surface-2);
   --muted:var(--vt-muted);
@@ -172,22 +168,7 @@ label.small{
    suelto a lo ancho. Asi caen 2x2, como en el mockup. */
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--vt-sm)}
 
-/* Hay dos botones de administracion en el marcado, uno por ancho, y solo
-   puede verse uno. Van en flex, no en block, para que el icono se separe del
-   texto, y con width:max-content para que el margin:auto los centre.
-   Nada de "body > .admin-desktop": ese selector tiene mas especificidad que
-   el display:none del media query, que no la gana por estar dentro de una
-   media query, y dejaba los dos botones a la vista en movil. */
-.admin-desktop{display:flex;width:max-content;margin:var(--vt-lg) auto;min-width:200px}
-.admin-mobile{display:none}
-@media(max-width:720px){
-  .admin-desktop{display:none}
-  .admin-mobile{display:flex;width:max-content;margin:var(--vt-lg) auto}
-}
-
-/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
-   su ancho y su sitio. */
-.register-input{flex:1;min-width:180px}
+.admin-enlace{display:flex;width:max-content;margin:var(--vt-lg) auto}
 
 #days{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--vt-sm);margin-top:var(--vt-sm)}
 .day{
@@ -204,26 +185,6 @@ label.small{
 @media (hover:hover){.day:hover{background:var(--vt-surface-4);border-color:var(--vt-gold-dark)}}
 .day:active{background:var(--vt-surface-4);border-color:var(--vt-gold-dark);transition-duration:0s}
 
-/* El panel de administracion (openAdmin() en portada.js). Hasta el
-   2026-11-30 lo montaba el JavaScript con estilos en linea y aqui se pisaban
-   con !important; ahora son estas clases. El z-index es obligatorio: las
-   tarjetas de la portada llevan el suyo para taparse su resplandor, y sin el
-   la pagina se veia a traves del panel. */
-.vt-admin{position:fixed;inset:0;z-index:var(--vt-z-velo);display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,0.72)}
-.vt-admin__panel{z-index:var(--vt-z-modal);display:flex;gap:var(--vt-md);align-items:flex-start;justify-content:center;width:100%;max-width:640px;padding:var(--vt-md)}
-.vt-admin__menu{flex:0 0 260px;display:flex;flex-direction:column;gap:var(--vt-sm)}
-.vt-admin__menu .vt-btn{justify-content:flex-start}
-.vt-admin__titulo{font-weight:700;color:var(--vt-text-strong);text-align:center;padding:var(--vt-sm) 0}
-.vt-admin__main{flex:1;min-width:0;max-width:520px;display:flex;flex-direction:column;gap:var(--vt-sm)}
-.vt-admin__contenido{display:flex;flex-direction:column;gap:var(--vt-sm);max-height:420px;overflow:auto;padding-right:6px}
-.vt-admin__form{min-width:0}
-/* El formato del CSV es una sola palabra larga (jugador1;jugador2;…): sin
-   esto se salia de lado y la caja se desplazaba en horizontal. */
-.vt-admin__form .vt-small{margin:0;overflow-wrap:anywhere}
-.pozo-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--vt-md)}
-/* El fichero CSV de los torneos: no hay pieza comun para un input de fichero. */
-#adminOverlay input[type=file]{color:var(--vt-text);font-family:var(--vt-font-body)}
-
 @media(min-width:900px){
   .site{gap:20px}
   .block-row{align-items:center}
@@ -236,7 +197,7 @@ label.small{
   .block--buzon{ grid-area: buzon }
   .normativa{ grid-area: normativa }
 }
-@media(max-width:720px){.block-title{font-size:25px}#days{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.register-input{min-width:0;width:100%}.vt-admin__panel{flex-direction:column}.vt-admin__menu{flex-basis:auto;width:100%}.vt-admin__main{width:100%;max-width:100%}.pozo-form-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.block-title{font-size:25px}#days{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
 </style>
 </head>
 
@@ -367,16 +328,9 @@ label.small{
 
 </div>
 
-<!-- Desktop admin button (visible on larger screens) -->
-<button class="vt-btn vt-btn--quiet admin-desktop" onclick="openAdmin()" aria-label="Administración"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">shield_person</span>Administración</button>
-
-<!-- Mobile-only admin button (bottom center, shown only on small screens) -->
-<button class="vt-btn vt-btn--quiet admin-mobile" onclick="openAdmin()" aria-label="Administración móvil"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">shield_person</span>Administración</button>
+<a class="vt-btn vt-btn--quiet admin-enlace" id="adminEnlace" href="/administracion" hidden><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">shield_person</span>Administración</a>
 
 <script src="/front/pantallas/portada/portada.js"></script>
 
-<script src="/front/comun/vt-dom.js" defer></script>
-<script src="/front/comun/vt-api.js" defer></script>
-<script src="/front/pantallas/portada/admin-jugadores.js" defer></script>
 </body>
 </html>

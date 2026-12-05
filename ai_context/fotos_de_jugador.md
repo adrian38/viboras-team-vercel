@@ -5,13 +5,17 @@ foto de avatar».
 
 ## Qué hace
 
-Cada jugador sube **su** foto desde `/cuenta` **tocando su círculo**, que
-lleva un lápiz dorado en la esquina, como en casi todas las apps (lo pidió
-Adrián el mismo día; la primera versión tenía botones «Poner foto» y «Quitar
-foto» debajo). El toque abre `vtDialogo.elegir` con «Hacer foto», «Elegir
-de la galería» y, si ya hay foto, «Quitar foto». El lápiz es
-`edit_note`, el mismo de la ficha, y la pieza es `.vt-foto-editar` de
-`theme.css`. La foto sale encima del círculo de iniciales en tres pantallas:
+En Comunidad, tocar el avatar con foto abre el visor compartido con zoom.
+Tocar el resto de la tarjeta abre la ficha del jugador. Las iniciales sin
+foto siguen la navegación de la tarjeta.
+
+En `/cuenta`, el círculo con lápiz abre la foto con una fila de acciones
+«Cámara», «Galería» y «Quitar foto». El visor usa el mismo pellizco de hasta 4×
+y arrastre que el tablón. El botón de zoom amplía a 2× o vuelve al encuadre
+completo. Tocar la foto no cierra el editor. Si la imagen no está disponible,
+`vtDialogo.elegir` presenta las acciones de edición. La pieza es
+`.vt-foto-editar` de `theme.css`. La foto sale encima del círculo de
+iniciales en tres pantallas:
 
 | Pantalla | Círculo | De dónde sale la versión |
 | --- | --- | --- |
@@ -30,9 +34,9 @@ otro lleva `capture="user"` y abre la cámara directamente, en frontal, que es
 la de un avatar. En el ordenador `capture` no hace nada y los dos abren el
 explorador de ficheros.
 
-El selector se abre con `.click()` **después** de la respuesta del
-diálogo: vale porque el toque en la opción da la activación de usuario
-que el navegador exige, y la promesa se resuelve dentro de ese mismo toque.
+El selector se abre con `.click()` desde la acción del visor, o tras
+resolver la respuesta del diálogo de edición dentro del mismo toque. Así
+se conserva la activación de usuario que exige el navegador.
 Si algún día el diálogo esperase algo más (una petición), el selector dejaría
 de abrirse en Safari sin dar error.
 

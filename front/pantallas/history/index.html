@@ -161,9 +161,11 @@ td:nth-child(4) button + button{margin-left:6px}
 <div class="vt-page">
 
   <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
     <h1 class="vt-gold">Historial de partidos</h1>
     <span class="vt-label">Registro oficial · Víboras Pádel</span>
   </header>
+  <script src="/front/comun/vt-volver.js"></script>
 
   <div class="vt-card vt-card--accent">
     <div class="vt-panel filter-box">
@@ -190,7 +192,7 @@ td:nth-child(4) button + button{margin-left:6px}
     <div id="adminPanel" hidden>
       <div class="vt-mb-sm"><strong>Administración</strong></div>
       <div class="admin-match-grid">
-        <input id="a_date" class="vt-input" type="date" aria-label="Fecha" />
+        <input id="a_date" class="vt-input vt-fecha-campo" type="date" aria-label="Fecha" />
         <input id="a_p1a" class="vt-input" placeholder="P1A" />
         <input id="a_p1b" class="vt-input" placeholder="P1B" />
         <input id="a_p2a" class="vt-input" placeholder="P2A" />
@@ -224,5 +226,6 @@ td:nth-child(4) button + button{margin-left:6px}
 <script src="/front/pantallas/history/history.js"></script>
 <script src="/front/comun/excel-export.js" defer></script>
 
+<script type="module" src="/front/comun/vt-controles.js"></script>
 </body>
 </html>

@@ -14,6 +14,9 @@ que hay.
 
 ## El código
 
+- `pantalla_de_administracion.md`: rutas de jugadores, torneos y buzón, y
+  cómo se reutiliza el buscador en listas y selectores.
+
 - `tamano_del_codigo_y_trinquete.md`: los techos de 60 líneas por función y 600
   de JavaScript por fichero, por qué en un `.html` se mide el JavaScript y no el
   total, cómo el baseline perdona lo que ya existía y sólo encoge, y qué no ve
@@ -23,7 +26,8 @@ que hay.
   también un mensaje, un aviso o un estado, no sólo al maquetar. Qué
   clase de `theme.css` usar para cada cosa (botones, segmentos, tarjetas,
   campos, diálogo, visor…), la regla de que la misma pregunta lleva el mismo
-  control en toda la app, y lo que queda pendiente de unificar.
+  control en toda la app, la sustitución de controles con aspecto nativo y
+  lo que queda pendiente de unificar.
 
 - `sistema_visual_viper_strike.md`: `theme.css` es la única copia de los
   tokens del tema oscuro y por qué no se tomaron de las maquetas, que se

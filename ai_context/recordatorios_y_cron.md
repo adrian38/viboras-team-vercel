@@ -117,6 +117,22 @@ a tres no se jugó y no se pregunta por él. Y que no sea amistoso: de esos no
 se sube el resultado (Adrián, 2026-12-01), así que su marca se pone igual y
 no sale nada.
 
+## Cuando se cancela un partido
+
+El cron descarta los cancelados al buscar vencidos, vuelve a comprobar al
+marcar la clave y solo inserta el recordatorio si la convocatoria sigue
+vigente. Con `avisos.recordatorio_partido_id`, la campanita oculta los
+recordatorios identificados cuando la convocatoria se cancela o se cierra.
+El envío de push también comprueba la vigencia antes de llamar al proveedor.
+
+Los recordatorios caducan en cinco minutos. Comparten con el aviso de
+cancelación un `Topic` Web Push por partido, para reemplazar un mensaje que
+esté en cola, y un `tag` en la bandeja del móvil. Si un recordatorio llega
+tarde y el worker puede confirmar que el partido está cancelado, muestra
+la cancelación con esa etiqueta, sin volver a alertar. El navegador exige
+un aviso visible al recibir un push. Los avisos ya enviados antes de este
+cambio carecen de esos identificadores.
+
 ## El endpoint
 
 `api/cron-partidos.js` es **la única función del proyecto que no exige sesión**

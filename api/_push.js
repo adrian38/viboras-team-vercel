@@ -110,11 +110,14 @@ async function registrarEntrega(userId, batchId, s) {
 async function enviarUno(userId, batchId, s, aviso, opciones) {
   const receiptToken = await registrarEntrega(userId, batchId, s);
   const envio = { TTL: opciones.ttl, timeout: 5000, urgency: 'high' };
+  if (opciones.topic) envio.topic = opciones.topic;
   const datos = {
     title: aviso.title || 'Víboras Team', body: aviso.body || '',
     url: aviso.url || '/', tag: aviso.tag, receiptToken
   };
   if (Number.isInteger(aviso.unread)) datos.unread = aviso.unread;
+  if (aviso.recordatorioPartidoId) datos.recordatorioPartidoId = aviso.recordatorioPartidoId;
+  if (aviso.partidoCanceladoId) datos.partidoCanceladoId = aviso.partidoCanceladoId;
   const cuerpo = JSON.stringify(datos);
   try {
     const r = await webpush.sendNotification(
@@ -230,11 +233,22 @@ async function mandar(consulta, aviso) {
     await sql`DELETE FROM push_delivery_tests WHERE created_at < now() - interval '7 days'`;
     const { rows } = await consulta();
     const batchId = randomUUID();
-    const cuerpo = { title: 'Víboras Team', body: aviso.texto, url: aviso.enlace || '/' };
+    const partidoId = aviso.recordatorioPartidoId || aviso.partidoCanceladoId;
+    const topic = partidoId ? `partido-${partidoId}` : undefined;
+    const cuerpo = {
+      title: 'Víboras Team', body: aviso.texto, url: aviso.enlace || '/',
+      tag: topic, recordatorioPartidoId: aviso.recordatorioPartidoId, partidoCanceladoId: aviso.partidoCanceladoId
+    };
     const cantidades = await contarAvisos(rows);
+    if (aviso.recordatorioPartidoId) {
+      const { rowCount } = await sql`
+        SELECT id FROM partidos_previstos
+        WHERE id = ${aviso.recordatorioPartidoId} AND cancelado_at IS NULL AND cerrado_at IS NULL`;
+      if (!rowCount) return [];
+    }
     return await Promise.all(rows.map((s) => enviarUno(
       s.user_id, batchId, s, { ...cuerpo, unread: cantidades.get(s.user_id) },
-      { ttl: 60 * 60 * 24 }
+      { ttl: aviso.recordatorioPartidoId ? 5 * 60 : 60 * 60 * 24, topic }
     )));
   } catch (err) {
     console.error('push: error', err);

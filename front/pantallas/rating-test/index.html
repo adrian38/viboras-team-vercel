@@ -38,7 +38,7 @@ h1 { margin: 0 0 var(--vt-sm); }
 
 /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
    su ancho y su sitio. */
-#importDate { width: auto; }
+.controls .vt-fecha-campo { width: auto; }
 #resultsInput {
   min-height: 220px;
   resize: vertical;
@@ -109,9 +109,11 @@ td:nth-child(3) { color: var(--vt-muted); font-variant-numeric: tabular-nums; }
 </nav>
 <div class="vt-page">
   <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/rating" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
     <h1 class="vt-gold">Rating test</h1>
     <span class="vt-label">Banco de pruebas del motor</span>
   </header>
+  <script src="/front/comun/vt-volver.js"></script>
   <div class="vt-card vt-card--accent">
     <p class="description">
       Cada línea es un partido, cada línea en blanco indica un nuevo día. El formato es:<br>
@@ -130,7 +132,7 @@ H,I,J,A,0.3,3-5</textarea>
         <button class="vt-btn vt-btn--ghost" id="importRealBtn" type="button">Importar real</button>
         <label>
           <span>Fecha:</span>
-          <input id="importDate" class="vt-input" type="date">
+          <input id="importDate" class="vt-input vt-fecha-campo" type="date">
         </label>
       </div>
       <button class="vt-btn" id="calculateBtn" type="button">Calcular</button>
@@ -143,5 +145,6 @@ H,I,J,A,0.3,3-5</textarea>
 </div>
 
 <script src="/front/pantallas/rating-test/rating-test.js"></script>
+<script type="module" src="/front/comun/vt-controles.js"></script>
 </body>
 </html>

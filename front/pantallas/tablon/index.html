@@ -36,19 +36,8 @@
    navegador le da a `[hidden]`: sin esto, esconder un boton no lo esconde. */
 .vt-btn[hidden]{display:none}
 
-/* Foto: el recuadro de subir y la vista previa. El <input type=file> viene
-   con el boton y la letra del navegador, que en esta pagina desentonan; se
-   visten con ::file-selector-button. El `min-width:0` deja que el nombre del
-   fichero se recorte en vez de desbordar la tarjeta en un movil. */
 .foto-caja{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-sm)}
-.foto-caja input[type=file]{flex:1 1 12rem;min-width:0;font:inherit;font-size:.9rem;color:var(--vt-muted)}
-.foto-caja input[type=file]::file-selector-button{
-  margin-right:var(--vt-sm);padding:7px 14px;
-  background:var(--vt-surface-3);color:var(--vt-text);
-  border:1px solid var(--vt-border);border-radius:var(--vt-r);
-  font:inherit;font-weight:600;cursor:pointer;
-}
-.foto-caja input[type=file]::file-selector-button:hover{background:var(--vt-surface-4)}
+.foto-caja .vt-fichero{flex:1 1 12rem}
 /* Igual que en la tarjeta del aviso ya publicado (.aviso__foto): entera y sin
    deformar, con el mismo borde. Antes cabia en 180px y se veia de pasada.
    El `align-self` no es adorno: `.vt-field` es un flex en columna y sin el, la
@@ -147,7 +136,7 @@
       <div class="vt-field">
         <label for="foto">Foto (opcional)</label>
         <div class="foto-caja">
-          <input id="foto" type="file" accept="image/jpeg,image/png,image/webp">
+          <input id="foto" class="vt-fichero" type="file" accept="image/jpeg,image/png,image/webp">
           <button class="vt-btn vt-btn--ghost vt-btn--sm" type="button" id="btnQuitarFoto" hidden>Quitar la foto</button>
         </div>
         <img class="foto-previa" id="previa" alt="Vista previa de la foto del aviso" hidden>
@@ -170,5 +159,6 @@
 <script src="/front/comun/vt-visor.js"></script>
 <script src="/front/pantallas/tablon/tablon.js"></script>
 
+<script type="module" src="/front/comun/vt-controles.js"></script>
 </body>
 </html>

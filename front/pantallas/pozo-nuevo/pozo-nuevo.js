@@ -45,11 +45,11 @@ function hacenFalta() {
 
 function pintarDisponibles() {
   const caja = document.getElementById('disponibles');
-  const filtro = document.getElementById('buscar').value.trim().toLowerCase();
+  const filtro = vtBusqueda.normalizar(document.getElementById('buscar').value);
   caja.textContent = '';
   const libres = estado.nombres
     .filter((n) => !estado.elegidos.includes(n))
-    .filter((n) => !filtro || n.toLowerCase().includes(filtro));
+    .filter((n) => !filtro || vtBusqueda.normalizar(n).includes(filtro));
 
   if (!libres.length) {
     caja.append(el('p', { class: 'vt-muted', texto: filtro ? 'Nadie con ese nombre.' : 'Ya están todos en la lista.' }));
@@ -374,6 +374,7 @@ async function arrancar() {
     return;
   }
   document.getElementById('fecha').value = hoy();
+  window.vtControles?.actualizar(document.getElementById('fecha'));
   document.getElementById('nombre').value = await nombrePorDefecto();
   const res = await fetch('/api/read?action=getNames&ts=' + Date.now());
   const cuerpo = await res.json().catch(() => null);

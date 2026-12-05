@@ -171,7 +171,7 @@ function pintarFinal() {
         el('tbody', {}, d.final.map(filaFinal)))),
     el('p', { class: 'vt-small vt-mt-sm', texto: 'El puesto lo decide el último partido de cada pareja. Los dos de una pareja comparten puesto.' }));
   for (const f of d.final) {
-    caja.append(el('details', { class: 'ronda' },
+    caja.append(el('details', { class: 'ronda vt-plegable' },
       el('summary', {}, el('h4', { texto: `${f.puesto}.º · ${nombresDePareja(f.pareja)}` })),
       el('div', { class: 'vt-mt-sm' }, resultadosDePareja(f.n))));
   }

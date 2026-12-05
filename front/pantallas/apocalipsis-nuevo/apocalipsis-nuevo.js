@@ -224,8 +224,8 @@ async function arrancar() {
   else {
     poner({ ...POR_DEFECTO, participantes: 16, jornadas: 3, duracion: 20, metodoParejas: 'equilibrado', metodoGrupos: 'equilibrado' });
     $('fecha').value = hoy();
+    window.vtControles?.actualizar($('fecha'));
   }
-  $('formulario').querySelectorAll('select.vt-select').forEach(window.vtSelector.montar);
   pintarPistas();
   pintarCriterios();
   revisarHorario();

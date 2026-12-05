@@ -46,7 +46,7 @@ function fichaPorNombre(nombre) {
 function selectorDeNombre(actual, alCambiar) {
   const b = borradorDeJugadores();
   const usados = new Set([...b.jugadores, ...b.reservas].map((j) => j.nombre));
-  const caja = el('select', { class: 'vt-select', 'aria-label': 'Jugador', onchange: () => { if (caja.value !== actual) alCambiar(caja.value); } });
+  const caja = el('select', { class: 'vt-select', 'data-vt-busqueda': '', 'aria-label': 'Jugador', onchange: () => { if (caja.value !== actual) alCambiar(caja.value); } });
   const nombres = candidatos();
   for (const n of nombres) if (n === actual || !usados.has(n)) caja.append(el('option', { value: n, texto: n }));
   if (!nombres.includes(actual)) caja.append(el('option', { value: actual, texto: actual }));
@@ -112,7 +112,7 @@ function listaDeInscritos(lista, editable, esReserva) {
 function anadirJugador() {
   const b = borradorDeJugadores();
   const usados = new Set([...b.jugadores, ...b.reservas].map((j) => j.nombre));
-  const select = el('select', { class: 'vt-select', id: 'nuevoJugador' }, el('option', { value: '', texto: '-- Nombre --' }));
+  const select = el('select', { class: 'vt-select', 'data-vt-busqueda': '', id: 'nuevoJugador' }, el('option', { value: '', texto: '-- Nombre --' }));
   for (const n of candidatos()) if (!usados.has(n)) select.append(el('option', { value: n, texto: n }));
   const meter = (destino) => {
     const n = select.vtCombo ? select.vtCombo.valorFirme() : select.value;

@@ -59,7 +59,7 @@
 .tapa-google{display:none;position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:not-allowed}
 .google-alta.bloqueado .tapa-google{display:block}
 .pendiente__form{margin-top:6px;font-size:13px;line-height:20px;color:var(--vt-text)}
-.pendiente__form summary{cursor:pointer;color:var(--vt-gold-light)}
+.pendiente__form summary{color:var(--vt-gold-light)}
 .inscripcion-estado{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);flex-wrap:wrap;padding:10px 12px;border:1px solid var(--vt-border);border-radius:var(--vt-r);background:var(--vt-surface-2);font-size:14px}
 .inscripcion-estado a{color:var(--vt-gold-light);font-weight:600}
 .inscripcion-estado.hecho{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
@@ -141,7 +141,6 @@
    la regla de abajo. Con .oculto arriba, el formulario de alta se veia debajo
    del de entrar. */
 .oculto{display:none}
-.pirata{display:flex;align-items:center;gap:var(--vt-sm);cursor:pointer}
 </style>
 </head>
 
@@ -190,10 +189,8 @@
 
     <section class="vt-card vt-card--accent">
       <div class="identidad">
-        <!-- La foto se cambia tocando el circulo (.vt-foto-editar, theme.css).
-             La prepara vt-foto.js y la guarda api/_foto.js. Sin jugador
-             asignado no hay donde colgarla: sin lapiz y sin efecto. -->
-        <button type="button" class="vt-foto-editar" id="btnFoto" aria-label="Cambiar foto de perfil" disabled>
+        <!-- El círculo abre la foto y sus acciones; sin jugador queda inerte. -->
+        <button type="button" class="vt-foto-editar" id="btnFoto" aria-label="Foto de perfil" aria-haspopup="dialog" disabled>
           <span class="inicial" id="pInicial"></span>
           <span class="vt-foto-editar__lapiz" id="pFotoLapiz" hidden>
             <span class="ms notranslate" translate="no" aria-hidden="true">edit_note</span>
@@ -498,7 +495,7 @@
         <label for="altaPassword">Contraseña (mínimo 6 caracteres)</label>
         <input class="vt-input" type="password" id="altaPassword" name="password" autocomplete="new-password" required minlength="6">
       </div>
-      <label class="pirata">
+      <label class="vt-casilla pirata">
         <input type="checkbox" id="altaNormativa" required>
         <span>He leído y acepto la <a href="/group-normativa?volver=%2Fcuenta%3Falta" target="_blank" rel="noopener">normativa del grupo</a></span>
       </label>
@@ -533,10 +530,12 @@
 <script src="/front/comun/vt-categorias.js"></script>
 <script src="/front/comun/vt-api.js"></script>
 <script src="/front/comun/vt-dialogo.js"></script>
+<script src="/front/comun/vt-visor.js"></script>
 <script src="/front/comun/vt-foto.js"></script>
 <script src="/front/pantallas/cuenta/cuenta-perfil.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta-rating.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta.js"></script>
 
+<script type="module" src="/front/comun/vt-controles.js"></script>
 </body>
 </html>

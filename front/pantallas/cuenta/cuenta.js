@@ -218,7 +218,7 @@ const TEXTO_INSCRIPCION = {
 // escribe quien se registra.
 function respuestasDePendiente(r){
   const caja = document.createElement('details')
-  caja.className = 'pendiente__form'
+  caja.className = 'pendiente__form vt-plegable'
   const titulo = document.createElement('summary')
   titulo.textContent = 'Formulario de inscripción'
   caja.appendChild(titulo)

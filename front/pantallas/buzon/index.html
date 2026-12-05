@@ -59,10 +59,11 @@
 <div class="vt-page">
 
   <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
     <h1 class="vt-gold">Buzón de sugerencias y quejas</h1>
   </header>
 
-  <div class="vt-card vt-card--accent">
+  <div class="vt-card vt-card--accent" id="escribirMensaje">
     <p class="aviso">Lo que escribas aquí solo lo leen los administradores, y verán tu nombre.</p>
     <div class="vt-segmentos tipos" role="group" aria-label="Tipo de mensaje">
       <button class="vt-segmentos__opcion tipo" type="button" data-tipo="sugerencia" aria-pressed="true">Sugerencia</button>
@@ -84,6 +85,7 @@
 
 </div>
 
+<script src="/front/comun/vt-volver.js"></script>
 <script src="/front/pantallas/buzon/buzon.js"></script>
 
 </body>

@@ -9,6 +9,8 @@
 // vtVisor.abrir(nodo) con un trozo de pagina (el cartel de
 // /apocalipsis-cartel): se abre una copia, entera en la pantalla, y el
 // pellizco la agranda igual que a una foto. Desde el 2026-12-04.
+// Para una foto, { controles: true, acciones } añade un cierre visible y
+// botones opcionales. La acción se ejecuta en el clic que cierra el visor.
 (function () {
   // Lo que dura el fundido del visor en theme.css (.18s). Si cambia alli,
   // cambia aqui: retirar el <dialog> antes corta la salida.
@@ -34,23 +36,41 @@
     gesto.previo = ahora;
   }
 
-  // Dos dedos agrandan, uno arrastra la foto ya agrandada y un toque que no
-  // se mueve cierra. El gesto va a mano con pointer events porque el
-  // navegador no hace zoom dentro de un <dialog> de la top layer; por eso la
-  // foto lleva `touch-action:none` en la hoja de estilos.
-  function activarPellizco(visor, pieza, cerrar) {
+  function pintarZoom(pieza, gesto, botonZoom) {
+    let ancho = pieza.clientWidth;
+    let alto = pieza.clientHeight;
+    if (pieza.naturalWidth) {
+      const ajuste = Math.min(ancho / pieza.naturalWidth, alto / pieza.naturalHeight);
+      ancho = pieza.naturalWidth * ajuste;
+      alto = pieza.naturalHeight * ajuste;
+    }
+    const mx = ancho * (gesto.escala - 1) / 2;
+    const my = alto * (gesto.escala - 1) / 2;
+    gesto.x = Math.min(mx, Math.max(-mx, gesto.x));
+    gesto.y = Math.min(my, Math.max(-my, gesto.y));
+    pieza.style.transform = `translate(${gesto.x}px, ${gesto.y}px) scale(${gesto.escala})`;
+    if (botonZoom) {
+      const ampliado = gesto.escala > 1;
+      botonZoom.setAttribute('aria-pressed', String(ampliado));
+      botonZoom.firstElementChild.textContent = ampliado ? 'zoom_out' : 'zoom_in';
+    }
+  }
+
+  // Dos dedos agrandan y uno arrastra la foto ampliada. Fuera del editor,
+  // un toque quieto cierra. El gesto va a mano con pointer events porque el
+  // navegador no hace zoom en el <dialog>; la zona lleva `touch-action:none`.
+  function activarPellizco(visor, pieza, cerrar, botonZoom) {
     const dedos = new Map();
     const gesto = { escala: 1, x: 0, y: 0, previo: null };
     let origen = null;
     let arrastrado = false;
     let pellizcado = false;
 
-    const pintar = () => {
-      const mx = pieza.clientWidth * (gesto.escala - 1) / 2;
-      const my = pieza.clientHeight * (gesto.escala - 1) / 2;
-      gesto.x = Math.min(mx, Math.max(-mx, gesto.x));
-      gesto.y = Math.min(my, Math.max(-my, gesto.y));
-      pieza.style.transform = `translate(${gesto.x}px, ${gesto.y}px) scale(${gesto.escala})`;
+    const pintar = () => pintarZoom(pieza, gesto, botonZoom);
+    const reiniciar = (escala = 1) => {
+      dedos.clear();
+      Object.assign(gesto, { escala, x: 0, y: 0, previo: null });
+      pintar();
     };
 
     const medir = () => {
@@ -87,16 +107,13 @@
     const soltar = (ev) => {
       if (!dedos.delete(ev.pointerId)) return;
       if (dedos.size) return;
-      if (!arrastrado && !pellizcado) cerrar();
+      if (ev.type === 'pointerup' && !arrastrado && !pellizcado) cerrar?.();
     };
     visor.addEventListener('pointerup', soltar);
     visor.addEventListener('pointercancel', soltar);
 
-    return () => {
-      dedos.clear();
-      Object.assign(gesto, { escala: 1, x: 0, y: 0, previo: null });
-      pintar();
-    };
+    botonZoom?.addEventListener('click', () => reiniciar(gesto.escala > 1 ? 1 : 2));
+    return reiniciar;
   }
 
   // Un <dialog> modal, que al estar en la top layer no necesita z-index, y un
@@ -107,6 +124,7 @@
     grande.className = 'vt-visor__foto';
     grande.src = img.src;
     grande.alt = img.alt;
+    grande.draggable = false;
     return grande;
   }
 
@@ -132,7 +150,57 @@
     }
   }
 
-  function abrir(origen, titulo) {
+  function glifo(nombre) {
+    const icono = document.createElement('span');
+    icono.className = 'ms notranslate';
+    icono.translate = false;
+    icono.setAttribute('aria-hidden', 'true');
+    icono.textContent = nombre;
+    return icono;
+  }
+
+  function botonDeVisor(nombre, etiqueta) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'vt-btn vt-btn--ghost vt-btn--icon';
+    boton.setAttribute('aria-label', etiqueta);
+    boton.append(glifo(nombre));
+    return boton;
+  }
+
+  function botonDeAccion({ texto, icono, peligro, ejecutar }, cerrar) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'vt-btn vt-btn--quiet vt-visor__accion' + (peligro ? ' vt-btn--danger' : '');
+    if (icono) boton.append(glifo(icono));
+    boton.append(texto);
+    boton.addEventListener('click', () => { cerrar(); ejecutar(); });
+    return boton;
+  }
+
+  function conControles(visor, foto, acciones, cerrar, botonZoom) {
+    visor.classList.add('vt-visor--controles');
+    const cabecera = document.createElement('div');
+    cabecera.className = 'vt-visor__cabecera';
+    const salir = botonDeVisor('close', 'Cerrar visor');
+    salir.autofocus = true;
+    salir.addEventListener('click', cerrar);
+    if (botonZoom) cabecera.append(botonZoom);
+    cabecera.append(salir);
+    const zona = document.createElement('div');
+    zona.className = 'vt-visor__media';
+    zona.append(foto);
+    visor.append(cabecera, zona);
+    if (acciones.length) {
+      const pie = document.createElement('div');
+      pie.className = 'vt-visor__acciones';
+      pie.append(...acciones.map((accion) => botonDeAccion(accion, cerrar)));
+      visor.append(pie);
+    }
+    return zona;
+  }
+
+  function abrir(origen, titulo, { controles = false, acciones = [] } = {}) {
     if (!origen) return;
     const esFoto = origen.tagName === 'IMG';
     if (esFoto && !origen.src) return;
@@ -140,9 +208,10 @@
     visor.className = 'vt-visor';
     visor.setAttribute('aria-label', titulo || 'Visor a pantalla completa');
     const grande = esFoto ? fotoGrande(origen) : copiaDe(origen);
+    const botonZoom = esFoto && controles && acciones.length ? botonDeVisor('zoom_in', 'Zoom de foto') : null;
+    botonZoom?.setAttribute('aria-pressed', 'false');
     let lienzo = null;
-    if (esFoto) visor.appendChild(grande);
-    else {
+    if (!esFoto) {
       lienzo = document.createElement('div');
       lienzo.className = 'vt-visor__lienzo';
       lienzo.appendChild(grande);
@@ -157,9 +226,15 @@
       if (!visor.open) return;
       ajuste?.disconnect();
       visor.close();
+      visor.inert = true;
       setTimeout(() => visor.remove(), FUNDIDO_VISOR);
     };
-    const reiniciarZoom = activarPellizco(visor, grande, cerrar);
+    let zona = visor;
+    if (esFoto) {
+      if (controles) zona = conControles(visor, grande, acciones, cerrar, botonZoom);
+      else visor.append(grande);
+    }
+    const reiniciarZoom = activarPellizco(zona, grande, botonZoom ? null : cerrar, botonZoom);
     visor.addEventListener('cancel', cerrar);
     document.body.appendChild(visor);
     visor.showModal();

@@ -83,6 +83,7 @@ window.vtCombo = (function () {
     campo.setAttribute('aria-expanded', 'false');
     campo.setAttribute('aria-controls', idLista);
     campo.setAttribute('enterkeyhint', 'done');
+    if (select.hasAttribute('aria-label')) campo.setAttribute('aria-label', select.getAttribute('aria-label'));
 
     var lupa = document.createElement('span');
     lupa.className = 'ms ms--sm notranslate vt-combo__lupa';
