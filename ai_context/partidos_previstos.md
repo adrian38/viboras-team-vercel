@@ -29,8 +29,16 @@ quizá no se juegue, con jugadores que pueden cambiar hasta el último minuto.
 Con tabla propia, `matches` no recibe ni una fila nueva sin resultado y nada
 de lo que ya cuenta sobre `matches` se entera de que esto existe.
 
-El puente entre las dos es `partidos_previstos.match_id`, que se rellena
-**sólo** cuando el resultado se mete de verdad.
+Desde `/submit-result` se puede registrar más de un partido completo por
+convocatoria. Cada tarjeta tiene sus propias parejas y marcador. Las parejas
+del partido anterior aparecen como punto de partida y se pueden cambiar.
+
+`submitResults` valida todos los marcadores con la misma regla del resultado
+individual. Una sentencia guarda los partidos y cierra la convocatoria. El
+primer resultado queda en `partidos_previstos.match_id` y la tabla
+`resultados_lote` enlaza todos los resultados nuevos con la convocatoria.
+El envío usa un identificador que permite reintentar sin duplicar partidos.
+La acción individual se conserva para el Historial y los clientes anteriores.
 
 ## `TIMESTAMPTZ`, y no el `TEXT` de `matches.date`
 

@@ -1,0 +1,142 @@
+import { createHash } from 'node:crypto';
+import { sql } from '@vercel/postgres';
+import { readBody } from './_db.js';
+import { ensurePartidosSchema } from './_partidos.js';
+import { partidoDelCuerpo, problemaDelPartido } from './_resultado.js';
+import { validateBo3Score } from './_score.js';
+import { avisarResultadoNuevo, avisarPartidoNuevo } from './_avisos.js';
+import { recalcularSinRuido } from './_rating.js';
+
+let esquema;
+
+async function crearTabla() {
+  await ensurePartidosSchema();
+  await sql`
+    CREATE TABLE IF NOT EXISTS resultados_lote (
+      lote UUID NOT NULL,
+      orden INTEGER NOT NULL,
+      usuario_id INTEGER NOT NULL,
+      huella TEXT NOT NULL,
+      partido_previsto_id INTEGER REFERENCES partidos_previstos(id) ON DELETE SET NULL,
+      match_id INTEGER UNIQUE REFERENCES matches(id) ON DELETE SET NULL,
+      PRIMARY KEY (lote, orden)
+    )`;
+}
+
+function ensureLotes() {
+  if (!esquema) esquema = crearTabla().catch((err) => { esquema = null; throw err; });
+  return esquema;
+}
+
+async function recuperados(lote, usuario, huella) {
+  const { rows } = await sql`
+    SELECT match_id FROM resultados_lote
+    WHERE lote = ${lote} AND usuario_id = ${usuario} AND huella = ${huella}
+    ORDER BY orden`;
+  return rows.map(({ match_id }) => match_id);
+}
+
+// El cierre, las filas de matches y los vínculos se guardan en la misma
+// sentencia. Si ya hay otro envío para la convocatoria, no se inserta nada.
+async function guardarLote(lote, huella, previsto, user, partidos) {
+  const { rows } = await sql`
+    WITH convocatoria AS (
+      SELECT p.id FROM partidos_previstos p
+      WHERE p.id = ${previsto} AND p.tipo = 'ranking' AND p.empieza_at <= now()
+        AND p.cerrado_at IS NULL AND p.cancelado_at IS NULL
+        AND (${user.role === 'admin'} OR p.creador_player_id = ${user.player_id} OR EXISTS (
+          SELECT 1 FROM partido_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = ${user.player_id}
+        ))
+      FOR UPDATE OF p
+    ), insertados AS (
+      INSERT INTO matches (
+        date, format, event_id, player1a_id, player1b_id, player2a_id, player2b_id,
+        set1_team1, set1_team2, set2_team1, set2_team2, set3_team1, set3_team2
+      )
+      SELECT m.date, m.format, 1, m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id, m.s11, m.s21, m.s12, m.s22, m.s13, m.s23
+      FROM jsonb_array_elements(${JSON.stringify(partidos)}::jsonb) WITH ORDINALITY AS d(fila, orden)
+      CROSS JOIN LATERAL jsonb_to_record(d.fila) AS m(
+        date TEXT, format TEXT, p1a_id INTEGER, p1b_id INTEGER, p2a_id INTEGER, p2b_id INTEGER,
+        s11 INTEGER, s21 INTEGER, s12 INTEGER, s22 INTEGER, s13 INTEGER, s23 INTEGER
+      )
+      WHERE ${previsto}::integer IS NULL OR EXISTS (SELECT 1 FROM convocatoria)
+      ORDER BY d.orden
+      RETURNING id
+    ), cierre AS (
+      UPDATE partidos_previstos p SET cerrado_at = now(), match_id = (SELECT min(id) FROM insertados)
+      FROM convocatoria c WHERE p.id = c.id
+      RETURNING p.id
+    ), vinculados AS (
+      INSERT INTO resultados_lote (lote, orden, usuario_id, huella, partido_previsto_id, match_id)
+      SELECT ${lote}, row_number() OVER (ORDER BY id), ${user.id}, ${huella}, ${previsto}, id FROM insertados
+      WHERE ${previsto}::integer IS NULL OR EXISTS (SELECT 1 FROM cierre)
+      RETURNING orden, match_id
+    )
+    SELECT match_id FROM vinculados ORDER BY orden`;
+  return rows.map(({ match_id }) => match_id);
+}
+
+async function guardarORecuperar(lote, huella, previsto, user, partidos) {
+  try {
+    const ids = await guardarLote(lote, huella, previsto, user, partidos);
+    if (ids.length) return { ids, nuevos: true };
+  } catch (err) {
+    if (err.code !== '23505' || err.constraint !== 'resultados_lote_pkey') throw err;
+  }
+  return { ids: await recuperados(lote, user.id, huella), nuevos: false };
+}
+
+async function preparar(resultados) {
+  const partidos = [];
+  for (const [indice, resultado] of resultados.entries()) {
+    if (!resultado || typeof resultado !== 'object' || Array.isArray(resultado) || resultado._original) {
+      return { indice, message: 'Revisa los datos de este partido.' };
+    }
+    const marcador = validateBo3Score(resultado);
+    if (marcador) return { indice, message: marcador };
+    const partido = await partidoDelCuerpo(resultado);
+    const problema = problemaDelPartido(partido);
+    if (problema) return { indice, message: problema };
+    partidos.push(partido);
+  }
+  return { partidos };
+}
+
+async function avisarLote(user, partidos, ids) {
+  for (const [i, m] of partidos.entries()) {
+    const jugadores = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id];
+    await avisarResultadoNuevo(user, jugadores, m.date).catch((err) => console.error('Aviso de resultado', err));
+    await avisarPartidoNuevo(user, jugadores, m.date, ids[i]).catch((err) => console.error('Aviso de valoración', err));
+  }
+  await recalcularSinRuido('resultados nuevos');
+}
+
+export async function submitResults(req, res, user) {
+  try {
+    const { lote, previsto = null, resultados } = (await readBody(req)) || {};
+    if (typeof lote !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(lote)
+      || (previsto !== null && (!Number.isInteger(previsto) || previsto <= 0))
+      || !Array.isArray(resultados) || !resultados.length) {
+      return res.status(400).json({ ok: false, message: 'Revisa los datos del envío.' });
+    }
+    await ensureLotes();
+    const huella = createHash('sha256').update(JSON.stringify({ previsto, resultados })).digest('hex');
+    const guardados = await recuperados(lote, user.id, huella);
+    if (guardados.length) return res.status(200).json({ ok: true, matchIds: guardados });
+
+    const { partidos, indice, message } = await preparar(resultados);
+    if (message) return res.status(400).json({ ok: false, indice, message });
+    const { ids, nuevos } = await guardarORecuperar(lote, huella, previsto, user, partidos);
+    if (!ids.length) {
+      return res.status(409).json({
+        ok: false,
+        message: previsto ? 'La convocatoria ya está cerrada o no está disponible para registrar resultados.' : 'Este envío ya existe. Recarga antes de volver a guardar.'
+      });
+    }
+    if (nuevos) await avisarLote(user, partidos, ids);
+    return res.status(200).json({ ok: true, matchIds: ids });
+  } catch (err) {
+    console.error('write:submitResults error', err);
+    return res.status(500).json({ ok: false, message: 'No se pudo guardar. Inténtalo otra vez.' });
+  }
+}

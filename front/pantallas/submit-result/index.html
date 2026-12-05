@@ -21,20 +21,10 @@
 <meta name="theme-color" content="#121316">
 
 <style>
-/* Formulario de resultado. submitResult() localiza el boton de guardar por
-   su id, #guardarResultado. */
-
-.form-row{display:flex;gap:var(--vt-md);align-items:center;margin-bottom:var(--vt-md)}
-.label-inline{
-  width:110px;flex:0 0 auto;
-  font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
-  color:var(--vt-muted);
-}
-
 /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
    su ancho y su sitio. */
 
-.teams{display:flex;flex-direction:column;gap:var(--vt-md);margin-top:var(--vt-md)}
+.teams{display:flex;flex-direction:column;gap:var(--vt-md)}
 /* .vt-sec-title (theme.css) con la letra de los equipos. */
 .team-title{
   font-family:var(--vt-font-head);
@@ -65,15 +55,6 @@
   padding:8px 0;
 }
 
-/* El motivo del rechazo se enseña aqui dentro, en una .vt-nota-aviso--error
-   (theme.css): un aviso se cierra de un toque y quien lo lee a medias vuelve
-   a guardar lo mismo. */
-#aviso{margin-top:var(--vt-md)}
-
-.controls{display:flex;gap:var(--vt-sm);justify-content:flex-end;margin-top:var(--vt-lg)}
-/* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
-.controls .vt-btn{min-width:120px}
-
 @media(min-width:820px){
   .teams{display:grid;grid-template-columns:1fr 1fr;gap:var(--vt-md)}
   .teams .team-card:nth-child(3){grid-column:1 / -1}
@@ -84,11 +65,8 @@
 /* La rejilla del marcador lleva 110px fijos de etiqueta en linea; a 375 px
    los tres sets no caben al lado, asi que la etiqueta encoge. */
 @media(max-width:520px){
-  .form-row{align-items:flex-start;flex-direction:column;gap:var(--vt-xs)}
-  .label-inline{width:auto}
   .score-grid,.sets-head{grid-template-columns:64px repeat(3,1fr)}
   .score{font-size:18px;padding:10px 4px}
-  .controls .vt-btn{flex:1;min-width:0}
 }
 </style>
 </head>
@@ -112,27 +90,41 @@
   </header>
   <script src="/front/comun/vt-volver.js"></script>
 
-  <div class="vt-card vt-card--accent">
-    <div class="form-row">
-      <div class="label-inline">Fecha</div>
-      <input id="date" class="vt-input vt-fecha-campo" type="date">
+  <form id="formResultados" class="vt-campos" novalidate>
+    <div class="vt-card">
+      <div class="vt-field">
+        <label for="date">Fecha</label>
+        <input id="date" class="vt-input vt-fecha-campo" type="date">
+      </div>
     </div>
-
+    <div class="vt-campos" id="resultados"></div>
+    <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert" hidden></div>
+    <div class="vt-acciones">
+      <button class="vt-btn vt-btn--ghost" id="otroResultado" type="button" disabled><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">add</span>Añadir otro partido</button>
+      <button class="vt-btn" id="guardarResultado" type="submit" disabled>Guardar resultado</button>
+    </div>
+  </form>
+  <template id="plantillaResultado">
+    <section class="vt-card vt-card--accent vt-campos" data-resultado>
+      <div class="vt-between">
+        <div class="vt-sec-title vt-mb-0"><h2 data-titulo tabindex="-1"></h2></div>
+        <button class="vt-btn vt-btn--quiet vt-btn--sm" type="button" data-quitar hidden>Quitar partido</button>
+      </div>
     <div class="teams">
 
       <div class="vt-panel team-card team-1">
         <div class="vt-sec-title team-title">Equipo 1</div>
         <div class="players">
-          <select id="p1a" class="vt-select" data-vt-busqueda></select>
-          <select id="p1b" class="vt-select" data-vt-busqueda></select>
+          <select data-campo="p1a" aria-label="Equipo 1, jugador 1" class="vt-select" data-vt-busqueda></select>
+          <select data-campo="p1b" aria-label="Equipo 1, jugador 2" class="vt-select" data-vt-busqueda></select>
         </div>
       </div>
 
       <div class="vt-panel team-card team-2">
         <div class="vt-sec-title team-title">Equipo 2</div>
         <div class="players">
-          <select id="p2a" class="vt-select" data-vt-busqueda></select>
-          <select id="p2b" class="vt-select" data-vt-busqueda></select>
+          <select data-campo="p2a" aria-label="Equipo 2, jugador 1" class="vt-select" data-vt-busqueda></select>
+          <select data-campo="p2b" aria-label="Equipo 2, jugador 2" class="vt-select" data-vt-busqueda></select>
         </div>
       </div>
 
@@ -147,37 +139,29 @@
 
         <div class="score-grid vt-mb-sm">
           <div class="score-label">Equipo 1</div>
-          <input id="s11" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input id="s12" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input id="s13" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input data-campo="s11" aria-label="Equipo 1, set 1" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input data-campo="s12" aria-label="Equipo 1, set 2" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input data-campo="s13" aria-label="Equipo 1, set 3" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
         </div>
 
         <div class="score-grid">
           <div class="score-label">Equipo 2</div>
-          <input id="s21" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input id="s22" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input id="s23" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input data-campo="s21" aria-label="Equipo 2, set 1" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input data-campo="s22" aria-label="Equipo 2, set 2" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
+          <input data-campo="s23" aria-label="Equipo 2, set 3" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
         </div>
 
         <div class="vt-raya vt-mt-md">
-          <label class="vt-casilla"><input id="stb" type="checkbox"> Set 3 es super tie-break</label>
+          <label class="vt-casilla"><input data-campo="stb" type="checkbox"> Set 3 es super tie-break</label>
         </div>
       </div>
 
     </div>
-
-    <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert" aria-live="assertive" hidden>
-      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">error</span>
-      <span id="avisoTexto"></span>
-    </div>
-
-    <div class="controls">
-      <button class="vt-btn" id="guardarResultado" onclick="submitResult()">Guardar resultado</button>
-    </div>
-
-  </div>
+    </section>
+  </template>
 </div>
 
+<script src="/front/comun/vt-api.js"></script>
 <script src="/front/pantallas/submit-result/submit-result.js"></script>
 
 <script type="module" src="/front/comun/vt-controles.js"></script>

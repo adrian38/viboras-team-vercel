@@ -1,6 +1,8 @@
 import { sql } from '@vercel/postgres';
 import { ensureSchema, getPlayerId, nombreDeJugadorValido, readBody, toInt, EVENTOS_DE_TORNEO } from './_db.js';
 import { validateBo3Score } from './_score.js';
+import { partidoDelCuerpo, problemaDelPartido } from './_resultado.js';
+import { submitResults } from './_resultados-lote.js';
 import { exigirSesion, cerrarSesionesDe } from './_auth.js';
 import { validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avisos.js';
@@ -159,56 +161,15 @@ async function insertMatch(m) {
   return rows[0].id;
 }
 
-// Una fecha DD/MM/AAAA que exista: el 31/02/2026 no. Es el formato de todas
-// las filas de `matches`; las paginas lo convierten antes de enviar.
-function fechaValida(texto) {
-  const p = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
-  if (!p) return false;
-  const d = new Date(Date.UTC(Number(p[3]), Number(p[2]) - 1, Number(p[1])));
-  return d.getUTCDate() === Number(p[1]) && d.getUTCMonth() === Number(p[2]) - 1;
-}
-
-// Lo que el marcador no mira (desde el 2026-10-17). Los jugadores tienen que
-// existir: antes un nombre mal escrito creaba una ficha nueva, y en /history
-// se editan con texto libre. Las fichas se crean al aprobar un alta o desde
-// el panel de administracion, no subiendo resultados.
-function problemaDelPartido(m) {
-  if (!fechaValida(m.date)) return 'La fecha no vale. Tiene que ser DD/MM/AAAA.';
-  const ids = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id];
-  if (ids.some((id) => !id)) return 'Algún jugador no está en la lista. Revisa cómo está escrito.';
-  if (new Set(ids).size !== 4) return 'Un jugador no puede estar dos veces en el mismo partido.';
-  return null;
-}
-
 // Los dos avisos de un partido recien insertado: «compruébalo» (igual que una
 // edicion posterior) y el push de valorar a los companeros.
-// Devuelve el id del partido insertado: /submit-result lo usa para enlazar
-// el partido previsto que acaba de cerrar con el resultado que lo cerro
-// (partidos_previstos.match_id).
+// Devuelve el id del partido para los clientes del endpoint individual.
 async function avisarAltaDePartido(user, m) {
   const nuevo = await insertMatch(m);
   const jugadores = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id];
   await avisarResultadoNuevo(user, jugadores, m.date);
   await avisarPartidoNuevo(user, jugadores, m.date, nuevo);
   return nuevo;
-}
-
-// El cuerpo de la peticion convertido en la fila que se va a guardar. Los
-// nombres se cambian por ids aqui y no mas adelante: un nombre que no esta
-// en `players` sale como null y lo caza `problemaDelPartido`, que es quien
-// decide si el partido vale.
-async function partidoDelCuerpo(data) {
-  return {
-    date: String(data.date || '').trim(),
-    format: (String(data.format || '').trim() === 'bo3_stb') ? 'bo3_stb' : 'bo3_regular',
-    p1a_id: await getPlayerId(data.p1a),
-    p1b_id: await getPlayerId(data.p1b),
-    p2a_id: await getPlayerId(data.p2a),
-    p2b_id: await getPlayerId(data.p2b),
-    s11: toInt(data.s11), s21: toInt(data.s21),
-    s12: toInt(data.s12), s22: toInt(data.s22),
-    s13: toInt(data.s13), s23: toInt(data.s23)
-  };
 }
 
 async function submitResult(req, res, user) {
@@ -476,6 +437,8 @@ export default async function handler(req, res) {
   switch (action) {
     case 'submitName':
       return submitName(req, res, user);
+    case 'submitResults':
+      return submitResults(req, res, user);
     case 'submitResult':
       return submitResult(req, res, user);
     case 'deleteResult':
