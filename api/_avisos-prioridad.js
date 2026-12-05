@@ -4,27 +4,47 @@ import { partidoDice } from './_partidos-avisos.js';
 
 const MINUTO = 60_000;
 const HORA = 60 * MINUTO;
+const DIA = 24 * HORA;
+const DIAS_POR_EVENTO = {
+  'resultado-sin-convocatoria': 1,
+  'marcador-publicado': 7,
+  'marcador-cambiado': 14
+};
 const FECHA = new Intl.DateTimeFormat('es-ES', {
   timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
 });
 
-// Los recordatorios anteriores al cambio ya tienen el id de la convocatoria.
-// Sólo para esas filas reconocemos los prefijos que escribía el cron.
 function eventoDe(fila) {
   if (fila.contexto?.evento) return fila.contexto.evento;
-  if (!fila.recordatorio_partido_id) return eventoDeConvocatoria(fila);
-  if (fila.texto.startsWith('¿Qué tal ayer?')) return 'resultado';
-  if (fila.texto.includes('se abre la segunda franja')) return 'reserva:2';
-  if (fila.texto.includes('se abre la reserva')) return 'reserva:1';
-  return 'dia';
+  if (fila.recordatorio_partido_id || fila.convocatoria_enlazada) {
+    return eventoDeRecordatorio(fila.texto) || eventoDeConvocatoria(fila.texto);
+  }
+  if (fila.enlace === '/partidos' && esRecordatorioResultado(fila.texto)) return 'resultado-sin-convocatoria';
+  if (fila.enlace !== '/history' || !fila.texto.endsWith('. Compruébalo.')) return null;
+  if (fila.texto.includes(' metió el resultado de vuestro partido del ')) return 'marcador-publicado';
+  if (fila.texto.includes(' cambió el resultado de vuestro partido del ')) return 'marcador-cambiado';
+  return null;
 }
 
-function eventoDeConvocatoria(fila) {
-  if (!fila.convocatoria_enlazada) return null;
-  if (fila.texto.startsWith('Ha quedado una plaza libre en el partido del ')) return 'plaza';
-  if (fila.texto.startsWith('¡Partido completo!')) return 'completo';
-  if (fila.texto.includes(' ha cancelado el partido del ') ||
-      fila.texto.endsWith('se ha cancelado: no queda nadie apuntado.')) return 'cancelacion';
+// Los avisos que se guardaron antes de añadir contexto sólo se reconocen
+// cuando el enlace y el texto coinciden con lo que escribía su emisor.
+function esRecordatorioResultado(texto) {
+  return texto.startsWith('¿Qué tal ayer? Meted el resultado del partido del ');
+}
+
+function eventoDeRecordatorio(texto) {
+  if (esRecordatorioResultado(texto)) return 'resultado';
+  if (texto.startsWith('Dentro de 30 min se abre la segunda franja,')) return 'reserva:2';
+  if (/^(Dentro de 30 min |(?:Hoy|Mañana) a las \d{2}:\d{2} )se abre la reserva /.test(texto)) return 'reserva:1';
+  if (/^(Hoy jugáis:|Mañana jugáis:|En 2 horas:)/.test(texto)) return 'dia';
+  return null;
+}
+
+function eventoDeConvocatoria(texto) {
+  if (texto.startsWith('Ha quedado una plaza libre en el partido del ')) return 'plaza';
+  if (texto.startsWith('¡Partido completo!')) return 'completo';
+  if (texto.includes(' ha cancelado el partido del ') ||
+      texto.endsWith('se ha cancelado: no queda nadie apuntado.')) return 'cancelacion';
   return 'convocatoria';
 }
 
@@ -106,6 +126,9 @@ export async function avisosGuardados(playerId) {
       ? `${evento}:${fila.partido_id}` : null;
     if (hecho && vistosPorHecho.has(hecho)) continue;
     if (hecho) vistosPorHecho.add(hecho);
+    const dias = DIAS_POR_EVENTO[evento];
+    const caducaEn = dias ? +new Date(fila.created_at) + dias * DIA : undefined;
+    if (caducaEn <= hoy) continue;
     const estado = await estadoDe(fila, evento, hoy, playerId);
     if (!estado) continue;
     const accionVigente = estado.seccion === 'pendientes' ||
@@ -113,7 +136,7 @@ export async function avisosGuardados(playerId) {
     if (fila.visto_at && !accionVigente) continue;
     items.push({
       tipo: 'aviso', id: fila.id, clave: `aviso:${fila.id}`, cuando: fila.created_at,
-      enlace: fila.enlace, texto: fila.texto, seccion: 'otros', orden: 1, ...estado,
+      enlace: fila.enlace, texto: fila.texto, seccion: 'otros', orden: 1, caducaEn, ...estado,
       marcarVisto: !accionVigente
     });
   }

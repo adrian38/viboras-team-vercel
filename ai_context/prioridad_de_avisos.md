@@ -18,6 +18,13 @@ completo» se quita si deja de haber cuatro. El aviso de cancelación conserva
 su plazo hasta la hora a la que habría empezado el partido. La misma lista
 filtrada alimenta los contadores.
 
+Desde la creación del aviso, un marcador publicado se muestra hasta 7 días
+y una corrección de marcador hasta 14. Un recordatorio antiguo para subir el
+resultado sin id de convocatoria dura 24 horas. Los comunicados del tablón
+usan el límite general de 30 días de los avisos guardados. Las valoraciones
+siguen el plazo de 14 días desde la fecha del partido. Si sólo quedan avisos
+con caducidad por antigüedad, la pantalla espera al primer vencimiento.
+
 El aviso de subir un marcador sigue pendiente mientras la convocatoria siga
 abierta, se mantengan las cuatro plazas y el jugador esté apuntado. Lo siguen
 valoraciones y tareas de administración cuando proceden. «Limpiar otros»
@@ -26,9 +33,8 @@ avisos y para las tareas generadas por el sistema que ya se habían descartado.
 Los contadores cuentan las filas que se muestran tras agrupar.
 
 `avisos.contexto` guarda el evento y, cuando procede, el id de la convocatoria o
-del resultado. Los recordatorios anteriores al cambio ya tienen el id de la
-convocatoria y se reconocen por los prefijos que generaba el cron. Los otros
-avisos antiguos de convocatoria se vinculan mediante el enlace directo a
+del resultado. Los recordatorios antiguos se reconocen por el texto del cron
+y se vinculan por el id guardado o, si sólo guardaron el enlace, por
 `/partido?id=…`. Los recordatorios de reserva y de
 inicio se agrupan por convocatoria y clase. Los avisos nuevos de marcador se
 agrupan por `matches.id`, con la última publicación o edición como representante

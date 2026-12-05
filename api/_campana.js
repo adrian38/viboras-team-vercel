@@ -90,7 +90,7 @@ export async function avisosDeCampana(user) {
 // puede dejar sin campanita.
 export async function resumenDeCampana(user) {
   const items = await avisosSinDescartar(user);
-  const vencimientos = items.map((it) => it.actualizarEn).filter(Number.isFinite);
+  const vencimientos = items.flatMap((it) => [it.actualizarEn, it.caducaEn]).filter(Number.isFinite);
   const partidosSemana = user.player_id
     ? await partidosDeMiSemana(user.player_id).catch((err) => { console.error('campana: partidos', err); return 0; })
     : 0;
