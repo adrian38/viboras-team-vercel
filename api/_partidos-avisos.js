@@ -50,7 +50,7 @@ export async function avisarApuntado(fila, quien, jugadores) {
   const otros = jugadores.filter((id) => id !== quien.id);
   if (libres <= 0) {
     const texto = `¡Partido completo! ${partidoDice(fila)}. Se ha apuntado ${quien.nombre}, ya sois cuatro.`;
-    await crearAviso(otros, texto, enlaceDe(fila.id));
+    await crearAviso(otros, texto, enlaceDe(fila.id), { contexto: { evento: 'completo', partidoId: fila.id } });
     return;
   }
   const texto = `${quien.nombre} se ha apuntado al partido del ${partidoDice(fila)}. ${plazasDice(libres)}`;

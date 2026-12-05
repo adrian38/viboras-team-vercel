@@ -176,7 +176,7 @@
     b.addEventListener('click', function () {
       b.disabled = true;
       fetch('/api/auth?action=clearNotifications', { method: 'POST', headers: { accept: 'application/json' } })
-        .then(function (r) { if (r.ok) recargar(); else b.disabled = false; })
+        .then(function (r) { b.disabled = false; if (r.ok) recargar(); })
         .catch(function () { b.disabled = false; });
     });
     return b;
@@ -198,6 +198,21 @@
   // hay avisos.
   var cargaAvisos = 0;
   var relojAvisos;
+  var huellaAvisos;
+
+  function actualizarBandeja(caja, items, actualizarEn, recargar) {
+    var huella = JSON.stringify(items);
+    if (huella !== huellaAvisos) {
+      pintarAvisos(caja, items, recargar);
+      huellaAvisos = huella;
+    }
+    if (document.visibilityState !== 'visible') return;
+    // Ocupar una plaza puede no enviar push a quien estaba en espera.
+    var hayAcciones = items.some(function (it) { return it.seccion === 'ahora' || it.seccion === 'pendientes'; });
+    if (!actualizarEn && !hayAcciones) return;
+    var espera = actualizarEn ? Math.max(1000, actualizarEn - Date.now()) : 60000;
+    relojAvisos = setTimeout(recargar, Math.min(espera, 60000));
+  }
 
   function cargarAvisos(user) {
     if (!user) return;
@@ -212,10 +227,7 @@
         if (carga !== cargaAvisos) return;
         var items = j.items || [];
         var recargar = function () { cargarAvisos(user); };
-        if (caja) pintarAvisos(caja, items, recargar);
-        if (caja && j.actualizarEn && document.visibilityState === 'visible') {
-          relojAvisos = setTimeout(recargar, Math.max(1000, j.actualizarEn - Date.now()));
-        }
+        if (caja) actualizarBandeja(caja, items, j.actualizarEn, recargar);
         pintarNumero(items, j.partidosSemana);
       });
   }
@@ -234,6 +246,7 @@
     }
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') cargarAvisos(user);
+      else clearTimeout(relojAvisos);
     });
   }
 
