@@ -10,6 +10,7 @@ import { avisosDelBuzon } from './_buzon.js';
 import { partidosDeMiSemana } from './_partidos-lista.js';
 
 let listo = null;
+const MAXIMA_VIGENCIA_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Limpiar guarda las claves de los avisos informativos al pulsar. Lo que
 // llegue después vuelve a salir. Las acciones vigentes conservan su clave.
@@ -54,8 +55,15 @@ async function avisosSinDescartar(user) {
   await ensureCampanaSchema();
   const { rows } = await sql`SELECT clave FROM campana_descartes WHERE user_id = ${user.id}`;
   const descartados = new Set(rows.map((r) => r.clave));
-  return (await todos(user)).filter((it) => !descartados.has(it.clave) ||
-    (it.tipo === 'aviso' && it.seccion !== 'otros'));
+  const items = await todos(user);
+  const ahora = Date.now();
+  return items.map(conCaducidad).filter((it) => it.caducaEn > ahora &&
+    (!descartados.has(it.clave) || (it.tipo === 'aviso' && it.seccion !== 'otros')));
+}
+
+function conCaducidad(it) {
+  const maximo = +new Date(it.cuando) + MAXIMA_VIGENCIA_MS;
+  return { ...it, caducaEn: Math.min(maximo, it.caducaEn ?? maximo) };
 }
 
 const ORDEN_SECCION = { ahora: 0, pendientes: 1, otros: 2 };
@@ -90,15 +98,15 @@ export async function avisosDeCampana(user) {
 // puede dejar sin campanita.
 export async function resumenDeCampana(user) {
   const items = await avisosSinDescartar(user);
-  const vencimientos = items.map((it) => it.actualizarEn).filter(Number.isFinite);
+  const vencimientos = items.flatMap((it) => [it.actualizarEn, it.caducaEn]).filter(Number.isFinite);
   const partidosSemana = user.player_id
     ? await partidosDeMiSemana(user.player_id).catch((err) => { console.error('campana: partidos', err); return 0; })
     : 0;
   return { items: visibles(items), partidosSemana, actualizarEn: vencimientos.length ? Math.min(...vencimientos) : null };
 }
 
-// Los avisos guardados caducan a los 30 días. Conservamos también la caducidad
-// anterior de los descartes, incluidos los que existían para tareas.
+// Los descartes anteriores tienen su propia caducidad, incluidos los que
+// existían para tareas.
 export async function limpiarCampana(user) {
   const claves = (await avisosSinDescartar(user)).filter((it) => it.seccion === 'otros').map((it) => it.clave);
   await sql`

@@ -118,7 +118,8 @@ export async function partidosParaValorar(playerId) {
         -- salian en /valorar como «Partido del 05/10» repetido (2026-10-17).
         AND COALESCE(m.set1_team1, 0) + COALESCE(m.set1_team2, 0) > 0
     )
-    SELECT m.id, m.date, m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id,
+    SELECT m.id, m.date, m.dia::timestamp AT TIME ZONE 'Europe/Madrid' AS jugado_el,
+      m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id,
       p1a.name AS p1a, p1b.name AS p1b, p2a.name AS p2a, p2b.name AS p2b,
       ${playerId} IN (m.player1a_id, m.player1b_id) AS en_equipo1,
       3 - COUNT(f.actitud) AS faltan_actitud,
@@ -135,7 +136,7 @@ export async function partidosParaValorar(playerId) {
   // Los cuatro nombres van con el id para poder ensenar el partido sin otra
   // consulta. /history lo reconoce por el id desde el 2026-10-17.
   return rows.map((r) => ({
-    id: r.id, fecha: r.date, jugadores: [r.p1a, r.p1b, r.p2a, r.p2b],
+    id: r.id, fecha: r.date, jugadoEl: r.jugado_el, jugadores: [r.p1a, r.p1b, r.p2a, r.p2b],
     jugadoresIds: [r.player1a_id, r.player1b_id, r.player2a_id, r.player2b_id].sort((a, b) => a - b),
     rivales: r.en_equipo1 ? [r.p2a, r.p2b] : [r.p1a, r.p1b],
     faltanActitud: Number(r.faltan_actitud), faltanNivel: Number(r.faltan_nivel)
@@ -178,7 +179,10 @@ export async function avisosDeJugador(playerId) {
     const texto = grupo.length > 1
       ? `Valora los partidos del ${diaYMes(grupo[0].fecha)} contra ${grupo[0].rivales.join(' y ')}`
       : `Valora el partido del ${diaYMes(grupo[0].fecha)} contra ${grupo[0].rivales.join(' y ')}`;
-    items.push({ tipo: 'valorar', seccion: 'pendientes', clave: `valorar:${ids.join(',')}`, texto, enlace: `/valorar?partido=${ids.join(',')}` });
+    items.push({
+      tipo: 'valorar', seccion: 'pendientes', orden: 2, cuando: grupo[0].jugadoEl,
+      clave: `valorar:${ids.join(',')}`, texto, enlace: `/valorar?partido=${ids.join(',')}`
+    });
   }
   return items;
 }

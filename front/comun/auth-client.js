@@ -208,10 +208,12 @@
     }
     if (document.visibilityState !== 'visible') return;
     // Ocupar una plaza puede no enviar push a quien estaba en espera.
-    var hayAcciones = items.some(function (it) { return it.seccion === 'ahora' || it.seccion === 'pendientes'; });
-    if (!actualizarEn && !hayAcciones) return;
+    var vigilarEstado = items.some(function (it) {
+      return it.actualizarEn || it.seccion === 'ahora' || it.seccion === 'pendientes';
+    });
+    if (!actualizarEn && !vigilarEstado) return;
     var espera = actualizarEn ? Math.max(1000, actualizarEn - Date.now()) : 60000;
-    relojAvisos = setTimeout(recargar, Math.min(espera, 60000));
+    relojAvisos = setTimeout(recargar, vigilarEstado ? Math.min(espera, 60000) : espera);
   }
 
   function cargarAvisos(user) {
