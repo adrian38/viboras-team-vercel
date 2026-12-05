@@ -442,7 +442,7 @@ Vibración. En iPhone y escritorio `vibrate` tampoco existe.
 
 ## El badge del icono (2026-11-02)
 
-El icono de la app instalada solicita el número de avisos sin leer, el mismo que
+El icono de la app instalada solicita el número de filas visibles en «Tus avisos», el mismo que
 la pestaña Avisos de la barra de abajo. **Es el mismo dato, no uno paralelo**:
 sale de `/api/auth?action=notifications`, que es lo que pinta la lista de
 `/tablon` y el número de la pestaña.
@@ -452,7 +452,7 @@ con la app cerrada:
 
 | Cuándo | Dónde | Cómo |
 | --- | --- | --- |
-| Al cargar cualquier página con sesión, al volver al primer plano y al pulsar «Limpiar» | `auth-client.js`, `pintarBadgeDelIcono` dentro de `pintarNumero` | el mismo `items.length` que la pestaña |
+| Al cargar cualquier página con sesión, al volver al primer plano y al pulsar «Limpiar otros» | `auth-client.js`, `pintarBadgeDelIcono` dentro de `pintarNumero` | el mismo `items.length` que la pestaña |
 | Al llegar un push con la app cerrada | `_push.js`, `mandar`, y `sw.js`, `pintarBadge` | el servidor incluye `unread` cifrado en el push y el worker lo aplica directamente |
 | Al llegar un push con una página abierta | `sw.js`, `avisarClientes`, y `auth-client.js`, `escucharCambiosDeAvisos` | el worker manda `vt-avisos-actualizados`; la página relee y repinta lista y contador |
 

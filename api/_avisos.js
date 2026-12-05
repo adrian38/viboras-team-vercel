@@ -7,6 +7,7 @@
 import { sql } from '@vercel/postgres';
 import { ensurePartidosSchema } from './_partidos.js';
 import { pushAJugadores, pushAAdmins } from './_push.js';
+import { avisosGuardados } from './_avisos-prioridad.js';
 
 let listo = null;
 
@@ -42,6 +43,7 @@ async function crearTablas() {
   `;
   await sql`ALTER TABLE avisos ADD COLUMN IF NOT EXISTS recordatorio_partido_id
     INTEGER REFERENCES partidos_previstos(id) ON DELETE CASCADE`;
+  await sql`ALTER TABLE avisos ADD COLUMN IF NOT EXISTS contexto JSONB`;
 }
 
 async function estadoNeutro() {
@@ -168,15 +170,7 @@ function agruparPorDiaYJugadores(pendientes) {
 export async function avisosDeJugador(playerId) {
   if (!playerId) return [];
   await ensureAvisosSchema();
-  const { rows } = await sql`
-    SELECT a.id, a.texto, a.enlace, a.created_at FROM avisos a
-    LEFT JOIN partidos_previstos p ON p.id = a.recordatorio_partido_id
-    WHERE a.player_id = ${playerId} AND a.visto_at IS NULL
-      AND a.created_at > now() - interval '30 days'
-      AND (a.recordatorio_partido_id IS NULL OR (p.cancelado_at IS NULL AND p.cerrado_at IS NULL))
-    ORDER BY a.created_at DESC LIMIT 20
-  `;
-  const items = rows.map((r) => ({ tipo: 'aviso', id: r.id, clave: `aviso:${r.id}`, texto: r.texto, cuando: r.created_at, enlace: r.enlace }));
+  const items = await avisosGuardados(playerId);
   // Se filtra antes de cortar: cinco partidos ya valorados no tapan uno viejo.
   const pendientes = (await partidosParaValorar(playerId)).filter((p) => p.faltanActitud > 0 || p.faltanNivel > 0);
   for (const grupo of agruparPorDiaYJugadores(pendientes).slice(0, 5)) {
@@ -184,7 +178,7 @@ export async function avisosDeJugador(playerId) {
     const texto = grupo.length > 1
       ? `Valora los partidos del ${diaYMes(grupo[0].fecha)} contra ${grupo[0].rivales.join(' y ')}`
       : `Valora el partido del ${diaYMes(grupo[0].fecha)} contra ${grupo[0].rivales.join(' y ')}`;
-    items.push({ tipo: 'valorar', clave: `valorar:${ids.join(',')}`, texto, enlace: `/valorar?partido=${ids.join(',')}` });
+    items.push({ tipo: 'valorar', seccion: 'pendientes', clave: `valorar:${ids.join(',')}`, texto, enlace: `/valorar?partido=${ids.join(',')}` });
   }
   return items;
 }
@@ -198,18 +192,19 @@ export async function marcarAvisoVisto(playerId, avisoId) {
 // de aqui no se sale sin mandar tambien el push, a la vez. Adrian: toda
 // entrada de la campanita tiene que nacer con su push, no por convencion de
 // cada sitio que la crea, sino porque no hay otra forma de crearla.
-export async function crearAviso(playerIds, texto, enlace, { partidoCanceladoId } = {}) {
+export async function crearAviso(playerIds, texto, enlace, { partidoCanceladoId, contexto } = {}) {
   await ensureAvisosSchema();
   const destinos = [...new Set(playerIds.filter(Boolean))];
   for (const id of destinos) {
-    await sql`INSERT INTO avisos (player_id, texto, enlace) VALUES (${id}, ${texto}, ${enlace})`;
+    await sql`INSERT INTO avisos (player_id, texto, enlace, contexto)
+      VALUES (${id}, ${texto}, ${enlace}, ${contexto ? JSON.stringify(contexto) : null}::jsonb)`;
   }
   return pushAJugadores(destinos, { texto, enlace, partidoCanceladoId });
 }
 
 // La convocatoria se comprueba al insertar. El cron pudo haberla leído
 // antes de que alguien la cancelase. Un aviso sin destinatarios no tiene push.
-export async function crearRecordatorio(partidoId, playerIds, texto, enlace) {
+export async function crearRecordatorio(partidoId, playerIds, texto, enlace, evento) {
   await ensureAvisosSchema();
   const { rows } = await sql`
     WITH vigente AS (
@@ -217,8 +212,8 @@ export async function crearRecordatorio(partidoId, playerIds, texto, enlace) {
       WHERE id = ${partidoId} AND cancelado_at IS NULL AND cerrado_at IS NULL
       FOR SHARE
     )
-    INSERT INTO avisos (player_id, texto, enlace, recordatorio_partido_id)
-    SELECT DISTINCT pl.player_id, ${texto}, ${enlace}, v.id
+    INSERT INTO avisos (player_id, texto, enlace, recordatorio_partido_id, contexto)
+    SELECT DISTINCT pl.player_id, ${texto}, ${enlace}, v.id, ${JSON.stringify({ evento })}::jsonb
     FROM vigente v JOIN partido_plazas pl ON pl.partido_id = v.id
     WHERE pl.player_id = ANY(${playerIds}::integer[])
     RETURNING player_id`;
@@ -229,16 +224,16 @@ export async function crearRecordatorio(partidoId, playerIds, texto, enlace) {
 
 // Aviso guardado (campanita) + push a los jugadores del partido, menos a
 // quien lo mete: comparten forma el alta y la edicion, solo cambia el verbo.
-async function avisarResultado(user, playerIds, fecha, verbo) {
+async function avisarResultado(user, playerIds, fecha, verbo, evento, matchId) {
   const quien = user.player_name || 'Un administrador';
   const texto = `${quien} ${verbo} el resultado de vuestro partido del ${diaYMes(fecha)}. Compruébalo.`;
-  await crearAviso(playerIds.filter((id) => id !== user.player_id), texto, '/history');
+  await crearAviso(playerIds.filter((id) => id !== user.player_id), texto, '/history', { contexto: { evento, matchId } });
 }
 
 // Tras cambiar el resultado de un partido (write.js, editado): un aviso a cada
 // jugador del partido, el de antes y el de ahora, menos a quien lo cambio.
-export function avisarEdicion(user, playerIds, fecha) {
-  return avisarResultado(user, playerIds, fecha, 'cambió');
+export function avisarEdicion(user, playerIds, fecha, matchId) {
+  return avisarResultado(user, playerIds, fecha, 'cambió', 'marcador-cambiado', matchId);
 }
 
 // Al meter un partido nuevo (write.js, submitResult): hasta el 2026-10-24 solo
@@ -247,8 +242,8 @@ export function avisarEdicion(user, playerIds, fecha) {
 // la primera vez que se mete un resultado tambien avise «compruebalo», igual
 // que una edicion posterior: sin «antes» que comparar, siempre avisa, lo meta
 // un jugador o un administrador.
-export function avisarResultadoNuevo(user, playerIds, fecha) {
-  return avisarResultado(user, playerIds, fecha, 'metió');
+export function avisarResultadoNuevo(user, playerIds, fecha, matchId) {
+  return avisarResultado(user, playerIds, fecha, 'metió', 'marcador-publicado', matchId);
 }
 
 // Si el partido aun se puede valorar: un resultado viejo subido hoy no abre

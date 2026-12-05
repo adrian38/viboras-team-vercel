@@ -145,7 +145,7 @@ async function mandar(fila) {
   const jugadores = await apuntadosDe(fila.id);
   if (!jugadores.length) return false;
   if (fila.clave === 'resultado' && (jugadores.length < 4 || fila.tipo === 'amistoso')) return false;
-  return crearRecordatorio(fila.id, jugadores, textoDe(fila.clave, fila), enlaceDe(fila.clave, fila.id));
+  return crearRecordatorio(fila.id, jugadores, textoDe(fila.clave, fila), enlaceDe(fila.clave, fila.id), fila.clave);
 }
 
 // Una pasada entera.

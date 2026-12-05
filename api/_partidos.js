@@ -10,6 +10,7 @@
 // Detalle: ai_context/partidos_previstos.md
 import { sql } from '@vercel/postgres';
 import { ensureSchema } from './_db.js';
+import { categoriaDe } from './_rating.js';
 
 // Los polideportivos de Bilbao Kirolak con pista de padel, comprobados ficha a
 // ficha en bilbaokirolak.eus el 2026-11-21. Son los tres unicos de los once
@@ -160,6 +161,17 @@ export function nivelesParaGuardar(lista) {
 export function nivelesDice(niveles) {
   if (!Array.isArray(niveles) || !niveles.length) return 'Todos los niveles';
   return Object.keys(NIVELES).filter((n) => niveles.includes(n)).map((n) => NIVELES[n]).join(', ');
+}
+
+// Sin categoría calculada se deja entrar. El nivel se comprueba al entrar,
+// también a los administradores, pero un cambio de rating no quita plazas.
+export async function nivelQueFalta(partido, playerId) {
+  if (!Array.isArray(partido.niveles) || !partido.niveles.length) return null;
+  const categoria = await categoriaDe(playerId);
+  if (!categoria) return null;
+  const permitidos = partido.niveles.map((n) => NIVELES[n]).filter(Boolean);
+  if (permitidos.includes(categoria)) return null;
+  return `Este partido es para ${permitidos.join(', ')} y tu nivel ahora es ${categoria}.`;
 }
 
 export function tipoValido(clave) {

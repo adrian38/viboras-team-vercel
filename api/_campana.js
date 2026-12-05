@@ -11,10 +11,8 @@ import { partidosDeMiSemana } from './_partidos-lista.js';
 
 let listo = null;
 
-// «Limpiar todas» (2026-10-19): las claves de lo que habia en la campanita al
-// pulsar. Cada aviso tiene una (`aviso:12`, `valorar:345`, `alta:7`,
-// `buzon:3`), asi que lo que llegue despues vuelve a salir. No toca nada mas:
-// el partido sigue por valorar en /valorar y el alta pendiente en /cuenta.
+// Limpiar guarda las claves de los avisos informativos al pulsar. Lo que
+// llegue después vuelve a salir. Las acciones vigentes conservan su clave.
 async function crearTabla() {
   await ensureAuthSchema();
   await sql`
@@ -40,22 +38,47 @@ async function altasPendientes() {
     ORDER BY u.created_at DESC
     LIMIT 20
   `;
-  return rows.map((r) => ({ tipo: 'alta', clave: `alta:${r.id}`, texto: `${r.quien} pide entrar`, cuando: r.created_at, enlace: '/cuenta' }));
+  return rows.map((r) => ({ tipo: 'alta', seccion: 'pendientes', clave: `alta:${r.id}`, texto: `${r.quien} pide entrar`, cuando: r.created_at, enlace: '/cuenta' }));
 }
 
 async function todos(user) {
   const items = await avisosDeJugador(user.player_id);
   if (user.role !== 'admin') return items;
   items.push(...await altasPendientes());
-  items.push(...await avisosDelBuzon(user.id).catch((err) => { console.error('auth: buzon', err); return []; }));
+  const buzon = await avisosDelBuzon(user.id).catch((err) => { console.error('auth: buzon', err); return []; });
+  items.push(...buzon.map((it) => ({ ...it, seccion: 'pendientes' })));
   return items;
 }
 
-export async function avisosDeCampana(user) {
+async function avisosSinDescartar(user) {
   await ensureCampanaSchema();
   const { rows } = await sql`SELECT clave FROM campana_descartes WHERE user_id = ${user.id}`;
   const descartados = new Set(rows.map((r) => r.clave));
-  return (await todos(user)).filter((it) => !descartados.has(it.clave));
+  return (await todos(user)).filter((it) => !descartados.has(it.clave) ||
+    (it.tipo === 'aviso' && it.seccion !== 'otros'));
+}
+
+const ORDEN_SECCION = { ahora: 0, pendientes: 1, otros: 2 };
+
+function ordenar(a, b) {
+  return ORDEN_SECCION[a.seccion] - ORDEN_SECCION[b.seccion]
+    || (a.orden ?? 1) - (b.orden ?? 1)
+    || (a.seccion === 'ahora' ? a.actualizarEn - b.actualizarEn : 0)
+    || +new Date(b.cuando ?? 0) - +new Date(a.cuando ?? 0);
+}
+
+function visibles(items) {
+  const grupos = new Set();
+  let otros = 0;
+  return items.sort(ordenar).filter((it) => {
+    if (it.grupo && grupos.has(it.grupo)) return false;
+    if (it.grupo) grupos.add(it.grupo);
+    return it.seccion !== 'otros' || ++otros <= 20;
+  });
+}
+
+export async function avisosDeCampana(user) {
+  return visibles(await avisosSinDescartar(user));
 }
 
 // Lo que la barra de abajo necesita para pintarse, en una sola peticion.
@@ -66,18 +89,18 @@ export async function avisosDeCampana(user) {
 // se nota. Y cae a 0 si falla, como el buzon: un fallo contando partidos no
 // puede dejar sin campanita.
 export async function resumenDeCampana(user) {
-  const items = await avisosDeCampana(user);
+  const items = await avisosSinDescartar(user);
+  const vencimientos = items.map((it) => it.actualizarEn).filter(Number.isFinite);
   const partidosSemana = user.player_id
     ? await partidosDeMiSemana(user.player_id).catch((err) => { console.error('campana: partidos', err); return 0; })
     : 0;
-  return { items, partidosSemana };
+  return { items: visibles(items), partidosSemana, actualizarEn: vencimientos.length ? Math.min(...vencimientos) : null };
 }
 
-// Los avisos caducan a los 30 dias y los partidos se valoran 14: un descarte
-// de mas de 60 ya no tapa nada.
+// Los avisos guardados caducan a los 30 días. Conservamos también la caducidad
+// anterior de los descartes, incluidos los que existían para tareas.
 export async function limpiarCampana(user) {
-  await ensureCampanaSchema();
-  const claves = (await todos(user)).map((it) => it.clave);
+  const claves = (await avisosSinDescartar(user)).filter((it) => it.seccion === 'otros').map((it) => it.clave);
   await sql`
     INSERT INTO campana_descartes (user_id, clave)
     SELECT ${user.id}, unnest(${claves}::text[])

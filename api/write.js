@@ -140,7 +140,7 @@ async function editado(resultado, user, jugadores, m) {
   const sets = [[a.a11, m.s11], [a.a21, m.s21], [a.a12, m.s12], [a.a22, m.s22], [a.a13, m.s13], [a.a23, m.s23]];
   const cambioElResultado = sets.some(([antes, ahora]) => String(antes ?? '') !== String(ahora ?? ''));
   const juegaEl = Boolean(user.player_id) && jugadores.slice(0, 4).includes(user.player_id);
-  if (cambioElResultado && juegaEl) await avisarEdicion(user, jugadores, m.date);
+  if (cambioElResultado && juegaEl) await avisarEdicion(user, jugadores, m.date, a.id);
   if (cambioElResultado) await recalcularSinRuido('resultado editado');
   return a.id;
 }
@@ -167,7 +167,7 @@ async function insertMatch(m) {
 async function avisarAltaDePartido(user, m) {
   const nuevo = await insertMatch(m);
   const jugadores = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id];
-  await avisarResultadoNuevo(user, jugadores, m.date);
+  await avisarResultadoNuevo(user, jugadores, m.date, nuevo);
   await avisarPartidoNuevo(user, jugadores, m.date, nuevo);
   return nuevo;
 }

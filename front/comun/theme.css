@@ -494,7 +494,15 @@ html.vt-splash:not(.vt-splash--lista) body{visibility:hidden}
 .vt-avisos__item:last-child{border-bottom:0}
 @media (hover:hover){.vt-avisos__item:hover{background:var(--vt-surface-3)}}
 .vt-avisos__item:active{background:var(--vt-surface-3);transition-duration:0s}
-.vt-avisos__vacio{padding:12px;color:var(--vt-muted);font-size:13px}
+/* Grupos de la bandeja personal. Sólo el que tiene plazo usa el dorado. */
+.vt-avisos__grupo + .vt-avisos__grupo{border-top:1px solid var(--vt-border)}
+.vt-avisos__titulo{
+  margin:0;padding:8px 12px;border-bottom:1px solid var(--vt-border);
+  font-size:12px;color:var(--vt-muted);background:var(--vt-surface-3);
+}
+.vt-avisos__grupo--ahora .vt-avisos__titulo{color:var(--vt-gold-soft)}
+.vt-avisos__grupo--ahora{border-inline-start:3px solid var(--vt-gold-soft)}
+.vt-avisos__estado:not(:empty){margin-top:var(--vt-sm);overflow:hidden;border-radius:var(--vt-r)}
 /* Activar y probar los avisos push (avisos-push.js). Es un <button> cuando se
    puede pulsar y un <div> cuando solo explica; los dos con pinta de aviso. */
 .vt-avisos__push{width:100%;color:var(--vt-gold-soft);background:var(--vt-surface-3);font:inherit;font-size:13px;text-align:left}
