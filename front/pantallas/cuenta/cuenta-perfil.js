@@ -95,13 +95,16 @@ function pintarFoto(c){
   }
   boton.onclick = async () => {
     if(boton.getAttribute('aria-busy')) return
-    const opciones = [{texto: 'Hacer foto', valor: camara}, {texto: 'Elegir de la galería', valor: fichero}]
-    if(version) opciones.push({texto: 'Quitar foto', valor: 'quitar', peligro: true})
+    const opciones = [
+      {texto: 'Cámara', icono: 'photo_camera', valor: camara},
+      {texto: 'Galería', icono: 'photo_library', valor: fichero}
+    ]
+    if(version) opciones.push({texto: 'Quitar foto', icono: 'delete', valor: 'quitar', peligro: true})
     const img = circulo.querySelector('img')
     if(img?.naturalWidth){
       window.vtVisor.abrir(img, 'Foto de perfil', {
         controles: true,
-        acciones: opciones.map(({ texto, valor, peligro }) => ({ texto, peligro, ejecutar: () => ejecutar(valor) }))
+        acciones: opciones.map(({ valor, ...opcion }) => ({ ...opcion, ejecutar: () => ejecutar(valor) }))
       })
       return
     }

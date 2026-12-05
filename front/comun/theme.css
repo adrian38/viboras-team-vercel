@@ -24,7 +24,7 @@
  * de 400 caracteres dieciseis veces: cambiar la lista es una linea. Cuesta un
  * viaje extra, que con font-display:block solo retrasa los iconos.
  */
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,admin_panel_settings,arrow_back,arrow_forward,calendar_month,campaign,chevron_right,close,cloud_upload,download,edit_note,emoji_events,emoji_symbols,error,fact_check,feedback,filter_alt,format_list_bulleted,gavel,group,history,home,hourglass_empty,info,install_mobile,leaderboard,lightbulb,location_on,lock,login,logout,menu_book,military_tech,monitoring,notifications,person,person_add,publish,query_stats,save,schedule,scoreboard,search,share,sort,shield_person,speed,sports_tennis,swap_vert,sync_alt,trending_up,trophy,tune,verified,verified_user,visibility,visibility_off,workspace_premium&display=block');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,admin_panel_settings,arrow_back,arrow_forward,calendar_month,campaign,chevron_right,close,cloud_upload,delete,download,edit_note,emoji_events,emoji_symbols,error,fact_check,feedback,filter_alt,format_list_bulleted,gavel,group,history,home,hourglass_empty,info,install_mobile,leaderboard,lightbulb,location_on,lock,login,logout,menu_book,military_tech,monitoring,notifications,person,person_add,photo_camera,photo_library,publish,query_stats,save,schedule,scoreboard,search,share,sort,shield_person,speed,sports_tennis,swap_vert,sync_alt,trending_up,trophy,tune,verified,verified_user,visibility,visibility_off,workspace_premium,zoom_in,zoom_out&display=block');
 
 :root{
   /* Superficies: negro carbono y sus elevaciones. */
@@ -575,14 +575,33 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
   background:var(--vt-bg);
 }
 .vt-visor__cabecera{
-  display:flex;justify-content:flex-end;
+  display:flex;justify-content:flex-end;gap:var(--vt-sm);
   padding:calc(var(--vt-sm) + env(safe-area-inset-top,0px)) var(--vt-md) var(--vt-sm);
 }
 .vt-visor__cabecera .vt-btn{width:44px;height:44px;border-radius:var(--vt-r-full)}
 .vt-visor__media{min-width:0;min-height:0;overflow:hidden;touch-action:none}
+.vt-visor__media:has(+ .vt-visor__acciones) .vt-visor__foto{cursor:grab}
 .vt-visor__acciones{
-  display:flex;justify-content:center;flex-wrap:wrap;gap:var(--vt-sm);
-  padding:var(--vt-md) var(--vt-sm) calc(var(--vt-md) + env(safe-area-inset-bottom,0px));
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  gap:var(--vt-xs);width:100%;max-width:420px;justify-self:center;
+  padding:var(--vt-sm) var(--vt-md) calc(var(--vt-sm) + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--vt-border);
+}
+.vt-visor__accion.vt-btn{
+  flex-direction:column;gap:var(--vt-xs);min-height:58px;
+  padding:var(--vt-xs);font-size:.8125rem;text-align:center;
+  color:var(--vt-text);
+}
+.vt-visor__accion .ms{
+  display:grid;place-items:center;width:44px;height:44px;
+  border:1px solid var(--vt-border-strong);border-radius:var(--vt-r-full);
+  background:var(--vt-surface-3);color:var(--vt-gold-soft);
+}
+.vt-visor__accion.vt-btn--danger:not(:active){
+  background:transparent;border-color:transparent;color:var(--vt-error);
+}
+.vt-visor__accion.vt-btn--danger .ms{
+  background:var(--vt-error-bg);color:var(--vt-error);
 }
 @media(prefers-reduced-motion:reduce){
   .vt-visor,.vt-visor::backdrop{transition:none}

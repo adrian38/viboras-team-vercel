@@ -9,8 +9,10 @@ En Comunidad, tocar el avatar con foto abre el visor compartido con zoom.
 Tocar el resto de la tarjeta abre la ficha del jugador. Las iniciales sin
 foto siguen la navegación de la tarjeta.
 
-En `/cuenta`, el círculo con lápiz abre la foto ampliada con «Hacer foto»,
-«Elegir de la galería» y «Quitar foto». Si la imagen no está disponible,
+En `/cuenta`, el círculo con lápiz abre la foto con una fila de acciones
+«Cámara», «Galería» y «Quitar foto». El visor usa el mismo pellizco de hasta 4×
+y arrastre que el tablón. El botón de zoom amplía a 2× o vuelve al encuadre
+completo. Tocar la foto no cierra el editor. Si la imagen no está disponible,
 `vtDialogo.elegir` presenta las acciones de edición. La pieza es
 `.vt-foto-editar` de `theme.css`. La foto sale encima del círculo de
 iniciales en tres pantallas:
