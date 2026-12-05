@@ -189,10 +189,8 @@
 
     <section class="vt-card vt-card--accent">
       <div class="identidad">
-        <!-- La foto se cambia tocando el circulo (.vt-foto-editar, theme.css).
-             La prepara vt-foto.js y la guarda api/_foto.js. Sin jugador
-             asignado no hay donde colgarla: sin lapiz y sin efecto. -->
-        <button type="button" class="vt-foto-editar" id="btnFoto" aria-label="Cambiar foto de perfil" disabled>
+        <!-- El círculo abre la foto y sus acciones; sin jugador queda inerte. -->
+        <button type="button" class="vt-foto-editar" id="btnFoto" aria-label="Foto de perfil" aria-haspopup="dialog" disabled>
           <span class="inicial" id="pInicial"></span>
           <span class="vt-foto-editar__lapiz" id="pFotoLapiz" hidden>
             <span class="ms notranslate" translate="no" aria-hidden="true">edit_note</span>
@@ -532,6 +530,7 @@
 <script src="/front/comun/vt-categorias.js"></script>
 <script src="/front/comun/vt-api.js"></script>
 <script src="/front/comun/vt-dialogo.js"></script>
+<script src="/front/comun/vt-visor.js"></script>
 <script src="/front/comun/vt-foto.js"></script>
 <script src="/front/pantallas/cuenta/cuenta-perfil.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta-rating.js" defer></script>

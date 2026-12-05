@@ -569,6 +569,21 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
   touch-action:none;user-select:none;-webkit-user-select:none;cursor:zoom-out;
 }
 .vt-visor__copia{flex:0 0 auto}
+.vt-visor--controles[open]{
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  background:var(--vt-bg);
+}
+.vt-visor__cabecera{
+  display:flex;justify-content:flex-end;
+  padding:calc(var(--vt-sm) + env(safe-area-inset-top,0px)) var(--vt-md) var(--vt-sm);
+}
+.vt-visor__cabecera .vt-btn{width:44px;height:44px;border-radius:var(--vt-r-full)}
+.vt-visor__media{min-width:0;min-height:0;overflow:hidden;touch-action:none}
+.vt-visor__acciones{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:var(--vt-sm);
+  padding:var(--vt-md) var(--vt-sm) calc(var(--vt-md) + env(safe-area-inset-bottom,0px));
+}
 @media(prefers-reduced-motion:reduce){
   .vt-visor,.vt-visor::backdrop{transition:none}
 }
@@ -584,6 +599,11 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;border-radius:inherit;display:block;
 }
+.vt-foto__ampliar{
+  position:absolute;inset:0;width:100%;height:100%;
+  padding:0;border:0;border-radius:inherit;background:transparent;cursor:zoom-in;
+}
+.vt-foto__ampliar:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:-3px}
 /* La foto propia se cambia tocando el circulo, con el lapiz en la esquina,
    como en casi todas las apps (Adrian, 2026-11-30). El boton envuelve al
    circulo de la pantalla; el lapiz es el mismo `edit_note` de la ficha. */

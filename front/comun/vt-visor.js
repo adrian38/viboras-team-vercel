@@ -9,6 +9,8 @@
 // vtVisor.abrir(nodo) con un trozo de pagina (el cartel de
 // /apocalipsis-cartel): se abre una copia, entera en la pantalla, y el
 // pellizco la agranda igual que a una foto. Desde el 2026-12-04.
+// Para una foto, { controles: true, acciones } añade un cierre visible y
+// botones opcionales. La acción se ejecuta en el clic que cierra el visor.
 (function () {
   // Lo que dura el fundido del visor en theme.css (.18s). Si cambia alli,
   // cambia aqui: retirar el <dialog> antes corta la salida.
@@ -132,7 +134,45 @@
     }
   }
 
-  function abrir(origen, titulo) {
+  function botonDeAccion({ texto, peligro, ejecutar }, cerrar) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'vt-btn ' + (peligro ? 'vt-btn--danger' : 'vt-btn--ghost');
+    boton.textContent = texto;
+    boton.addEventListener('click', () => { cerrar(); ejecutar(); });
+    return boton;
+  }
+
+  function conControles(visor, foto, acciones, cerrar) {
+    visor.classList.add('vt-visor--controles');
+    const cabecera = document.createElement('div');
+    cabecera.className = 'vt-visor__cabecera';
+    const salir = document.createElement('button');
+    salir.type = 'button';
+    salir.className = 'vt-btn vt-btn--ghost vt-btn--icon';
+    salir.setAttribute('aria-label', 'Cerrar visor');
+    const icono = document.createElement('span');
+    icono.className = 'ms notranslate';
+    icono.translate = false;
+    icono.setAttribute('aria-hidden', 'true');
+    icono.textContent = 'close';
+    salir.append(icono);
+    salir.addEventListener('click', cerrar);
+    cabecera.append(salir);
+    const zona = document.createElement('div');
+    zona.className = 'vt-visor__media';
+    zona.append(foto);
+    visor.append(cabecera, zona);
+    if (acciones.length) {
+      const pie = document.createElement('div');
+      pie.className = 'vt-visor__acciones';
+      pie.append(...acciones.map((accion) => botonDeAccion(accion, cerrar)));
+      visor.append(pie);
+    }
+    return zona;
+  }
+
+  function abrir(origen, titulo, { controles = false, acciones = [] } = {}) {
     if (!origen) return;
     const esFoto = origen.tagName === 'IMG';
     if (esFoto && !origen.src) return;
@@ -141,8 +181,7 @@
     visor.setAttribute('aria-label', titulo || 'Visor a pantalla completa');
     const grande = esFoto ? fotoGrande(origen) : copiaDe(origen);
     let lienzo = null;
-    if (esFoto) visor.appendChild(grande);
-    else {
+    if (!esFoto) {
       lienzo = document.createElement('div');
       lienzo.className = 'vt-visor__lienzo';
       lienzo.appendChild(grande);
@@ -157,9 +196,15 @@
       if (!visor.open) return;
       ajuste?.disconnect();
       visor.close();
+      visor.inert = true;
       setTimeout(() => visor.remove(), FUNDIDO_VISOR);
     };
-    const reiniciarZoom = activarPellizco(visor, grande, cerrar);
+    let zona = visor;
+    if (esFoto) {
+      if (controles) zona = conControles(visor, grande, acciones, cerrar);
+      else visor.append(grande);
+    }
+    const reiniciarZoom = activarPellizco(zona, grande, cerrar);
     visor.addEventListener('cancel', cerrar);
     document.body.appendChild(visor);
     visor.showModal();

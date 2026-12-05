@@ -58,16 +58,16 @@ function pintarCuenta(c){
 
 /* --------------------------------------------------------------- foto -- */
 
-// La foto del circulo (vt-foto.js). Se cambia tocando el circulo, con el
-// lapiz en la esquina, que pregunta de donde sacarla: la camara o la
-// galeria, y quitarla si ya hay una. Dos <input> y no uno: en Android el de
+// El círculo abre la foto ampliada y sus acciones, o el diálogo de edición
+// si aún no hay imagen. Dos <input> y no uno: en Android el de
 // solo `accept="image/*"` abre el selector de fotos del sistema, que no
 // ofrece la camara (visto en el movil de Adrian, 2026-11-30); el de
 // `capture="user"` la abre directamente, en frontal. Se guarda nada mas
 // elegirla, sin boton de guardar, igual que el lado de pista. Sin jugador no
 // hay donde colgarla y el circulo no hace nada.
 function pintarFoto(c){
-  window.vtFoto.pintar($('pInicial'), c.jugador, c.foto)
+  const circulo = $('pInicial')
+  window.vtFoto.pintar(circulo, c.jugador, c.foto)
   if(!c.jugador) return
   let version = c.foto
   const camara = $('pFotoCamara')
@@ -80,7 +80,7 @@ function pintarFoto(c){
     texto('pFotoError', '')
     try{
       version = await window.vtFoto.guardar(await sacarFoto())
-      window.vtFoto.pintar($('pInicial'), c.jugador, version)
+      window.vtFoto.pintar(circulo, c.jugador, version)
       window.vtToast(version ? 'Foto guardada.' : 'Foto quitada.')
     }catch(err){
       texto('pFotoError', err.message)
@@ -89,23 +89,34 @@ function pintarFoto(c){
       camara.value = fichero.value = ''
     }
   }
-  boton.addEventListener('click', async () => {
+  const ejecutar = (que) => {
+    if(que === 'quitar') cambiar(async () => '')
+    else if(que) que.click()
+  }
+  boton.onclick = async () => {
     if(boton.getAttribute('aria-busy')) return
     const opciones = [{texto: 'Hacer foto', valor: camara}, {texto: 'Elegir de la galería', valor: fichero}]
     if(version) opciones.push({texto: 'Quitar foto', valor: 'quitar', peligro: true})
+    const img = circulo.querySelector('img')
+    if(img?.naturalWidth){
+      window.vtVisor.abrir(img, 'Foto de perfil', {
+        controles: true,
+        acciones: opciones.map(({ texto, valor, peligro }) => ({ texto, peligro, ejecutar: () => ejecutar(valor) }))
+      })
+      return
+    }
     const que = await window.vtDialogo.elegir({
       titulo: 'Foto de perfil',
       texto: 'La ve el grupo en Comunidad y en tu perfil de jugador.',
       opciones
     })
-    if(que === 'quitar') cambiar(async () => '')
-    else if(que) que.click()
-  })
+    ejecutar(que)
+  }
   for(const campo of [camara, fichero]){
-    campo.addEventListener('change', () => {
+    campo.onchange = () => {
       const elegido = campo.files[0]
       if(elegido) cambiar(() => window.vtFoto.preparar(elegido))
-    })
+    }
   }
 }
 
