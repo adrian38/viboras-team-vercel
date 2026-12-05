@@ -60,7 +60,7 @@ function quienEscribe(user) {
 export async function guardarMensaje(user, tipo, texto) {
   await ensureBuzonSchema();
   await sql`INSERT INTO buzon (user_id, tipo, texto) VALUES (${user.id}, ${tipo}, ${texto})`;
-  await pushAAdmins({ texto: `${TIPOS[tipo]} nueva de ${quienEscribe(user)} en el buzón`, enlace: '/buzon' });
+  await pushAAdmins({ texto: `${TIPOS[tipo]} nueva de ${quienEscribe(user)} en el buzón`, enlace: '/buzon', evento: 'buzon' });
 }
 
 export async function enviadosEnLaUltimaHora(userId) {
@@ -112,7 +112,7 @@ export async function marcarProcesado(admin, mensajeId, respuesta) {
   const cual = tipo === 'queja' ? 'tu queja' : 'tu sugerencia';
   const gracias = `Gracias por ${cual} del ${dia}: ya la hemos procesado.`;
   const texto = respuesta ? `${gracias} ${admin.player_name || 'Un administrador'} te dice: «${respuesta}»` : gracias;
-  await crearAviso([playerId], texto, '/buzon');
+  await crearAviso([playerId], texto, '/buzon', { contexto: { evento: 'buzon-respuesta' } });
   return true;
 }
 

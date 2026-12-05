@@ -128,6 +128,20 @@ function textoDe(clave, fila) {
   return `¿Qué tal ayer? Meted el resultado del partido del ${partidoDice(fila)}.`;
 }
 
+function pushDeRecordatorio(fila) {
+  const { clave } = fila;
+  const empieza = +new Date(fila.empieza_at);
+  if (clave === 'dia' || clave === '2h') return { texto: `Partido del ${partidoDice(fila)}.`, venceEn: empieza };
+  if (clave === 'resultado') return { texto: `Partido del ${partidoDice(fila)}.` };
+  const segunda = clave === 'reserva:2';
+  const desplazamiento = -DOS_DIAS + (segunda ? 3600000 : 0);
+  const apertura = new Date(empieza + desplazamiento);
+  const fecha = apertura.toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short' });
+  const hora = horaDe(fila, desplazamiento);
+  const franja = segunda ? 'Segunda franja' : 'Reserva de pista';
+  return { titulo: `${franja} a las ${hora}`, texto: `Se abre el ${fecha}. Partido del ${partidoDice(fila)}.`, venceEn: +apertura };
+}
+
 async function apuntadosDe(partidoId) {
   const { rows } = await sql`
     SELECT player_id FROM partido_plazas WHERE partido_id = ${partidoId} ORDER BY puesto`;
@@ -145,7 +159,7 @@ async function mandar(fila) {
   const jugadores = await apuntadosDe(fila.id);
   if (!jugadores.length) return false;
   if (fila.clave === 'resultado' && (jugadores.length < 4 || fila.tipo === 'amistoso')) return false;
-  return crearRecordatorio(fila.id, jugadores, textoDe(fila.clave, fila), enlaceDe(fila.clave, fila.id), fila.clave);
+  return crearRecordatorio(fila.id, jugadores, textoDe(fila.clave, fila), enlaceDe(fila.clave, fila.id), fila.clave, pushDeRecordatorio(fila));
 }
 
 // Una pasada entera.
