@@ -14,11 +14,12 @@
 // marcado que cambia a la vez, y quitar una pestana en todas menos una no da
 // error. Por eso esto es una guarda y no un consejo.
 //
-// Comprueba tres cosas:
+// Comprueba cuatro cosas:
 //
 //   1. Todas las paginas tienen su <nav class="vt-nav">.
 //   2. Todas lo tienen IGUAL, byte a byte, salvo el aria-current.
 //   3. El aria-current de cada una es el que le toca por su ruta.
+//   4. Solo las páginas que son pestañas directas prescinden de «Atrás».
 //
 // Detalle: ai_context/barra_de_navegacion.md
 import { readdirSync, readFileSync } from 'node:fs';
@@ -60,6 +61,19 @@ for (const pagina of paginas) {
 
   const marcado = trozo[0];
   const esperada = pestanaDe(pagina);
+  const ruta = pagina === 'portada' ? '/' : '/' + pagina;
+  const esPestanaDirecta = Object.hasOwn(SECCIONES, ruta);
+  const botones = [...texto.matchAll(/<button class="vt-volver"(?=[\s>])[^>]*>/g)];
+  if (esPestanaDirecta ? botones.length !== 0 : botones.length !== 1) {
+    problemas.push(`${pagina}: ${esPestanaDirecta ? 'es una pestaña directa y sobra Atrás' : 'necesita un único Atrás de cabecera'}`);
+  } else if (!esPestanaDirecta) {
+    const boton = botones[0][0];
+    if (!boton.includes('data-volver="/') || !boton.includes('aria-label="Atrás"') || /\shidden(?:\s|=|>)/.test(boton)
+      || !texto.match(/<header class="vt-cabecera"[^>]*>[\s\S]*?<\/header>/)?.[0].includes(boton)
+      || !texto.includes('src="/front/comun/vt-volver.js"')) {
+      problemas.push(`${pagina}: Atrás necesita destino, nombre accesible, visibilidad y el script común`);
+    }
+  }
   // `[^"]*` en la clase y no `vt-nav__item` a secas: la pestana central
   // lleva ademas `vt-nav__item--destacado`, y con el patron exacto la guarda
   // decia que no habia ninguna encendida en las cuatro paginas de partidos.

@@ -26,7 +26,8 @@ que hay.
   también un mensaje, un aviso o un estado, no sólo al maquetar. Qué
   clase de `theme.css` usar para cada cosa (botones, segmentos, tarjetas,
   campos, diálogo, visor…), la regla de que la misma pregunta lleva el mismo
-  control en toda la app, y lo que queda pendiente de unificar.
+  control en toda la app, la sustitución de controles con aspecto nativo y
+  lo que queda pendiente de unificar.
 
 - `sistema_visual_viper_strike.md`: `theme.css` es la única copia de los
   tokens del tema oscuro y por qué no se tomaron de las maquetas, que se

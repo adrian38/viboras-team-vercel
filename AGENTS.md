@@ -227,7 +227,13 @@ página**. Y uno nuevo nace en `theme.css`, no en la página que lo estrena.
 - La entrega dice qué filas del catálogo se usaron y si se añadió alguna.
 - En la página solo queda el sitio del control (márgenes), nunca su aspecto.
 - Pieza nueva o cambiada: su línea en el catálogo en el mismo commit.
-- Ninguna guarda lo vigila: lo único que lo sostiene es mirar el catálogo.
+- **Nada de controles con la presentación nativa del navegador o del sistema** para las interacciones que dibuja la app. Usar el componente común para selectores, calendarios, controles de archivo y diálogos. Si falta uno, crearlo como pieza reutilizable con el estilo de Viboras, sus tokens en `front/comun/theme.css` y su JS en `front/comun/` cuando haga falta. Se conservan el HTML semántico, sus valores y validación, y las ventanas del sistema que gestionan archivos, cámara o permisos.
+
+## Invariante: «Atrás» en las pantallas secundarias
+
+- Solo las cinco pantallas enlazadas directamente desde la barra inferior prescinden de «Atrás»: Inicio, Avisos, Partidos, Comunidad y Perfil.
+- Toda pantalla secundaria lleva el botón común `.vt-volver` en la cabecera, incluso si vuelve a una pestaña inferior o tiene una pestaña marcada por pertenecer a su sección. Darle un destino por defecto con `data-volver` y cargar `front/comun/vt-volver.js`. Los enlaces de otros orígenes pasan `?volver=` cuando el destino de regreso difiere.
+- Probar la entrada directa y la entrada desde otra pantalla. `node tools/barra-navegacion.mjs` comprueba la presencia del control. Detalle en `ai_context/boton_atras_y_parametro_volver.md`.
 
 ## Invariante: el icono tiene que estar en la lista de glifos
 

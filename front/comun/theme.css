@@ -1339,14 +1339,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  *     <span class="vt-label">Subtitulo, si hace falta</span>
  *   </header>
  *
- * Tres reglas (Adrian, 2026-11-27 y 2026-11-30; ai_context/
- * catalogo_de_componentes.md):
+ * Reglas en ai_context/catalogo_de_componentes.md:
  * - Sin logo. Solo la portada lo lleva: en una cabecera se veia pequeno y no
  *   dice en que pantalla estas; el titulo si.
- * - Las cinco pantallas de la barra de abajo no llevan «Atras».
- * - Un «Atras» que lleva a una de esas cinco tampoco: la barra ya lo hace.
- *   Lo decide vt-volver.js, que esconde el boton cuando el destino es una
- *   pestana.
+ * - Solo las cinco pantallas enlazadas directamente en la barra inferior
+ *   prescinden de «Atrás». Las secundarias lo llevan sea cual sea el destino.
  * Con «Atrás», el título y el subtítulo comparten una columna que puede
  * encoger sin superponerse al botón. */
 .vt-cabecera{display:flex;flex-direction:column;align-items:center;gap:var(--vt-xs);text-align:center}

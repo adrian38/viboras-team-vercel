@@ -22,6 +22,11 @@ de estas opciones».
 4. Al encontrar un control de página que duplica uno del catálogo, se migra
    o se apunta en «Pendiente de unificar».
 
+La app pone su propia presentación a los controles que dibuja. Se conserva
+el HTML semántico y reutilizamos los componentes comunes para desplegables,
+calendarios, adjuntos y diálogos. Las ventanas que gestionan archivos,
+cámara y permisos pertenecen al sistema.
+
 Las clases de página que se quedan junto a las de `theme.css`
 (`class="vt-segmentos__opcion cat-tab"`) son **ganchos del JavaScript**, no
 estilo: `cat-tab`, `view-btn`, `lado__op`, `tipo`, `pestana` ya no tienen
@@ -47,7 +52,7 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 | **Los campos de un formulario, uno debajo de otro** | `.vt-campos`: columna con `--vt-md` entre campo y campo. Un `<p>` dentro lleva `.vt-mb-0`, o su margen se suma al hueco | `/apocalipsis` (invitado), `/cuenta`, `/inscripcion`, `/partido-nuevo`, `/tablon` y `/administracion` |
 | **Campos cortos en rejilla** (nombre y día, puntos, pistas) | `.vt-rejilla`: dos o más por fila donde caben (170 px de mínimo) y uno debajo de otro a 375 px, para que un desplegable no corte su texto | `/pozo-nuevo` y `/apocalipsis-nuevo`, desde el 2026-12-04; cada una tenía su `.rejilla` (la del Apocalipsis, a 150 px, partía la de 375 en dos columnas y cortaba «Equilibradas p…») |
 | **Cabecera de pantalla** | `<header class="vt-cabecera">` con `h1.vt-gold` (el nombre de la pantalla) y `.vt-label` opcional. Sin logo: sólo lo lleva la portada | todas menos `/portada`, `/cuenta` y `/comunidad` |
-| **Volver atrás** | `.vt-volver` dentro de la cabecera, con flecha, `aria-label="Atrás"`, `data-volver` y `front/comun/vt-volver.js`. Tiene un área táctil de 44 × 44 px y comparte fila con el título. Se esconde cuando el destino es una pestaña de la barra: ver [[boton_atras_y_parametro_volver]] | `/pozo-info`, `/pozo-nuevo`, `/ranking-info`, `/rating-info`, `/inscripcion`, Administración y otras pantallas con `?volver=` |
+| **Volver atrás** | `.vt-volver` dentro de la cabecera, con flecha, `aria-label="Atrás"`, `data-volver` y `front/comun/vt-volver.js`. Tiene un área táctil de 44 × 44 px y comparte fila con el título. Solo se omite en las cinco pantallas enlazadas directamente desde la barra inferior | Todas las pantallas secundarias. Ver [[boton_atras_y_parametro_volver]] |
 | **Título de una sección** | `.vt-sec-title`, con la barrita dorada como única marca (antes había punto, cuadrado y barrita) | pozo, crear pozo, enviar resultado, valorar, las categorías de rating |
 | **Página de texto largo** | `.vt-doc` sobre la tarjeta: líneas de 72ch, `h2` con la marca, `h3` en oro suave | normativa, `/pozo-info`, `/ranking-info`, `/rating-info` |
 | **El perfil de un jugador** (cabecera, cifras, medidores, estrellas) | `front/comun/vt-perfil.css`, enlazada detrás de `theme.css` | `/cuenta`, `/jugador` |
