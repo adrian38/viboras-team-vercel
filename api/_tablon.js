@@ -115,7 +115,7 @@ export async function publicar(user, { titulo, texto, categoria, imagen }) {
     INSERT INTO tablon (titulo, texto, categoria, imagen, autor_id)
     VALUES (${titulo}, ${texto}, ${categoria}, ${imagen}, ${user.id})
     RETURNING id`;
-  await crearAviso(await jugadoresConCuenta(), `Tablón de avisos: ${titulo}`, '/tablon');
+  await crearAviso(await jugadoresConCuenta(), `Tablón de avisos: ${titulo}`, '/tablon', { contexto: { evento: 'tablon' } });
   return rows[0].id;
 }
 

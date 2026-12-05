@@ -77,7 +77,7 @@ export async function avisarCambio(antes, ahora, quien, jugadores) {
   const texto = `${quien.nombre} ha cambiado el partido del ${partidoDice(antes)}: ${lista.join(', ')}.`;
   const afectaAlPlan = cambiaHorario(antes, ahora) || cambiaSede(antes, ahora);
   const contexto = afectaAlPlan ? { evento: 'cambio', partidoId: ahora.id } : undefined;
-  await crearAviso(jugadores.filter((p) => p !== quien.id), texto, `/partido?id=${ahora.id}`, { contexto });
+  await crearAviso(jugadores.filter((p) => p !== quien.id), texto, `/partido?id=${ahora.id}`, { contexto, venceEn: +new Date(ahora.empieza_at) });
 }
 
 // Lista de espera. Entrar no es apuntarse, y la pantalla lo dice con esas
@@ -98,5 +98,7 @@ export async function salirDeEspera(partidoId, playerId) {
 export async function avisarPlazaLibre(fila, enEspera) {
   if (!enEspera.length) return;
   const texto = `Ha quedado una plaza libre en el partido del ${partidoDice(fila)}. Corre.`;
-  await crearAviso(enEspera, texto, `/partido?id=${fila.id}`, { contexto: { evento: 'plaza', partidoId: fila.id } });
+  await crearAviso(enEspera, texto, `/partido?id=${fila.id}`, {
+    contexto: { evento: 'plaza', partidoId: fila.id }, venceEn: +new Date(fila.empieza_at)
+  });
 }

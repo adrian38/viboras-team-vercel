@@ -162,6 +162,7 @@ async function mostrarAvisoPush(d) {
   const anterior = anteriores.find(n => n.data?.cancelacion);
   const cancelado = d.recordatorioPartidoId && (anterior || await partidoCancelado(d.recordatorioPartidoId));
   const esCancelacion = Boolean(cancelado || d.partidoCanceladoId);
+  const urgente = d.urgente !== false;
   // Con `tag`, un aviso que sustituye a otro de la bandeja entra en silencio
   // salvo `renotify`. `vibrate` solo lo usa Chrome en Android; en Android 8+
   // puede mandar el canal del sistema, y iOS y escritorio lo ignoran.
@@ -169,8 +170,8 @@ async function mostrarAvisoPush(d) {
     body: cancelado ? (anterior?.body || 'El partido se ha cancelado.') : (d.body || ''),
     icon: '/icon-192.png',
     tag: d.tag || undefined,
-    renotify: Boolean(d.tag) && !cancelado && !anterior,
-    vibrate: [200, 100, 200],
+    renotify: urgente && Boolean(d.tag) && !cancelado && !anterior,
+    ...(urgente && !cancelado ? { vibrate: [200, 100, 200] } : {}),
     data: {
       url: cancelado ? `/partido?id=${d.recordatorioPartidoId}` : (d.url || '/'),
       receiptToken: d.receiptToken || null,
@@ -178,7 +179,8 @@ async function mostrarAvisoPush(d) {
     }
   };
   const recibido = confirmarPrueba(d.receiptToken, 'recibido');
-  const mostrado = self.registration.showNotification(d.title || 'Víboras Team', opciones)
+  const titulo = esCancelacion ? 'Partido cancelado' : (d.title || 'Víboras Team');
+  const mostrado = self.registration.showNotification(titulo, opciones)
     .then(() => confirmarPrueba(d.receiptToken, 'mostrado'));
   const pendientes = cancelado ? undefined : d.unread;
   return Promise.all([

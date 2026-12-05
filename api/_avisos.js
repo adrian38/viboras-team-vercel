@@ -196,19 +196,19 @@ export async function marcarAvisoVisto(playerId, avisoId) {
 // de aqui no se sale sin mandar tambien el push, a la vez. Adrian: toda
 // entrada de la campanita tiene que nacer con su push, no por convencion de
 // cada sitio que la crea, sino porque no hay otra forma de crearla.
-export async function crearAviso(playerIds, texto, enlace, { partidoCanceladoId, contexto } = {}) {
+export async function crearAviso(playerIds, texto, enlace, { partidoCanceladoId, contexto, venceEn } = {}) {
   await ensureAvisosSchema();
   const destinos = [...new Set(playerIds.filter(Boolean))];
   for (const id of destinos) {
     await sql`INSERT INTO avisos (player_id, texto, enlace, contexto)
       VALUES (${id}, ${texto}, ${enlace}, ${contexto ? JSON.stringify(contexto) : null}::jsonb)`;
   }
-  return pushAJugadores(destinos, { texto, enlace, partidoCanceladoId });
+  return pushAJugadores(destinos, { texto, enlace, partidoCanceladoId, evento: contexto?.evento, matchId: contexto?.matchId, venceEn });
 }
 
 // La convocatoria se comprueba al insertar. El cron pudo haberla leído
 // antes de que alguien la cancelase. Un aviso sin destinatarios no tiene push.
-export async function crearRecordatorio(partidoId, playerIds, texto, enlace, evento) {
+export async function crearRecordatorio(partidoId, playerIds, texto, enlace, evento, push) {
   await ensureAvisosSchema();
   const { rows } = await sql`
     WITH vigente AS (
@@ -222,7 +222,7 @@ export async function crearRecordatorio(partidoId, playerIds, texto, enlace, eve
     WHERE pl.player_id = ANY(${playerIds}::integer[])
     RETURNING player_id`;
   if (!rows.length) return false;
-  await pushAJugadores(rows.map((r) => r.player_id), { texto, enlace, recordatorioPartidoId: partidoId });
+  await pushAJugadores(rows.map((r) => r.player_id), { texto, enlace, evento, recordatorioPartidoId: partidoId, ...push });
   return true;
 }
 
@@ -266,14 +266,14 @@ function seValoraTodavia(fecha) {
 export async function avisarPartidoNuevo(user, playerIds, fecha, matchId) {
   if (!seValoraTodavia(fecha)) return;
   const texto = `¿Qué tal el partido del ${diaYMes(fecha)}? Valora a tus compañeros.`;
-  await pushAJugadores(playerIds.filter((id) => id !== user.player_id), { texto, enlace: `/valorar?partido=${matchId}` });
+  await pushAJugadores(playerIds.filter((id) => id !== user.player_id), { texto, enlace: `/valorar?partido=${matchId}`, evento: 'valorar' });
 }
 
 // Un torneo entra con todos sus resultados de golpe: un solo push por jugador,
 // no uno por partido.
 export async function avisarTorneo(nombre, fecha, playerIds) {
   if (!seValoraTodavia(fecha)) return;
-  await pushAJugadores(playerIds, { texto: `Ya están los resultados de ${nombre}. Valora a tus compañeros.`, enlace: '/valorar' });
+  await pushAJugadores(playerIds, { texto: `Ya están los resultados de ${nombre}. Valora a tus compañeros.`, enlace: '/valorar', evento: 'valorar-torneo' });
 }
 
 // El «pide entrar» de la campanita de los administradores. La cuenta ya esta
@@ -283,7 +283,7 @@ export async function avisarAltaPendiente(userId) {
     const { rows } = await sql`
       SELECT COALESCE(p.name, u.requested_player_name, u.email) AS quien
       FROM users u LEFT JOIN players p ON p.id = u.player_id WHERE u.id = ${userId}`;
-    if (rows.length) await pushAAdmins({ texto: `${rows[0].quien} pide entrar`, enlace: '/cuenta' });
+    if (rows.length) await pushAAdmins({ texto: `${rows[0].quien} pide entrar`, enlace: '/cuenta', evento: 'alta' });
   } catch (err) {
     console.error('avisos: alta pendiente', err);
   }

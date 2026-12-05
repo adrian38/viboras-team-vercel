@@ -12,6 +12,17 @@ import { ensureAuthSchema } from './_auth.js';
 
 let listo = null;
 
+const TITULOS = {
+  cancelacion: 'Partido cancelado', cambio: 'Cambio en tu partido', plaza: 'Hay una plaza libre',
+  '48h': 'Próxima reserva de pista', 'reserva:1': 'Abre la reserva de pista', 'reserva:2': 'Abre la segunda franja',
+  dia: 'Recordatorio de partido', '2h': 'Tu partido empieza pronto', resultado: 'Falta subir el resultado',
+  'marcador-publicado': 'Resultado publicado', 'marcador-cambiado': 'Resultado corregido',
+  valorar: 'Valora tu partido', 'valorar-torneo': 'Valora el torneo', completo: 'Partido completo',
+  tablon: 'Nuevo anuncio del tablón', alta: 'Solicitud de alta', buzon: 'Nuevo mensaje en el buzón',
+  'buzon-respuesta': 'Respuesta del buzón'
+};
+const URGENTES = new Set(['cancelacion', 'cambio', 'plaza', 'reserva:1', 'reserva:2', '2h']);
+
 // Igual que avisos y match_feedback: fuera de ensureSchema, que esta en el
 // techo de tamano (ai_context/tamano_del_codigo_y_trinquete.md).
 async function crearTabla() {
@@ -109,13 +120,14 @@ async function registrarEntrega(userId, batchId, s) {
 
 async function enviarUno(userId, batchId, s, aviso, opciones) {
   const receiptToken = await registrarEntrega(userId, batchId, s);
-  const envio = { TTL: opciones.ttl, timeout: 5000, urgency: 'high' };
+  const envio = { TTL: opciones.ttl, timeout: 5000, urgency: aviso.urgente === false ? 'normal' : 'high' };
   if (opciones.topic) envio.topic = opciones.topic;
   const datos = {
     title: aviso.title || 'Víboras Team', body: aviso.body || '',
     url: aviso.url || '/', tag: aviso.tag, receiptToken
   };
   if (Number.isInteger(aviso.unread)) datos.unread = aviso.unread;
+  if (typeof aviso.urgente === 'boolean') datos.urgente = aviso.urgente;
   if (aviso.recordatorioPartidoId) datos.recordatorioPartidoId = aviso.recordatorioPartidoId;
   if (aviso.partidoCanceladoId) datos.partidoCanceladoId = aviso.partidoCanceladoId;
   const cuerpo = JSON.stringify(datos);
@@ -234,9 +246,10 @@ async function mandar(consulta, aviso) {
     const { rows } = await consulta();
     const batchId = randomUUID();
     const partidoId = aviso.recordatorioPartidoId || aviso.partidoCanceladoId;
-    const topic = partidoId ? `partido-${partidoId}` : undefined;
+    const topic = partidoId ? `partido-${partidoId}` : aviso.matchId ? `marcador-${aviso.matchId}` : undefined;
     const cuerpo = {
-      title: 'Víboras Team', body: aviso.texto, url: aviso.enlace || '/',
+      title: aviso.titulo || TITULOS[aviso.evento] || 'Víboras Team', body: aviso.texto, url: aviso.enlace || '/',
+      urgente: URGENTES.has(aviso.evento),
       tag: topic, recordatorioPartidoId: aviso.recordatorioPartidoId, partidoCanceladoId: aviso.partidoCanceladoId
     };
     const cantidades = await contarAvisos(rows);
@@ -246,9 +259,12 @@ async function mandar(consulta, aviso) {
         WHERE id = ${aviso.recordatorioPartidoId} AND cancelado_at IS NULL AND cerrado_at IS NULL`;
       if (!rowCount) return [];
     }
+    const ttlBase = aviso.recordatorioPartidoId ? 5 * 60 : 24 * 60 * 60;
+    const ttl = aviso.venceEn ? Math.min(ttlBase, Math.floor((aviso.venceEn - Date.now()) / 1000)) : ttlBase;
+    if (ttl <= 0) return [];
     return await Promise.all(rows.map((s) => enviarUno(
       s.user_id, batchId, s, { ...cuerpo, unread: cantidades.get(s.user_id) },
-      { ttl: aviso.recordatorioPartidoId ? 5 * 60 : 60 * 60 * 24, topic }
+      { ttl, topic }
     )));
   } catch (err) {
     console.error('push: error', err);

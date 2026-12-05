@@ -195,14 +195,31 @@ Entre el 201 del servicio y el `push` del service worker no hay código
 nuestro, así que eso es del teléfono (entrega diferida de FCM o el canal de
 avisos de la app instalada) y queda sin resolver.
 
-## Prioridad alta y diagnóstico por etapas (2026-11-02)
+## Prioridad y diagnóstico por etapas
 
 El envío usaba la prioridad Web Push predeterminada: `web-push` genera
 `Urgency: normal` si no se le pasa nada. Eso permite que el servicio retrase el
 mensaje por batería o reposo. Todos los avisos de esta app son visibles y muy
-infrecuentes, así que `mandarUno` los envía ahora con `urgency: 'high'`; el
-aviso de prueba también. No es una garantía del sistema operativo, pero sí la
-indicación estándar para intentar entrega inmediata.
+infrecuentes, así que el 2026-11-02 se pasó a `urgency: 'high'` para todos.
+Ahora los títulos distinguen las cancelaciones, cambios, plazas, reservas y
+partidos próximos, las acciones pendientes y los avisos informativos. Sólo
+los avisos con poco margen, los cambios y las cancelaciones usan urgencia
+alta, además del aviso de prueba. Ésa es una indicación al servicio de entrega.
+El teléfono decide el sonido y la vibración.
+
+El recordatorio usa fecha y hora peninsular en el móvil. Una reserva o un
+aviso de inicio que llega al proveedor cerca de su hora utiliza el menor de
+cinco minutos y el tiempo que queda. Una cancelación conserva el mismo
+`Topic` y `tag` que el recordatorio, por convocatoria. Los marcadores usan
+una etiqueta distinta por `matches.id` para que una corrección reemplace el
+resultado anterior. La petición de valorar sigue siendo un aviso distinto.
+
+Para investigar un aviso de valoración ausente, comprobar por separado
+`match_feedback` y `campana_descartes` para la bandeja, y `push_subscriptions`
+y `push_delivery_tests` para el móvil. Una fila de «resultado publicado» en
+`avisos` sólo acredita el aviso guardado. La valoración se calcula y se retira
+al completarse. Los recibos de push registran dispositivo y etapas, sin
+guardar el tipo de aviso, así que las horas se usan para acotar la búsqueda.
 
 La tarjeta «Tus avisos» de `/tablon` tiene «Probar aviso» cuando este
 dispositivo ya está suscrito. La
@@ -422,10 +439,10 @@ transitoria de que reaparezca una restricción térmica.
 
 ## La vibración la decide el canal de Android, no `sw.js` (2026-11-30)
 
-`sw.js` pasa `vibrate: [200, 100, 200]` y, si hay `tag`, `renotify: true`.
-Eso último sí importa: sin él, un aviso con el mismo `tag` que otro de la
-bandeja lo sustituye sin sonar. Y va atado al `tag` porque `renotify` sin
-`tag` hace fallar `showNotification`.
+Para los urgentes `sw.js` pide `vibrate: [200, 100, 200]` y `renotify` cuando
+sustituyen una notificación con `tag`. Un recordatorio que llega después de
+una cancelación muestra esa cancelación con su título y sin volver a alertar.
+`renotify` permite que una sustitución vuelva a alertar y requiere `tag`.
 
 `vibrate` en cambio no hace nada en el móvil de Adrián (Nothing, Android 16,
 app instalada como WebAPK). Medido con `adb shell dumpsys notification

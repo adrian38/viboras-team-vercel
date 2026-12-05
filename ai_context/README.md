@@ -194,7 +194,7 @@ que hay.
   se ofrece nada —Safari no deja saberlo—, y por qué el manifiesto no recarga
   en caliente en Docker.
 - `prioridad_de_avisos.md`: prioridades, agrupación y plazos de caducidad por tipo de aviso.
-- `avisos_push.md`: los avisos de la campanita como notificación del móvil;
+- `avisos_push.md`: los avisos de la campanita como notificación del móvil, con títulos por tipo;
   qué manda push y desde dónde, por qué la pregunta sale una vez por cuenta y
   dispositivo y el permiso sólo desde un clic, el iPhone sin instalar, las
   variables VAPID de Vercel, la activación verificada con una entrega real, el
