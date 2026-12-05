@@ -5,11 +5,6 @@ import { partidoDice } from './_partidos-avisos.js';
 const MINUTO = 60_000;
 const HORA = 60 * MINUTO;
 const DIA = 24 * HORA;
-const DIAS_POR_EVENTO = {
-  'resultado-sin-convocatoria': 1,
-  'marcador-publicado': 7,
-  'marcador-cambiado': 14
-};
 const FECHA = new Intl.DateTimeFormat('es-ES', {
   timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
 });
@@ -126,9 +121,7 @@ export async function avisosGuardados(playerId) {
       ? `${evento}:${fila.partido_id}` : null;
     if (hecho && vistosPorHecho.has(hecho)) continue;
     if (hecho) vistosPorHecho.add(hecho);
-    const dias = DIAS_POR_EVENTO[evento];
-    const caducaEn = dias ? +new Date(fila.created_at) + dias * DIA : undefined;
-    if (caducaEn <= hoy) continue;
+    const caducaEn = evento === 'resultado-sin-convocatoria' ? +new Date(fila.created_at) + DIA : undefined;
     const estado = await estadoDe(fila, evento, hoy, playerId);
     if (!estado) continue;
     const accionVigente = estado.seccion === 'pendientes' ||

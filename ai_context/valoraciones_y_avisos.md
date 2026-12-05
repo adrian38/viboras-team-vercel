@@ -163,7 +163,8 @@ todo obliga a calcular el rating en el servidor.
   2026-11-02 era la campanita de `index.html` ([[barra_de_navegacion]]). Los
   avisos de valorar se calculan
   al vuelo; los de edición se guardan en `avisos` y se marcan vistos al
-  pulsarlos (`sendBeacon` a `/api/avisos?action=visto`). Caducan a 30 días.
+  pulsarlos (`sendBeacon` a `/api/avisos?action=visto`). El máximo en la
+  bandeja es de 7 días, también para los recordatorios de valorar.
 - **El permiso de editar mira los jugadores de antes de la edición**, no los
   de después: si no, cualquiera se metería en un partido ajeno poniéndose en él.
 

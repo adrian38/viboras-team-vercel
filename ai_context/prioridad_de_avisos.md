@@ -18,12 +18,13 @@ completo» se quita si deja de haber cuatro. El aviso de cancelación conserva
 su plazo hasta la hora a la que habría empezado el partido. La misma lista
 filtrada alimenta los contadores.
 
-Desde la creación del aviso, un marcador publicado se muestra hasta 7 días
-y una corrección de marcador hasta 14. Un recordatorio antiguo para subir el
-resultado sin id de convocatoria dura 24 horas. Los comunicados del tablón
-usan el límite general de 30 días de los avisos guardados. Las valoraciones
-siguen el plazo de 14 días desde la fecha del partido. Si sólo quedan avisos
-con caducidad por antigüedad, la pantalla espera al primer vencimiento.
+Cada aviso tiene un máximo de 7 días desde su creación, incluidos resultados,
+comunicados, altas y mensajes del buzón. Los recordatorios de valoración toman
+como origen la medianoche peninsular de la fecha del partido, que es el dato
+disponible. El plazo para votar en `/valorar` sigue siendo de 14 días. Un
+recordatorio antiguo para subir el resultado sin id de convocatoria dura 24
+horas. Si sólo quedan avisos con caducidad por antigüedad, la pantalla espera
+al primer vencimiento y el contador baja según caduque cada aviso.
 
 El aviso de subir un marcador sigue pendiente mientras la convocatoria siga
 abierta, se mantengan las cuatro plazas y el jugador esté apuntado. Lo siguen
