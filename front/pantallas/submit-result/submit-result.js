@@ -67,10 +67,7 @@
     const tarjeta = $('plantillaResultado').content.firstElementChild.cloneNode(true)
     lista.append(tarjeta)
     jugadores.forEach((clave, i) => {
-      const select = campo(tarjeta, clave)
-      select.replaceChildren(new Option('Buscar jugador', ''), ...nombres.map((nombre) => new Option(nombre, nombre)))
-      select.value = nombres.includes(valores[i]) ? valores[i] : ''
-      window.vtCombo.montar(select)
+      vtResultados.montarJugador(campo(tarjeta, clave), nombres, valores[i])
     })
     tarjeta.querySelector('[data-quitar]').addEventListener('click', () => {
       aviso('')
@@ -102,6 +99,7 @@
   function leerResultados(tarjetas) {
     const fecha = $('date').value
     if (!fecha) { aviso('Selecciona la fecha de los partidos.'); return }
+    if (fecha > vtResultados.hoy()) { aviso('La fecha del resultado no puede ser futura.'); return }
     const date = fecha.split('-').reverse().join('/')
     const resultados = []
     for (const tarjeta of tarjetas) {
@@ -153,9 +151,9 @@
   }
 
   async function arrancar() {
-    const ahora = new Date()
-    const hoy = [ahora.getFullYear(), ahora.getMonth() + 1, ahora.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+    const hoy = vtResultados.hoy()
     const fecha = $('date')
+    fecha.max = hoy
     const pedida = parametros.get('fecha')
     fecha.value = /^\d{2}\/\d{2}\/\d{4}$/.test(pedida || '') ? pedida.split('/').reverse().join('-') : hoy
     if (!fecha.value) fecha.value = hoy

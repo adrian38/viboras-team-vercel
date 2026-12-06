@@ -53,24 +53,17 @@ function isMatchIncludedByEventType(match){
   return false
 }
 
-function loadData(){
+async function loadData(){
   const url = `/api/read?action=getResults&eventType=ranked,legacy,grupo_liga,pozo,compas,doble_ko,apocalipsis&ts=${Date.now()}`
-  return fetch(url)
-    .then(r=>{
-      if(!r.ok) throw new Error('HTTP '+r.status)
-      return r.json()
-    })
-    .then(db => {
-      const matches = (db && db.matches) ? db.matches : []
-      return matches.filter((match) => isMatchIncludedByEventType(match))
-    })
-    .catch(e=>{ console.error('Could not load results', e); return [] })
+  const { ok, cuerpo } = await vtApi.respuesta(url)
+  if(!ok || !Array.isArray(cuerpo.matches)) throw new Error('No se pudieron cargar los resultados.')
+  return cuerpo.matches.filter(isMatchIncludedByEventType)
 }
 
-function loadNames(){
-  const isLocal = location.hostname==='localhost' || location.hostname==='127.0.0.1'
-  const url = '/api/read?action=getNames'
-  return fetch(url).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json() }).then(db=>{ return (db && db.names) ? db.names : [] }).catch(e=>{ return [] })
+async function loadNames(){
+  const { ok, cuerpo } = await vtApi.respuesta('/api/read?action=getNames')
+  if(!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.')
+  return cuerpo.names
 }
 
 function normalizeTeamNames(names){
@@ -301,7 +294,8 @@ function computeStats(matches, mode, includeInactive){
 
 // sorting/filter state
 let currentView = 'players'
-let statsCache = {players:[], teams:[]}
+let statsCache = null
+let errorCarga = false
 let sortState = {players:{key:'played',dir:-1}, teams:{key:'played',dir:-1}}
 function getCurrentSort(){ return sortState[currentView] }
 function sortStats(arr){
@@ -478,27 +472,36 @@ function switchView(view){
   document.getElementById('graficas').hidden = !graficas
   if(graficas){ window.vtGraficas.mostrar(); return }
   currentView = view
-  renderTable(statsCache[view] || [])
+  pintarEstadisticas()
+}
+
+function pintarEstadisticas(){
+  if(!errorCarga && statsCache){
+    renderTable(statsCache[currentView])
+    return
+  }
+  const texto = errorCarga ? 'No se pudieron cargar las estadísticas. Pulsa «Aplicar» para intentarlo otra vez.' : 'Cargando estadísticas…'
+  document.getElementById('tableContainer').replaceChildren(vtDom.el('p', { class: 'vt-estado', role: 'status', texto }))
 }
 
 async function refresh(){
+  const boton = document.getElementById('refreshStatsBtn')
+  boton.disabled = true
   try{
-    const raw = await loadData()
-    if(!Array.isArray(raw)){
-      console.error('Unexpected loadData result (not an array):', raw)
-    }
-    const names = await loadNames()
-    window._registeredNames = new Set((names||[]).map(n=>String(n).trim()).filter(x=>x))
-    const parsed = (Array.isArray(raw) ? raw : []).map(m=>Object.assign({},m,{__date:parseDateStr(m.date)}))
+    const [raw, names] = await Promise.all([loadData(), loadNames()])
+    window._registeredNames = new Set(names.map(n=>String(n).trim()).filter(Boolean))
+    const parsed = raw.map(m=>Object.assign({},m,{__date:parseDateStr(m.date)}))
     const includeInactive = !!(document.getElementById('includeInactiveCheckbox') && document.getElementById('includeInactiveCheckbox').checked)
     const playersStats = computeStats(parsed, 'players', includeInactive)
     const teamsStats = computeStats(parsed, 'teams', includeInactive)
     statsCache = {players:playersStats, teams:teamsStats}
-    renderTable(statsCache[currentView] || [])
+    errorCarga = false
   }catch(err){
     console.error('Error in refresh():', err)
-    const container = document.getElementById('tableContainer')
-    container.innerHTML = '<p class="vt-estado">No se pudieron cargar las estadísticas.</p>'
+    errorCarga = true
+  }finally{
+    boton.disabled = false
+    pintarEstadisticas()
   }
 }
 

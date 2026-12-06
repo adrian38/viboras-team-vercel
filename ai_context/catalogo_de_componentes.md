@@ -35,6 +35,14 @@ JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
 
 ## Tabla
 
+En `/day`, las franjas usan `.vt-casilla` y la disponibilidad usa
+`.vt-nota-aviso` para el aviso de pistas y `.vt-nota-aviso--error` para
+los errores. En `/history`, el editor usa `.vt-panel`, `.vt-campos`,
+`.vt-field` con `legend`, el calendario y `vtCombo`. Comparte el montaje
+del buscador con `/submit-result` mediante `vtResultados.montarJugador`.
+En `/statistics`, un fallo al cargar se muestra con `.vt-estado` y la
+lista vacía conserva `.vt-vacio`.
+
 | Para… | Clase o pieza | Dónde se ve |
 | --- | --- | --- |
 | Acción principal | `.vt-btn` (dorado) | todas; desde el 2026-11-30 no queda ningún botón pintado en su página (eran `.btn`, `.back-btn`, `.small-btn`, `.update-btn`, `.info-btn`, `.nav-btn`… en nueve pantallas) |

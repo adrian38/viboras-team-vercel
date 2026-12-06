@@ -9,6 +9,8 @@ const monthsNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','A
 let parsedMatches = []
 let lastFiltered = []
 let isAdmin = false
+const editorResultado = document.getElementById('editorResultado')
+const tablaResultados = document.getElementById('tableContainer')
 // Desde el 2026-10-17 los cuatro jugadores de un partido pueden editarlo sin
 // entrar en Administración; borrar sigue siendo solo de admin. El API lo
 // comprueba igual (write.js, updateExistingMatch).
@@ -91,6 +93,7 @@ async function loadPlayerNames(){
 }
 
 function applyFilter(){
+  cerrarEditor()
   const y = parseInt(document.getElementById('year').value,10)
   const m = parseInt(document.getElementById('month').value,10)
   const player = (document.getElementById('player').value || '').trim().toLowerCase()
@@ -203,7 +206,7 @@ function renderTable(matches){
       const editBtn = document.createElement('button')
       editBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
       editBtn.innerText = 'Editar'
-      editBtn.addEventListener('click',()=> startEditRow(tr,m))
+      editBtn.addEventListener('click',()=> abrirEditor(m, editBtn))
 
       const delBtn = document.createElement('button')
       delBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
@@ -231,6 +234,7 @@ document.getElementById('player').addEventListener('change', applyFilter)
 vtCargando.arranque(loadData, 'Cargando el historial')
 
 function toggleAdmin(on){
+  cerrarEditor()
   isAdmin = !!on
   const panel = document.getElementById('adminPanel')
   if(panel) panel.hidden = !isAdmin
@@ -243,6 +247,8 @@ function normalizeDateInput(value){
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''))
   return match ? `${match[3]}/${match[2]}/${match[1]}` : value
 }
+
+document.getElementById('a_date').max = vtResultados.hoy()
 
 // Admin handling
 document.getElementById('adminBtn').addEventListener('click', ()=>{
@@ -376,60 +382,98 @@ async function downloadCSV(){
 }
 
 
-function startEditRow(tr,m){
-  // replace row with editable inputs
-  tr.innerHTML = ''
+function cerrarEditor(){
+  editorResultado.replaceChildren()
+  editorResultado.hidden = true
+  tablaResultados.hidden = false
+}
 
-  const tdDate = document.createElement('td')
-  const inDate = document.createElement('input')
-  inDate.value = m.date || ''
-  inDate.className = 'vt-input'
-  tdDate.appendChild(inDate)
-
-  const tdPlayers = document.createElement('td')
-  const inP1a = document.createElement('input'); inP1a.className='vt-input'; inP1a.value=m.p1a||''
-  const inP1b = document.createElement('input'); inP1b.className='vt-input'; inP1b.value=m.p1b||''
-  const inP2a = document.createElement('input'); inP2a.className='vt-input'; inP2a.value=m.p2a||''
-  const inP2b = document.createElement('input'); inP2b.className='vt-input'; inP2b.value=m.p2b||''
-  tdPlayers.appendChild(inP1a); tdPlayers.appendChild(inP1b); tdPlayers.appendChild(document.createElement('br'))
-  tdPlayers.appendChild(inP2a); tdPlayers.appendChild(inP2b)
-
-  const tdScore = document.createElement('td')
-  const inS11=document.createElement('input'); inS11.className='vt-input'; inS11.value = m.s11||''
-  const inS21=document.createElement('input'); inS21.className='vt-input'; inS21.value = m.s21||''
-  const inS12=document.createElement('input'); inS12.className='vt-input'; inS12.value = m.s12||''
-  const inS22=document.createElement('input'); inS22.className='vt-input'; inS22.value = m.s22||''
-  const inS13=document.createElement('input'); inS13.className='vt-input'; inS13.value = m.s13||''
-  const inS23=document.createElement('input'); inS23.className='vt-input'; inS23.value = m.s23||''
-  const scoreWrap=Object.assign(document.createElement('div'), { className: 'marcador-sets' })
-  scoreWrap.appendChild(inS11); scoreWrap.appendChild(inS12); scoreWrap.appendChild(inS13)
-  scoreWrap.appendChild(inS21); scoreWrap.appendChild(inS22); scoreWrap.appendChild(inS23)
-  tdScore.appendChild(scoreWrap)
-
-  const tdAct = document.createElement('td')
-  const saveBtn = document.createElement('button'); saveBtn.className='vt-btn vt-btn--sm'; saveBtn.innerText='Guardar'
-  const cancelBtn = document.createElement('button'); cancelBtn.className='vt-btn vt-btn--ghost vt-btn--sm'; cancelBtn.innerText='Cancelar'
-
-  saveBtn.addEventListener('click', async ()=>{
-    const payload = {
-      date: inDate.value.trim(),
-      p1a: inP1a.value.trim(), p1b: inP1b.value.trim(), p2a: inP2a.value.trim(), p2b: inP2b.value.trim(),
-      s11: inS11.value.trim(), s12: inS12.value.trim(), s13: inS13.value.trim(),
-      s21: inS21.value.trim(), s22: inS22.value.trim(), s23: inS23.value.trim(),
-      format: m.format, _original: { id: m.id, date: m.date, p1a: m.p1a, p1b: m.p1b, p2a: m.p2a, p2b: m.p2b }
-    }
-    try{
-      const res = await fetch('/api/write?action=submitResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-      if(!(await saved(res))) return
-      loadData()
-    }catch(e){ console.error(e); vtDialogo.avisar('Error al guardar') }
+function camposEquipo(equipo, formato){
+  const { el } = vtDom
+  const nombres = ['a','b'].map((letra, indice)=>el('select', {
+    name: `p${equipo}${letra}`, class: 'vt-select', 'data-vt-busqueda': '',
+    'aria-label': `Equipo ${equipo}, jugador ${indice + 1}`
+  }))
+  const juegos = [1,2,3].map(set=>{
+    const id = `editar-s${equipo}${set}`
+    const titulo = set === 3 && formato === 'bo3_stb' ? 'Super tie-break' : `Set ${set}`
+    return el('div', { class: 'vt-field' },
+      el('label', { for: id, texto: titulo }),
+      el('input', { id, name: `s${equipo}${set}`, class: 'vt-input', inputmode: 'numeric',
+        'aria-label': `Equipo ${equipo}, ${titulo}` }))
   })
+  return el('fieldset', { class: 'vt-field' }, el('legend', { texto: `Equipo ${equipo}` }),
+    el('div', { class: 'vt-rejilla' }, nombres.map(select=>el('div', {}, select))),
+    el('div', { class: 'historial-juegos vt-mt-sm' }, juegos))
+}
 
-  cancelBtn.addEventListener('click', ()=>{
-    renderTable(lastFiltered)
+async function cargarEditor(form, partido){
+  const { ok, cuerpo } = await vtApi.respuesta('/api/read?action=getNames&includeInactive=1')
+  if(!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.')
+  if(!form.isConnected) return
+  const nombres = cuerpo.names.slice().sort((a,b)=>a.localeCompare(b,'es'))
+  for (const select of form.querySelectorAll('select')) vtResultados.montarJugador(select,nombres,partido[select.name])
+  for (const entrada of form.querySelectorAll('input[inputmode=numeric]')) entrada.value = partido[entrada.name] ?? ''
+}
+
+async function guardarEditor(form, partido, guardar, cancelar, aviso){
+  aviso.hidden = true
+  const fecha = form.elements.namedItem('date').value
+  const datos = { date: normalizeDateInput(fecha), format: partido.format }
+  for (const select of form.querySelectorAll('select')) datos[select.name] = select.vtCombo.valorFirme()
+  for (const entrada of form.querySelectorAll('input[inputmode=numeric]')) datos[entrada.name] = entrada.value.trim()
+  const incorrecto = !fecha || fecha > vtResultados.hoy() || ['p1a','p1b','p2a','p2b'].some(clave=>!datos[clave])
+  if(incorrecto){
+    aviso.textContent = 'Elige una fecha hasta hoy y los cuatro jugadores.'
+    aviso.hidden = false
+    return
+  }
+  const { id, date, p1a, p1b, p2a, p2b } = partido
+  datos._original = { id, date, p1a, p1b, p2a, p2b }
+  guardar.disabled = cancelar.disabled = true
+  try{
+    const { ok, cuerpo } = await vtApi.respuesta('/api/write?action=submitResult',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)
+    })
+    if(!ok || !cuerpo?.ok) throw new Error(cuerpo?.message || 'No se pudo guardar el resultado.')
+    window.vtToast('Resultado guardado')
+    cerrarEditor()
+    await loadData()
+  }catch(err){
+    aviso.textContent = err.message || 'No se pudo guardar el resultado.'
+    aviso.hidden = false
+  }finally{
+    guardar.disabled = cancelar.disabled = false
+  }
+}
+
+async function abrirEditor(partido, origen){
+  const { el } = vtDom
+  const titulo = el('h2', { class: 'vt-sec-title', tabindex: '-1', texto: 'Editar resultado' })
+  const fecha = el('input', { id: 'editar-fecha', name: 'date', type: 'date', class: 'vt-input vt-fecha-campo',
+    max: vtResultados.hoy() })
+  fecha.value = partido.date.split('/').reverse().join('-')
+  const aviso = el('p', { class: 'vt-nota-aviso vt-nota-aviso--error', role: 'alert', hidden: '' })
+  const guardar = el('button', { type: 'submit', class: 'vt-btn', disabled: '', texto: 'Guardar' })
+  const cancelar = el('button', { type: 'button', class: 'vt-btn vt-btn--ghost', texto: 'Cancelar',
+    onclick: ()=>{ cerrarEditor(); origen.focus() } })
+  const form = el('form', { class: 'vt-panel vt-campos', novalidate: '' }, titulo,
+    el('div', { class: 'vt-field' }, el('label', { for: fecha.id, texto: 'Fecha' }), fecha),
+    camposEquipo(1,partido.format), camposEquipo(2,partido.format), aviso,
+    el('div', { class: 'vt-row' }, guardar,cancelar))
+  editorResultado.replaceChildren(form)
+  tablaResultados.hidden = true
+  editorResultado.hidden = false
+  titulo.focus()
+  form.addEventListener('submit', ev=>{
+    ev.preventDefault()
+    if(!guardar.disabled) guardarEditor(form,partido,guardar,cancelar,aviso)
   })
-
-  tdAct.appendChild(saveBtn); tdAct.appendChild(cancelBtn)
-
-  tr.appendChild(tdDate); tr.appendChild(tdPlayers); tr.appendChild(tdScore); tr.appendChild(tdAct)
+  try{
+    await cargarEditor(form,partido)
+    guardar.disabled = false
+  }catch(err){
+    aviso.textContent = err.message || 'No se pudo cargar la lista de jugadores.'
+    aviso.hidden = false
+  }
 }

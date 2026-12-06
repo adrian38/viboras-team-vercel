@@ -41,7 +41,7 @@ let propuesto = null;
 let puedoQuitar = false;
 
 function puestoPropuesto() {
-  if (!partido || partido.estoyDentro || partido.cancelado || partido.jugado) return null;
+  if (!partido?.admiteCambios || partido.estoyDentro) return null;
   return propuesto;
 }
 
@@ -98,7 +98,7 @@ async function confirmarIncorporar(compartir) {
 // dice y la recarga lo ensena. Va en el mismo panel que «Apuntar a
 // alguien»: nunca estan abiertos los dos a la vez.
 function aQuienQuitar() {
-  if (!puedoQuitar || partido.cancelado || partido.jugado) return [];
+  if (!puedoQuitar || !partido.admiteCambios) return [];
   return partido.plazas.filter((p) => p.playerId);
 }
 
@@ -139,7 +139,7 @@ function pintarAcciones() {
 
 function pintarBotones() {
   const propuesto = puestoPropuesto();
-  if (partido.cancelado) {
+  if (!partido.admiteCambios) {
     $('acciones').innerHTML = '';
     $('menores').innerHTML = '';
     return;
@@ -171,15 +171,20 @@ function pintarTarjeta() {
     propuestaEn: puestoPropuesto(), propuestas: vistaPrevia,
     // Los huecos se pueden pulsar solo si ya estoy dentro: moverse es cambiar
     // de sitio, no entrar. Si no estoy, el boton de apuntarme es el camino.
-    puedoMoverme: partido.estoyDentro && !partido.cancelado && !partido.jugado
+    puedoMoverme: partido.estoyDentro && partido.admiteCambios
   });
 }
 
 function pintar() {
+  if (!partido.admiteCambios) {
+    $('incorporar').hidden = true;
+    vistaPrevia = null;
+  }
   pintarTarjeta();
   pintarAcciones();
   if (partido.cancelado) nota('Este partido se canceló.');
-  else if (partido.enEspera && !partido.estoyDentro) nota(window.vtPartido.ESPERA_NOTA);
+  else if (partido.cerrado) nota('La convocatoria está cerrada.');
+  else if (partido.admiteCambios && partido.enEspera && !partido.estoyDentro) nota(window.vtPartido.ESPERA_NOTA);
   else nota('');
 }
 

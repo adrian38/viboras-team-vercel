@@ -31,12 +31,11 @@ const today = new Date()
 
 const diffTime = selectedDate - today
 const diffDays = diffTime / (1000 * 60 * 60 * 24)
+const readonly = params.get("readonly") === "1"
 
-if(diffDays < 2){
+if(!readonly && diffDays < 2){
   document.getElementById("warning").hidden = false
 }
-
-const readonly = params.get("readonly") === "1"
 
 // El dia de la semana por delante: se llega aqui desde el calendario del
 // perfil o desde un enlace del grupo, y lo que uno comprueba es si es el
@@ -51,7 +50,9 @@ document.getElementById("title").innerText = diaDeLaSemana
 document.getElementById("fecha").innerText = formatted
 
 const slotsDiv = document.getElementById("slots")
-const slots = []
+const enviarVoto = document.getElementById('enviarVoto')
+document.getElementById('preferencias').hidden = readonly
+document.getElementById('accionesDia').hidden = readonly
 
 // Lo que hay guardado para este dia: hora -> nombres. Se queda aqui para
 // poder volver a marcar las horas propias cuando se sabe quien eres.
@@ -59,15 +60,17 @@ let votos = {}
 
 for(let h=9; h<=21; h++){
   const time = `${h}:00`
-  slots.push(time)
-  const div = document.createElement("div")
-  div.className = "slot"
-  div.dataset.time = time
-  div.innerText = time
+  const franja = document.createElement(readonly ? 'span' : 'label')
+  franja.className = readonly ? 'vt-chip' : 'vt-casilla'
   if(!readonly){
-    div.onclick = ()=> div.classList.toggle("selected")
+    const input = document.createElement('input')
+    input.type = 'checkbox'
+    input.value = time
+    franja.append(input)
   }
-  slotsDiv.appendChild(div)
+  franja.dataset.time = time
+  franja.append(time)
+  slotsDiv.append(franja)
 }
 
 // Las horas que uno ya tiene votadas salen marcadas. Hace falta saber
@@ -76,97 +79,71 @@ for(let h=9; h<=21; h++){
 function marcarMias(){
   const yo = document.getElementById('name').value
   if(readonly) return
-  document.querySelectorAll('.slot').forEach(el=>{
-    const mias = votos[el.dataset.time] || []
-    el.classList.toggle('selected', !!yo && mias.includes(yo))
+  slotsDiv.querySelectorAll('input').forEach(casilla=>{
+    const mias = votos[casilla.value] || []
+    casilla.checked = !!yo && mias.includes(yo)
   })
 }
 
 async function loadSlots(){
-  const res = await fetch(`/api/read?action=getSlots&date=${date}`)
-  const data = await res.json()
-  votos = data
-  document.querySelectorAll(".slot").forEach(el=>{
-    const t = el.dataset.time
-    // El numero entre parentesis era cuanta gente habia votado esa hora, y
-    // no lo decia en ninguna parte: aqui se viene a marcar las horas propias
-    // y para ver los votos esta «Ver votos». En solo lectura, la hora que no
-    // vota nadie no se ensena, que es para lo que sigue haciendo falta.
-    const count = data[t]?.length || 0
-    if(count===0 && readonly) el.hidden = true
-  })
-  marcarMias()
+  const { ok, cuerpo } = await vtApi.respuesta(`/api/read?action=getSlots&date=${date}`)
+  if(!ok) throw new Error('No se pudo cargar la disponibilidad.')
+  votos = cuerpo
+  if(readonly){
+    for (const franja of slotsDiv.children) franja.hidden = !votos[franja.dataset.time]?.length
+  } else marcarMias()
+}
+
+function errorDisponibilidad(texto){
+  const caja = document.getElementById('errorDisponibilidad')
+  caja.textContent = texto
+  caja.hidden = !texto
 }
 
 async function submitVote(){
-
   const name = document.getElementById("name").value
-
-  const selected = [...document.querySelectorAll(".selected")]
-      .map(e=>e.dataset.time)
-
-  // Sin Content-Type el cuerpo sale como text/plain: Vercel lo deja pasar,
-  // pero el servidor local no lo lee y el voto se perdia sin aviso.
-  const res = await fetch("/api/write?action=submitVote",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-      date,
-      name,
-      slots:selected
-    })
-  })
-  if(!res.ok){
-    vtDialogo.avisar(res.status === 403 ? "Solo puedes apuntar tu propia disponibilidad." : "No se pudo guardar. Elige tu nombre y vuelve a intentarlo.")
-    return
-  }
-
-  // Sin recargar ni desmarcar nada: se vuelve a leer lo guardado y
-  // `marcarMias` deja marcadas las horas que acaban de grabarse. Antes se
-  // recargaba la pagina y volvia en blanco, que parece que no se guardo.
-  await loadSlots()
-  window.vtToast('Disponibilidad guardada')
-
-}
-
-vtCargando.arranque(loadSlots, 'Cargando el día')
-
-// populate name select from registered names
-async function loadNames(){
-  const isLocal = location.hostname==="localhost" || location.hostname==="127.0.0.1"
+  const slots = [...slotsDiv.querySelectorAll('input:checked')].map(e=>e.value)
+  enviarVoto.disabled = true
+  errorDisponibilidad('')
   try{
-    const res = await fetch("/api/read?action=getNames")
-    const db = await res.json()
-    const names = (db && db.names)
-      ? db.names.slice().sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
-      : []
-    const sel = document.getElementById('name')
-    sel.innerHTML = ''
-    const empty = document.createElement('option')
-    empty.value = ''
-    empty.innerText = '-- Selecciona tu nombre --'
-    sel.appendChild(empty)
-    for(const n of names){
-      const o = document.createElement('option')
-      o.value = n
-      o.innerText = n
-      sel.appendChild(o)
+    const { status } = await vtApi.respuesta('/api/write?action=submitVote',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ date, name, slots })
+    })
+    if(status !== 200){
+      errorDisponibilidad(status === 403 ? 'Solo puedes apuntar tu propia disponibilidad.' : 'No se pudo guardar. Elige tu nombre y vuelve a intentarlo.')
+      return
     }
-    // Con sesion abierta, tu nombre ya viene puesto. Va aqui y no en
-    // auth-client.js porque el <select> acaba de rellenarse: antes no habia
-    // ninguna <option> que elegir.
-    // auth-client.js lleva defer, asi que normalmente ya ha corrido cuando el
-    // fetch vuelve; si no, se espera, que los diferidos corren antes de
-    // DOMContentLoaded.
-    const poner = () => {
-      if(window.vtPreseleccionarJugador) window.vtPreseleccionarJugador(sel)
-      marcarMias()
-    }
-    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner); else poner()
-    sel.addEventListener('change', marcarMias)
-  }catch(e){
-    console.error('Could not load names',e)
+    window.vtToast('Disponibilidad guardada')
+    await loadSlots().catch(()=>{
+      errorDisponibilidad('La disponibilidad se guardó, pero no se pudo volver a cargar.')
+    })
+  }catch{
+    errorDisponibilidad('No se pudo guardar la disponibilidad. Inténtalo otra vez.')
+  }finally{
+    enviarVoto.disabled = false
   }
 }
 
-vtCargando.arranque(loadNames, 'Cargando el día')
+async function loadNames(){
+  const { ok, cuerpo } = await vtApi.respuesta('/api/read?action=getNames')
+  if(!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.')
+  const names = cuerpo.names.slice().sort((a,b)=>a.localeCompare(b,'es'))
+  const sel = document.getElementById('name')
+  sel.replaceChildren(new Option('Selecciona tu nombre', ''), ...names.map(n=>new Option(n,n)))
+  sel.addEventListener('change', marcarMias)
+  await window.vtPreseleccionarJugador(sel)
+}
+
+enviarVoto.addEventListener('click', submitVote)
+document.addEventListener('DOMContentLoaded', ()=>{
+  vtCargando.arranque(async ()=>{
+    try{
+      await Promise.all(readonly ? [loadSlots()] : [loadSlots(), loadNames()])
+      enviarVoto.disabled = readonly
+    }catch{
+      errorDisponibilidad('No se pudo cargar la disponibilidad. Recarga para intentarlo otra vez.')
+    }
+  }, 'Cargando el día')
+})

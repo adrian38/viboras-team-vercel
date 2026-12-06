@@ -405,11 +405,12 @@ async function submitVote(req, res, user) {
       return;
     }
 
-    // Borrar lo anterior y guardar la nueva selección es una sola sentencia:
-    // un fallo no puede dejar sólo una parte de las horas marcadas.
+    // Las horas conservadas no se borran. Las dos operaciones de la CTE
+    // comparten la instantánea, así que nunca deben coincidir en una fila.
     await sql`
       WITH borradas AS (
-        DELETE FROM availability WHERE player_id = ${playerId} AND date = ${date}
+        DELETE FROM availability
+        WHERE player_id = ${playerId} AND date = ${date} AND NOT (hour = ANY(${slots}::text[]))
       )
       INSERT INTO availability (player_id, date, hour)
       SELECT ${playerId}, ${date}, hour FROM unnest(${slots}::text[]) AS horas(hour)

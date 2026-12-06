@@ -21,54 +21,18 @@
 <link rel="stylesheet" href="/front/comun/theme.css">
 
 <style>
-/* Rejilla de horas. Los nombres .slot y .selected los usa el script para
-   leer la seleccion, asi que se conservan. */
-.grid{
+.franjas{
   display:grid;
   grid-template-columns:repeat(auto-fit, minmax(84px, 1fr));
   gap:var(--vt-sm);
   margin:var(--vt-lg) 0;
 }
 
-.slot{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  min-height:56px;
-  padding:10px 6px;
-  background:var(--vt-surface-2);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  font-family:var(--vt-font-head);
-  font-size:17px;
-  font-weight:600;
-  letter-spacing:0.02em;
-  cursor:pointer;
-  user-select:none;
-  transition:background .12s ease,border-color .12s ease,color .12s ease;
-}
-@media (hover:hover){.slot:hover{background:var(--vt-surface-3);border-color:var(--vt-gold-dark)}}
-.slot:active{background:var(--vt-surface-3);border-color:var(--vt-gold-dark);transition-duration:0s}
-
-/* Marcado: oro solido, que es la senal mas fuerte del sistema. */
-.selected{
-  background:var(--vt-gold);
-  border-color:var(--vt-gold);
-  color:var(--vt-bg);
-  font-weight:800;
-}
-@media (hover:hover){.selected:hover{background:var(--vt-yellow);border-color:var(--vt-yellow)}}
-.selected:active{background:var(--vt-yellow);border-color:var(--vt-yellow);transition-duration:0s}
-
-#warning{margin:10px 0;font-size:0.95rem;color:var(--vt-error)}
 .vt-dia-jugador{max-width:380px;margin:var(--vt-md) auto 0;text-align:center}
 
 .acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center;margin-top:var(--vt-lg)}
 
 @media(max-width:600px){
-  .grid{grid-template-columns:repeat(auto-fit, minmax(72px, 1fr))}
-  .slot{font-size:15px;min-height:52px}
   .acciones .vt-btn{flex:1;min-width:96px}
 }
 </style>
@@ -95,25 +59,26 @@
 
   <div class="vt-card vt-card--accent vt-centro">
 
-    <div id="warning" hidden>
+    <p id="warning" class="vt-nota-aviso" hidden>
       Atención: si queda menos de 48 horas es posible que no haya pistas disponibles
+    </p>
+
+    <div id="preferencias">
+      <select id="name" class="vt-select vt-dia-jugador" aria-label="Jugador"></select>
+      <p class="vt-small vt-mt-sm vt-mb-0">Marca todas las horas en las que puedes jugar.</p>
     </div>
 
-    <select id="name" class="vt-select vt-dia-jugador" aria-label="Jugador"></select>
+    <div class="franjas" id="slots" role="group" aria-label="Horas disponibles"></div>
+    <p class="vt-nota-aviso vt-nota-aviso--error" id="errorDisponibilidad" role="alert" hidden></p>
 
-    <div id="info" class="vt-small vt-mt-sm">
-      Marca todas las horas en las que puedes jugar
-    </div>
-
-    <div class="grid" id="slots"></div>
-
-    <div class="acciones">
-      <button class="vt-btn send" onclick="submitVote()">Enviar</button>
+    <div class="acciones" id="accionesDia">
+      <button class="vt-btn" type="button" id="enviarVoto" disabled>Enviar</button>
     </div>
 
   </div>
 </div>
 
+<script src="/front/comun/vt-api.js"></script>
 <script src="/front/pantallas/day/day.js"></script>
 
 <script type="module" src="/front/comun/vt-controles.js"></script>

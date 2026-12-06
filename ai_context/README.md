@@ -123,11 +123,12 @@ que hay.
   restablecer y confirmar (y por qué los enlaces nunca salen de la cabecera Host).
 - `marcador_incompleto_se_rechaza.md`: qué cuenta como partido terminado, por
   qué la regla vive sólo en `api/_score.js` y no en las tres páginas que suben
-  resultados, por qué los torneos quedan fuera y qué pasa con lo ya guardado.
+  resultados, por qué los torneos quedan fuera, y qué límite aplican los
+  calendarios y el servidor a la fecha del registro manual.
 - `disponibilidad_quien_la_ve.md`: quién ha votado cada hora sólo lo ve un
   administrador; la restricción está en `getSlots` (`api/read.js`), no en el
   HTML; y por qué `/results`, que dejó de enlazarse desde `/day`, acabó
-  borrada.
+  borrada. Las casillas de hora y cómo se conservan las que siguen marcadas.
 - `contar_partidos_de_un_jugador.md`: por qué `count(*)` sobre `matches` da un
   número equivocado: en los torneos las columnas de marcador son juegos y no
   sets, y un partido organizado y sin jugar está ahí con 0-0, que no es NULL.
@@ -222,7 +223,8 @@ que hay.
   tabla propia y no en `matches` a 0-0, por qué la fecha es `TIMESTAMPTZ`, por
   qué aquí no se puede crear en el pasado y en el resto de la app sí, de dónde
   salen las tres sedes de Bilbao Kirolak, y por qué la carrera de las plazas la
-  arbitra el índice y no el código.
+  arbitra el índice y no el código. Edición y bajas en una sola sentencia y
+  cierre desde el guardado por lotes.
 
 ## Lo que lee el grupo
 

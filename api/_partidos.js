@@ -492,12 +492,3 @@ export async function cancelarPartido(id) {
     WHERE id = ${id} AND cancelado_at IS NULL RETURNING id`;
   return rows.length > 0;
 }
-
-// Lo llama /submit-result al guardar el resultado. No exige que el partido
-// este vivo: por definicion se cierra uno que ya se jugo.
-export async function cerrarPartido(id, matchId) {
-  const { rows } = await sql`
-    UPDATE partidos_previstos SET cerrado_at = now(), match_id = ${matchId}
-    WHERE id = ${id} AND cerrado_at IS NULL RETURNING id`;
-  return rows.length > 0;
-}

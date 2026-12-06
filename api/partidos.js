@@ -12,7 +12,7 @@ import {
   tipoValido, tiposParaLaPagina,
   DURACIONES, SEDE_LIBRE_MAXIMA, MARGEN_MINUTOS, DIAS_MAXIMOS, POR_DIA,
   instanteDe, partidoQueSePisa, creadosHoy, crearPartido, tomarPlaza, soltarPlaza,
-  partidoVivo, partidoPasado, cancelarPartido, cerrarPartido, jugadoresDe, enEsperaDe,
+  partidoVivo, partidoPasado, cancelarPartido, jugadoresDe, enEsperaDe,
   jugadorIncorporable, incorporables, cambiarDePlaza, ladoDe, ladoNormal, puestoQueTomaria, apuntadoEn, pasarOrganizacion
 } from './_partidos.js';
 import { misPartidos, partidosAbiertos, unPartido } from './_partidos-lista.js';
@@ -21,7 +21,7 @@ import {
   avisarCanceladoVacio
 } from './_partidos-avisos.js';
 import {
-  editarPartido, recalcularAvisos, olvidarSegundaFranja, avisarCambio, cambios,
+  editarPartido, avisarEdicion, cambios,
   entrarEnEspera, salirDeEspera, avisarPlazaLibre
 } from './_partidos-editar.js';
 import { sellarVencidos } from './_partidos-cron.js';
@@ -115,12 +115,13 @@ async function uno(req, res, user) {
   // El hueco en el que entraria si se apuntara ahora, con su lado de pista:
   // la pantalla le pinta ahi su nombre «sin guardar», y tiene que ser el
   // mismo sitio en el que luego le pone el servidor.
-  const propuesto = partido.estoyDentro ? null : puestoQueTomaria(partido.plazas, await ladoDe(user.player_id));
+  const propuesto = !partido.admiteCambios || partido.estoyDentro
+    ? null : puestoQueTomaria(partido.plazas, await ladoDe(user.player_id));
   // `puedoQuitar` es la misma regla que comprueba `sacar`: la pantalla solo
   // ofrece lo que el servidor va a aceptar.
-  const puedoQuitar = partido.soyElCreador || user.role === 'admin';
+  const puedoQuitar = partido.admiteCambios && (partido.soyElCreador || user.role === 'admin');
   // Y `puedoApuntar`, la de `apuntar-a`: quien lo creo o ya juega en el.
-  const puedoApuntar = partido.soyElCreador || partido.estoyDentro;
+  const puedoApuntar = partido.admiteCambios && (partido.soyElCreador || partido.estoyDentro);
   res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
@@ -373,9 +374,8 @@ async function aQuienApuntar(req, res, user) {
   res.status(200).json({ ok: true, ...huecosEnCadena(plazas, ya, await incorporables(partido.id)) });
 }
 
-// Editar no toca las plazas. El solape se mira para los cuatro apuntados y
-// basta uno para rechazar el cambio: mover el partido no puede meter a nadie
-// en dos sitios a la vez.
+// La edición guarda los cambios y las bajas juntas. El solape sólo se
+// comprueba para quienes conservan su plaza.
 async function editar(req, res, user) {
   if (!exigirFicha(res, user)) return;
   const data = await readBody(req);
@@ -388,22 +388,24 @@ async function editar(req, res, user) {
   if (!datos) return;
   const empieza = await leerInstante(res, datos.fecha, datos.hora);
   if (!empieza) return;
-  const jugadores = await jugadoresDe(partido.id);
-  for (const jugador of jugadores) {
-    if (await partidoQueSePisa(jugador, empieza, datos.duracion, partido.id)) {
-      return error(res, 'overlap', 409, 'A esa hora alguno de vosotros ya tiene otro partido.');
-    }
+  const aQuitar = data.quitar ?? [];
+  if (!Array.isArray(aQuitar) || aQuitar.length > 4
+    || aQuitar.some((id) => !Number.isInteger(id) || id < 1 || id > 2147483647 || id === user.player_id)
+    || new Set(aQuitar).size !== aQuitar.length) {
+    return error(res, 'bad_players', 400, 'Revisa a quién quieres quitar del partido.');
   }
-  const antes = await editarPartido(partido.id, { ...datos, empieza });
-  if (!antes) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
-  await recalcularAvisos(partido.id);
-  if (datos.duracion < 120) await olvidarSegundaFranja(partido.id);
-  await sellarVencidos(partido.id);
-  const ahora = { id: partido.id, empieza_at: empieza, duracion_min: datos.duracion, sede: datos.sede, sede_libre: datos.sedeLibre, tipo: datos.tipo || antes.tipo };
-  await avisarCambio(antes, ahora, quienEs(user), jugadores);
-  // Lo que cambio, con las mismas palabras que el aviso: la pantalla lo pone
-  // al principio del mensaje de WhatsApp al «Guardar cambios y compartir».
-  res.status(200).json({ ok: true, cambios: cambios(antes, ahora) });
+  const edicion = await editarPartido(partido.id, { ...datos, empieza }, user, aQuitar);
+  if (!edicion) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
+  if (edicion.faltan) return error(res, 'not_joined', 409, 'Algún jugador ya no está apuntado. Recarga el partido antes de editarlo.');
+  if (edicion.solape) return error(res, 'overlap', 409, 'A esa hora alguno de vosotros ya tiene otro partido.');
+  if (!edicion.ahora) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
+  await avisarEdicion(edicion, quienEs(user)).catch((err) => console.error('Avisos de edición', err));
+  res.status(200).json({
+    ok: true,
+    cancelado: Boolean(edicion.ahora.cancelado_at),
+    cambios: cambios(edicion.antes, edicion.ahora),
+    quitados: edicion.quitados.map((j) => j.nombre)
+  });
 }
 
 // Entrar en la lista de espera de un partido completo. No es apuntarse: al
@@ -455,16 +457,6 @@ async function cancelar(req, res, user) {
   res.status(200).json({ ok: true });
 }
 
-// Lo llama /submit-result al guardar: un fallo aqui no puede tirar nada, asi
-// que devuelve ok aunque el partido ya estuviera cerrado.
-async function cerrar(req, res, user) {
-  if (!exigirFicha(res, user)) return;
-  const data = await readBody(req);
-  const id = toInt(data?.id);
-  if (id > 0) await cerrarPartido(id, toInt(data?.matchId));
-  res.status(200).json({ ok: true });
-}
-
 // [metodo, funcion]
 const ACCIONES = {
   mios: ['GET', mios],
@@ -480,8 +472,7 @@ const ACCIONES = {
   editar: ['POST', editar],
   esperarme: ['POST', esperarme],
   'no-esperarme': ['POST', noEsperarme],
-  cancelar: ['POST', cancelar],
-  cerrar: ['POST', cerrar]
+  cancelar: ['POST', cancelar]
 };
 
 export default async function handler(req, res) {

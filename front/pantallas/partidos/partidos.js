@@ -13,7 +13,7 @@ function accionesDe(partido) {
   // Esperando plaza: lo mismo que en /partido y /partidos-abiertos, la nota,
   // el boton de salir y el de compartir debajo (piezas de vtPartido y
   // vtCompartirPartido, para que no vuelvan a separarse).
-  if (partido.enEspera && !partido.estoyDentro) {
+  if (partido.admiteCambios && partido.enEspera && !partido.estoyDentro) {
     return `${window.vtPartido.notaEspera()}<div class="vt-partido__acciones">
       ${window.vtPartido.botonEspera(partido)}${window.vtCompartirPartido.boton(partido.id)}</div>`;
   }
@@ -31,11 +31,13 @@ function accionesDe(partido) {
         ${quitar}
       </div>`;
     }
+    if (!(partido.soyElCreador || soyAdmin || partido.estoyDentro)) return '';
     return `<div class="vt-partido__acciones">
       <button type="button" class="vt-btn" data-accion="resultado" data-id="${partido.id}">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">scoreboard</span>Meter resultado
       </button></div>${quitarSinResultado(partido)}`;
   }
+  if (!partido.admiteCambios) return '';
   // Editar (y con el, quitar jugadores) y cancelar: quien lo creo y los
   // administradores, la misma regla que aplican `editar`, `sacar` y
   // `cancelar` en el servidor. El administrador esta por encima (Adrian,

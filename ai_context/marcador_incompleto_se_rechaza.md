@@ -92,12 +92,16 @@ llegara la guarda. Si vuelve a aparecer un partido así, ya no entra.
 
 ## Lo que no es el marcador: fecha y jugadores
 
-Desde el 2026-10-17 `submitResult` también rechaza (`problemaDelPartido` en
-`api/write.js`, error `bad_match`, mismo trato en las dos páginas):
+El registro manual individual y por lotes comparten `problemaDelPartido` en
+`api/_resultado.js`. Rechazan:
 
 - una fecha que no sea DD/MM/AAAA o que no exista (el 31/02);
+- desde el 2026-12-06, una fecha posterior a hoy en Europe/Madrid;
 - un jugador que no esté en `players`: antes una errata creaba una ficha
-  nueva, y en `/history` los jugadores se editan con texto libre;
+  nueva;
 - el mismo jugador dos veces en el partido.
 
 Las fichas sólo nacen al aprobar un alta o desde el panel de administración.
+El calendario de Enviar resultado y el de Historial aplican el mismo
+límite. En Historial, el editor está fuera de la tabla y usa `vtCombo`
+con los jugadores activos e inactivos para poder corregir partidos antiguos.

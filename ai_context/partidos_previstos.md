@@ -39,6 +39,9 @@ primer resultado queda en `partidos_previstos.match_id` y la tabla
 `resultados_lote` enlaza todos los resultados nuevos con la convocatoria.
 El envío usa un identificador que permite reintentar sin duplicar partidos.
 La acción individual se conserva para el Historial y los clientes anteriores.
+El cierre de la convocatoria pertenece al guardado del lote. La acción
+independiente `cerrar` se retiró el 2026-12-06 porque ya no tenía consumidores
+y omitía comprobar el permiso sobre esa convocatoria.
 
 ## `TIMESTAMPTZ`, y no el `TEXT` de `matches.date`
 
@@ -142,10 +145,8 @@ por la espalda.
 **En esta pantalla no se puede crear un partido en el pasado**: el servidor
 exige `empieza_at >= now() + interval '15 minutes'` al crear y al editar.
 
-**En el resto de la app las fechas pasadas siguen valiendo**, y tienen que
-seguir valiendo. `isValidDateDDMMYYYY` en `submit-result.js` comprueba que la
-fecha *exista*, no que sea futura, y la precarga desde `/partido` depende de
-ello: el resultado que se mete es siempre el de un partido ya jugado.
+El registro manual admite hoy y fechas pasadas. La precarga depende de ello:
+el resultado que se mete es el de un partido ya jugado.
 
 No es una incoherencia que arreglar. `matches` registra lo que ya pasó;
 `partidos_previstos` convoca lo que va a pasar. Un partido previsto con fecha
@@ -200,9 +201,8 @@ y `categoria` en `_tablon.js` tampoco lo tienen. Los valida la función.
 
 ## La carrera de las plazas la arbitra el índice
 
-El proyecto **no usa transacciones en ningún sitio**: el `sql` de
-`@vercel/postgres` es una sentencia suelta y no hay ni un `BEGIN` ni un
-`FOR UPDATE` en todo `api/`. Así que apuntarse es una sola sentencia que toma
+El `sql` de `@vercel/postgres` ejecuta sentencias sueltas. Apuntarse usa una
+sola sentencia que toma
 la plaza libre más baja, y la clave primaria `(partido_id, puesto)` hace de
 candado: si dos se apuntan a la vez, el segundo choca con un **23505**, se
 reintenta una vez y, si vuelve a chocar, es que ya no hay sitio.
@@ -342,10 +342,12 @@ hace un administrador.
 - **También desde «Editar partido»** (2026-11-30, a petición de Adrián: Dani,
   organizando desde «Mis partidos», no encontró cómo quitar a alguien que
   había apuntado por error). Sección «Jugadores» con un chip con ✕ por
-  apuntado, menos uno mismo; la ✕ solo lo aparta y `sacar` corre al pulsar
-  «Guardar cambios», **antes** de `editar`, para que un cambio de hora no
-  choque con el partido de quien ya no va a estar. Salir sin guardar no
-  quita a nadie.
+  apuntado, menos uno mismo. La ✕ lo aparta hasta guardar, y la petición
+  `editar` manda la lista en `quitar`. Desde el 2026-12-06 una sentencia
+  bloquea la convocatoria y sus plazas, comprueba los solapes de quienes
+  se quedan y guarda la edición, las bajas y el eventual cambio de
+  organizador o cancelación. Si una baja ya no procede o hay un solape, no
+  cambia nada. Los avisos salen después y usan las bajas devueltas por SQL.
 - **El administrador está por encima** (Adrián, 2026-11-30): «Editar» y
   «Cancelar partido» de «Mis partidos» salen a quien lo creó **y a los
   administradores**, la misma regla que ya aplicaban `editar`, `sacar` y
@@ -389,6 +391,12 @@ dos y se fue del grupo: el partido se quedaba sin nadie que lo llevara.
   mensaje de «Borrarme y avisar al grupo» lo añade: «Ahora organiza Silvia».
 - En «Editar», la ✕ de un jugador pide confirmación (Silvia: faltaba aceptar o
   volver), y si es quien organiza dice lo que pasará.
+
+`admiteCambios` expresa que aún no ha llegado la hora de inicio y que la
+convocatoria sigue abierta. El detalle y «Mis partidos» lo usan para
+ocultar cambios de plaza, bajas y altas en cuanto empieza el horario, aunque
+`jugado` solo se activa cuando termina. El detalle de un enlace compartido
+sigue mostrando la convocatoria cerrada o cancelada.
 
 ## El que pasó sin los cuatro: a mano o solo (2026-11-27)
 

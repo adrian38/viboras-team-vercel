@@ -1,4 +1,13 @@
 (function publicarResultados(global) {
+  const fechaMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
+  const hoy = () => fechaMadrid.format(new Date());
+
+  function montarJugador(select, nombres, elegido) {
+    select.replaceChildren(new Option('Buscar jugador', ''), ...nombres.map((nombre) => new Option(nombre, nombre)));
+    select.value = nombres.includes(elegido) ? elegido : '';
+    global.vtCombo.montar(select);
+  }
+
   function claseDeResultado(resultado, equipo) {
     if (resultado === 'tie') return 'vt-chip--apagado';
     return resultado === `team${equipo}` ? 'vt-chip--verde' : 'vt-chip--rojo';
@@ -20,5 +29,5 @@
     names.forEach((nombre) => select.appendChild(new Option(nombre, nombre)));
   }
 
-  global.vtResultados = Object.freeze({ cargarNombres, crearChip });
+  global.vtResultados = Object.freeze({ cargarNombres, crearChip, hoy, montarJugador });
 })(window);

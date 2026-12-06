@@ -54,3 +54,9 @@ miembro -> {"17:00":["Davidmen"],"19:00":["Davidmen"]}
 - `/day` normalmente se abre desde el perfil con `?date=AAAA-MM-DD`. Si se
   entra escribiendo la URL o la fecha no existe, usa el día local de hoy: no
   intenta hacer `split` sobre `null` ni manda `date=null` al API.
+
+Desde el 2026-12-06 las 13 franjas de `/day` son casillas nativas con
+`.vt-casilla`. En modo de solo lectura se ven las horas votadas y se
+ocultan el selector y Enviar. Al guardar, la sentencia borra solo las horas
+desmarcadas e inserta las nuevas. Borrar también las que siguen marcadas
+hacía que el `ON CONFLICT DO NOTHING` las saltara al añadir otra franja.

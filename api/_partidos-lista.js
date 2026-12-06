@@ -54,6 +54,7 @@ function aPartido(fila, plazas, playerId) {
     libres: 4 - ocupadas.length,
     cancelado: Boolean(fila.cancelado_at),
     cerrado: Boolean(fila.cerrado_at),
+    admiteCambios: !fila.cancelado_at && !fila.cerrado_at && new Date(fila.empieza_at).getTime() > Date.now(),
     jugado: new Date(fila.termina_at).getTime() < Date.now()
   };
 }

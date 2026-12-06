@@ -150,8 +150,7 @@ function problemaDeCliente(datos) {
 
 // Los jugadores al editar: los apuntados menos yo (para irme esta
 // «Borrarme»), cada uno como chip con su ✕. Quitar uno solo lo aparta de la
-// lista; se le saca al guardar, con `sacar`, que avisa al quitado y a los
-// demas. Para cuando se apunta a alguien por error y se ve despues.
+// lista; se le saca y se avisa al guardar la edición.
 let jugadores = [];
 let aQuitar = [];
 
@@ -199,44 +198,14 @@ async function apartar(id) {
   pintarJugadores();
 }
 
-// «Oti», «Oti y Dani», «Oti, Dani y Alvaro».
-const juntar = (ns) => (ns.length < 2 ? ns[0] : `${ns.slice(0, -1).join(', ')} y ${ns[ns.length - 1]}`);
-
-// Saca a los apartados antes de guardar el resto: asi un cambio de hora no
-// choca con el partido de alguien que ya no va a estar. Devuelve el primer
-// rechazo, o null. Los que salen se apuntan en `quitados`, para el mensaje.
-let quitados = [];
-
-// Si al sacar al ultimo el partido se queda vacio, el servidor lo cancela
-// (`cancelado`): ya no hay nada que guardar, y se vuelve a «Mis partidos».
-let seCancelo = false;
-
-async function sacarApartados() {
-  for (const id of [...aQuitar]) {
-    const r = await window.vtPartido.llamar('sacar', { id: editando, playerId: id });
-    if (!r.ok) return r.mensaje;
-    const quien = jugadores.find((j) => j.id === id);
-    if (quien) quitados.push(quien.nombre);
-    aQuitar = aQuitar.filter((x) => x !== id);
-    jugadores = jugadores.filter((j) => j.id !== id);
-    if (r.datos.cancelado) { seCancelo = true; return null; }
-  }
-  return null;
-}
-
-// Lo que ya se hizo antes de un rechazo: las bajas no se deshacen, y la
-// pantalla no puede dar a entender que no se ha guardado nada.
-const yaQuitados = () => (quitados.length
-  ? `Ya hemos quitado a ${juntar(quitados)}; lo demás no se ha guardado. ` : '');
-
 // Al editar, lo normal es contarselo al grupo: «Guardar cambios y compartir»
 // manda el partido como ha quedado (pedido al servidor DESPUES de guardar),
 // encabezado por lo que cambio y a quien se quito.
-async function compartirEditado(cambiosDichos) {
+async function compartirEditado({ cambios, quitados }) {
   const u = await window.vtPartido.llamar(`uno&id=${editando}`);
   if (!u.ok) return;
   await window.vtCompartirPartido.compartir(u.datos.partido,
-    { tipo: 'editado', por: u.datos.yoSoy, cambios: cambiosDichos, quitados });
+    { tipo: 'editado', por: u.datos.yoSoy, cambios, quitados });
 }
 
 function ocupado(si) {
@@ -249,17 +218,15 @@ async function guardar(compartir) {
   if (problema) { mostrarError(problema); return; }
   mostrarError('');
   ocupado(true);
-  const fallo = editando ? await sacarApartados() : null;
-  if (fallo) { ocupado(false); pintarJugadores(); mostrarError(yaQuitados() + fallo); return; }
-  if (seCancelo) {
+  const cuerpo = editando ? { ...datos, id: editando, quitar: aQuitar } : datos;
+  const r = await window.vtPartido.llamar(editando ? 'editar' : 'crear', cuerpo);
+  if (!r.ok) { ocupado(false); mostrarError(r.mensaje); return; }
+  if (r.datos.cancelado) {
     await window.vtDialogo.avisar('No queda nadie apuntado, así que el partido se ha cancelado.');
     window.location = '/partidos';
     return;
   }
-  const cuerpo = editando ? { ...datos, id: editando } : datos;
-  const r = await window.vtPartido.llamar(editando ? 'editar' : 'crear', cuerpo);
-  if (!r.ok) { ocupado(false); pintarJugadores(); mostrarError(yaQuitados() + r.mensaje); return; }
-  if (editando && compartir) await compartirEditado(r.datos.cambios || []);
+  if (editando && compartir) await compartirEditado(r.datos);
   window.location = `/partido?id=${editando || r.datos.id}`;
 }
 
@@ -301,6 +268,11 @@ async function cargar() {
   pintarHoras(null);
   if (editando && r.datos.partido) {
     modoEdicion();
+    if (!r.datos.puedoQuitar) {
+      ocupado(true);
+      mostrarError('Este partido ya no lo puedes editar.');
+      return;
+    }
     rellenarCon(r.datos.partido);
     prepararJugadores(r.datos);
   }
