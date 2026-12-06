@@ -402,14 +402,19 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 /* Estado con color determinado por los datos, como en el panel de jugadores. */
 .vt-badge--estado{background:transparent;color:var(--vt-badge-color);border-color:currentColor}
 
+/* Un dato, no un boton: pildora y sin relleno. Hasta el 2026-12-07 llevaba
+   el fondo, el borde y las esquinas de .vt-btn--ghost y se tocaba creyendo
+   que hacia algo («No cuenta para el rating» encima de «Configurar», en
+   /apocalipsis). La unica que se toca, .vt-chip--quitar, recupera la forma
+   de boton. */
 .vt-chip{
   display:inline-flex;
   align-items:center;
   gap:var(--vt-xs);
   padding:4px 10px;
-  border-radius:var(--vt-r);
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border);
+  border-radius:var(--vt-r-full);
+  background:transparent;
+  border:1px solid var(--vt-border-strong);
   color:var(--vt-text);
   font-size:12px;
   line-height:16px;
@@ -422,6 +427,7 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
    .vt-chips, que los pone en fila y los deja saltar de linea. */
 .vt-chips{display:flex;flex-wrap:wrap;gap:var(--vt-xs)}
 .vt-chip--quitar{
+  border-radius:var(--vt-r);background:var(--vt-surface-3);
   border-color:var(--vt-border-gold);color:var(--vt-gold-light);
   font-family:inherit;cursor:pointer;min-height:32px;padding:4px 6px 4px 10px;
 }
@@ -1305,6 +1311,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-orden__linea{display:flex;align-items:center;gap:6px;min-width:0}
 .vt-orden__linea > .vt-orden__nota{width:2.6rem}
 .vt-orden__linea > .vt-select,.vt-orden__linea > .vt-orden__cuerpo{flex:1;min-width:0}
+/* El buscador de un puesto comparte la fila con el numero y dos botones, y a
+ * 320 px le quedaban 99 px de texto: «Amaia Barrut», «Diego Gonzal» en los
+ * inscritos del Apocalipsis. En reposo va sin lupa y con puntos suspensivos
+ * si aun asi no cabe; al tocarlo vuelve la lupa (2026-12-07). */
+@media(max-width:420px){
+  .vt-orden__fila .vt-combo:not(:focus-within) .vt-combo__campo{padding-left:10px;padding-right:10px;text-overflow:ellipsis}
+  .vt-orden__fila .vt-combo:not(:focus-within) .vt-combo__lupa{display:none}
+}
 
 /* ---------------------------------------------------------------- tabla -- */
 
