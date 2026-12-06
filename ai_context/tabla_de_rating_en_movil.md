@@ -53,6 +53,9 @@ intentó que cupiera: tiene cuatro columnas de barras. Se desplaza dentro del
 panel, y desde el 2026-10-17 la columna del nombre es `position: sticky` con
 el fondo del panel (`var(--card)`) y 110 px como máximo por debajo de 720.
 Medido a 320 px: tras desplazar 300 px la celda del nombre sigue en x = 30.
+Las cinco cabeceras incluyen el botón común de ordenación. Al activarlo
+se reemplazan las filas y el foco se queda en la cabecera. La columna
+activa indica el sentido con `aria-sort`.
 
 ## El gráfico de `/players`
 

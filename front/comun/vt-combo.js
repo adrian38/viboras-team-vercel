@@ -31,7 +31,7 @@ window.vtCombo = (function () {
     return fuera;
   }
 
-  // La primera opcion sin valor es el texto guia del select: «-- Nombre --».
+  // La primera opcion sin valor es el texto guia del select: «Buscar jugador».
   function textoGuia(select) {
     var primera = select.options[0];
     return (primera && primera.value === '') ? primera.textContent : 'Buscar';

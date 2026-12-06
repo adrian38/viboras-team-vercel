@@ -167,6 +167,13 @@ todo obliga a calcular el rating en el servidor.
   bandeja es de 7 días, también para los recordatorios de valorar.
 - **El permiso de editar mira los jugadores de antes de la edición**, no los
   de después: si no, cualquiera se metería en un partido ajeno poniéndose en él.
+- **Subir un resultado nuevo es también de los cuatro jugadores y de los
+  administradores** (Adrián, 2026-12-07). Hasta entonces bastaba con tener
+  sesión: cualquiera metía un partido de otros cuatro y les movía el rating.
+  La regla está una vez, en `noJuegaEn` (`api/_resultado.js`), y la usan
+  `submitResult` y `submitResults`; en un lote, el primer partido ajeno
+  rechaza el envío entero con su `indice` y no se guarda ninguno. Probado en
+  local con una cuenta de miembro y otra de administrador.
 
 ## Trampas al probar
 

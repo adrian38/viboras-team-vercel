@@ -186,10 +186,16 @@
   // no tocar el <head> de las 18 paginas.
   function cargarPush(user) {
     if (!user) return;
-    var s = document.createElement('script');
-    s.src = '/front/comun/avisos-push.js';
-    s.defer = true;
-    document.head.appendChild(s);
+    function cargarAvisos() {
+      var avisos = document.createElement('script');
+      avisos.src = '/front/comun/avisos-push.js';
+      document.head.appendChild(avisos);
+    }
+    if (window.vtDialogo) return cargarAvisos();
+    var dialogo = document.createElement('script');
+    dialogo.src = '/front/comun/vt-dialogo.js';
+    dialogo.addEventListener('load', cargarAvisos, { once: true });
+    document.head.appendChild(dialogo);
   }
 
   // Una sola peticion para las dos cosas: la lista, donde haya un #vtAvisos, y

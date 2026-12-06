@@ -13,6 +13,7 @@
 <script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
 <script src="/front/comun/vt-resultados.js"></script>
+<script src="/front/comun/vt-api.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
@@ -29,7 +30,11 @@
 
 /* La barra es .vt-segmentos (theme.css); aqui solo su sitio. */
 #tournamentViewToggle{margin:var(--vt-md) 0 var(--vt-sm)}
-.controls label{flex:1;min-width:220px}
+/* Cada filtro pide 220 px o la caja entera si es mas estrecha: en el movil
+   caen uno debajo de otro. Hasta el 2026-12-06 el movil les quitaba el
+   minimo, compartian fila y a 320 px el nombre del torneo se partia en
+   cuatro lineas. */
+.controls label{flex:1;min-width:min(220px,100%)}
 /* El boton que lleva a la clasificacion propia de un pozo, y el rotulo de
    cada ronda en los resultados. */
 #ratingContainer .vt-btn{margin-top:10px}
@@ -54,16 +59,19 @@
   white-space:nowrap;
 }
 
-@media(max-width:720px){body{padding:16px}.table-wrap{overflow-x:auto}.set-list{display:block}.set-item{display:block;margin-bottom:6px}.th-day{display:inline}.th-full{display:none}.team-break{display:none}.th-res{display:inline}.th-full-res{display:none}}
-@media(max-width:720px){.mobile-only{display:inline-block;margin-right:8px}}
-@media(max-width:720px){.set-list{display:inline;font-size:calc(1rem - 3pt)}.set-item{display:inline;margin-right:8px}.team-break{display:block}.th-res{display:none}.th-full-res{display:inline}}
-@media(max-width:720px){.team-break{display:block}}
 /* El puesto es .vt-puesto (theme.css); aqui su sitio. */
 .rating-name .vt-puesto{margin-right:10px}
 .rating-name{display:flex;align-items:center}
 
+/* Hasta el 2026-12-06 eran cuatro media queries que se pisaban entre si
+   (los sets en bloque y luego en linea, .team-break escondido y luego
+   visible) y un body{padding:16px} que solo tenia esta pantalla: 4 px mas de
+   margen lateral que las demas en el movil. Queda lo que de verdad se veia,
+   sin el padding propio; .th-day, .team-break y .th-res no los pinta nadie. */
 @media(max-width:720px){
-  .controls label{flex:1;min-width:0 !important}
+  .set-list{display:inline;font-size:calc(1rem - 3pt)}
+  .set-item{display:inline;margin:0 8px 6px 0}
+  .mobile-only{display:inline-block;margin-right:8px}
   .rating-name .vt-puesto{margin-right:6px}
 }
 </style>
@@ -104,6 +112,10 @@
     </div>
 
     <div id="summary" class="muted vt-mt-sm"></div>
+    <div id="errorTorneos" class="vt-mt-sm" hidden>
+      <p class="vt-estado" role="status"></p>
+      <button type="button" class="vt-btn vt-btn--ghost vt-btn--sm" id="reintentarTorneos">Reintentar</button>
+    </div>
 
     <div id="tournamentViewToggle" class="vt-segmentos" role="tablist" aria-label="Vista del torneo" hidden>
       <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="rating">Clasificación</button>

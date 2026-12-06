@@ -36,11 +36,9 @@ y 24. Por eso todos los puntos que se veían eran pares.
 
 ## Decisiones que parecen errores
 
-- **`PERIODO` está escrito a mano** en `ranking.js`. El reglamento dice que
-  cada trimestre las puntuaciones se reinician, pero **no lo reinicia nadie**:
-  al empezar un periodo nuevo hay que cambiar esas dos fechas. Antes el
-  periodo era un texto en el HTML que no entraba en ningún cálculo; ahora es
-  la única fuente, y de él sale también la chapa de la pantalla.
+- **El periodo cambia al comenzar el trimestre natural en Madrid**. Las
+  fechas del encabezado y el filtro de partidos salen de `trimestreDe()`
+  en `ranking.js`.
 - **El periodo es el trimestre natural desde el 2026-11-12**: 01/10–31/12. El
   texto de Adrián en `/ranking-info` dice «trimestre natural» y el periodo
   vigente era 01/09–30/11, que no lo es; se resolvió moviendo el periodo, no
@@ -52,13 +50,11 @@ y 24. Por eso todos los puntos que se veían eran pares.
   hoy, así que es un valor actual, no acumulado en el periodo. El reglamento
   lo dice. Hubo una acción `getFairPlay` que contaba los «buen rollo» del
   periodo; duró un commit y se quitó al cambiar la regla.
-- **Fair play corta el motor en hoy, no en el fin del periodo.** Revelación usa
-  `corteActual()`, que se queda en el último día del periodo cuando ya se ha
-  cerrado; fair play usa `vtGlicko.hoyIso()` a secas, porque es la calificación
-  actual y tiene que ser la misma que el jugador ve en `/cuenta`. Mientras el
-  periodo está abierto las dos fechas son el mismo día y basta una pasada del
-  motor; cuando se cierre harán falta dos. Esa fecha única arregló de paso que
-  `/comunidad` enseñara una décima distinta ([[calificacion_de_estrellas]]).
+- **Fair play y Revelación comparten el cálculo de rating a día de hoy.**
+  Revelación también calcula el rating de la víspera de empezar el trimestre.
+- Si falla la lectura de jugadores o resultados, las tres pestañas muestran
+  el error de carga. Si falla solo la lectura de opiniones, lo muestra Fair
+  play y las otras dos conservan su clasificación.
 - **Revelación sólo lista a quien jugó en el periodo.** Sin partidos la
   diferencia es cero exacto, y cuarenta ceros no son una clasificación. Por
   eso Actividad y Revelación tienen las mismas filas.

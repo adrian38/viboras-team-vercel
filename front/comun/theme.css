@@ -362,6 +362,13 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
   padding:var(--vt-md);
 }
 
+/* Estado y acción asociada en la misma fila. */
+.vt-panel--estado{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:var(--vt-sm);padding:10px 12px;border-radius:var(--vt-r);font-size:14px;
+}
+.vt-panel--completo{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
+
 @media(max-width:720px){
   body{padding:var(--vt-md) 0.75rem}
   .vt-card{padding:var(--vt-md);border-radius:var(--vt-r-lg)}
@@ -395,14 +402,19 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 /* Estado con color determinado por los datos, como en el panel de jugadores. */
 .vt-badge--estado{background:transparent;color:var(--vt-badge-color);border-color:currentColor}
 
+/* Un dato, no un boton: pildora y sin relleno. Hasta el 2026-12-07 llevaba
+   el fondo, el borde y las esquinas de .vt-btn--ghost y se tocaba creyendo
+   que hacia algo («No cuenta para el rating» encima de «Configurar», en
+   /apocalipsis). La unica que se toca, .vt-chip--quitar, recupera la forma
+   de boton. */
 .vt-chip{
   display:inline-flex;
   align-items:center;
   gap:var(--vt-xs);
   padding:4px 10px;
-  border-radius:var(--vt-r);
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border);
+  border-radius:var(--vt-r-full);
+  background:transparent;
+  border:1px solid var(--vt-border-strong);
   color:var(--vt-text);
   font-size:12px;
   line-height:16px;
@@ -415,6 +427,7 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
    .vt-chips, que los pone en fila y los deja saltar de linea. */
 .vt-chips{display:flex;flex-wrap:wrap;gap:var(--vt-xs)}
 .vt-chip--quitar{
+  border-radius:var(--vt-r);background:var(--vt-surface-3);
   border-color:var(--vt-border-gold);color:var(--vt-gold-light);
   font-family:inherit;cursor:pointer;min-height:32px;padding:4px 6px 4px 10px;
 }
@@ -509,29 +522,18 @@ html.vt-splash:not(.vt-splash--lista) body{visibility:hidden}
 button.vt-avisos__push{border:0;border-bottom:1px solid var(--vt-border);cursor:pointer}
 @media (hover:hover){button.vt-avisos__push:hover{color:var(--vt-gold-light)}}
 button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
-/* La pregunta de la primera vez (avisos-push.js). <dialog> nativo: trae el
-   fondo, el foco y el Esc hechos.
-
-   `.vt-dialogo` es el mismo cuadro sin el asunto de los avisos: lo pintan
-   todas las preguntas y avisos de la app (vt-dialogo.js). Comparten reglas en
-   vez de copiarlas para que todas tengan la misma pinta. */
-.vt-push-dialogo,
+/* Cuadro común para preguntas, avisos y formularios breves. */
 .vt-dialogo{
   width:min(380px, calc(100vw - 32px));padding:var(--vt-lg);
   background:var(--vt-surface-2);color:var(--vt-text);
   border:1px solid var(--vt-border-gold);border-radius:var(--vt-r-xl);
   box-shadow:0 18px 48px rgba(0,0,0,0.6);
 }
-.vt-push-dialogo::backdrop,
 .vt-dialogo::backdrop{background:rgba(0,0,0,0.7)}
-.vt-push-dialogo h2,
 .vt-dialogo h2{margin:0 0 var(--vt-sm);font-size:20px;line-height:26px}
-.vt-push-dialogo p,
 .vt-dialogo p{margin:0;color:var(--vt-muted);font-size:14px;line-height:21px}
 .vt-dialogo .vt-input{margin-top:var(--vt-md)}
-.vt-push-dialogo__no-recordar{display:flex;align-items:center;gap:var(--vt-sm);margin-top:var(--vt-lg);color:var(--vt-muted);font-size:13px;line-height:18px;cursor:pointer}
-.vt-push-dialogo__no-recordar input{width:18px;height:18px;margin:0;accent-color:var(--vt-gold)}
-.vt-push-dialogo__botones,
+.vt-dialogo .vt-textarea{margin-top:var(--vt-md);min-height:96px}
 .vt-dialogo__botones{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--vt-sm);margin-top:var(--vt-lg)}
 /* Con mas de dos salidas (vtDialogo.elegir) los botones van uno debajo de
    otro y a lo ancho, la principal arriba y «Cancelar» abajo: la misma regla
@@ -539,6 +541,10 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
    suelta a la derecha (visto en el movil de Adrian, 2026-11-30). */
 .vt-dialogo__botones--columna{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
 .vt-dialogo__botones--columna > .vt-btn{width:100%}
+/* En el movil, dos botones que no caben en una fila saltaban cada uno con su
+   ancho y pegados a la derecha, en escalera («Ahora no» arriba y «Activar
+   avisos» debajo, a 320 px; 2026-12-07). Aqui crecen y llenan su fila. */
+@media(max-width:420px){.vt-dialogo__botones > .vt-btn{flex:1 0 auto}}
 
 /* ------------------------------------------- visor de fotos con zoom -- */
 
@@ -983,6 +989,10 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 /* Varias casillas seguidas: en fila, y saltan de linea si no caben.
  * Centradas en alto por si va algo mas en la fila (el boton de /statistics). */
 .vt-casillas{display:flex;flex-wrap:wrap;gap:var(--vt-sm);align-items:center}
+@media(max-width:720px){
+  .vt-casillas--compactas{gap:var(--vt-xs)}
+  .vt-casillas--compactas .vt-casilla{font-size:12px;padding:6px 10px}
+}
 
 /* -------------------------------------------------------------- filtros -- */
 
@@ -1048,6 +1058,10 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
   line-height:22px;
 }
 .vt-input::placeholder,.vt-textarea::placeholder{color:var(--vt-faint)}
+/* Mantiene los límites y el teclado numérico del campo. */
+.vt-input--numero{appearance:textfield}
+.vt-input--numero::-webkit-inner-spin-button,
+.vt-input--numero::-webkit-outer-spin-button{appearance:none;margin:0}
 .vt-input:focus,.vt-select:focus,.vt-textarea:focus{outline:none;border-color:var(--vt-gold);box-shadow:inset 0 0 0 0.5px var(--vt-gold)}
 
 /* La flecha nativa del select no se ve sobre fondo oscuro en Chrome. */
@@ -1297,6 +1311,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-orden__linea{display:flex;align-items:center;gap:6px;min-width:0}
 .vt-orden__linea > .vt-orden__nota{width:2.6rem}
 .vt-orden__linea > .vt-select,.vt-orden__linea > .vt-orden__cuerpo{flex:1;min-width:0}
+/* El buscador de un puesto comparte la fila con el numero y dos botones, y a
+ * 320 px le quedaban 99 px de texto: «Amaia Barrut», «Diego Gonzal» en los
+ * inscritos del Apocalipsis. En reposo va sin lupa y con puntos suspensivos
+ * si aun asi no cabe; al tocarlo vuelve la lupa (2026-12-07). */
+@media(max-width:420px){
+  .vt-orden__fila .vt-combo:not(:focus-within) .vt-combo__campo{padding-left:10px;padding-right:10px;text-overflow:ellipsis}
+  .vt-orden__fila .vt-combo:not(:focus-within) .vt-combo__lupa{display:none}
+}
 
 /* ---------------------------------------------------------------- tabla -- */
 
@@ -1322,6 +1344,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 :where(.vt-table) td{padding:10px 12px;border-bottom:1px solid var(--vt-border);color:var(--vt-text);vertical-align:middle}
 :where(.vt-table) tbody tr:last-child td{border-bottom:0}
 @media (hover:hover){:where(.vt-table) tbody tr:hover td{background:var(--vt-surface-2)}}
+
+.vt-table__orden{
+  width:100%;min-height:44px;padding:0 var(--vt-xs);gap:var(--vt-xs);
+  border-color:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit
+}
+:where(.vt-table) th[aria-sort] .vt-table__orden{color:var(--vt-gold-light)}
 /* Centrada, no a la derecha: en la clasificacion del pozo la columna «Dif»
    mezcla +2, -2 y 0, y alineada a la derecha el cero quedaba desplazado
    respecto a los que llevan signo. Es tambien lo que hace /ranking. Las
@@ -1534,7 +1562,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
    un adorno encima, y el icono es lo que se toca. El alto de la caja va igual
    que el glifo para que el punto de la activa no baile. */
 .vt-nav__icono{position:relative;display:flex;align-items:center;justify-content:center;height:26px}
-.vt-nav__icono .ms{font-size:26px}
+.vt-nav__icono .ms{font-size:26px;width:1em;overflow:hidden}
 /* El numero de «Avisos», sobre la esquina del icono (auth-client.js). Cuenta
    lo mismo que ensena la tarjeta de /tablon, que es a donde lleva la pestana:
    el dato y el destino son el mismo. El borde del color de la barra lo
@@ -1685,11 +1713,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* `width:100%` y no `max-width`: con nowrap, el nombre largo fija el tamano
  * minimo de su plaza y las cuatro juntas desbordaban la tarjeta en un movil
  * (402 px de scroll en una pantalla de 375). Con el ancho atado al de la
- * plaza, que si puede encoger, el nombre se recorta en vez de empujar. */
+ * plaza, que si puede encoger, el nombre se recorta en vez de empujar.
+ * Recortado en una linea, «Alvaro G» y «Alvaro» o «Jorge R» y «Jorge S»
+ * salian iguales a 320 px («Adriá…»): desde el 2026-12-07 salta a una
+ * segunda linea y solo se recorta a partir de la tercera. */
 .vt-plaza__nombre{
-  font-size:12px;font-weight:600;color:var(--vt-text);
+  font-size:12px;line-height:16px;font-weight:600;color:var(--vt-text);
   width:100%;min-width:0;text-align:center;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  overflow:hidden;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;
 }
 .vt-plaza__pie{
   font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--vt-faint);
@@ -1773,10 +1805,17 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* La segunda fila de acciones: lo que no es la accion principal. */
 .vt-partido__menores{display:flex;flex-wrap:wrap;gap:var(--vt-md);align-items:center}
 .vt-enlace-accion{
+  position:relative;
   background:none;border:0;padding:0;cursor:pointer;
   font:inherit;font-size:13px;color:var(--vt-muted);
   text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--vt-border);
 }
+/* El texto mide 22 px de alto: poco para el dedo. La zona que se toca crece
+ * por fuera sin mover nada, hasta 38 px. No a 44: en /partidos, cuando
+ * «Cancelar partido» salta de linea, las dos filas estan a 16 px (el gap de
+ * .vt-partido__menores) y con 11 por arriba se comia 6 px de la de encima.
+ * Con 8 se reparten el hueco sin pisarse; por los lados, igual. */
+.vt-enlace-accion::before{content:"";position:absolute;inset:-8px -6px}
 @media (hover:hover){.vt-enlace-accion:hover{color:var(--vt-gold-light)}}
 .vt-enlace-accion:active{color:var(--vt-gold-light);transition-duration:0s}
 .vt-enlace-accion:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
@@ -1807,7 +1846,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   .vt-partido__cuando{font-size:19px;line-height:23px}
   .vt-plaza{padding:6px var(--vt-xs)}
   .vt-plaza__ficha{width:38px;height:38px;font-size:14px}
+  .vt-plaza__pie{letter-spacing:0}
 }
+/* A 320 px cada plaza deja 50 px de texto y «ORGANIZA» pide 52: con 4 px
+ * entre plazas en vez de 8 cabe entero. */
+@media(max-width:360px){.vt-partido__plazas{gap:var(--vt-xs)}}
 
 /* La barra de scroll clara desentona sobre el carbono. */
 *::-webkit-scrollbar{width:8px;height:8px}

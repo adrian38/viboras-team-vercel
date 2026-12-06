@@ -1,4 +1,13 @@
 (function publicarResultados(global) {
+  const fechaMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
+  const hoy = () => fechaMadrid.format(new Date());
+
+  function montarJugador(select, nombres, elegido) {
+    select.replaceChildren(new Option('Buscar jugador', ''), ...nombres.map((nombre) => new Option(nombre, nombre)));
+    select.value = nombres.includes(elegido) ? elegido : '';
+    global.vtCombo.montar(select);
+  }
+
   function claseDeResultado(resultado, equipo) {
     if (resultado === 'tie') return 'vt-chip--apagado';
     return resultado === `team${equipo}` ? 'vt-chip--verde' : 'vt-chip--rojo';
@@ -13,12 +22,12 @@
   }
 
   async function cargarNombres(select) {
-    const res = await fetch('/api/read?action=getNames&ts=' + Date.now());
-    const { names = [] } = await res.json();
-    select.textContent = '';
-    select.appendChild(new Option('Todos', ''));
-    names.forEach((nombre) => select.appendChild(new Option(nombre, nombre)));
+    const { ok, cuerpo } = await global.vtApi.respuesta('/api/read?action=getNames&ts=' + Date.now());
+    if (!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.');
+    const elegido = select.value;
+    select.replaceChildren(new Option('Todos', ''), ...cuerpo.names.map((nombre) => new Option(nombre, nombre)));
+    if (cuerpo.names.includes(elegido)) select.value = elegido;
   }
 
-  global.vtResultados = Object.freeze({ cargarNombres, crearChip });
+  global.vtResultados = Object.freeze({ cargarNombres, crearChip, hoy, montarJugador });
 })(window);

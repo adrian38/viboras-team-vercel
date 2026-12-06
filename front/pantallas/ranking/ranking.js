@@ -7,15 +7,20 @@
 // partido con tope de 20.
 // Detalle: ai_context/ranking_tres_categorias.md
 
-// El periodo del ranking, escrito a mano: nadie reinicia nada solo, asi que
-// al empezar un trimestre nuevo hay que cambiar estas dos fechas. Hasta el
-// 2026-11-12 vivia en el HTML como adorno y no entraba en ningun calculo;
-// lo que separaba periodos era excluir a mano los event_id 23 y 24.
-//
-// Es el trimestre natural desde el 2026-11-12, que es lo que promete
-// /ranking-info («Cada trimestre natural, las puntuaciones se reinician»).
-// Antes iba del 01/09 al 30/11 y no lo era. El siguiente es 01/01-31/03.
-const PERIODO = { desde: '2026-10-01', hasta: '2026-12-31' };
+const fechaMadrid = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+const partesHoy = fechaMadrid.formatToParts(new Date());
+const hoy = ['year', 'month', 'day'].map((tipo) => partesHoy.find((parte) => parte.type === tipo).value).join('-');
+const PERIODO = trimestreDe(hoy);
+
+function trimestreDe(fecha) {
+  const [anio, mes] = fecha.split('-').map(Number);
+  const inicio = Math.floor((mes - 1) / 3) * 3;
+  const desde = new Date(Date.UTC(anio, inicio, 1)).toISOString().slice(0, 10);
+  const hasta = new Date(Date.UTC(anio, inicio + 3, 0)).toISOString().slice(0, 10);
+  return { desde, hasta };
+}
 
 // Los tipos de evento que cuentan como «un torneo» y no como sus partidos:
 // el torneo entero vale un punto, se jueguen tres partidos o quince.
@@ -45,17 +50,6 @@ function comoDdMmAaaa(iso) {
 
 function enPeriodo(iso) {
   return !!iso && iso >= PERIODO.desde && iso <= PERIODO.hasta;
-}
-
-// El corte de revelacion: hoy mientras el periodo siga abierto, y su ultimo
-// dia si ya se cerro. Sin esto, un periodo pasado seguiria moviendose.
-//
-// Fair play NO usa este corte sino hoy a secas, porque es la calificacion
-// actual del jugador y tiene que ser la misma que ve en /cuenta. Mientras el
-// periodo esta abierto las dos fechas coinciden y basta una pasada.
-function corteActual() {
-  const hoy = window.vtGlicko.hoyIso();
-  return hoy < PERIODO.hasta ? hoy : PERIODO.hasta;
 }
 
 // ============================================================================
@@ -141,22 +135,19 @@ function fairPlayAhora(comunidad, deAhora, activos) {
 // FETCH
 // ============================================================================
 
-function fetchActivePlayers() {
-  return fetch('/api/read?action=getNames')
-    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then((db) => (db && db.names) ? db.names : [])
-    .catch((e) => { console.error('Error cargando jugadores', e); return []; });
+async function fetchActivePlayers() {
+  const { ok, cuerpo } = await vtApi.respuesta('/api/read?action=getNames');
+  if (!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.');
+  return cuerpo.names;
 }
 
 // Las opiniones de ambiente de cada jugador, que es la mitad de su
 // calificacion; la otra mitad, el RD, la pone el motor. Es el mismo endpoint
 // que usa /comunidad, asi que las dos pantallas ensenan el mismo numero.
-// Si falla, fair play sale vacio y las otras dos categorias siguen.
-function fetchComunidad() {
-  return fetch('/api/read?action=getComunidad&ts=' + Date.now())
-    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then((j) => (j && j.jugadores) ? j.jugadores : [])
-    .catch((e) => { console.error('Error cargando las opiniones', e); return []; });
+// Si falla, solo Fair play muestra el error.
+async function fetchComunidad() {
+  const respuesta = await vtApi.respuesta('/api/read?action=getComunidad&ts=' + Date.now()).catch(() => null);
+  return respuesta?.ok && Array.isArray(respuesta.cuerpo.jugadores) ? respuesta.cuerpo.jugadores : null;
 }
 
 // ============================================================================
@@ -246,7 +237,12 @@ function pintarCategoria(clave) {
   const columnas = cat.detalle.length + 3;
   pintarCabecera(cat);
 
-  const filas = ordenar(datos[clave] || new Map(), cat);
+  const categoria = datos[clave];
+  if (!categoria) {
+    tbody.innerHTML = `<tr><td colspan="${columnas}" class="vt-estado">No se pudieron cargar los datos de esta clasificación.</td></tr>`;
+    return;
+  }
+  const filas = ordenar(categoria, cat);
   if (!filas.length) {
     tbody.innerHTML = `<tr><td colspan="${columnas}" class="vt-vacio">${cat.vacio}</td></tr>`;
     return;
@@ -289,7 +285,7 @@ async function init() {
   try {
     const [nombres, partidos, comunidad] = await Promise.all([
       fetchActivePlayers(),
-      window.vtGlicko.leerPartidos(),
+      window.vtGlicko.leerPartidos({ estricto: true }),
       fetchComunidad(),
       window.vtNivel.listo,
       window.vtInicial.listo
@@ -297,27 +293,21 @@ async function init() {
     const activos = new Set(nombres.map((n) => String(n || '').trim()).filter(Boolean));
     const lista = Array.from(activos);
 
-    // Recorrer el historico no es gratis, asi que se hace lo justo: con el
-    // periodo abierto, el corte de revelacion y el de hoy son el mismo dia y
-    // una sola pasada vale para las dos categorias.
-    const hoy = window.vtGlicko.hoyIso();
-    const corte = corteActual();
-    const deAhora = window.vtGlicko.calcularRatings(lista, partidos, corte);
+    // Fair play y Revelación comparten el cálculo del rating de hoy.
+    const deAhora = window.vtGlicko.calcularRatings(lista, partidos, hoy);
     const deAntes = window.vtGlicko.calcularRatings(lista, partidos, diaAnterior(PERIODO.desde));
-    const deHoy = corte === hoy ? deAhora : window.vtGlicko.calcularRatings(lista, partidos, hoy);
 
     const actividad = actividadDelPeriodo(partidos, activos);
     datos = {
       actividad: actividad,
-      fairplay: fairPlayAhora(comunidad, deHoy, activos),
+      fairplay: comunidad ? fairPlayAhora(comunidad, deAhora, activos) : null,
       revelacion: revelacionDelPeriodo(deAhora, deAntes, new Set(actividad.keys()))
     };
 
     cambiarCategoria(categoriaActual);
   } catch (err) {
     console.error('Error al inicializar el ranking:', err);
-    document.getElementById('rankingBody').innerHTML =
-      '<tr><td colspan="5" class="vt-estado">No se pudieron cargar los datos del ranking.</td></tr>';
+    cambiarCategoria(categoriaActual);
   }
 }
 

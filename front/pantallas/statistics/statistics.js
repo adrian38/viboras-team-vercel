@@ -53,24 +53,17 @@ function isMatchIncludedByEventType(match){
   return false
 }
 
-function loadData(){
+async function loadData(){
   const url = `/api/read?action=getResults&eventType=ranked,legacy,grupo_liga,pozo,compas,doble_ko,apocalipsis&ts=${Date.now()}`
-  return fetch(url)
-    .then(r=>{
-      if(!r.ok) throw new Error('HTTP '+r.status)
-      return r.json()
-    })
-    .then(db => {
-      const matches = (db && db.matches) ? db.matches : []
-      return matches.filter((match) => isMatchIncludedByEventType(match))
-    })
-    .catch(e=>{ console.error('Could not load results', e); return [] })
+  const { ok, cuerpo } = await vtApi.respuesta(url)
+  if(!ok || !Array.isArray(cuerpo.matches)) throw new Error('No se pudieron cargar los resultados.')
+  return cuerpo.matches.filter(isMatchIncludedByEventType)
 }
 
-function loadNames(){
-  const isLocal = location.hostname==='localhost' || location.hostname==='127.0.0.1'
-  const url = '/api/read?action=getNames'
-  return fetch(url).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json() }).then(db=>{ return (db && db.names) ? db.names : [] }).catch(e=>{ return [] })
+async function loadNames(){
+  const { ok, cuerpo } = await vtApi.respuesta('/api/read?action=getNames')
+  if(!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.')
+  return cuerpo.names
 }
 
 function normalizeTeamNames(names){
@@ -301,7 +294,8 @@ function computeStats(matches, mode, includeInactive){
 
 // sorting/filter state
 let currentView = 'players'
-let statsCache = {players:[], teams:[]}
+let statsCache = null
+let errorCarga = false
 let sortState = {players:{key:'played',dir:-1}, teams:{key:'played',dir:-1}}
 function getCurrentSort(){ return sortState[currentView] }
 function sortStats(arr){
@@ -357,58 +351,37 @@ function sortStats(arr){
   })
 }
 
-function renderTable(statsArr){
-  const container = document.getElementById('tableContainer')
-  if(!statsArr || statsArr.length===0){
-    const emptyMessage = currentView === 'teams' ? 'No hay parejas con partidos registrados' : 'No hay jugadores con partidos registrados'
-    container.innerHTML = `<p class="vt-vacio">${emptyMessage}</p>`
-    return
-  }
-
-  sortStats(statsArr)
-
-  const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
-  const thead = document.createElement('thead')
-  const nameLabel = currentView === 'teams' ? 'Pareja' : 'Jugador'
-  thead.innerHTML = '<tr>'+
-    `<th class="name-col" data-key="name">${nameLabel}<span class="ms sortable-ind notranslate" translate="no" aria-hidden="true">swap_vert</span></th>`+
-    '<th class="center" data-key="played">Partidos<span class="ms sortable-ind notranslate" translate="no" aria-hidden="true">swap_vert</span></th>'+
-    '<th class="metric-col" data-key="winPct">Victorias (%)<span class="ms sortable-ind notranslate" translate="no" aria-hidden="true">swap_vert</span></th>'+
-    '<th class="metric-col" data-key="setsPct">Sets (%)<span class="ms sortable-ind notranslate" translate="no" aria-hidden="true">swap_vert</span></th>'+
-    '<th class="metric-col" data-key="gamesPct">Juegos (%)<span class="ms sortable-ind notranslate" translate="no" aria-hidden="true">swap_vert</span></th>'+
-    '</tr>'
-  table.appendChild(thead)
-
-  const tbody = document.createElement('tbody')
-  function createMetricCell(wins, losses, draws, pct, showDraw){
-    const td = document.createElement('td')
-    td.className = 'metric-cell'
-    if(pct===null || pct===undefined || isNaN(pct)){
-      if(showDraw && draws && draws>0){
-        const drawPart = `-${draws}`
-        td.classList.remove('empty')
-        td.innerText = `${wins}-${losses}${drawPart}`
-        return td
-      }
-      td.classList.add('empty')
-      td.innerText = '-'
+function createMetricCell(wins, losses, draws, pct, showDraw){
+  const td = document.createElement('td')
+  td.className = 'metric-cell'
+  if(pct===null || pct===undefined || isNaN(pct)){
+    if(showDraw && draws && draws>0){
+      const drawPart = `-${draws}`
+      td.innerText = `${wins}-${losses}${drawPart}`
       return td
     }
-    const percent = Math.round(pct*100)
-    const bar = document.createElement('div')
-    bar.className = 'bar'
-    bar.style.width = Math.max(4, percent) + '%'
-    bar.style.background = `color-mix(in oklab, var(--vt-loss), var(--vt-win) ${percent}%)`
-
-    td.appendChild(bar)
-    const lblWrap = document.createElement('div')
-    lblWrap.className = 'label'
-    const drawPart = showDraw ? `-${draws||0}` : ''
-    lblWrap.innerText = `${wins}-${losses}${drawPart} (${percent}%)`
-    td.appendChild(lblWrap)
+    td.classList.add('empty')
+    td.innerText = '-'
     return td
   }
+  const percent = Math.round(pct*100)
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  bar.style.width = Math.max(4, percent) + '%'
+  bar.style.background = `color-mix(in oklab, var(--vt-loss), var(--vt-win) ${percent}%)`
 
+  td.appendChild(bar)
+  const lblWrap = document.createElement('div')
+  lblWrap.className = 'label'
+  const drawPart = showDraw ? `-${draws||0}` : ''
+  lblWrap.innerText = `${wins}-${losses}${drawPart} (${percent}%)`
+  td.appendChild(lblWrap)
+  return td
+}
+
+function filasEstadisticas(statsArr){
+  sortStats(statsArr)
+  const tbody = document.createElement('tbody')
   statsArr.forEach(s=>{
     const tr = document.createElement('tr')
     const tdName = document.createElement('td')
@@ -444,25 +417,49 @@ function renderTable(statsArr){
     tbody.appendChild(tr)
   })
 
-  table.appendChild(tbody)
-  const panel = Object.assign(document.createElement('div'), { className: 'vt-table-wrap' })
-  panel.appendChild(table)
-  container.innerHTML = ''
-  container.appendChild(panel)
+  return tbody
+}
 
-  Array.from(thead.querySelectorAll('th')).forEach(th=>{
-    th.onclick = ()=>{
-      const key = th.getAttribute('data-key') || 'name'
-      const currentSort = getCurrentSort()
-      if(currentSort.key===key) currentSort.dir = -currentSort.dir
-        else { currentSort.key = key; currentSort.dir = (key==='name') ? 1 : -1 }
-      if(key==='record'){ currentSort.key='wins' }
-      if(key==='winPct'){ currentSort.key='winPct' }
-      if(key==='setsPct'){ currentSort.key='setsPct' }
-      if(key==='gamesPct'){ currentSort.key='gamesPct' }
-      renderTable(statsArr)
-    }
+function cabeceraEstadisticas(alOrdenar){
+  const { el } = vtDom
+  const columnas = [
+    ['name','name-col',currentView === 'teams' ? 'Pareja' : 'Jugador'],
+    ['played','center','Partidos'],
+    ['winPct','metric-col','Victorias (%)'],
+    ['setsPct','metric-col','Sets (%)'],
+    ['gamesPct','metric-col','Juegos (%)']
+  ]
+  const { key: activa, dir } = getCurrentSort()
+  const celdas = columnas.map(([key,clase,titulo])=>{
+    const th = el('th', { scope: 'col', class: clase, 'aria-sort': key === activa ? sentido(dir) : null })
+    const icono = el('span', { class: 'ms ms--sm notranslate', translate: 'no', 'aria-hidden': 'true', texto: 'swap_vert' })
+    th.append(el('button', { type: 'button', class: 'vt-btn vt-btn--quiet vt-table__orden',
+      onclick: ()=>alOrdenar(key,th) }, titulo, icono))
+    return th
   })
+  return el('thead', {}, el('tr', {}, celdas))
+}
+
+const sentido = dir=>dir === 1 ? 'ascending' : 'descending'
+
+function renderTable(statsArr){
+  const { el } = vtDom
+  const container = document.getElementById('tableContainer')
+  if(!statsArr.length){
+    const texto = currentView === 'teams' ? 'No hay parejas con partidos registrados' : 'No hay jugadores con partidos registrados'
+    container.replaceChildren(el('p', { class: 'vt-vacio', texto }))
+    return
+  }
+  const cabecera = cabeceraEstadisticas((key,th)=>{
+    const orden = getCurrentSort()
+    orden.dir = orden.key === key ? -orden.dir : key === 'name' ? 1 : -1
+    orden.key = key
+    cabecera.querySelector('[aria-sort]').removeAttribute('aria-sort')
+    th.setAttribute('aria-sort',sentido(orden.dir))
+    table.tBodies[0].replaceWith(filasEstadisticas(statsArr))
+  })
+  const table = el('table', { class: 'vt-table' }, cabecera, filasEstadisticas(statsArr))
+  container.replaceChildren(el('div', { class: 'vt-table-wrap' }, table))
 }
 
 // «Graficas» no es una vista de la tabla: esconde filtros y tabla y la pinta
@@ -478,27 +475,36 @@ function switchView(view){
   document.getElementById('graficas').hidden = !graficas
   if(graficas){ window.vtGraficas.mostrar(); return }
   currentView = view
-  renderTable(statsCache[view] || [])
+  pintarEstadisticas()
+}
+
+function pintarEstadisticas(){
+  if(!errorCarga && statsCache){
+    renderTable(statsCache[currentView])
+    return
+  }
+  const texto = errorCarga ? 'No se pudieron cargar las estadísticas. Pulsa «Aplicar» para intentarlo otra vez.' : 'Cargando estadísticas…'
+  document.getElementById('tableContainer').replaceChildren(vtDom.el('p', { class: 'vt-estado', role: 'status', texto }))
 }
 
 async function refresh(){
+  const boton = document.getElementById('refreshStatsBtn')
+  boton.disabled = true
   try{
-    const raw = await loadData()
-    if(!Array.isArray(raw)){
-      console.error('Unexpected loadData result (not an array):', raw)
-    }
-    const names = await loadNames()
-    window._registeredNames = new Set((names||[]).map(n=>String(n).trim()).filter(x=>x))
-    const parsed = (Array.isArray(raw) ? raw : []).map(m=>Object.assign({},m,{__date:parseDateStr(m.date)}))
+    const [raw, names] = await Promise.all([loadData(), loadNames()])
+    window._registeredNames = new Set(names.map(n=>String(n).trim()).filter(Boolean))
+    const parsed = raw.map(m=>Object.assign({},m,{__date:parseDateStr(m.date)}))
     const includeInactive = !!(document.getElementById('includeInactiveCheckbox') && document.getElementById('includeInactiveCheckbox').checked)
     const playersStats = computeStats(parsed, 'players', includeInactive)
     const teamsStats = computeStats(parsed, 'teams', includeInactive)
     statsCache = {players:playersStats, teams:teamsStats}
-    renderTable(statsCache[currentView] || [])
+    errorCarga = false
   }catch(err){
     console.error('Error in refresh():', err)
-    const container = document.getElementById('tableContainer')
-    container.innerHTML = '<p class="vt-estado">No se pudieron cargar las estadísticas.</p>'
+    errorCarga = true
+  }finally{
+    boton.disabled = false
+    pintarEstadisticas()
   }
 }
 

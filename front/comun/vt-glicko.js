@@ -447,15 +447,19 @@ function partidoDelApi(m, idx) {
 
 // Todos los partidos que cuentan para el rating. Si falla, lista vacia: la
 // pagina ensena lo que pueda en vez de quedarse en blanco.
-function leerPartidos() {
+function leerPartidos({ estricto = false } = {}) {
   return fetch(`/api/read?action=getResults&eventType=ranked,grupo_liga,pozo,compas,doble_ko,apocalipsis,legacy&ts=${Date.now()}`)
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(db => {
-      const raw = (db && db.matches) ? db.matches : [];
-      return raw.map(partidoDelApi)
+      if (!Array.isArray(db?.matches)) throw new Error('Respuesta de partidos incompleta.');
+      return db.matches.map(partidoDelApi)
         .filter(m => m && m.date && m.team1[0] && m.team1[1] && m.team2[0] && m.team2[1]);
     })
-    .catch(e => { console.error('Could not load matches', e); return []; });
+    .catch(e => {
+      if (estricto) throw e;
+      console.error('Could not load matches', e);
+      return [];
+    });
 }
 
 // Los acompanantes del motor —nivel-votos.js, rating-inicial.js,

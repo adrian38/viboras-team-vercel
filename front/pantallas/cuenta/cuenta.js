@@ -50,19 +50,19 @@ async function pintarSesion(user){
 }
 
 // El API devuelve {error, message}: el motivo se enseña tal cual, que para eso
-// lo escribe en castellano.
+// lo escribe en castellano. vtApi.pedir lo deja en el message del Error, y un
+// fallo de red llega con el texto por defecto; conBoton lee e.texto.
 async function llamar(action, payload){
   const opciones = payload
     ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)}
     : {headers:{accept:'application/json'}}
-  const res = await fetch('/api/auth?action=' + action, opciones)
-  const json = await res.json().catch(() => ({}))
-  if(!res.ok || !json.ok){
-    const err = new Error(json.error || 'error')
-    err.texto = json.message || 'No se pudo completar la operación. Mira la conexión y vuelve a intentarlo.'
+  try{
+    return await vtApi.pedir('/api/auth?action=' + action, opciones,
+      'No se pudo completar la operación. Mira la conexión y vuelve a intentarlo.')
+  }catch(err){
+    err.texto = err.message
     throw err
   }
-  return json
 }
 
 async function conBoton(boton, textoOcupado, tarea){
@@ -91,17 +91,28 @@ function elegirPestana(alta){
 // deja las respuestas en localStorage; aqui se leen y van con el alta. El
 // evento `storage` avisa cuando la otra pestana las guarda.
 const CLAVE_INSCRIPCION = 'vt-inscripcion'
+let validarBorradorInscripcion
+const inscripcionLista = import('/front/comun/vt-inscripcion.js').then((modulo) => {
+  validarBorradorInscripcion = modulo.validarInscripcion
+  pintarInscripcion()
+}).catch((error) => console.error('No se pudo cargar la validación de inscripción', error))
 
-function respuestasInscripcion(){
+function leerInscripcion(){
   try{ const g = JSON.parse(localStorage.getItem(CLAVE_INSCRIPCION) || 'null'); return (g && g.respuestas) || null }
   catch(e){ return null }
 }
 
+function respuestasInscripcion(borrador = leerInscripcion()){
+  return validarBorradorInscripcion?.(borrador).form || null
+}
+
 function pintarInscripcion(){
-  const hecho = !!respuestasInscripcion()
-  $('estadoInscripcionTexto').textContent = hecho ? 'Formulario de inscripción: rellenado ✓' : 'Formulario de inscripción: sin rellenar'
-  $('enlaceInscripcion').textContent = hecho ? 'Revisar' : 'Rellenar'
-  $('estadoInscripcion').classList.toggle('hecho', hecho)
+  const borrador = leerInscripcion()
+  const hecho = !!respuestasInscripcion(borrador)
+  $('estadoInscripcionTexto').textContent = hecho ? 'Formulario de inscripción: rellenado ✓'
+    : borrador ? 'Revisa el formulario de inscripción' : 'Formulario de inscripción: sin rellenar'
+  $('enlaceInscripcion').textContent = borrador ? 'Revisar' : 'Rellenar'
+  $('estadoInscripcion').classList.toggle('vt-panel--completo', hecho)
   pintarGoogleAlta()
 }
 
@@ -180,7 +191,7 @@ function pintarPendientes(filas){
   const caja = $('listaPendientes')
   caja.innerHTML = ''
   if(filas.length === 0){
-    caja.innerHTML = '<p class="vt-small vt-muted">No hay ninguna cuenta esperando.</p>'
+    caja.innerHTML = '<p class="vt-vacio">No hay ninguna cuenta esperando.</p>'
     return
   }
   for(const f of filas){
@@ -270,7 +281,7 @@ async function cargarPendientes(){
     const json = await llamar('listPending')
     pintarPendientes(json.pending || [])
   }catch(e){
-    $('listaPendientes').innerHTML = '<p class="vt-small vt-muted">No se pudo cargar la lista.</p>'
+    $('listaPendientes').innerHTML = '<p class="vt-estado">No se pudo cargar la lista. Recarga para intentarlo otra vez.</p>'
   }
 }
 
@@ -324,6 +335,7 @@ $('formAlta').onsubmit = (ev) => {
   ev.preventDefault()
   conBoton($('btnAlta'), 'Creando...', async () => {
     limpiarAviso()
+    await inscripcionLista
     if(!respuestasInscripcion()){ mostrarAviso('Rellena el formulario de inscripción antes de crear la cuenta.'); return }
     await llamar('register', Object.assign({
       email: $('altaCorreo').value,
@@ -383,8 +395,8 @@ function alVolverDeGoogle(respuesta){
 async function montarGoogle(){
   let clientId = ''
   try{
-    const json = await fetch('/api/auth?action=config').then(r => r.json())
-    clientId = (json && json.googleClientId) || ''
+    const { cuerpo } = await vtApi.respuesta('/api/auth?action=config')
+    clientId = (cuerpo && cuerpo.googleClientId) || ''
   }catch(e){ return }
   if(!clientId) return
   try{ await esperarGoogle() }catch(e){ console.error(e); return }

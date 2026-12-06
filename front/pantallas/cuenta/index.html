@@ -60,9 +60,6 @@
 .google-alta.bloqueado .tapa-google{display:block}
 .pendiente__form{margin-top:6px;font-size:13px;line-height:20px;color:var(--vt-text)}
 .pendiente__form summary{color:var(--vt-gold-light)}
-.inscripcion-estado{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);flex-wrap:wrap;padding:10px 12px;border:1px solid var(--vt-border);border-radius:var(--vt-r);background:var(--vt-surface-2);font-size:14px}
-.inscripcion-estado a{color:var(--vt-gold-light);font-weight:600}
-.inscripcion-estado.hecho{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
 /* «¿Has olvidado la contraseña?» y «Volver a entrar» son .vt-enlace-accion
    (theme.css); aqui solo su sitio. */
 .enlace{align-self:center;padding:4px 0}
@@ -102,15 +99,15 @@
 .ficha__fila--fija .ficha__val{color:var(--vt-muted);font-weight:500}
 .ficha__fila--fija .ms{color:var(--vt-faint)}
 .ficha__val{color:var(--vt-text-strong)}
-.ficha__lapiz{background:none;border:0;padding:0 0 0 2px;color:var(--vt-gold);cursor:pointer;line-height:1}
-@media (hover:hover){.ficha__lapiz:hover{color:var(--vt-gold-light)}}
-.ficha__lapiz:active{color:var(--vt-gold-light);transition-duration:0s}
+/* El lapiz es .vt-btn--quiet.vt-btn--icon (theme.css), como el ojo de la
+   contrasena; aqui solo que no estire la fila. */
+.ficha__lapiz{flex:0 0 auto;margin-block:-8px}
 /* Al editar, la fila se parte en dos lineas: el control y sus dos botones no
    caben al lado de la etiqueta en un telefono. */
 .ficha__fila:has(.ficha__input){flex-wrap:wrap}
 .ficha__val:has(.ficha__input){flex-wrap:wrap;justify-content:flex-end;gap:var(--vt-xs)}
 .ficha__input{width:auto;min-width:160px;flex:1 1 160px;text-align:left}
-.ficha__aviso{flex:1 1 100%;text-align:right;color:var(--vt-error)}
+.ficha__aviso{flex:1 1 100%;margin:0}
 
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--vt-xs);text-align:center}
 .semana__dia{font-family:var(--vt-font-head);font-size:12px;font-weight:700;color:var(--vt-muted)}
@@ -124,17 +121,8 @@
 .semana__celda:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
 .semana__celda--si{background:var(--vt-gold);border-color:var(--vt-gold);color:var(--vt-surface-deep);font-weight:700}
 
-.ajuste{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-md);padding:10px 0;border-bottom:1px solid var(--vt-border)}
-.ajuste:last-child{border-bottom:0}
-.ajuste__id{display:flex;align-items:center;gap:var(--vt-sm);min-width:0}
-.ajuste__icono{
-  flex:0 0 auto;width:32px;height:32px;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--vt-surface-deep);border:1px solid var(--vt-border);
-  border-radius:var(--vt-r);color:var(--vt-gold);
-}
-.ajuste b{display:block;font-size:13px;color:var(--vt-text-strong)}
-.ajuste small{display:block;font-size:12px}
+/* Avisos y buzon son .vt-fila-enlace (theme.css): aqui solo su sitio. */
+.ajustes{display:grid;gap:var(--vt-sm)}
 
 /* Al final del bloque y no al principio: .vt-campos (theme.css) y
    .separador declaran su propio display y, a igualdad de especificidad, gana
@@ -263,7 +251,8 @@
           <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">sync_alt</span>Los dos
         </button>
       </div>
-      <small id="pLadoPie">Mientras no elijas, cuentas para los dos lados.</small>
+      <small id="pLadoPie" hidden>Mientras no elijas, cuentas para los dos lados.</small>
+      <div class="vt-nota-aviso vt-nota-aviso--error vt-mt-sm" id="pLadoError" role="alert"></div>
     </section>
 
     <!-- El rating lo calcula el navegador con el motor compartido
@@ -408,20 +397,27 @@
 
     <section class="vt-card">
       <span class="vt-label">Avisos y dispositivos</span>
-      <div class="vt-mt-sm">
-        <div class="ajuste">
-          <span class="ajuste__id">
-            <span class="ajuste__icono"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">notifications</span></span>
-            <span><b>Avisos push</b><small id="pPush"></small></span>
+      <!-- Filas enteras que se tocan. Hasta el 2026-12-07 el icono de cada una
+           tenia caja de boton y no hacia nada, la de avisos no llevaba a
+           ninguna parte y en la del buzon solo se podia tocar la flecha. Los
+           avisos se activan y se comprueban en la pestana Avisos. -->
+      <div class="ajustes vt-mt-sm">
+        <a class="vt-fila-enlace" href="/tablon" aria-labelledby="pPushTitulo" aria-describedby="pPush">
+          <span class="vt-fila-enlace__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span></span>
+          <span class="vt-fila-enlace__cuerpo">
+            <span class="vt-fila-enlace__titulo" id="pPushTitulo">Avisos push</span>
+            <span class="vt-small" id="pPush"></span>
           </span>
-        </div>
-        <div class="ajuste">
-          <span class="ajuste__id">
-            <span class="ajuste__icono"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">history</span></span>
-            <span><b>Buzón de sugerencias</b><small id="pBuzon"></small></span>
+          <span class="ms ms--sm notranslate vt-fila-enlace__flecha" translate="no" aria-hidden="true">chevron_right</span>
+        </a>
+        <a class="vt-fila-enlace" href="/buzon?volver=%2Fcuenta" aria-labelledby="pBuzonTitulo" aria-describedby="pBuzon">
+          <span class="vt-fila-enlace__icono"><span class="ms notranslate" translate="no" aria-hidden="true">history</span></span>
+          <span class="vt-fila-enlace__cuerpo">
+            <span class="vt-fila-enlace__titulo" id="pBuzonTitulo">Buzón de sugerencias</span>
+            <span class="vt-small" id="pBuzon"></span>
           </span>
-          <a href="/buzon" class="ms notranslate" translate="no" aria-label="Ir al buzón">chevron_right</a>
-        </div>
+          <span class="ms ms--sm notranslate vt-fila-enlace__flecha" translate="no" aria-hidden="true">chevron_right</span>
+        </a>
       </div>
     </section>
 
@@ -482,9 +478,9 @@
       </div>
       <!-- Justo despues de «quien eres», para rellenar en orden (lo pidio
            Silvia el 2026-10-16). -->
-      <div class="inscripcion-estado" id="estadoInscripcion">
+      <div class="vt-panel vt-panel--estado" id="estadoInscripcion">
         <span id="estadoInscripcionTexto">Formulario de inscripción: sin rellenar</span>
-        <a href="/inscripcion" target="_blank" rel="noopener" id="enlaceInscripcion">Rellenar</a>
+        <a class="vt-enlace-accion" href="/inscripcion" target="_blank" rel="noopener" id="enlaceInscripcion">Rellenar</a>
       </div>
       <div class="vt-field">
         <label for="altaCorreo">Correo</label>

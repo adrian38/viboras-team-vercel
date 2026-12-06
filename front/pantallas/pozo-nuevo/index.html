@@ -11,6 +11,7 @@
 <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
 <script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-api.js"></script>
 <script src="/front/comun/vt-dom.js"></script>
 <!-- El motor del rating, para ordenar la lista por ranking. El mismo fichero
      que /rating y /players, con sus dos acompanantes y en el mismo orden: si
@@ -102,7 +103,7 @@
         </div>
         <div class="vt-field">
           <label for="rondas">Rondas</label>
-          <input id="rondas" class="vt-input" type="number" min="1" max="12" value="5">
+          <input id="rondas" class="vt-input vt-input--numero" type="number" inputmode="numeric" min="1" max="12" value="5">
         </div>
       </div>
     </div>

@@ -13,7 +13,8 @@ let tournamentDateMap = new Map()
 // ganados y pista de salida, y la de aqui ordenaria por victorias y juegos.
 // Dos clasificaciones distintas del mismo torneo es justo lo que no puede
 // ensenar la app, asi que para esos se enlaza a su pantalla.
-let pozosPropios = new Set()
+let pozosPropios = null
+let cargaFallida = false
 // Lo mismo para los Apocalipsis: su clasificacion son grupos y un cuadro, y
 // la buena esta en /apocalipsis.
 let apocalipsisPropios = new Set()
@@ -48,14 +49,22 @@ function formatEventDates(startDate, endDate){
 // otro sitio.
 function esPozoConPantallaPropia(eventId){
   const id = String(eventId || '').trim()
-  return pozosPropios.has(id) || apocalipsisPropios.has(id)
+  return pozosPropios?.has(id) || apocalipsisPropios.has(id)
+}
+
+function esPozoSinConfirmar(id){
+  return pozosPropios === null && torneoTipo(id) === 'pozo'
+}
+
+function torneoTipo(id){
+  return tournamentDateMap.get(id)?.type || parsedMatches.find(m=>m.event_id===id)?.event_type
 }
 
 function pintarElSelectorDeVista(){
   const toggle = document.getElementById('tournamentViewToggle')
   if (!toggle) return
   const seleccionado = (document.getElementById('eventSelect').value || '').trim()
-  toggle.hidden = !(seleccionado && !esPozoConPantallaPropia(seleccionado))
+  toggle.hidden = cargaFallida || !seleccionado || esPozoConPantallaPropia(seleccionado) || esPozoSinConfirmar(seleccionado)
 }
 
 function setTournamentView(view){
@@ -93,6 +102,7 @@ function buildEventOption(value, label){
 
 function setupEventSelector(events, matches){
   const select = document.getElementById('eventSelect')
+  const seleccionado = select.value
   const uniqueEvents = []
   const seen = new Set()
 
@@ -118,48 +128,49 @@ function setupEventSelector(events, matches){
   const sortedEvents = [...eventMap.values()].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' }))
 
   select.innerHTML = ''
-  select.appendChild(buildEventOption('', '-- Selecciona un torneo --'))
+  select.appendChild(buildEventOption('', 'Selecciona un torneo'))
 
   sortedEvents.forEach((event) => {
     select.appendChild(buildEventOption(String(event.id), event.name))
   })
+  if(sortedEvents.some(event=>String(event.id)===seleccionado)) select.value = seleccionado
 }
 
 async function loadData(){
+  const reintentar = document.getElementById('reintentarTorneos')
+  reintentar.disabled = true
   try {
     const url = `/api/read?action=getResults&eventType=pozo,compas,doble_ko,apocalipsis&ts=${Date.now()}`
-    const res = await fetch(url)
-    const db = await res.json()
+    const [{ ok, cuerpo: db }] = await Promise.all([vtApi.respuesta(url), loadPozosPropios()])
+    if(!ok || !Array.isArray(db.matches) || !Array.isArray(db.events)) throw new Error('Respuesta de torneos incompleta.')
 
-    tournamentDateMap = new Map((db.events || []).map((event) => [String(event.id), {
+    tournamentDateMap = new Map(db.events.map((event) => [String(event.id), {
       start: event.start_date || event.startDate || '',
-      end: event.end_date || event.endDate || ''
+      end: event.end_date || event.endDate || '',
+      type: event.type
     }]))
 
-    apocalipsisPropios = new Set((db.events || []).filter(e => e.type === 'apocalipsis').map(e => String(e.id)))
-    parsedMatches = parseMatches(db.matches || [])
-    setupEventSelector(db.events || [], parsedMatches)
-    await loadPozosPropios()
+    apocalipsisPropios = new Set(db.events.filter(e => e.type === 'apocalipsis').map(e => String(e.id)))
+    parsedMatches = parseMatches(db.matches)
+    setupEventSelector(db.events, parsedMatches)
     await loadPlayerNames()
-    document.getElementById('summary').innerText = ''
-    document.getElementById('tableContainer').innerHTML = '<p class="vt-vacio">Selecciona un torneo para ver los resultados y la clasificación.</p>'
-    document.getElementById('ratingContainer').innerHTML = '<p class="vt-vacio">Selecciona un torneo para ver los resultados y la clasificación.</p>'
+    cargaFallida = false
+    applyFilter()
   } catch (e) {
     console.error('Could not load tournament results', e)
-    document.getElementById('summary').innerText = 'No se pudieron cargar los resultados del torneo.'
-    document.getElementById('tableContainer').innerHTML = '<p class="vt-vacio">No hay resultados para mostrar.</p>'
+    cargaFallida = true
+    applyFilter()
+  } finally {
+    reintentar.disabled = false
   }
 }
 
 async function loadPozosPropios(){
   try{
-    const res = await fetch('/api/read?action=getPozos&ts=' + Date.now())
-    const db = await res.json()
-    pozosPropios = new Set((db.pozos || []).map(p => String(p.id)))
+    const { pozos } = await vtApi.pedir('/api/read?action=getPozos&ts=' + Date.now())
+    pozosPropios = new Set(pozos.map(p => String(p.id)))
   }catch(e){
-    // Sin esta lista se pinta la clasificacion de siempre, que es lo que
-    // habia antes del pozo: peor, pero no roto.
-    pozosPropios = new Set()
+    pozosPropios = null
   }
 }
 
@@ -172,10 +183,20 @@ async function loadPlayerNames(){
 function applyFilter(){
   const selectedEvent = (document.getElementById('eventSelect').value || '').trim()
   const player = (document.getElementById('player').value || '').trim().toLowerCase()
-
-
-  // filter by selected event (this set is used for rating)
-  pintarElSelectorDeVista()
+  const error = document.getElementById('errorTorneos')
+  const texto = cargaFallida ? 'No se pudieron cargar los torneos.'
+    : esPozoSinConfirmar(selectedEvent) ? 'No se pudo cargar la clasificación del Pozo.' : ''
+  error.querySelector('p').textContent = texto
+  error.hidden = !texto
+  document.getElementById('downloadBtn').disabled = Boolean(texto)
+  if(texto){
+    document.getElementById('summary').replaceChildren()
+    document.getElementById('tableContainer').replaceChildren()
+    document.getElementById('ratingContainer').replaceChildren()
+    lastFiltered = []
+    setTournamentView('rating')
+    return
+  }
 
   if (!selectedEvent) {
     document.getElementById('summary').innerText = ''
@@ -320,7 +341,7 @@ function enlazarApocalipsis(container, eventId){
 function renderRating(matches, eventType = '', eventId = ''){
   const container = document.getElementById('ratingContainer')
   if (apocalipsisPropios.has(String(eventId))) return enlazarApocalipsis(container, eventId)
-  if (pozosPropios.has(String(eventId))) {
+  if (pozosPropios?.has(String(eventId))) {
     container.innerHTML = ''
     const aviso = document.createElement('div')
     aviso.className = 'vt-estado'
@@ -531,6 +552,7 @@ document.querySelectorAll('.view-btn[data-view]').forEach((btn) => {
 document.getElementById('eventSelect').addEventListener('change', applyFilter)
 document.getElementById('player').addEventListener('change', applyFilter)
 document.getElementById('downloadBtn').addEventListener('click', downloadCSV)
+document.getElementById('reintentarTorneos').addEventListener('click', loadData)
 
 setTournamentView('rating')
 vtCargando.arranque(loadData, 'Cargando los torneos')

@@ -82,6 +82,20 @@ con su sesión ya abierta: un jugador propio, un `users` con
 lo que mira `usuarioDeLaPeticion`. Sirve para probar el API con `curl` sin
 pasar por ninguna pantalla de entrada.
 
+### En la base local se crea lo que haga falta para probar
+
+La base del Docker local (`padel`, `localhost:5433`) es de pruebas. **Se crea en
+ella todo lo que pida la prueba, sin preguntar**: jugadores, cuentas, sesiones,
+convocatorias, partidos, resultados, torneos, votos. Decisión de Adrián,
+2026-12-07. Una comprobación que no se hizo «porque en local no había ningún
+caso así» no vale: se siembra el caso y se prueba.
+
+- Antes de escribir, confirmar con `/health` que la app local habla con la
+  base local (`"db":"padel"`, Postgres 17) y no con Neon.
+- Lo que se crea, se deja dicho en la entrega; las sesiones de prueba se
+  borran al terminar.
+- No vale para `dev` ni para producción: ahí siguen las reglas de arriba.
+
 ### Sólo los administradores están activos en `dev`
 
 Desde el 2026-11-21, en `viboras_dev` los 37 miembros están en `blocked` y sus

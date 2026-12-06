@@ -155,7 +155,7 @@ function filaFicha(titulo, valor, fija){
 // fuera de el, la ficha es una lista que se lee.
 function lapiz(campo, fila){
   const boton = document.createElement('button')
-  boton.className = 'ficha__lapiz'
+  boton.className = 'vt-btn vt-btn--quiet vt-btn--icon ficha__lapiz'
   boton.type = 'button'
   boton.setAttribute('aria-label', 'Cambiar ' + campo.titulo.toLowerCase())
   boton.appendChild(icono('edit_note'))
@@ -186,26 +186,37 @@ function control(campo){
   return select
 }
 
-async function guardarCampo(campo, valor, aviso){
-  const res = await fetch('/api/perfil?action=ficha', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({campo: campo.campo, valor})
-  })
-  const json = await res.json().catch(() => ({}))
-  if(!res.ok || !json.ok){
-    aviso.innerText = json.message || 'No se pudo guardar.'
+// Con vtApi.pedir: un fallo de red tambien llega aqui como mensaje. Con el
+// fetch suelto de antes rechazaba la promesa y «Guardar» se quedaba
+// desactivado para siempre, sin decir nada.
+async function guardarCampo(campo, valor, aviso, entrada){
+  try {
+    const json = await vtApi.pedir('/api/perfil?action=ficha', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({campo: campo.campo, valor})
+    }, 'No se pudo guardar.')
+    return json.ficha
+  } catch(err) {
+    aviso.textContent = err.message
+    aviso.hidden = false
+    entrada.setAttribute('aria-invalid', 'true')
     return null
   }
-  return json.ficha
 }
 
 function abrirEditor(campo, fila){
   const val = fila.querySelector('.ficha__val')
   val.innerHTML = ''
   const entrada = control(campo)
-  const aviso = document.createElement('small')
-  aviso.className = 'ficha__aviso'
+  // El rechazo del servidor, debajo del campo: .vt-nota-aviso--error, como
+  // los demas errores de un formulario (theme.css).
+  const aviso = document.createElement('p')
+  aviso.className = 'vt-nota-aviso vt-nota-aviso--error ficha__aviso'
+  aviso.setAttribute('role', 'alert')
+  aviso.id = 'fichaAviso-' + campo.campo
+  aviso.hidden = true
+  entrada.setAttribute('aria-describedby', aviso.id)
   const guardar = document.createElement('button')
   guardar.className = 'vt-btn vt-btn--sm'
   guardar.type = 'button'
@@ -217,7 +228,8 @@ function abrirEditor(campo, fila){
   cancelar.addEventListener('click', () => pintarFicha(ultimaCuenta))
   guardar.addEventListener('click', async () => {
     guardar.disabled = true
-    const ficha = await guardarCampo(campo, entrada.value, aviso)
+    aviso.hidden = true
+    const ficha = await guardarCampo(campo, entrada.value, aviso, entrada)
     guardar.disabled = false
     if(!ficha) return
     ultimaCuenta = {...ultimaCuenta, ficha}
@@ -275,39 +287,46 @@ function marcarLado(lado){
 
 // Se pinta el lado nuevo antes de que conteste el servidor: si falla, se
 // vuelve al que habia y se dice. Esperar a la respuesta para mover el boton
-// deja la pulsacion sin efecto visible medio segundo.
+// deja la pulsacion sin efecto visible medio segundo. Devuelve si se guardo.
 async function elegirLado(lado, anterior){
   marcarLado(lado)
+  texto('pLadoError', '')
   const botones = document.querySelectorAll('.lado__op')
   for(const b of botones) b.disabled = true
   try{
-    const res = await fetch('/api/perfil?action=lado', {
+    await vtApi.pedir('/api/perfil?action=lado', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({lado})
     })
-    const json = await res.json().catch(() => ({}))
-    if(!res.ok || !json.ok) throw new Error(json.message || 'error')
-    texto('pLadoPie', '')
+    $('pLadoPie').hidden = true
     window.vtToast('Guardado.')
+    return true
   }catch(err){
     marcarLado(anterior)
-    texto('pLadoPie', 'No se pudo guardar. Vuelve a intentarlo.')
+    texto('pLadoError', err.message || 'No se pudo guardar. Vuelve a intentarlo.')
+    return false
   }finally{
     for(const b of botones) b.disabled = false
   }
 }
 
+// «Mientras no elijas…» explica por que sale marcado «Los dos» sin haberlo
+// tocado; con Drive o Reves elegido era falso y se seguia viendo (hasta el
+// 2026-12-07). El servidor da 'ambos' tambien a quien no ha elegido.
 function pintarLado(lado){
   let actual = lado
   marcarLado(actual)
+  $('pLadoPie').hidden = lado !== 'ambos'
   for(const boton of document.querySelectorAll('.lado__op')){
-    boton.addEventListener('click', () => {
+    // Si no se guarda, `actual` vuelve al de antes, como el boton: si no, se
+    // quedaba con el nuevo y volver a tocarlo no hacia nada (hasta 2026-12-06).
+    boton.addEventListener('click', async () => {
       const nuevo = boton.dataset.lado
       if(nuevo === actual) return
       const anterior = actual
       actual = nuevo
-      elegirLado(nuevo, anterior)
+      if(!await elegirLado(nuevo, anterior) && actual === nuevo) actual = anterior
     })
   }
 }
@@ -496,10 +515,7 @@ function pintarDispositivos(d){
 // Un fallo aqui no puede tumbar la pagina: lo importante de /cuenta es entrar
 // y salir, y eso no depende de esto. Las tarjetas se quedan escondidas.
 async function pedirPerfil(){
-  const res = await fetch('/api/perfil', {headers:{accept:'application/json'}})
-  const json = await res.json()
-  if(!res.ok || !json.ok) throw new Error(json.error || 'error')
-  return json
+  return vtApi.pedir('/api/perfil', {headers:{accept:'application/json'}})
 }
 
 // La llama pintarSesion() y la espera, con el velo de arranque puesto: aqui

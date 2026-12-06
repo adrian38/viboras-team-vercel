@@ -158,16 +158,15 @@ async function guardar() {
     : { op: 'crear', nombre: $('nombre').value.trim(), fecha: fechaEnFormato(), ...cuerpo() };
   boton.disabled = true;
   try {
-    const res = await fetch('/api/write?action=apocalipsis', {
+    const { ok, status, cuerpo: r } = await vtApi.respuesta('/api/write?action=apocalipsis', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(datos)
     });
-    const r = await res.json().catch(() => null);
-    if (res.status === 409 && r && r.sugerencia) {
+    if (status === 409 && r && r.sugerencia) {
       $('nombre').value = r.sugerencia;
       aviso.textContent = `Ya hay un torneo llamado «${datos.nombre}». Le he puesto «${r.sugerencia}»: dale otra vez, o escribe el nombre que quieras.`;
       return;
     }
-    if (!res.ok || !r || r.ok === false) { aviso.textContent = (r && r.message) || 'No se ha podido guardar.'; return; }
+    if (!ok) { aviso.textContent = (r && r.message) || 'No se ha podido guardar.'; return; }
     window.location.href = '/apocalipsis?id=' + (estado.id || r.id);
   } catch {
     aviso.textContent = 'No se ha podido guardar. Comprueba la conexión.';
@@ -192,9 +191,10 @@ function poner(config) {
 }
 
 async function cargarExistente(id) {
-  const res = await fetch(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`);
-  const d = await res.json().catch(() => null);
-  if (!res.ok || !d || !d.ok) { $('aviso').textContent = 'No se ha podido cargar el torneo.'; return; }
+  let d;
+  try {
+    d = await vtApi.pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`, undefined, 'No se ha podido cargar el torneo.');
+  } catch (err) { $('aviso').textContent = err.message; return; }
   estado.id = d.evento.id;
   poner(d.config);
   $('titulo').textContent = 'Configurar el torneo';

@@ -398,77 +398,70 @@
     trasSplash(function () { mostrarDialogo(user, e); });
   }
 
-  function boton(texto, clase, alPulsar) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = clase;
-    b.textContent = texto;
-    b.addEventListener('click', alPulsar);
-    return b;
-  }
-
   // Si el permiso sigue denegado los botones vuelven a quedar vivos: puede
   // concederse en los ajustes del movil sin cerrar esto, y entonces «Activar
   // avisos» ya funciona. En los demas casos el intento termina y sólo queda
   // cerrar.
-  function finDelIntento(botones, cerrar, denegado) {
+  function finDelIntento(cuadro, botones, denegado) {
+    if (!cuadro.fila.isConnected) return;
     if (denegado) {
-      Array.prototype.forEach.call(botones.querySelectorAll('button'), function (b) { b.disabled = false; });
+      botones.forEach(function (b) { b.disabled = false; });
+      botones[botones.length - 1].focus();
       return;
     }
-    while (botones.firstChild) botones.firstChild.remove();
-    botones.appendChild(boton('Cerrar', 'vt-btn', cerrar));
+    var cerrar = window.vtDialogo.boton('vt-btn', 'Cerrar', cuadro.cerrar);
+    cuadro.fila.replaceChildren(cerrar);
+    cerrar.focus();
   }
 
-  function mostrarDialogo(user, e) {
-    var d = document.createElement('dialog');
-    d.className = 'vt-push-dialogo';
-    var titulo = document.createElement('h2');
-    titulo.textContent = '¿Te avisamos en el móvil?';
-    var texto = document.createElement('p');
-    texto.textContent = e === 'instalar'
+  function textoDeInvitacion(e) {
+    return e === 'instalar'
       ? 'Para recibir avisos en el iPhone, primero instala la app: pulsa Compartir y luego «Añadir a pantalla de inicio». Ábrela desde el icono para activar los avisos.'
       : e === 'bloqueado'
         ? 'Los avisos están bloqueados en este dispositivo. Actívalos en los ajustes de notificaciones del navegador o del teléfono; también verás el estado y las instrucciones en la pestaña Avisos.'
       : e === 'sinProbar'
         ? 'El permiso ya está concedido. Enviaremos una prueba y sólo daremos los avisos por activados cuando este dispositivo confirme que la mostró.'
         : 'Te llegará un aviso con lo mismo que la pestaña Avisos: partidos para valorar, resultados que alguien ha editado… Después enviaremos una prueba para confirmar que funciona.';
-    var botones = document.createElement('div');
-    botones.className = 'vt-push-dialogo__botones';
+  }
+
+  async function probarEnDialogo(cuadro, botones, recordarDecision) {
+    recordarDecision();
+    botones.forEach(function (b) { b.disabled = true; });
+    cuadro.mensaje.textContent = 'Registrando este dispositivo…';
+    var ok = await activar(false, function (mensaje) { cuadro.mensaje.textContent = mensaje; }).catch(function () {
+      estado = Promise.resolve('fallo');
+      return false;
+    });
+    var denegado = siguePermisoDenegado();
+    cuadro.mensaje.textContent = ok
+      ? 'Listo. Este dispositivo recibió y mostró el aviso de prueba.'
+      : denegado
+        ? SIGUE_BLOQUEADO
+        : 'No pudimos confirmar la entrega. Revisa los permisos de notificación y que el sistema permita al navegador trabajar en segundo plano; después vuelve a intentarlo desde la pestaña Avisos.';
+    finDelIntento(cuadro, botones, denegado);
+    repintarTarjeta();
+  }
+
+  function mostrarDialogo(user, e) {
+    var dialogo = window.vtDialogo;
     var opcion = document.createElement('label');
-    opcion.className = 'vt-push-dialogo__no-recordar';
+    opcion.className = 'vt-casilla vt-mt-md';
     var noVolver = document.createElement('input');
     noVolver.type = 'checkbox';
     opcion.appendChild(noVolver);
     opcion.appendChild(document.createTextNode('No volver a recordármelo en este dispositivo'));
     var recordarDecision = function () { if (noVolver.checked) guardarNoRecordar(user); };
-    var cerrar = function () { recordarDecision(); d.close(); d.remove(); };
-    if (e === 'instalar') {
-      botones.appendChild(boton('Entendido', 'vt-btn', cerrar));
-    } else {
-      botones.appendChild(boton('Ahora no', 'vt-btn vt-btn--quiet', cerrar));
-      botones.appendChild(boton(e === 'sinProbar' ? 'Comprobar avisos' : 'Activar avisos', 'vt-btn', function () {
-        recordarDecision();
-        Array.prototype.forEach.call(botones.querySelectorAll('button'), function (b) { b.disabled = true; });
-        texto.textContent = 'Registrando este dispositivo…';
-        activar(false, function (mensaje) { texto.textContent = mensaje; }).then(function (ok) {
-          var denegado = siguePermisoDenegado();
-          texto.textContent = ok
-            ? 'Listo. Este dispositivo recibió y mostró el aviso de prueba.'
-            : denegado
-              ? SIGUE_BLOQUEADO
-              : 'No pudimos confirmar la entrega. Revisa los permisos de notificación y que el sistema permita al navegador trabajar en segundo plano; después vuelve a intentarlo desde la pestaña Avisos.';
-          finDelIntento(botones, cerrar, denegado);
-          repintarTarjeta();
-        });
+    var instalar = e === 'instalar';
+    var cerrar = function () { cuadro.cerrar(); };
+    var botones = [dialogo.boton(instalar ? 'vt-btn' : 'vt-btn vt-btn--quiet', instalar ? 'Entendido' : 'Ahora no', cerrar)];
+    if (!instalar) {
+      botones.push(dialogo.boton('vt-btn', e === 'sinProbar' ? 'Comprobar avisos' : 'Activar avisos', function () {
+        probarEnDialogo(cuadro, botones, recordarDecision);
       }));
     }
-    d.appendChild(titulo);
-    d.appendChild(texto);
-    d.appendChild(opcion);
-    d.appendChild(botones);
-    d.addEventListener('cancel', recordarDecision);
-    document.body.appendChild(d);
-    d.showModal();
+    var cuadro = dialogo.montar({
+      titulo: '¿Te avisamos en el móvil?', texto: textoDeInvitacion(e), contenido: [opcion],
+      botones: botones, alCerrar: recordarDecision, estadoVivo: true
+    });
   }
 })();

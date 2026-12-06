@@ -104,7 +104,9 @@
 
   function chipHtml(partido) {
     if (partido.cancelado) return '<span class="vt-chip">Cancelado</span>';
+    if (partido.cerrado) return '<span class="vt-chip">Cerrado</span>';
     if (partido.jugado) return '<span class="vt-chip">Ya se jugó</span>';
+    if (!partido.admiteCambios) return '<span class="vt-chip">Horario en curso</span>';
     if (partido.libres <= 0) return '<span class="vt-chip vt-chip--gold">Completo</span>';
     return `<span class="vt-chip vt-chip--gold">${4 - partido.libres}/4</span>`;
   }

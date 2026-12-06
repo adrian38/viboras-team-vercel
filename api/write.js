@@ -1,14 +1,15 @@
 import { sql } from '@vercel/postgres';
 import { ensureSchema, getPlayerId, nombreDeJugadorValido, readBody, toInt, EVENTOS_DE_TORNEO } from './_db.js';
 import { validateBo3Score } from './_score.js';
-import { partidoDelCuerpo, problemaDelPartido } from './_resultado.js';
-import { submitResults } from './_resultados-lote.js';
+import { partidoDelCuerpo, problemaDelPartido, noJuegaEn } from './_resultado.js';
+import { submitResults, cerrarConvocatoriaDe } from './_resultados-lote.js';
 import { exigirSesion, cerrarSesionesDe } from './_auth.js';
 import { validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avisos.js';
 import { recalcularSinRuido } from './_rating.js';
 import { createPozo, editPozoPlayers, submitPozoResult } from './_pozo-api.js';
 import { escribirApocalipsis } from './_apocalipsis-api.js';
+import { guardarDisponibilidad, hoyEnMadrid } from './_disponibilidad.js';
 
 // Dar de alta jugadores es de administradores desde el 2026-10-17: la pagina
 // solo lo ensenaba a ellos, pero el API lo dejaba a cualquiera con sesion.
@@ -86,8 +87,8 @@ async function submitName(req, res, user) {
 // `_original` llega cuando se esta editando un partido que ya existe. Desde
 // el 2026-10-17 la fila se busca por su `id`: por fecha y jugadores, una
 // revancha del mismo dia con las mismas parejas se editaba a la vez, aunque
-// fuese de otro evento. La fecha y los jugadores de antes siguen en la
-// condicion: si no coinciden, otro lo edito mientras tanto.
+// fuese de otro evento. La version devuelta por getResults detecta tambien
+// una correccion que solo cambio el marcador o el formato.
 //
 // Solo editan los cuatro jugadores del partido (los de antes de la edicion) y
 // los administradores. El aviso a los demas sale solo si cambia el marcador y
@@ -102,8 +103,8 @@ async function updateExistingMatch(original, m, user) {
   const o_date = String(original.date || '').trim();
   const jugadores = [o_p1a, o_p1b, o_p2a, o_p2b, m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id];
   if (user.role !== 'admin' && !(user.player_id && jugadores.slice(0, 4).includes(user.player_id))) return 'forbidden';
-  // Sin id es una pestana abierta antes de este cambio: que recargue.
-  if (!id) return null;
+  // Las pestañas que se abrieron antes de tener versión deben recargar.
+  if (!id || typeof original.version !== 'string' || !/^\d+$/.test(original.version)) return null;
 
   // `antes` lee la fila como estaba: en un UPDATE ... FROM, la subconsulta ve
   // los valores previos al cambio.
@@ -118,30 +119,35 @@ async function updateExistingMatch(original, m, user) {
       set3_team1 = ${m.s13}, set3_team2 = ${m.s23}
     FROM (
       SELECT set1_team1 AS a11, set1_team2 AS a21, set2_team1 AS a12,
-        set2_team2 AS a22, set3_team1 AS a13, set3_team2 AS a23
+        set2_team2 AS a22, set3_team1 AS a13, set3_team2 AS a23,
+        format AS formato_anterior
       FROM matches WHERE id = ${id}
     ) AS antes
     WHERE matches.id = ${id}
+      AND matches.xmin::text = ${original.version}
       AND date = ${o_date}
       AND player1a_id IS NOT DISTINCT FROM ${o_p1a}
       AND player1b_id IS NOT DISTINCT FROM ${o_p1b}
       AND player2a_id IS NOT DISTINCT FROM ${o_p2a}
       AND player2b_id IS NOT DISTINCT FROM ${o_p2b}
     RETURNING matches.id, antes.*`;
-  return editado(upd, user, jugadores, m);
+  const cambiaDatos = o_date !== m.date || jugadores.slice(0, 4).some((j, i) => j !== jugadores[i + 4]);
+  return editado(upd, user, jugadores, m, cambiaDatos);
 }
 
 // Desde el 2026-10-18 (lo pidio Adrian) solo avisa un cambio del resultado
 // guardado, hecho por uno de los jugadores del partido: corregir la fecha o
 // un nombre no avisa, y un administrador que no juega ese partido tampoco.
-async function editado(resultado, user, jugadores, m) {
+async function editado(resultado, user, jugadores, m, cambiaDatos) {
   if (!resultado.rowCount) return null;
   const a = resultado.rows[0];
   const sets = [[a.a11, m.s11], [a.a21, m.s21], [a.a12, m.s12], [a.a22, m.s22], [a.a13, m.s13], [a.a23, m.s23]];
   const cambioElResultado = sets.some(([antes, ahora]) => String(antes ?? '') !== String(ahora ?? ''));
   const juegaEl = Boolean(user.player_id) && jugadores.slice(0, 4).includes(user.player_id);
-  if (cambioElResultado && juegaEl) await avisarEdicion(user, jugadores, m.date, a.id);
-  if (cambioElResultado) await recalcularSinRuido('resultado editado');
+  if (cambioElResultado || cambiaDatos || a.formato_anterior !== m.format) await recalcularSinRuido('resultado editado');
+  if (cambioElResultado && juegaEl) {
+    await avisarEdicion(user, jugadores, m.date, a.id).catch((err) => console.error('Aviso de resultado editado', err));
+  }
   return a.id;
 }
 
@@ -215,7 +221,13 @@ async function submitResult(req, res, user) {
       return;
     }
 
+    const ajeno = noJuegaEn(user, m);
+    if (ajeno) {
+      res.status(403).json({ ok: false, error: 'forbidden', message: ajeno });
+      return;
+    }
     const matchId = await avisarAltaDePartido(user, m);
+    await cerrarConvocatoriaDe(m, matchId);
     await recalcularSinRuido('resultado nuevo');
     res.status(200).json({ ok: true, matchId });
   } catch (err) {
@@ -391,6 +403,12 @@ async function submitVote(req, res, user) {
       res.status(400).send('invalid availability');
       return;
     }
+    // Un dia que ya paso no se vota: getSlots borra las franjas vencidas en la
+    // siguiente lectura, asi que se guardaba algo que desaparecia sin avisar.
+    if (date < hoyEnMadrid()) {
+      res.status(409).send('past date');
+      return;
+    }
 
     // Desde el 2026-10-17 cada uno apunta solo su disponibilidad (un admin, la
     // de cualquiera), y el jugador tiene que existir: antes cualquier nombre
@@ -405,15 +423,7 @@ async function submitVote(req, res, user) {
       return;
     }
 
-    // Borrar lo anterior y guardar la nueva selección es una sola sentencia:
-    // un fallo no puede dejar sólo una parte de las horas marcadas.
-    await sql`
-      WITH borradas AS (
-        DELETE FROM availability WHERE player_id = ${playerId} AND date = ${date}
-      )
-      INSERT INTO availability (player_id, date, hour)
-      SELECT ${playerId}, ${date}, hour FROM unnest(${slots}::text[]) AS horas(hour)
-      ON CONFLICT (player_id, date, hour) DO NOTHING`;
+    await guardarDisponibilidad(playerId, date, slots);
 
     res.status(200).send('ok');
   } catch (err) {

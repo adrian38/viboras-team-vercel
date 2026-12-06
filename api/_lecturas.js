@@ -51,7 +51,7 @@ export async function partidosDeTipos(tipos) {
   await ensureSchema();
   const { rows } = await sql`
     SELECT
-      m.id, m.date, m.format, m.event_id, m.round,
+      m.id, m.xmin::text AS version, m.date, m.format, m.event_id, m.round,
       e.type AS event_type, e.name AS event_name,
       e.start_date AS event_start_date, e.end_date AS event_end_date,
       p1a.name AS p1a, p1b.name AS p1b,
@@ -69,6 +69,7 @@ export async function partidosDeTipos(tipos) {
     ORDER BY m.id`;
   return rows.map((r) => ({
     id: r.id,
+    version: r.version,
     format: r.format || 'bo3_regular',
     event_id: r.event_id || null,
     event_type: r.event_type || null,

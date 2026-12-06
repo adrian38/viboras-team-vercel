@@ -13,6 +13,9 @@
 <script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
 <script src="/front/comun/vt-resultados.js"></script>
+<script src="/front/comun/vt-dom.js"></script>
+<script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-combo.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
@@ -26,17 +29,6 @@
    .mobile-only, y los th alternan .th-full / .th-day segun el ancho. Todas
    se conservan. Lo que comparte con /tournaments esta en
    front/comun/vt-resultados.css; aqui, lo de esta pagina. */
-
-/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
-   su ancho y su sitio. */
-/* La fila en edicion, en escritorio: 11em para fecha y nombres y 4,5 para
-   cada juego. Con el ancho por defecto de un input (224 px cada uno) la tabla
-   se salia 459 px de su caja a 1100; asi cabe entera. En el movil la fila se
-   apila y cada campo va a todo el ancho (media query de abajo). */
-@media(min-width:721px){
-  tbody .vt-input{width:11em}
-  tbody td > div .vt-input{width:4.5em}
-}
 
 /* En modo administracion la tabla gana una cuarta columna, "Acciones", con
    Guardar y Cancelar, y deja de caber: a 390 px se salia 63 px de la tarjeta,
@@ -62,16 +54,7 @@ td:nth-child(4) button + button{margin-left:6px}
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
-#adminPanel{margin-top:12px;padding:10px;border-radius:var(--vt-r);border:1px dashed var(--vt-border-strong);background:var(--vt-surface-2)}
-/* Los seis juegos de la fila en edicion, en tres columnas. */
-.marcador-sets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.admin-match-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--vt-sm)}
-.admin-match-grid > input{width:100%;min-width:0;box-sizing:border-box}
-/* .vt-casilla (theme.css); aqui su sitio. */
-.admin-format-option{margin-top:var(--vt-sm)}
-
-
-@media(max-width:720px){.admin-match-grid{grid-template-columns:1fr}.admin-format-option{font-size:13px}}
+.historial-juegos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--vt-sm)}
 
 /* En el movil la fila deja de ser una fila y pasa a ser una ficha.
  *
@@ -86,9 +69,7 @@ td:nth-child(4) button + button{margin-left:6px}
  * las demas. Cada celda va colocada a mano: por orden del DOM la de acciones
  * es la cuarta, pero la de jugadores es la segunda, y el reparto automatico
  * empujaba al marcador a una linea suya.
- *
- * Vale tambien para la fila en edicion: startEditRow() monta las mismas cuatro
- * celdas en el mismo orden, asi que se reparte igual. */
+ */
 @media(max-width:720px){
   table,tbody,tr,td{display:block}
   thead{display:none}
@@ -126,11 +107,6 @@ td:nth-child(4) button + button{margin-left:6px}
   td:nth-child(4) button + button{margin-left:0}
   .set-list{display:flex;justify-content:flex-end;gap:6px}
   .set-item{display:inline}
-  /* La fila en edicion no es una ficha, son once campos: en la rejilla de tres
-     columnas los cuatro de jugadores se quedaban en 44 px de ancho, porque el
-     marcador, que son seis casillas, se llevaba 239. Se apila entera. */
-  tbody tr:has(input){display:block}
-  tbody tr:has(input) td{margin-bottom:6px}
   .mobile-only{
     display:block;
     /* Las dos pildoras de un partido se tocaban casi: 4 px entre dos bordes de
@@ -143,7 +119,6 @@ td:nth-child(4) button + button{margin-left:6px}
   .mobile-only:last-child{margin-bottom:0}
   .controls{gap:var(--vt-sm)}
   .controls label{flex:1;min-width:120px}
-  tbody .vt-input{width:100%}
 }
 </style>
 </head>
@@ -188,35 +163,23 @@ td:nth-child(4) button + button{margin-left:6px}
     </div>
 
     <div id="summary" class="muted"></div>
-
-    <div id="adminPanel" hidden>
-      <div class="vt-mb-sm"><strong>Administración</strong></div>
-      <div class="admin-match-grid">
-        <input id="a_date" class="vt-input vt-fecha-campo" type="date" aria-label="Fecha" />
-        <input id="a_p1a" class="vt-input" placeholder="P1A" />
-        <input id="a_p1b" class="vt-input" placeholder="P1B" />
-        <input id="a_p2a" class="vt-input" placeholder="P2A" />
-        <input id="a_p2b" class="vt-input" placeholder="P2B" />
-        <input id="a_s11" class="vt-input" placeholder="s11" />
-        <input id="a_s21" class="vt-input" placeholder="s21" />
-        <input id="a_s12" class="vt-input" placeholder="s12" />
-        <input id="a_s22" class="vt-input" placeholder="s22" />
-        <input id="a_s13" class="vt-input" placeholder="s13" />
-        <input id="a_s23" class="vt-input" placeholder="s23" />
-      </div>
-      <label class="vt-casilla admin-format-option" for="a_stb">
-        <input id="a_stb" type="checkbox" />
-        <span>stb en 3er set</span>
-      </label>
-      <div class="vt-mt-sm">
-        <button class="vt-btn" id="adminAddBtn">Agregar partido</button>
-      </div>
+    <div id="errorHistorial" class="vt-mt-sm" hidden>
+      <p class="vt-estado" role="status">No se pudo cargar el historial.</p>
+      <button type="button" class="vt-btn vt-btn--ghost vt-btn--sm" id="reintentarHistorial">Reintentar</button>
     </div>
 
+    <div id="adminPanel" class="vt-mt-md" hidden>
+      <button type="button" class="vt-btn" id="adminAddBtn">Agregar partido</button>
+    </div>
+
+    <div id="editorResultado" hidden></div>
     <div id="tableContainer"></div>
 
     <div class="vt-acciones">
-      <button class="vt-btn vt-btn--danger" id="adminBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">admin_panel_settings</span>Administración</button>
+      <!-- Solo para administradores, y escondido para los demas: hasta el
+           2026-12-07 lo veia todo el mundo, en el rojo de borrar, y a un
+           miembro le contestaba «Solo para administradores». -->
+      <button type="button" class="vt-btn vt-btn--ghost" id="adminBtn" hidden><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">admin_panel_settings</span><span id="adminTexto">Administración</span></button>
       <button class="vt-btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>
     </div>
 

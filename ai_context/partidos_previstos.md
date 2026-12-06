@@ -39,6 +39,35 @@ primer resultado queda en `partidos_previstos.match_id` y la tabla
 `resultados_lote` enlaza todos los resultados nuevos con la convocatoria.
 El envío usa un identificador que permite reintentar sin duplicar partidos.
 La acción individual se conserva para el Historial y los clientes anteriores.
+El cierre de la convocatoria pertenece al guardado del lote. La acción
+independiente `cerrar` se retiró el 2026-12-06 porque ya no tenía consumidores
+y omitía comprobar el permiso sobre esa convocatoria.
+
+**Un resultado subido sin convocatoria también la cierra** (2026-12-06). La
+convocatoria sólo se enteraba si el resultado entraba por «Meter resultado»,
+que pasa `?previsto=`. Subido desde la portada o desde `/submit-result`
+directamente, seguía en «Jugados» pidiendo resultado, y quien la viera lo
+subía otra vez: un partido duplicado. Ahora `cerrarConvocatoriaDe`
+(`api/_resultados-lote.js`) cierra la convocatoria abierta **del mismo día y
+con los mismos cuatro**, en cualquier orden y pareja, y le pone el
+`match_id`. Lo llaman `submitResults` sin `previsto` y el `submitResult`
+individual de `write.js`. Cierra como mucho una, la que antes empieza, y en
+un lote las revanchas del mismo cuarteto cuentan como un solo partido, así
+que una segunda convocatoria ese día con los mismos cuatro sigue abierta.
+Ambas vías de cierre exigen que la convocatoria sea de ranking, tenga cuatro
+plazas ocupadas y haya terminado según la hora de inicio más la duración.
+Un fallo al cerrar no tumba la petición: el resultado ya está guardado.
+Probado en local con los cuatro casos: lote sin convocatoria, individual,
+lote con `previsto` y dos revanchas.
+
+**Y con `previsto`, el resultado tiene que ser de esa convocatoria**
+(2026-12-07): el mismo día y los mismos cuatro, en cualquier pareja, la regla
+de `cerrarConvocatoriaDe` al revés. Hasta entonces sólo se miraba el estado de
+la convocatoria y que quien sube estuviera en ella; en `/submit-result` los
+nombres y la fecha se pueden cambiar, así que un resultado de otros cuatro u
+otro día la cerraba. Ahora `ajenoALaConvocatoria` responde 400 con el
+`indice` de la tarjeta que no cuadra. Probado en local: otro día y otro
+jugador, 400; los mismos cuatro con otras parejas, guardado y cerrada.
 
 ## `TIMESTAMPTZ`, y no el `TEXT` de `matches.date`
 
@@ -96,6 +125,15 @@ El nivel se enseña **siempre** en la tarjeta y en el mensaje de WhatsApp,
 también cuando es «todos»: un hueco donde a veces hay algo y a veces no se
 lee como que ese partido no tiene nivel, no como que admite a cualquiera.
 
+**Al editar, los niveles nuevos tienen que dejar jugar a los que se quedan**
+(2026-12-07), igual que al crear no se aceptan unos que dejen fuera a quien
+convoca. Antes `editar` no lo miraba. Sólo se comprueba si los niveles
+cambian: la categoría de un apuntado se mueve con su rating, y por eso no se
+le echa al tocar la hora. Si cambian, sale de la lista de espera quien ya no
+entraría (`limpiarEspera` en `api/partidos.js`), sin aviso: si no, se le
+avisaba de una plaza que `apuntarme` le negaba. El filtro de nivel en sí está
+en [[rating_en_el_servidor]].
+
 ## Ranking o amistoso (2026-12-01)
 
 Dani lo echó en falta al compartir un partido: el mensaje no decía si era de
@@ -142,10 +180,8 @@ por la espalda.
 **En esta pantalla no se puede crear un partido en el pasado**: el servidor
 exige `empieza_at >= now() + interval '15 minutes'` al crear y al editar.
 
-**En el resto de la app las fechas pasadas siguen valiendo**, y tienen que
-seguir valiendo. `isValidDateDDMMYYYY` en `submit-result.js` comprueba que la
-fecha *exista*, no que sea futura, y la precarga desde `/partido` depende de
-ello: el resultado que se mete es siempre el de un partido ya jugado.
+El registro manual admite hoy y fechas pasadas. La precarga depende de ello:
+el resultado que se mete es el de un partido ya jugado.
 
 No es una incoherencia que arreglar. `matches` registra lo que ya pasó;
 `partidos_previstos` convoca lo que va a pasar. Un partido previsto con fecha
@@ -159,6 +195,9 @@ partido de esa tarde— y prohibirlo devolvería a WhatsApp. Además absorbe el
 desfase de reloj entre el móvil, que valida el formulario, y Neon, que valida
 de verdad: sin margen, un reloj adelantado un minuto daría un 400
 inexplicable.
+
+El formulario calcula ese margen y la nota de reserva con la hora de Bilbao
+(`Europe/Madrid`), incluida la diferencia de verano, igual que Postgres.
 
 ## Las sedes
 
@@ -200,9 +239,8 @@ y `categoria` en `_tablon.js` tampoco lo tienen. Los valida la función.
 
 ## La carrera de las plazas la arbitra el índice
 
-El proyecto **no usa transacciones en ningún sitio**: el `sql` de
-`@vercel/postgres` es una sentencia suelta y no hay ni un `BEGIN` ni un
-`FOR UPDATE` en todo `api/`. Así que apuntarse es una sola sentencia que toma
+El `sql` de `@vercel/postgres` ejecuta sentencias sueltas. Apuntarse usa una
+sola sentencia que toma
 la plaza libre más baja, y la clave primaria `(partido_id, puesto)` hace de
 candado: si dos se apuntan a la vez, el segundo choca con un **23505**, se
 reintenta una vez y, si vuelve a chocar, es que ya no hay sitio.
@@ -342,10 +380,12 @@ hace un administrador.
 - **También desde «Editar partido»** (2026-11-30, a petición de Adrián: Dani,
   organizando desde «Mis partidos», no encontró cómo quitar a alguien que
   había apuntado por error). Sección «Jugadores» con un chip con ✕ por
-  apuntado, menos uno mismo; la ✕ solo lo aparta y `sacar` corre al pulsar
-  «Guardar cambios», **antes** de `editar`, para que un cambio de hora no
-  choque con el partido de quien ya no va a estar. Salir sin guardar no
-  quita a nadie.
+  apuntado, menos uno mismo. La ✕ lo aparta hasta guardar, y la petición
+  `editar` manda la lista en `quitar`. Desde el 2026-12-06 una sentencia
+  bloquea la convocatoria y sus plazas, comprueba los solapes de quienes
+  se quedan y guarda la edición, las bajas y el eventual cambio de
+  organizador o cancelación. Si una baja ya no procede o hay un solape, no
+  cambia nada. Los avisos salen después y usan las bajas devueltas por SQL.
 - **El administrador está por encima** (Adrián, 2026-11-30): «Editar» y
   «Cancelar partido» de «Mis partidos» salen a quien lo creó **y a los
   administradores**, la misma regla que ya aplicaban `editar`, `sacar` y
@@ -390,6 +430,12 @@ dos y se fue del grupo: el partido se quedaba sin nadie que lo llevara.
 - En «Editar», la ✕ de un jugador pide confirmación (Silvia: faltaba aceptar o
   volver), y si es quien organiza dice lo que pasará.
 
+`admiteCambios` expresa que aún no ha llegado la hora de inicio y que la
+convocatoria sigue abierta. El detalle y «Mis partidos» lo usan para
+ocultar cambios de plaza, bajas y altas en cuanto empieza el horario, aunque
+`jugado` solo se activa cuando termina. El detalle de un enlace compartido
+sigue mostrando la convocatoria cerrada o cancelada.
+
 ## El que pasó sin los cuatro: a mano o solo (2026-11-27)
 
 Un partido que ya terminó con menos de cuatro no se jugó y no tiene
@@ -400,15 +446,40 @@ dos salidas:
   quien lo creó y los administradores, lo puede quitar **cualquiera de los
   apuntados** (decisión de Adrián); a uno futuro, no. `mios` manda
   `soyAdmin` para que la pantalla aplique la misma regla. `cancelar` lo
-  acepta con `partidoPasadoIncompleto`, porque `partidoVivo` rechaza todo lo
+  acepta con `partidoPasado`, porque `partidoVivo` rechaza todo lo
   que ya empezó. **Hasta el 7ae4f17 el botón siempre
   contestaba «Ese partido ya no existe»** por eso. No manda aviso.
 - **Solo**: a las 24 h de terminar, `misPartidos` deja de devolverlo. Sólo
   se oculta, la fila sigue sin `cancelado_at`. Las 24 h son a ojo.
 
-Un completo ya jugado no entra en ninguna de las dos: se cierra metiendo el
-resultado. Si es amistoso, ni eso: deja de salir en cuanto termina (ver
-«Ranking o amistoso»).
+Un completo de ranking ya terminado se cierra metiendo el resultado. Si es
+amistoso, ni eso: deja de salir en cuanto termina (ver «Ranking o
+amistoso»).
+
+## El completo que al final no se jugó: «No se jugó» (2026-12-06)
+
+Lo contó Dave: un partido de ranking con los cuatro que luego no se juega
+**no se iba nunca**. Seguía en «Mis partidos», pestaña «Jugados», con «Meter
+resultado» para siempre, y nadie podía quitarlo, ni un administrador:
+`partidoVivo` rechaza lo que ya empezó y el de los pasados sólo aceptaba
+menos de cuatro. En `dev` había dos así, de 4 y 6 días.
+
+Ahora, debajo de «Meter resultado», sale el enlace **«No se jugó»**
+(`quitarSinResultado` en `front/pantallas/partidos/partidos.js`). Es el
+mismo `cancelar` que «Quitarlo de aquí», con su misma regla (quien lo creó,
+un administrador o cualquiera de los apuntados), sin aviso a nadie y sin
+tocar `matches`. Para eso `partidoPasadoIncompleto` pasó a ser
+`partidoPasado` y ya no mira cuántos hay. Al quedar con `cancelado_at`, el
+cron no manda el recordatorio de resultado y la campanita lo oculta.
+
+No hay borrado automático de estos: decisión de Adrián, que prefirió el
+botón a ocultarlos solos a los X días.
+
+**Un apuntado sólo puede quitarlo cuando ha terminado**, no cuando ha
+empezado (2026-12-07): `partidoPasado` devuelve los empezados, y hasta
+entonces cualquier apuntado podía cancelar uno que se estaba jugando. La
+pantalla ya ofrecía los dos enlaces a partir de `termina_at`; quien lo creó y
+los administradores siguen pudiendo en cuanto empieza.
 
 ## El `sql` no compone fragmentos
 
@@ -477,3 +548,11 @@ de compartir, con la nota «Te avisamos si queda plaza» si ya espero. Antes
 fila de texto sin compartir, y `/partidos-abiertos` botones. Las piezas
 están en `vtPartido.botonEspera` y `vtCompartirPartido.boton`, para que no
 vuelvan a separarse (catálogo, fila «Partido completo y sin plaza mía»).
+
+Desde el 2026-12-06 el servidor exige lo mismo que pinta el botón: solo se
+espera plaza en un partido **lleno** y **de tu nivel** (`esperarme` en
+`api/partidos.js`). Con hueco libre respondía que sí y el aviso nunca
+llegaba, porque «ha quedado una plaza» solo sale al vaciarse una de un
+partido completo; y sin el filtro de nivel se avisaba de una plaza que
+luego `apuntarme` negaba. Ahora contesta `not_full` («apúntate») o
+`bad_level` con el mismo texto que al apuntarse.

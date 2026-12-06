@@ -77,9 +77,10 @@
   async function exportar() {
     boton.disabled = true;
     try {
-      var r = await fetch('/api/read?action=exportPlayers', { headers: { accept: 'application/json' } });
+      var r = await vtApi.respuesta('/api/read?action=exportPlayers', { headers: { accept: 'application/json' } })
+        .catch(function () { throw new Error('mira la conexión y vuelve a intentarlo.'); });
       if (!r.ok) throw new Error(r.status === 403 ? 'Sólo los administradores pueden exportar.' : 'HTTP ' + r.status);
-      var datos = await r.json();
+      var datos = r.cuerpo;
       var ratings = ratingsPorNombre();
       var filas = (datos.players || []).map(function (j) { return fila(j, ratings.get(j.name)); });
       filas.sort(function (a, b) { return String(a[0]).localeCompare(String(b[0]), 'es', { sensitivity: 'base' }); });

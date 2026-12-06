@@ -54,3 +54,15 @@ miembro -> {"17:00":["Davidmen"],"19:00":["Davidmen"]}
 - `/day` normalmente se abre desde el perfil con `?date=AAAA-MM-DD`. Si se
   entra escribiendo la URL o la fecha no existe, usa el día local de hoy: no
   intenta hacer `split` sobre `null` ni manda `date=null` al API.
+
+Desde el 2026-12-06 las 13 franjas de `/day` son casillas nativas con
+`.vt-casilla`. En modo de solo lectura se ven las horas votadas y se
+ocultan el selector y Enviar.
+
+Al guardar, `api/_disponibilidad.js` instala y llama a una función PL/pgSQL.
+El bloqueo transaccional distingue jugador y día, incluso sin filas
+previas. Una vez adquirido, los comandos de la función `VOLATILE` ven lo
+que dejó el guardado anterior, borran las horas desmarcadas e insertan las
+nuevas. En una CTE, el bloqueo y las escrituras compartirían la instantánea
+anterior a la espera y podrían mezclar dos envíos simultáneos. El guardado
+viaja por el mismo cliente HTTP que las demás consultas.

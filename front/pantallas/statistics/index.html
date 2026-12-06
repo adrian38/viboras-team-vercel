@@ -32,12 +32,7 @@
 /* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
    solo lo de esta tabla: sus columnas y su sitio. */
 .vt-table{margin-top:var(--vt-sm)}
-/* La cabecera se pulsa para ordenar. */
-th{cursor:pointer;user-select:none}
-@media (hover:hover){th:hover{color:var(--vt-gold-light)}}
-th:active{color:var(--vt-gold-light);transition-duration:0s}
 .muted{color:var(--vt-muted)}
-.sortable-ind{margin-left:6px;color:var(--vt-muted);opacity:.65;font-size:15px;vertical-align:middle}
 
 /* La caja de la tabla es .vt-table-wrap (theme.css), con el fondo de --card,
    que es el mismo que lleva el nombre fijo al desplazarse de lado. */
@@ -71,9 +66,6 @@ td.td-name{background:var(--card)}
 .metric-cell .label{position:relative;z-index:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--vt-text-strong)}
 .metric-cell.empty{color:var(--vt-muted);font-weight:600}
 
-/* Pestaña «Gráficas». Los filtros llevan display:flex y eso gana al atributo
-   hidden: switchView() los esconde con él, así que hace falta la regla. */
-.event-type-filter[hidden],.graficas[hidden],.graficas__admin[hidden]{display:none}
 .graficas{padding-top:var(--vt-sm)}
 .graficas__admin{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-sm);margin-bottom:var(--vt-md)}
 .graficas__admin label{cursor:pointer}
@@ -94,8 +86,6 @@ td.td-name{background:var(--card)}
 @media(max-width:720px){
   td{font-size:13px}
   .metric-col{min-width:104px}
-  .event-type-filter{gap:var(--vt-xs)}
-  .event-type-filter .vt-casilla{font-size:12px;padding:6px 10px}
   #refreshStatsBtn{flex:1}
 }
 </style>
@@ -130,7 +120,7 @@ td.td-name{background:var(--card)}
       </div>
     </div>
 
-    <div class="vt-casillas event-type-filter" aria-label="Tipos de partidos incluidos">
+    <div class="vt-casillas vt-casillas--compactas event-type-filter" aria-label="Tipos de partidos incluidos">
       <label class="vt-casilla event-checkbox"><input type="checkbox" value="ranked" checked> Partidos</label>
       <label class="vt-casilla event-checkbox"><input type="checkbox" value="grupo_liga" checked> Ligas</label>
       <label class="vt-casilla event-checkbox"><input type="checkbox" value="pozo,compas,doble_ko,apocalipsis" checked> Torneos</label>

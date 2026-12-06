@@ -9,9 +9,14 @@ const monthsNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','A
 let parsedMatches = []
 let lastFiltered = []
 let isAdmin = false
+let cargaFallida = false
+const editorResultado = document.getElementById('editorResultado')
+const tablaResultados = document.getElementById('tableContainer')
+const altaResultado = document.getElementById('adminAddBtn')
 // Desde el 2026-10-17 los cuatro jugadores de un partido pueden editarlo sin
-// entrar en Administración; borrar sigue siendo solo de admin. El API lo
-// comprueba igual (write.js, updateExistingMatch).
+// entrar en Administración, y desde el 2026-11-01 también eliminarlo, para
+// quitar un partido subido dos veces (ai_context/borrado_de_partidos.md). El
+// API lo comprueba igual (write.js, updateExistingMatch y deleteResult).
 let miNombre = ''
 const juegaEn = (m) => !!miNombre && [m.p1a, m.p1b, m.p2a, m.p2b].includes(miNombre)
 // Partidos propios de los ultimos 14 dias que aun se pueden valorar, por su
@@ -31,8 +36,7 @@ function anadirValorar(td, m){
 }
 async function cargarValorables(){
   try{
-    const res = await fetch('/api/avisos?action=pendientes')
-    const json = await res.json()
+    const json = await vtApi.pedir('/api/avisos?action=pendientes')
     ;(json.partidos || []).forEach(p => valorables.add(p.id))
   }catch(e){ console.warn('Sin partidos para valorar', e) }
 }
@@ -53,44 +57,49 @@ function parseMatches(raw){
 }
 
 async function loadData(){
-  const isLocal = location.hostname==='localhost' || location.hostname==='127.0.0.1'
-  let db = {matches:[]}
+  const reintentar = document.getElementById('reintentarHistorial')
+  if(reintentar.disabled) return
+  reintentar.disabled = true
   try{
     const url = `/api/read?action=getResults&eventType=ranked,legacy&ts=${Date.now()}`
-    const res = await fetch(url)
-    db = await res.json()
-  }catch(e){ console.error('Could not load results',e) }
-
-  parsedMatches = parseMatches(db.matches || [])
-  setupSelectors(parsedMatches)
-  await loadPlayerNames()
-  applyFilter()
+    const { ok, cuerpo } = await vtApi.respuesta(url)
+    if(!ok || !Array.isArray(cuerpo.matches)) throw new Error('Respuesta de resultados incompleta.')
+    await vtResultados.cargarNombres(document.getElementById('player'))
+    parsedMatches = parseMatches(cuerpo.matches)
+    setupSelectors(parsedMatches)
+    cargaFallida = false
+    applyFilter()
+  }catch(e){
+    console.error('Could not load results',e)
+    cargaFallida = true
+    lastFiltered = []
+    document.getElementById('summary').replaceChildren()
+    tablaResultados.replaceChildren()
+  }finally{
+    document.getElementById('errorHistorial').hidden = !cargaFallida
+    reintentar.disabled = false
+  }
 }
 
 function setupSelectors(matches){
-  const years = [...new Set(matches.map(m=>m.__date.getFullYear()))].sort((a,b)=>b-a)
-  const yearSel = document.getElementById('year')
-  yearSel.innerHTML = ''
-  if(years.length===0){ const y=new Date().getFullYear(); years.push(y) }
-  years.forEach(y=>{ const opt=document.createElement('option'); opt.value=y; opt.innerText=y; yearSel.appendChild(opt) })
-
-  const monthSel = document.getElementById('month')
-  monthSel.innerHTML=''
-  monthsNames.forEach((name,i)=>{ const opt=document.createElement('option'); opt.value=(i+1); opt.innerText=name; monthSel.appendChild(opt) })
-
-  // default to current month/year
   const now = new Date()
-  if(years.includes(now.getFullYear())) yearSel.value = now.getFullYear()
-  monthSel.value = now.getMonth()+1
-}
-
-async function loadPlayerNames(){
-  try{
-    await vtResultados.cargarNombres(document.getElementById('player'))
-  }catch(e){ console.error('Could not load player names', e) }
+  const years = [...new Set(matches.map(m=>m.__date.getFullYear()))].sort((a,b)=>b-a)
+  if(!years.length) years.push(now.getFullYear())
+  const yearSel = document.getElementById('year')
+  const year = Number(yearSel.value)
+  const monthSel = document.getElementById('month')
+  const month = monthSel.value
+  yearSel.replaceChildren(...years.map(y=>new Option(y,y)))
+  yearSel.value = years.includes(year) ? year : years.includes(now.getFullYear()) ? now.getFullYear() : years[0]
+  monthSel.replaceChildren(...monthsNames.map((name,i)=>new Option(name,i+1)))
+  monthSel.value = month || now.getMonth()+1
+  window.vtControles?.actualizar(yearSel)
+  window.vtControles?.actualizar(monthSel)
 }
 
 function applyFilter(){
+  if(cargaFallida) return
+  cerrarEditor()
   const y = parseInt(document.getElementById('year').value,10)
   const m = parseInt(document.getElementById('month').value,10)
   const player = (document.getElementById('player').value || '').trim().toLowerCase()
@@ -203,10 +212,10 @@ function renderTable(matches){
       const editBtn = document.createElement('button')
       editBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
       editBtn.innerText = 'Editar'
-      editBtn.addEventListener('click',()=> startEditRow(tr,m))
+      editBtn.addEventListener('click',()=> abrirEditor(m, editBtn))
 
       const delBtn = document.createElement('button')
-      delBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
+      delBtn.className = 'vt-btn vt-btn--danger vt-btn--sm'
       delBtn.innerText = 'Eliminar'
       delBtn.addEventListener('click',()=> deleteMatch(m))
 
@@ -227,16 +236,18 @@ function renderTable(matches){
 document.getElementById('year').addEventListener('change', applyFilter)
 document.getElementById('month').addEventListener('change', applyFilter)
 document.getElementById('player').addEventListener('change', applyFilter)
+document.getElementById('reintentarHistorial').addEventListener('click', loadData)
 
 vtCargando.arranque(loadData, 'Cargando el historial')
 
 function toggleAdmin(on){
+  cerrarEditor()
   isAdmin = !!on
   const panel = document.getElementById('adminPanel')
   if(panel) panel.hidden = !isAdmin
-  const btn = document.getElementById('adminBtn')
-  if(btn) btn.innerText = isAdmin ? 'Salir admin' : 'Administración'
-  renderTable(lastFiltered)
+  // Solo el texto: con innerText sobre el boton se perdia el icono.
+  document.getElementById('adminTexto').textContent = isAdmin ? 'Salir admin' : 'Administración'
+  if(!cargaFallida) renderTable(lastFiltered)
 }
 
 function normalizeDateInput(value){
@@ -245,6 +256,11 @@ function normalizeDateInput(value){
 }
 
 // Admin handling
+// Al cargar y no antes: auth-client.js va con defer y window.vtMe no existe
+// todavia cuando se ejecuta este fichero.
+document.addEventListener('DOMContentLoaded', ()=>window.vtMe.then(me=>{
+  document.getElementById('adminBtn').hidden = !(me && me.role === 'admin')
+}))
 document.getElementById('adminBtn').addEventListener('click', ()=>{
   if(isAdmin){
     toggleAdmin(false)
@@ -256,58 +272,16 @@ document.getElementById('adminBtn').addEventListener('click', ()=>{
   })
 })
 
-document.getElementById('adminAddBtn').addEventListener('click', async ()=>{
-  const payload = {
-    date: normalizeDateInput(document.getElementById('a_date').value.trim()),
-    p1a: document.getElementById('a_p1a').value.trim(),
-    p1b: document.getElementById('a_p1b').value.trim(),
-    p2a: document.getElementById('a_p2a').value.trim(),
-    p2b: document.getElementById('a_p2b').value.trim(),
-    s11: document.getElementById('a_s11').value.trim(),
-    s21: document.getElementById('a_s21').value.trim(),
-    s12: document.getElementById('a_s12').value.trim(),
-    s22: document.getElementById('a_s22').value.trim(),
-    s13: document.getElementById('a_s13').value.trim(),
-    s23: document.getElementById('a_s23').value.trim()
-  }
-
-  if (document.getElementById('a_stb')?.checked) {
-    payload.format = 'bo3_stb'
-  }
-
-  try {
-    const res = await fetch('/api/write?action=submitResult', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    })
-    if(!(await saved(res))) return
-    loadData()
-  } catch (e) {
-    console.error(e)
-    vtDialogo.avisar('Error al agregar')
-  }
-})
-
-// El API rechaza los partidos a medias con el motivo escrito; sin esto la
-// pagina recargaba la tabla como si se hubiera guardado.
-async function saved(res){
-  const json = await res.json().catch(()=>({}))
-  if(json && json.error === 'invalid_score'){ vtDialogo.avisar(json.message || 'El partido no está terminado'); return false }
-  if(json && (json.error === 'forbidden' || json.error === 'bad_match')){ vtDialogo.avisar(json.message); return false }
-  if(json && json.error === 'conflict'){ vtDialogo.avisar(json.message); loadData(); return false }
-  if(!res.ok || !json.ok){ vtDialogo.avisar('Error al guardar'); return false }
-  window.vtToast('Resultado guardado')
-  return true
-}
+altaResultado.addEventListener('click', ()=>abrirEditor(null,altaResultado))
 
 async function deleteMatch(m){
   if(!await vtDialogo.confirmar({ titulo: '¿Eliminar este partido?', aceptar: 'Eliminar', peligro: true })) return
+  // vtApi.pedir: el rechazo del servidor y un fallo de red llegan igual, con
+  // su texto. Se recarga en los dos casos: el partido puede haber cambiado.
   try{
-    const res = await fetch('/api/write?action=deleteResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,date:m.date,p1a:m.p1a,p1b:m.p1b,p2a:m.p2a,p2b:m.p2b})})
-    if(!res.ok){ const j = await res.json().catch(()=>({})); vtDialogo.avisar(j.message || 'No se pudo eliminar') }
-    loadData()
-  }catch(e){ console.error(e); vtDialogo.avisar('Error al eliminar') }
+    await vtApi.pedir('/api/write?action=deleteResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,date:m.date,p1a:m.p1a,p1b:m.p1b,p2a:m.p2a,p2b:m.p2b})}, 'No se pudo eliminar. Mira la conexión y vuelve a intentarlo.')
+  }catch(e){ vtDialogo.avisar(e.message) }
+  loadData()
 }
 
 // Descargar Excel de resultados (botón central); el .xlsx lo hace excel-export.js
@@ -315,9 +289,17 @@ document.getElementById('downloadBtn').addEventListener('click', ()=>{
   downloadCSV()
 })
 
+// vtApi.leer: antes un fallo de red rechazaba la promesa y el boton no decia
+// nada. Null si fallo, ya avisado.
+function resultadosParaDescargar(){
+  return vtApi.leer("/api/read?action=getResults", undefined,
+    'No se pudieron descargar los resultados. Mira la conexión y vuelve a intentarlo.')
+    .catch((e) => { vtDialogo.avisar(e.message); return null })
+}
+
 async function downloadCSV(){
-  const res = await fetch("/api/read?action=getResults")
-  const db = await res.json()
+  const db = await resultadosParaDescargar()
+  if(!db) return
 
   if(!db.matches || db.matches.length===0){
     vtDialogo.avisar("No hay resultados")
@@ -376,60 +358,107 @@ async function downloadCSV(){
 }
 
 
-function startEditRow(tr,m){
-  // replace row with editable inputs
-  tr.innerHTML = ''
+function cerrarEditor(){
+  editorResultado.replaceChildren()
+  editorResultado.hidden = true
+  tablaResultados.hidden = false
+  altaResultado.hidden = false
+}
 
-  const tdDate = document.createElement('td')
-  const inDate = document.createElement('input')
-  inDate.value = m.date || ''
-  inDate.className = 'vt-input'
-  tdDate.appendChild(inDate)
-
-  const tdPlayers = document.createElement('td')
-  const inP1a = document.createElement('input'); inP1a.className='vt-input'; inP1a.value=m.p1a||''
-  const inP1b = document.createElement('input'); inP1b.className='vt-input'; inP1b.value=m.p1b||''
-  const inP2a = document.createElement('input'); inP2a.className='vt-input'; inP2a.value=m.p2a||''
-  const inP2b = document.createElement('input'); inP2b.className='vt-input'; inP2b.value=m.p2b||''
-  tdPlayers.appendChild(inP1a); tdPlayers.appendChild(inP1b); tdPlayers.appendChild(document.createElement('br'))
-  tdPlayers.appendChild(inP2a); tdPlayers.appendChild(inP2b)
-
-  const tdScore = document.createElement('td')
-  const inS11=document.createElement('input'); inS11.className='vt-input'; inS11.value = m.s11||''
-  const inS21=document.createElement('input'); inS21.className='vt-input'; inS21.value = m.s21||''
-  const inS12=document.createElement('input'); inS12.className='vt-input'; inS12.value = m.s12||''
-  const inS22=document.createElement('input'); inS22.className='vt-input'; inS22.value = m.s22||''
-  const inS13=document.createElement('input'); inS13.className='vt-input'; inS13.value = m.s13||''
-  const inS23=document.createElement('input'); inS23.className='vt-input'; inS23.value = m.s23||''
-  const scoreWrap=Object.assign(document.createElement('div'), { className: 'marcador-sets' })
-  scoreWrap.appendChild(inS11); scoreWrap.appendChild(inS12); scoreWrap.appendChild(inS13)
-  scoreWrap.appendChild(inS21); scoreWrap.appendChild(inS22); scoreWrap.appendChild(inS23)
-  tdScore.appendChild(scoreWrap)
-
-  const tdAct = document.createElement('td')
-  const saveBtn = document.createElement('button'); saveBtn.className='vt-btn vt-btn--sm'; saveBtn.innerText='Guardar'
-  const cancelBtn = document.createElement('button'); cancelBtn.className='vt-btn vt-btn--ghost vt-btn--sm'; cancelBtn.innerText='Cancelar'
-
-  saveBtn.addEventListener('click', async ()=>{
-    const payload = {
-      date: inDate.value.trim(),
-      p1a: inP1a.value.trim(), p1b: inP1b.value.trim(), p2a: inP2a.value.trim(), p2b: inP2b.value.trim(),
-      s11: inS11.value.trim(), s12: inS12.value.trim(), s13: inS13.value.trim(),
-      s21: inS21.value.trim(), s22: inS22.value.trim(), s23: inS23.value.trim(),
-      format: m.format, _original: { id: m.id, date: m.date, p1a: m.p1a, p1b: m.p1b, p2a: m.p2a, p2b: m.p2b }
-    }
-    try{
-      const res = await fetch('/api/write?action=submitResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-      if(!(await saved(res))) return
-      loadData()
-    }catch(e){ console.error(e); vtDialogo.avisar('Error al guardar') }
+function camposEquipo(equipo){
+  const { el } = vtDom
+  const nombres = ['a','b'].map((letra, indice)=>el('select', {
+    name: `p${equipo}${letra}`, class: 'vt-select', 'data-vt-busqueda': '',
+    'aria-label': `Equipo ${equipo}, jugador ${indice + 1}`
+  }))
+  const juegos = [1,2,3].map(set=>{
+    const id = `editar-s${equipo}${set}`
+    const titulo = `Set ${set}`
+    return el('div', { class: 'vt-field' },
+      el('label', { for: id, texto: titulo }),
+      el('input', { id, name: `s${equipo}${set}`, class: 'vt-input', inputmode: 'numeric',
+        'aria-label': `Equipo ${equipo}, ${titulo}` }))
   })
+  return el('fieldset', { class: 'vt-field' }, el('legend', { texto: `Equipo ${equipo}` }),
+    el('div', { class: 'vt-rejilla' }, nombres.map(select=>el('div', {}, select))),
+    el('div', { class: 'historial-juegos vt-mt-sm' }, juegos))
+}
 
-  cancelBtn.addEventListener('click', ()=>{
-    renderTable(lastFiltered)
+async function cargarEditor(form, partido){
+  const { ok, cuerpo } = await vtApi.respuesta('/api/read?action=getNames&includeInactive=1')
+  if(!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.')
+  if(!form.isConnected) return
+  const nombres = cuerpo.names.slice().sort((a,b)=>a.localeCompare(b,'es'))
+  for (const select of form.querySelectorAll('select')) vtResultados.montarJugador(select,nombres,partido?.[select.name])
+  for (const entrada of form.querySelectorAll('input[inputmode=numeric]')) entrada.value = partido?.[entrada.name] ?? ''
+}
+
+async function guardarEditor(form, partido, guardar, cancelar, aviso){
+  aviso.hidden = true
+  const fecha = form.elements.namedItem('date').value
+  const stb = form.elements.namedItem('stb')
+  const format = stb ? (stb.checked ? 'bo3_stb' : 'bo3_regular') : partido.format
+  const datos = { date: normalizeDateInput(fecha), format }
+  for (const select of form.querySelectorAll('select')) datos[select.name] = select.vtCombo.valorFirme()
+  for (const entrada of form.querySelectorAll('input[inputmode=numeric]')) datos[entrada.name] = entrada.value.trim()
+  const incorrecto = !fecha || fecha > vtResultados.hoy() || ['p1a','p1b','p2a','p2b'].some(clave=>!datos[clave])
+  if(incorrecto){
+    aviso.textContent = 'Elige una fecha hasta hoy y los cuatro jugadores.'
+    aviso.hidden = false
+    return
+  }
+  if(partido){
+    const { id, version, date, p1a, p1b, p2a, p2b } = partido
+    datos._original = { id, version, date, p1a, p1b, p2a, p2b }
+  }
+  guardar.disabled = cancelar.disabled = true
+  try{
+    const { ok, cuerpo } = await vtApi.respuesta('/api/write?action=submitResult',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)
+    })
+    if(!ok || !cuerpo?.ok) throw new Error(cuerpo?.message || 'No se pudo guardar el resultado.')
+    window.vtToast('Resultado guardado')
+    cerrarEditor()
+    await loadData()
+  }catch(err){
+    aviso.textContent = err.message || 'No se pudo guardar el resultado.'
+    aviso.hidden = false
+  }finally{
+    guardar.disabled = cancelar.disabled = false
+  }
+}
+
+async function abrirEditor(partido, origen){
+  const { el } = vtDom
+  const titulo = el('h2', { class: 'vt-sec-title', tabindex: '-1', texto: partido ? 'Editar resultado' : 'Agregar partido' })
+  const fecha = el('input', { id: 'editar-fecha', name: 'date', type: 'date', class: 'vt-input vt-fecha-campo',
+    max: vtResultados.hoy() })
+  fecha.value = partido ? partido.date.split('/').reverse().join('-') : ''
+  const admiteStb = !partido || ['bo3_regular','bo3_stb'].includes(partido.format)
+  const formato = admiteStb && el('label', { class: 'vt-casilla' },
+    el('input', { type: 'checkbox', name: 'stb', checked: partido?.format === 'bo3_stb' }), 'Super tie-break en el tercer set')
+  const aviso = el('p', { class: 'vt-nota-aviso vt-nota-aviso--error', role: 'alert', hidden: '' })
+  const guardar = el('button', { type: 'submit', class: 'vt-btn', disabled: '', texto: 'Guardar' })
+  const cancelar = el('button', { type: 'button', class: 'vt-btn vt-btn--ghost', texto: 'Cancelar',
+    onclick: ()=>{ cerrarEditor(); origen.focus() } })
+  const form = el('form', { class: 'vt-panel vt-campos', novalidate: '' }, titulo,
+    el('div', { class: 'vt-field' }, el('label', { for: fecha.id, texto: 'Fecha' }), fecha),
+    camposEquipo(1), camposEquipo(2), formato, aviso,
+    el('div', { class: 'vt-row' }, guardar,cancelar))
+  editorResultado.replaceChildren(form)
+  tablaResultados.hidden = true
+  altaResultado.hidden = true
+  editorResultado.hidden = false
+  titulo.focus()
+  form.addEventListener('submit', ev=>{
+    ev.preventDefault()
+    if(!guardar.disabled) guardarEditor(form,partido,guardar,cancelar,aviso)
   })
-
-  tdAct.appendChild(saveBtn); tdAct.appendChild(cancelBtn)
-
-  tr.appendChild(tdDate); tr.appendChild(tdPlayers); tr.appendChild(tdScore); tr.appendChild(tdAct)
+  try{
+    await cargarEditor(form,partido)
+    guardar.disabled = false
+  }catch(err){
+    aviso.textContent = err.message || 'No se pudo cargar la lista de jugadores.'
+    aviso.hidden = false
+  }
 }

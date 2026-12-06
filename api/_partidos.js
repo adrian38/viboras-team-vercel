@@ -451,15 +451,17 @@ export async function partidoVivo(id) {
   return rows.length ? rows[0] : null;
 }
 
-// Uno que ya empezo, sigue sin cerrar y no llego a cuatro: no se jugo ni
-// puede tener resultado, y lo unico que cabe es quitarlo. Lo pide «Quitarlo
-// de aqui» en /partidos, que `partidoVivo` rechazaba por haber empezado.
-export async function partidoPasadoIncompleto(id) {
+// Uno que ya empezo y sigue sin cerrar: lo unico que cabe es quitarlo, y
+// `partidoVivo` lo rechaza por haber empezado. Lo piden dos botones de
+// /partidos: «Quitarlo de aqui», si no llego a cuatro y no pudo jugarse, y
+// «No se jugo», si llego a cuatro y nadie mete el resultado porque al final
+// no se jugo. Sin el segundo, ese se quedaba en «Mis partidos» para siempre
+// (lo conto Dave, 2026-12-06).
+export async function partidoPasado(id) {
   const { rows } = await sql`
     SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles, p.creador_player_id
     FROM partidos_previstos p
-    WHERE p.id = ${id} AND p.cancelado_at IS NULL AND p.cerrado_at IS NULL AND p.empieza_at <= now()
-      AND (SELECT count(*) FROM partido_plazas pl WHERE pl.partido_id = p.id) < 4`;
+    WHERE p.id = ${id} AND p.cancelado_at IS NULL AND p.cerrado_at IS NULL AND p.empieza_at <= now()`;
   return rows.length ? rows[0] : null;
 }
 
@@ -488,14 +490,5 @@ export async function cancelarPartido(id) {
   const { rows } = await sql`
     UPDATE partidos_previstos SET cancelado_at = now()
     WHERE id = ${id} AND cancelado_at IS NULL RETURNING id`;
-  return rows.length > 0;
-}
-
-// Lo llama /submit-result al guardar el resultado. No exige que el partido
-// este vivo: por definicion se cierra uno que ya se jugo.
-export async function cerrarPartido(id, matchId) {
-  const { rows } = await sql`
-    UPDATE partidos_previstos SET cerrado_at = now(), match_id = ${matchId}
-    WHERE id = ${id} AND cerrado_at IS NULL RETURNING id`;
   return rows.length > 0;
 }

@@ -27,14 +27,6 @@
   --muted:var(--vt-muted);
 }
 
-/* number controls for mobile */
-.number-with-controls{display:flex;align-items:center}
-.number-controls{display:none;flex-direction:column;margin-left:8px}
-.number-controls button{background:var(--vt-surface-3);border:1px solid var(--vt-border-strong);color:var(--vt-text);padding:6px;border-radius:var(--vt-r-sm);width:34px;height:28px;font-weight:700;cursor:pointer}
-@media(max-width:720px){
-  .number-controls{display:flex}
-}
-
 .site{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:var(--vt-md)}
 
 /* Portada: el logo, que ya lleva dentro el nombre del club. */
@@ -154,7 +146,8 @@
 @media (hover:hover){.normativa:hover .normativa__flecha{color:var(--vt-gold);transform:translateX(2px)}}
 .normativa:active .normativa__flecha{color:var(--vt-gold);transform:translateX(2px);transition-duration:0s}
 
-label.small{
+/* Un <p> y no un <label>: describe la tarjeta, no nombra ningun campo. */
+p.small{
   display:block;
   margin:0 0 var(--vt-md);
   font-size:15px;font-weight:400;line-height:1.5;
@@ -170,21 +163,6 @@ label.small{
 
 .admin-enlace{display:flex;width:max-content;margin:var(--vt-lg) auto}
 
-#days{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--vt-sm);margin-top:var(--vt-sm)}
-.day{
-  background:var(--vt-surface-3);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r);
-  color:var(--vt-text);
-  padding:14px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  font-weight:600;min-height:58px;
-  transition:background .12s ease,border-color .12s ease;
-}
-.day.red{background:var(--vt-error-bg);border-color:rgba(255,180,171,0.25);color:var(--vt-error)}
-@media (hover:hover){.day:hover{background:var(--vt-surface-4);border-color:var(--vt-gold-dark)}}
-.day:active{background:var(--vt-surface-4);border-color:var(--vt-gold-dark);transition-duration:0s}
-
 @media(min-width:900px){
   .site{gap:20px}
   .block-row{align-items:center}
@@ -197,7 +175,7 @@ label.small{
   .block--buzon{ grid-area: buzon }
   .normativa{ grid-area: normativa }
 }
-@media(max-width:720px){.block-title{font-size:25px}#days{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+@media(max-width:720px){.block-title{font-size:25px}}
 </style>
 </head>
 
@@ -244,7 +222,7 @@ label.small{
     </div>
       <div class="block-row">
         <div class="vt-grow">
-          <label class="small">Publica los resultados de tus partidos</label>
+          <p class="small">Publica los resultados de tus partidos</p>
           <div class="controls">
             <button onclick="window.location='submit-result.html'" class="vt-btn vt-btn--ghost"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">sports_tennis</span>Partidos individuales</button>
             <button class="vt-btn vt-btn--ghost" onclick="window.location='/pozo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Torneos</button>
@@ -265,7 +243,7 @@ label.small{
     </div>
     <div class="block-row">
       <div class="vt-grow">
-        <label class="small">Consulta resultados de partidos y torneos</label>
+        <p class="small">Consulta resultados de partidos y torneos</p>
         <div class="controls">
           <button class="vt-btn vt-btn--ghost" onclick="window.location='history.html'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">calendar_month</span>Partidos individuales</button>
           <button class="vt-btn vt-btn--ghost" onclick="window.location='tournaments.html'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">emoji_symbols</span>Torneos</button>
@@ -286,7 +264,7 @@ label.small{
     </div>
     <div class="block-row">
       <div class="vt-grow">
-        <label class="small">Analiza tu rendimiento de juego y el del grupo</label>
+        <p class="small">Analiza tu rendimiento de juego y el del grupo</p>
         <div class="controls">
           <button class="vt-btn vt-btn--ghost" onclick="window.location='ranking.html'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">leaderboard</span>Actividad</button>
           <button class="vt-btn vt-btn--ghost" onclick="window.location='rating.html'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">speed</span>Rating de nivel</button>
@@ -309,7 +287,7 @@ label.small{
     </div>
     <div class="block-row">
       <div class="vt-grow">
-        <label class="small">Sugerencias y quejas para los administradores</label>
+        <p class="small">Sugerencias y quejas para los administradores</p>
         <div class="controls">
           <button class="vt-btn vt-btn--ghost" onclick="window.location='/buzon'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">feedback</span>Escribir al buzón</button>
         </div>

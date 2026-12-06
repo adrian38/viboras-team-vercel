@@ -68,9 +68,9 @@
 
     function getMatchEventTag(match) {
       const rawType = String(match && (match.event_type || match.type || '')).trim().toLowerCase();
-      if (rawType === 'grupo_liga') return { label: 'Liga', className: 'league' };
-      if (rawType === 'pozo' || rawType === 'doble_ko' || rawType === 'compas' || rawType === 'apocalipsis') return { label: 'Torneo', className: 'tournament' };
-      return { label: 'Partido', className: 'match' };
+      if (rawType === 'grupo_liga') return { label: 'Liga', className: 'vt-chip' };
+      if (rawType === 'pozo' || rawType === 'doble_ko' || rawType === 'compas' || rawType === 'apocalipsis') return { label: 'Torneo', className: 'vt-chip vt-chip--gold' };
+      return { label: 'Partido', className: 'vt-chip vt-chip--apagado' };
     }
 
     function getSelectedPlayerMatchOutcome(match, playerName) {
@@ -310,12 +310,8 @@
       return dailySeries.filter((point) => point.date >= startIso && point.date <= endIso);
     }
 
+    // Con datos o sin ellos dice el mes: las dos ramas que tenia eran iguales.
     function updateRangeLabel() {
-      const visible = getVisibleMonthSeries();
-      if (!visible.length) {
-        document.getElementById('rangeLabel').textContent = formatMonthLabel(currentMonthDate);
-        return;
-      }
       document.getElementById('rangeLabel').textContent = formatMonthLabel(currentMonthDate);
     }
 
@@ -519,7 +515,7 @@
         a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true })
       );
 
-      select.innerHTML = '<option value="">-- Selecciona un jugador --</option>';
+      select.innerHTML = '<option value="">Selecciona un jugador</option>';
       sortedNames.forEach((name) => {
         const option = document.createElement('option');
         option.value = name;
@@ -563,13 +559,20 @@
       renderChart();
     }
 
-    async function loadData() {
-      const namesRes = await fetch('/api/read?action=getNames&ts=' + Date.now());
-      const namesData = await namesRes.json();
-      allNames = (namesData.names || []).map((n) => String(n).trim()).filter(Boolean);
+    function rotulos(rango, resumen) {
+      document.getElementById('rangeLabel').textContent = rango;
+      document.getElementById('summary').textContent = resumen;
+    }
 
-      const matchesRes = await fetch('/api/read?action=getResults&eventType=ranked,grupo_liga,pozo,compas,doble_ko,apocalipsis,legacy&ts=' + Date.now());
-      const [matchesData] = await Promise.all([matchesRes.json(), window.vtNivel.listo, window.vtInicial.listo]);
+    // Si falla, lo dice el resumen en vez de quedarse sin nada (vtApi.leer).
+    async function loadData() {
+      const [namesData, matchesData] = await Promise.all([
+        vtApi.leer('/api/read?action=getNames&ts=' + Date.now()),
+        vtApi.leer('/api/read?action=getResults&eventType=ranked,grupo_liga,pozo,compas,doble_ko,apocalipsis,legacy&ts=' + Date.now()),
+        window.vtNivel.listo, window.vtInicial.listo
+      ]).catch(() => []);
+      if (!matchesData) return rotulos('Sin datos', 'No se pudieron cargar los partidos. Mira la conexión y vuelve a intentarlo.');
+      allNames = (namesData.names || []).map((n) => String(n).trim()).filter(Boolean);
       allMatches = (matchesData.matches || []).filter((m) => {
         const date = toIsoDate(m.date) || toIsoDate(m.start_date);
         if (!date) return false;
@@ -579,16 +582,12 @@
       populatePlayers();
       setDefaultPlayerSelection();
       dailySeries = buildDailyHistoricalSeries();
-      if (!dailySeries.length) {
-        document.getElementById('rangeLabel').textContent = 'Sin datos';
-        document.getElementById('summary').textContent = 'No hay datos disponibles para mostrar.';
-        return;
-      }
+      if (!dailySeries.length) return rotulos('Sin datos', 'No hay datos disponibles para mostrar.');
 
       const requestedPlayer = document.getElementById('playerSelect').value;
       currentMonthDate = clampMonthDate(new Date());
-      document.getElementById('rangeLabel').textContent = requestedPlayer ? formatMonthLabel(currentMonthDate) : 'Selecciona un jugador';
-      document.getElementById('summary').textContent = requestedPlayer ? 'Cargando evolución...' : 'Selecciona un punto para ver el detalle del día';
+      rotulos(requestedPlayer ? formatMonthLabel(currentMonthDate) : 'Selecciona un jugador',
+        requestedPlayer ? 'Cargando evolución...' : 'Selecciona un punto para ver el detalle del día');
       document.getElementById('matchList').innerHTML = '';
       document.getElementById('ratingChart').innerHTML = '';
 

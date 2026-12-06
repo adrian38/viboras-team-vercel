@@ -42,11 +42,8 @@
 
 /* Los puestos del torneo, para cambiar jugadores: .vt-orden de theme.css,
    la misma lista de /pozo-nuevo, con un desplegable en cada puesto. */
-/* Plegado, como las rondas: es mantenimiento y lo normal es no abrirlo. */
-#jugadores > summary{cursor:pointer;list-style:none}
-#jugadores > summary::-webkit-details-marker{display:none}
-#jugadores > summary::after{content:'▾';float:right;color:var(--vt-muted)}
-#jugadores[open] > summary::after{content:'▴'}
+/* Plegado, como las rondas: es mantenimiento y lo normal es no abrirlo. La
+   flecha y el foco los pone .vt-plegable (theme.css); aqui habia una copia. */
 </style>
 </head>
 <body>

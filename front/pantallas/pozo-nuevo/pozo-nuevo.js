@@ -52,7 +52,7 @@ function pintarDisponibles() {
     .filter((n) => !filtro || vtBusqueda.normalizar(n).includes(filtro));
 
   if (!libres.length) {
-    caja.append(el('p', { class: 'vt-muted', texto: filtro ? 'Nadie con ese nombre.' : 'Ya están todos en la lista.' }));
+    caja.append(el('p', { class: 'vt-vacio', texto: filtro ? 'Nadie con ese nombre.' : 'Ya están todos en la lista.' }));
     return;
   }
   for (const nombre of libres) {
@@ -141,7 +141,7 @@ function pintarJugadores() {
 
 function filaDePuntos(pista, gana, pierde) {
   const campo = (clase, valor, etiqueta) => el('input', {
-    class: 'vt-input ' + clase, type: 'number', inputmode: 'numeric', min: '0', max: '999',
+    class: 'vt-input vt-input--numero ' + clase, type: 'number', inputmode: 'numeric', min: '0', max: '999',
     value: valor === null ? '' : String(valor), 'aria-label': `${etiqueta} en la pista ${pista}`
   });
   return el('tr', {},
@@ -208,17 +208,16 @@ async function crear() {
   aviso.textContent = '';
   boton.disabled = true;
   try {
-    const res = await fetch('/api/write?action=createPozo', {
+    const { ok, status, cuerpo } = await vtApi.respuesta('/api/write?action=createPozo', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(enviado)
     });
-    const cuerpo = await res.json().catch(() => null);
-    if (res.status === 409 && cuerpo && cuerpo.sugerencia) {
+    if (status === 409 && cuerpo && cuerpo.sugerencia) {
       ponerNombreLibre(enviado.nombre, cuerpo.sugerencia);
       return;
     }
-    if (!res.ok || !cuerpo || cuerpo.ok === false) {
+    if (!ok) {
       aviso.textContent = (cuerpo && cuerpo.message) || 'No se ha podido crear el torneo.';
       return;
     }
@@ -251,8 +250,7 @@ function primerNombreLibre(base, usados) {
 async function nombrePorDefecto() {
   const base = 'Pozo ' + new Date().toLocaleDateString('es-ES');
   try {
-    const res = await fetch('/api/read?action=getPozos&ts=' + Date.now());
-    const cuerpo = await res.json();
+    const cuerpo = await vtApi.pedir('/api/read?action=getPozos&ts=' + Date.now());
     return primerNombreLibre(base, new Set((cuerpo.pozos || []).map((p) => p.nombre)));
   } catch {
     return base;
@@ -358,8 +356,7 @@ async function alOrdenar() {
 // torneo igual: es una ayuda, no un requisito.
 async function cargarLados() {
   try {
-    const res = await fetch('/api/read?action=getComunidad&ts=' + Date.now());
-    const cuerpo = await res.json();
+    const cuerpo = await vtApi.pedir('/api/read?action=getComunidad&ts=' + Date.now());
     estado.lados = new Map((cuerpo.jugadores || []).map((j) => [j.nombre, j.lado]));
   } catch {
     estado.lados = new Map();
@@ -376,9 +373,14 @@ async function arrancar() {
   document.getElementById('fecha').value = hoy();
   window.vtControles?.actualizar(document.getElementById('fecha'));
   document.getElementById('nombre').value = await nombrePorDefecto();
-  const res = await fetch('/api/read?action=getNames&ts=' + Date.now());
-  const cuerpo = await res.json().catch(() => null);
-  estado.nombres = (cuerpo && cuerpo.names) || [];
+  // Sin la lista no hay a quien elegir, y eso se dice en vez de pintar una
+  // lista vacia.
+  try {
+    estado.nombres = (await vtApi.leer('/api/read?action=getNames&ts=' + Date.now())).names || [];
+  } catch {
+    document.getElementById('aviso').textContent = 'No se pudo cargar la lista de jugadores. Mira la conexión y recarga la página.';
+    return;
+  }
   await cargarLados();
   pintarPuntos();
   pintarJugadores();

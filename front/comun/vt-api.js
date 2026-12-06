@@ -19,5 +19,15 @@
     return { ok: res.ok && cuerpo && cuerpo.ok !== false, status: res.status, cuerpo };
   }
 
-  global.vtApi = Object.freeze({ pedir, respuesta });
+  // Una lectura cuyo cuerpo no lleva `ok` (getNames devuelve {names},
+  // getResults {matches, events}): con `pedir` saldria como fallida. Devuelve
+  // el cuerpo, o lanza un Error con el mensaje si falla la red o el codigo.
+  async function leer(url, opciones, mensajePorDefecto) {
+    const mensaje = mensajePorDefecto || 'No se pudo cargar. Inténtalo otra vez.';
+    const r = await respuesta(url, opciones).catch(() => { throw new Error(mensaje); });
+    if (!r.ok) throw new Error((r.cuerpo && r.cuerpo.message) || mensaje);
+    return r.cuerpo;
+  }
+
+  global.vtApi = Object.freeze({ pedir, respuesta, leer });
 })(window);

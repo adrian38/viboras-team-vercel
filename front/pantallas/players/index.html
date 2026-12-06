@@ -11,6 +11,7 @@
   <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
 <script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-api.js"></script>
 <script src="/front/comun/vt-glicko.js"></script>
   <meta name="apple-mobile-web-app-title" content="Viboras">
   <meta name="theme-color" content="#121316">
@@ -60,24 +61,8 @@
     }
 
 
-    .range-label {
-      flex: 1;
-      text-align: center;
-      font-family: var(--vt-font-head);
-      font-size: 19px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--vt-text);
-      border: 1px solid var(--vt-border-strong);
-      background: var(--vt-surface-3);
-      border-radius: var(--vt-r);
-      padding: 9px 12px;
-      cursor: pointer;
-      user-select: none;
-    }
-    @media (hover:hover){.range-label:hover{ border-color: var(--vt-gold); color: var(--vt-gold-light); }}
-    .range-label:active{border-color: var(--vt-gold); color: var(--vt-gold-light);transition-duration:0s}
+    .chart-toolbar .vt-fecha__flecha { flex: 0 0 auto; }
+    #rangeLabel { flex: 1; min-width: 0; white-space: normal; }
 
     /* .vt-well (theme.css); aqui su desplazamiento y su alto. */
     .chart-shell {
@@ -146,24 +131,13 @@
       color: var(--vt-text-strong);
     }
 
+    /* Partido suelto, liga o torneo: .vt-chip de theme.css, apagado, normal y
+       dorado (players.js). Hasta el 2026-12-06 era una pildora propia en
+       plata, bronce y oro; aqui solo queda su sitio. */
     .event-tag {
-      display: inline-block;
-      border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-      letter-spacing: 0.02em;
       margin-right: 8px;
       vertical-align: middle;
     }
-
-    /* Partido suelto, liga o torneo: plata, bronce y oro, el mismo trio
-       que las posiciones del podio. Antes eran un lila y un celeste que no
-       estaban en la paleta. */
-    .event-tag.match { background: rgba(148, 163, 184, 0.10); color: var(--vt-silver); border-color: rgba(148, 163, 184, 0.30); }
-    .event-tag.league { background: rgba(217, 119, 6, 0.12); color: var(--vt-bronze); border-color: rgba(217, 119, 6, 0.30); }
-    .event-tag.tournament { background: rgba(245, 158, 11, 0.12); color: var(--vt-gold-light); border-color: var(--vt-border-gold); }
 
     .match-result {
       font-weight: 700;
@@ -202,7 +176,6 @@
       .summary-delta,
       .match-item,
       .match-item strong,
-      .event-tag,
       .match-result {
         font-size: 0.7rem;
       }
@@ -256,9 +229,9 @@
       </div>
 
       <div class="chart-toolbar">
-        <button id="prevWindowBtn" class="vt-btn vt-btn--ghost vt-btn--icon" type="button" aria-label="Anterior"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
-        <button id="rangeLabel" class="range-label" type="button">Cargando…</button>
-        <button id="nextWindowBtn" class="vt-btn vt-btn--ghost vt-btn--icon" type="button" aria-label="Siguiente"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_forward</span></button>
+        <button id="prevWindowBtn" class="vt-btn vt-btn--quiet vt-fecha__flecha" type="button" aria-label="Mes anterior">‹</button>
+        <button id="rangeLabel" class="vt-btn vt-btn--ghost" type="button" aria-haspopup="dialog">Cargando…</button>
+        <button id="nextWindowBtn" class="vt-btn vt-btn--quiet vt-fecha__flecha" type="button" aria-label="Mes siguiente">›</button>
       </div>
 
       <div class="vt-well chart-shell">

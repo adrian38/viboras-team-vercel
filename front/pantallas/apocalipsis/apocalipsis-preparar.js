@@ -8,7 +8,9 @@
 //
 // Detalle: ai_context/torneo_apocalipsis.md
 
-const LADO = { drive: 'Drive', reves: 'Revés', ambos: 'Ambos' };
+// «Los dos», como el botón de /cuenta donde cada uno lo elige: era «Ambos»
+// aquí y en /comunidad, y «Drive y revés» en /jugador (2026-12-07).
+const LADO = { drive: 'Drive', reves: 'Revés', ambos: 'Los dos' };
 
 function botonPeque(texto, accion, clase = 'vt-btn--quiet', etiqueta = null) {
   return el('button', { type: 'button', class: `vt-btn ${clase} vt-btn--sm`, 'aria-label': etiqueta, texto, onclick: accion });
@@ -112,7 +114,7 @@ function listaDeInscritos(lista, editable, esReserva) {
 function anadirJugador() {
   const b = borradorDeJugadores();
   const usados = new Set([...b.jugadores, ...b.reservas].map((j) => j.nombre));
-  const select = el('select', { class: 'vt-select', 'data-vt-busqueda': '', id: 'nuevoJugador' }, el('option', { value: '', texto: '-- Nombre --' }));
+  const select = el('select', { class: 'vt-select', 'data-vt-busqueda': '', id: 'nuevoJugador' }, el('option', { value: '', texto: 'Elige un jugador' }));
   for (const n of candidatos()) if (!usados.has(n)) select.append(el('option', { value: n, texto: n }));
   const meter = (destino) => {
     const n = select.vtCombo ? select.vtCombo.valorFirme() : select.value;

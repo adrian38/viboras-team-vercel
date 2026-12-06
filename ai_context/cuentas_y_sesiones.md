@@ -327,10 +327,13 @@ Google real no se puede, porque el botón no se dibuja en `localhost`.
   ficha) y la normativa (es la casilla de arriba). Las respuestas se guardan
   en `users.signup_form` (JSONB, porque las preguntas las decide el grupo y
   cambiarán) y el administrador las ve plegadas en cada pendiente.
-- **Las opciones están en dos sitios**: `OPCIONES` en `api/_inscripcion.js`,
-  que es quien valida y rechaza lo que no esté en la lista, y el marcado de
-  `cuenta.html`. Si se añade una opción sólo en la página, el servidor la
-  rechaza con «Falta …».
+- **Las opciones están en el marcado de Inscripción y su validador**.
+  `front/comun/vt-inscripcion.js` valida y normaliza el borrador antes de
+  guardarlo. El alta, la edición de datos y el panel reutilizan el mismo
+  validador desde `api/_inscripcion.js`. Inscripción muestra el error en
+  el campo o grupo que hay que corregir. Cuenta también comprueba los
+  borradores anteriores y pide revisar los que tengan errores. La comprobación de teléfono
+  duplicado pertenece al servidor y se sigue haciendo al completar el alta.
 
 ## El correo tiene que existir
 

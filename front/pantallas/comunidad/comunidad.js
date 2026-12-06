@@ -10,7 +10,8 @@
 // La foto del circulo la pinta vt-foto.js con la version que trae la lista.
 // No salen las horas privadas de /day. Detalle:
 // ai_context/comunidad_de_jugadores.md
-const LADOS = { drive: 'Drive', reves: 'Revés', ambos: 'Ambos' };
+// «Los dos», como el botón de /cuenta donde cada uno lo elige.
+const LADOS = { drive: 'Drive', reves: 'Revés', ambos: 'Los dos' };
 let jugadores = [];
 let filtro = 'todos';
 
@@ -95,7 +96,7 @@ function pintarJugador(j) {
   // entera lleva alli, no solo el boton: el boton queda para el teclado y
   // como pista de que se puede tocar. «Ver evolución» (/players) se fue
   // dentro de ese perfil. ai_context/perfil_publico_de_jugador.md
-  const perfil = el('a', 'vt-btn jugador__accion', 'Ver perfil');
+  const perfil = el('a', 'vt-btn vt-btn--sm jugador__accion', 'Ver perfil');
   perfil.href = `/jugador?id=${encodeURIComponent(j.id)}`;
   const flecha = el('span', 'ms ms--sm notranslate', 'chevron_right');
   flecha.setAttribute('translate', 'no');
@@ -161,9 +162,7 @@ function aplicar() {
 async function cargar() {
   const lista = document.getElementById('lista');
   try {
-    const res = await fetch('/api/read?action=getComunidad&ts=' + Date.now());
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok || !json.ok) throw new Error('No se pudo cargar la comunidad. Inténtalo otra vez.');
+    const json = await vtApi.pedir('/api/read?action=getComunidad&ts=' + Date.now(), undefined, 'No se pudo cargar la comunidad. Inténtalo otra vez.');
     const nombres = json.jugadores.map((j) => j.nombre);
     const [, , partidos] = await Promise.all([window.vtNivel.listo, window.vtInicial.listo, window.vtGlicko.leerPartidos()]);
     // Con la fecha de hoy, no la del ultimo partido: si no, la fiabilidad y

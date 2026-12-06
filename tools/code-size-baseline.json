@@ -11,12 +11,11 @@
     "front/pantallas/rating/rating.js:renderTable": 79,
     "scripts/apply-schema.js:main": 83,
     "front/pantallas/statistics/statistics.js:computeStats": 218,
-    "front/pantallas/statistics/statistics.js:renderTable": 107,
     "front/pantallas/tournaments/tournaments.js:computeRating": 88,
     "front/pantallas/tournaments/tournaments.js:renderTable": 122,
     "front/pantallas/tournaments/tournaments.js:buildTableForMatches": 80
   },
   "ficheros": {
-    "front/pantallas/players/players.js": 607
+    "front/pantallas/players/players.js": 606
   }
 }
