@@ -4,6 +4,7 @@ import { exigirSesion, exigirAdmin, ensureAuthSchema } from './_auth.js';
 import { describirInscripcion } from './_inscripcion.js';
 import { ensureAvisosSchema } from './_avisos.js';
 import { ensureFotoSchema, versionDeFoto } from './_foto.js';
+import { hoyEnMadrid } from './_disponibilidad.js';
 import { getPozo, getPozos } from './_pozo-api.js';
 import { getApocalipsis, getApocalipsisLista } from './_apocalipsis-api.js';
 import { ensureApocalipsisSchema } from './_apocalipsis.js';
@@ -86,11 +87,7 @@ async function getSlots(req, res, user) {
       return;
     }
 
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    const todayIso = `${yyyy}-${mm}-${dd}`;
+    const todayIso = hoyEnMadrid();
     await sql`DELETE FROM availability WHERE date ~ '^\\d{4}-\\d{2}-\\d{2}$' AND date < ${todayIso}`;
 
     const { rows } = user.role === 'admin'

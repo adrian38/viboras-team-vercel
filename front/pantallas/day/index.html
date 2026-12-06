@@ -64,7 +64,12 @@
     </p>
 
     <div id="preferencias">
-      <select id="name" class="vt-select vt-dia-jugador" aria-label="Jugador"></select>
+      <!-- Solo un administrador elige jugador: un miembro apunta solo lo suyo
+           (write.js, submitVote), y ofrecerle los demas nombres era ofrecer algo
+           que el servidor le rechazaba con un 403. -->
+      <div id="eligeJugador" hidden>
+        <select id="name" class="vt-select vt-dia-jugador" aria-label="Jugador"></select>
+      </div>
       <p class="vt-small vt-mt-sm vt-mb-0">Marca todas las horas en las que puedes jugar.</p>
     </div>
 

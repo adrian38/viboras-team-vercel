@@ -9,7 +9,7 @@ import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avis
 import { recalcularSinRuido } from './_rating.js';
 import { createPozo, editPozoPlayers, submitPozoResult } from './_pozo-api.js';
 import { escribirApocalipsis } from './_apocalipsis-api.js';
-import { guardarDisponibilidad } from './_disponibilidad.js';
+import { guardarDisponibilidad, hoyEnMadrid } from './_disponibilidad.js';
 
 // Dar de alta jugadores es de administradores desde el 2026-10-17: la pagina
 // solo lo ensenaba a ellos, pero el API lo dejaba a cualquiera con sesion.
@@ -401,6 +401,12 @@ async function submitVote(req, res, user) {
     const horasValidas = new Set(Array.from({ length: 13 }, (_, i) => `${i + 9}:00`));
     if (!fechaValida || slots.some((hora) => !horasValidas.has(hora))) {
       res.status(400).send('invalid availability');
+      return;
+    }
+    // Un dia que ya paso no se vota: getSlots borra las franjas vencidas en la
+    // siguiente lectura, asi que se guardaba algo que desaparecia sin avisar.
+    if (date < hoyEnMadrid()) {
+      res.status(409).send('past date');
       return;
     }
 

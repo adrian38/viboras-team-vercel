@@ -30,6 +30,13 @@ async function instalarGuardado() {
     $instalar$`;
 }
 
+// Hoy en el calendario del grupo, AAAA-MM-DD. En Vercel el reloj va en UTC, y
+// `new Date().getDate()` daba todavia el dia de ayer entre las 00:00 y la
+// 01:00 (las 02:00 en verano) de Madrid.
+export function hoyEnMadrid() {
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+}
+
 // Las dos escrituras ven lo que dejó el guardado anterior después de esperar
 // el bloqueo del jugador y el día. Una CTE habría fijado la instantánea antes.
 export async function guardarDisponibilidad(jugador, dia, horas) {

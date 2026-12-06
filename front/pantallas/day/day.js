@@ -33,7 +33,15 @@ const diffTime = selectedDate - today
 const diffDays = diffTime / (1000 * 60 * 60 * 24)
 const readonly = params.get("readonly") === "1"
 
-if(!readonly && diffDays < 2){
+// Un dia pasado no se vota (submitVote lo rechaza: getSlots borra lo vencido).
+// Se llega escribiendo la URL o con un enlace viejo del grupo.
+const pasado = !readonly && date < fechaLocalDeHoy()
+
+if(pasado){
+  const aviso = document.getElementById("warning")
+  aviso.textContent = 'Ese día ya ha pasado: ya no se puede apuntar disponibilidad.'
+  aviso.hidden = false
+}else if(!readonly && diffDays < 2){
   document.getElementById("warning").hidden = false
 }
 
@@ -51,8 +59,9 @@ document.getElementById("fecha").innerText = formatted
 
 const slotsDiv = document.getElementById("slots")
 const enviarVoto = document.getElementById('enviarVoto')
-document.getElementById('preferencias').hidden = readonly
-document.getElementById('accionesDia').hidden = readonly
+document.getElementById('preferencias').hidden = readonly || pasado
+document.getElementById('accionesDia').hidden = readonly || pasado
+slotsDiv.hidden = pasado
 
 // Lo que hay guardado para este dia: hora -> nombres. Se queda aqui para
 // poder volver a marcar las horas propias cuando se sabe quien eres.
@@ -112,7 +121,9 @@ async function submitVote(){
       body:JSON.stringify({ date, name, slots })
     })
     if(status !== 200){
-      errorDisponibilidad(status === 403 ? 'Solo puedes apuntar tu propia disponibilidad.' : 'No se pudo guardar. Elige tu nombre y vuelve a intentarlo.')
+      errorDisponibilidad(status === 403 ? 'Solo puedes apuntar tu propia disponibilidad.'
+        : status === 409 ? 'Ese día ya ha pasado: ya no se puede apuntar disponibilidad.'
+        : 'No se pudo guardar. Elige tu nombre y vuelve a intentarlo.')
       return
     }
     window.vtToast('Disponibilidad guardada')
@@ -126,10 +137,23 @@ async function submitVote(){
   }
 }
 
-async function loadNames(){
+// Un administrador apunta la de cualquiera y elige de la lista; un miembro,
+// solo la suya (submitVote le da 403 con otro nombre), asi que su lista es
+// su nombre y no se le ensena. Hasta el 2026-12-07 veia a todo el grupo.
+async function nombresQuePuedoApuntar(){
+  const user = await window.vtMe
+  if(user && user.role !== 'admin'){
+    if(!user.playerName) throw new Error('Tu cuenta todavía no está enlazada con un jugador.')
+    return [user.playerName]
+  }
   const { ok, cuerpo } = await vtApi.respuesta('/api/read?action=getNames')
   if(!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.')
-  const names = cuerpo.names.slice().sort((a,b)=>a.localeCompare(b,'es'))
+  document.getElementById('eligeJugador').hidden = false
+  return cuerpo.names.slice().sort((a,b)=>a.localeCompare(b,'es'))
+}
+
+async function loadNames(){
+  const names = await nombresQuePuedoApuntar()
   const sel = document.getElementById('name')
   sel.replaceChildren(new Option('Selecciona tu nombre', ''), ...names.map(n=>new Option(n,n)))
   sel.addEventListener('change', marcarMias)
@@ -139,11 +163,12 @@ async function loadNames(){
 enviarVoto.addEventListener('click', submitVote)
 document.addEventListener('DOMContentLoaded', ()=>{
   vtCargando.arranque(async ()=>{
+    if(pasado) return
     try{
       await Promise.all(readonly ? [loadSlots()] : [loadSlots(), loadNames()])
       enviarVoto.disabled = readonly
-    }catch{
-      errorDisponibilidad('No se pudo cargar la disponibilidad. Recarga para intentarlo otra vez.')
+    }catch(err){
+      errorDisponibilidad(err?.message?.startsWith('Tu cuenta') ? err.message : 'No se pudo cargar la disponibilidad. Recarga para intentarlo otra vez.')
     }
   }, 'Cargando el día')
 })
