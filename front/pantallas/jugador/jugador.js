@@ -6,7 +6,8 @@
 ;(function(){
 
 const $ = (id) => document.getElementById(id)
-const LADOS = {drive: 'Drive', reves: 'Revés', ambos: 'Drive y revés'}
+// «Los dos», como el botón de /cuenta donde cada uno lo elige.
+const LADOS = {drive: 'Drive', reves: 'Revés', ambos: 'Los dos'}
 const params = new URLSearchParams(window.location.search)
 
 function iniciales(nombre){

@@ -10,7 +10,8 @@
 // La foto del circulo la pinta vt-foto.js con la version que trae la lista.
 // No salen las horas privadas de /day. Detalle:
 // ai_context/comunidad_de_jugadores.md
-const LADOS = { drive: 'Drive', reves: 'Revés', ambos: 'Ambos' };
+// «Los dos», como el botón de /cuenta donde cada uno lo elige.
+const LADOS = { drive: 'Drive', reves: 'Revés', ambos: 'Los dos' };
 let jugadores = [];
 let filtro = 'todos';
 

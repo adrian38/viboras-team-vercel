@@ -52,7 +52,7 @@ function pintarDisponibles() {
     .filter((n) => !filtro || vtBusqueda.normalizar(n).includes(filtro));
 
   if (!libres.length) {
-    caja.append(el('p', { class: 'vt-muted', texto: filtro ? 'Nadie con ese nombre.' : 'Ya están todos en la lista.' }));
+    caja.append(el('p', { class: 'vt-vacio', texto: filtro ? 'Nadie con ese nombre.' : 'Ya están todos en la lista.' }));
     return;
   }
   for (const nombre of libres) {
