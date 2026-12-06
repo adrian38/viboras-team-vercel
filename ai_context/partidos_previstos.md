@@ -524,3 +524,11 @@ de compartir, con la nota «Te avisamos si queda plaza» si ya espero. Antes
 fila de texto sin compartir, y `/partidos-abiertos` botones. Las piezas
 están en `vtPartido.botonEspera` y `vtCompartirPartido.boton`, para que no
 vuelvan a separarse (catálogo, fila «Partido completo y sin plaza mía»).
+
+Desde el 2026-12-06 el servidor exige lo mismo que pinta el botón: solo se
+espera plaza en un partido **lleno** y **de tu nivel** (`esperarme` en
+`api/partidos.js`). Con hueco libre respondía que sí y el aviso nunca
+llegaba, porque «ha quedado una plaza» solo sale al vaciarse una de un
+partido completo; y sin el filtro de nivel se avisaba de una plaza que
+luego `apuntarme` negaba. Ahora contesta `not_full` («apúntate») o
+`bad_level` con el mismo texto que al apuntarse.

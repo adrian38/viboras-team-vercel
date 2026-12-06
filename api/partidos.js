@@ -415,9 +415,18 @@ async function esperarme(req, res, user) {
   const data = await readBody(req);
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');
-  if ((await jugadoresDe(partido.id)).includes(user.player_id)) {
+  const jugadores = await jugadoresDe(partido.id);
+  if (jugadores.includes(user.player_id)) {
     return error(res, 'already_in', 409, 'Ya tienes plaza en ese partido.');
   }
+  // Desde el 2026-12-06. Con hueco no hay nada que esperar, y el aviso de
+  // plaza libre solo sale cuando se vacia una de un partido lleno: quien
+  // entraba aqui con sitio libre se quedaba esperando un aviso que no llega.
+  if (jugadores.length < 4) return error(res, 'not_full', 409, 'Ya ha quedado una plaza libre: apúntate.');
+  // Y el nivel, el mismo filtro que al apuntarse: sin el, se avisaba de una
+  // plaza que despues `apuntarme` le negaba.
+  const falta = await nivelQueFalta(partido, user.player_id);
+  if (falta) return error(res, 'bad_level', 403, falta);
   await entrarEnEspera(partido.id, user.player_id);
   res.status(200).json({ ok: true });
 }
