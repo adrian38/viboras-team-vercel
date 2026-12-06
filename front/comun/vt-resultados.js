@@ -22,11 +22,11 @@
   }
 
   async function cargarNombres(select) {
-    const res = await fetch('/api/read?action=getNames&ts=' + Date.now());
-    const { names = [] } = await res.json();
-    select.textContent = '';
-    select.appendChild(new Option('Todos', ''));
-    names.forEach((nombre) => select.appendChild(new Option(nombre, nombre)));
+    const { ok, cuerpo } = await global.vtApi.respuesta('/api/read?action=getNames&ts=' + Date.now());
+    if (!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.');
+    const elegido = select.value;
+    select.replaceChildren(new Option('Todos', ''), ...cuerpo.names.map((nombre) => new Option(nombre, nombre)));
+    if (cuerpo.names.includes(elegido)) select.value = elegido;
   }
 
   global.vtResultados = Object.freeze({ cargarNombres, crearChip, hoy, montarJugador });

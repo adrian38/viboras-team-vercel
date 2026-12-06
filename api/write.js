@@ -9,6 +9,7 @@ import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avis
 import { recalcularSinRuido } from './_rating.js';
 import { createPozo, editPozoPlayers, submitPozoResult } from './_pozo-api.js';
 import { escribirApocalipsis } from './_apocalipsis-api.js';
+import { guardarDisponibilidad } from './_disponibilidad.js';
 
 // Dar de alta jugadores es de administradores desde el 2026-10-17: la pagina
 // solo lo ensenaba a ellos, pero el API lo dejaba a cualquiera con sesion.
@@ -405,16 +406,7 @@ async function submitVote(req, res, user) {
       return;
     }
 
-    // Las horas conservadas no se borran. Las dos operaciones de la CTE
-    // comparten la instantánea, así que nunca deben coincidir en una fila.
-    await sql`
-      WITH borradas AS (
-        DELETE FROM availability
-        WHERE player_id = ${playerId} AND date = ${date} AND NOT (hour = ANY(${slots}::text[]))
-      )
-      INSERT INTO availability (player_id, date, hour)
-      SELECT ${playerId}, ${date}, hour FROM unnest(${slots}::text[]) AS horas(hour)
-      ON CONFLICT (player_id, date, hour) DO NOTHING`;
+    await guardarDisponibilidad(playerId, date, slots);
 
     res.status(200).send('ok');
   } catch (err) {

@@ -54,15 +54,7 @@ td:nth-child(4) button + button{margin-left:6px}
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
-#adminPanel{margin-top:12px;padding:10px;border-radius:var(--vt-r);border:1px dashed var(--vt-border-strong);background:var(--vt-surface-2)}
 .historial-juegos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--vt-sm)}
-.admin-match-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--vt-sm)}
-.admin-match-grid > input{width:100%;min-width:0;box-sizing:border-box}
-/* .vt-casilla (theme.css); aqui su sitio. */
-.admin-format-option{margin-top:var(--vt-sm)}
-
-
-@media(max-width:720px){.admin-match-grid{grid-template-columns:1fr}.admin-format-option{font-size:13px}}
 
 /* En el movil la fila deja de ser una fila y pasa a ser una ficha.
  *
@@ -171,29 +163,13 @@ td:nth-child(4) button + button{margin-left:6px}
     </div>
 
     <div id="summary" class="muted"></div>
+    <div id="errorHistorial" class="vt-mt-sm" hidden>
+      <p class="vt-estado" role="status">No se pudo cargar el historial.</p>
+      <button type="button" class="vt-btn vt-btn--ghost vt-btn--sm" id="reintentarHistorial">Reintentar</button>
+    </div>
 
-    <div id="adminPanel" hidden>
-      <div class="vt-mb-sm"><strong>Administración</strong></div>
-      <div class="admin-match-grid">
-        <input id="a_date" class="vt-input vt-fecha-campo" type="date" aria-label="Fecha" />
-        <input id="a_p1a" class="vt-input" placeholder="P1A" />
-        <input id="a_p1b" class="vt-input" placeholder="P1B" />
-        <input id="a_p2a" class="vt-input" placeholder="P2A" />
-        <input id="a_p2b" class="vt-input" placeholder="P2B" />
-        <input id="a_s11" class="vt-input" placeholder="s11" />
-        <input id="a_s21" class="vt-input" placeholder="s21" />
-        <input id="a_s12" class="vt-input" placeholder="s12" />
-        <input id="a_s22" class="vt-input" placeholder="s22" />
-        <input id="a_s13" class="vt-input" placeholder="s13" />
-        <input id="a_s23" class="vt-input" placeholder="s23" />
-      </div>
-      <label class="vt-casilla admin-format-option" for="a_stb">
-        <input id="a_stb" type="checkbox" />
-        <span>stb en 3er set</span>
-      </label>
-      <div class="vt-mt-sm">
-        <button class="vt-btn" id="adminAddBtn">Agregar partido</button>
-      </div>
+    <div id="adminPanel" class="vt-mt-md" hidden>
+      <button type="button" class="vt-btn" id="adminAddBtn">Agregar partido</button>
     </div>
 
     <div id="editorResultado" hidden></div>

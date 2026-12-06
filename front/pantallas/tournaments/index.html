@@ -13,6 +13,7 @@
 <script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
 <script src="/front/comun/vt-resultados.js"></script>
+<script src="/front/comun/vt-api.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
@@ -104,6 +105,10 @@
     </div>
 
     <div id="summary" class="muted vt-mt-sm"></div>
+    <div id="errorTorneos" class="vt-mt-sm" hidden>
+      <p class="vt-estado" role="status"></p>
+      <button type="button" class="vt-btn vt-btn--ghost vt-btn--sm" id="reintentarTorneos">Reintentar</button>
+    </div>
 
     <div id="tournamentViewToggle" class="vt-segmentos" role="tablist" aria-label="Vista del torneo" hidden>
       <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="rating">Clasificación</button>

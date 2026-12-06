@@ -245,6 +245,7 @@ function rellenarCon(partido) {
   $('sede').value = partido.sede;
   window.vtControles?.actualizar($('sede'));
   $('sedeLibre').value = partido.sede === 'otro' ? partido.sedeNombre : '';
+  mostrarSedeLibre();
   marcarNiveles(partido.niveles);
   marcarTipo(partido.tipo);
 }
@@ -279,9 +280,11 @@ async function cargar() {
   repintarAvisoReserva();
 }
 
-$('sede').addEventListener('change', () => {
+function mostrarSedeLibre() {
   $('campoSedeLibre').hidden = $('sede').value !== 'otro';
-});
+}
+
+$('sede').addEventListener('change', mostrarSedeLibre);
 $('tipos').addEventListener('change', repintarNotaTipo);
 $('fecha').addEventListener('change', repintarAvisoReserva);
 $('hora').addEventListener('change', repintarAvisoReserva);

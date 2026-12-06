@@ -20,7 +20,7 @@ import { PERMITIDAS, estadoDe, problemasParaEmpezar, clasificacionCerrada } from
 import { clasificacionFinal } from './_apocalipsis-cuadro.js';
 import {
   Conflicto, aplicar, crearEvento, empezar, ensureApocalipsisSchema, fichasDe, guardarConfig, guardarMarcador,
-  leerEvento, listaDeEventos, nombresDeInvitados, partidosDe, simular, torneoDe
+  leerEvento, listaDeEventos, nombresDeInvitados, partidosDe, partidosPorEvento, simular, torneoDe
 } from './_apocalipsis.js';
 import * as preparar from './_apocalipsis-preparar.js';
 import { construirVista } from './_apocalipsis-vista.js';
@@ -49,11 +49,12 @@ function falla(res, err, donde) {
 export async function getApocalipsisLista(req, res) {
   try {
     await listos();
-    const torneos = [];
-    for (const e of await listaDeEventos()) {
-      const estado = estadoCon(e.config, await partidosDe(e.id));
-      torneos.push({ id: e.id, nombre: e.nombre, fecha: e.fecha, participantes: e.config.participantes, estado });
-    }
+    const eventos = await listaDeEventos();
+    const partidos = await partidosPorEvento(eventos.map((e) => e.id));
+    const torneos = eventos.map((e) => ({
+      id: e.id, nombre: e.nombre, fecha: e.fecha, participantes: e.config.participantes,
+      estado: estadoCon(e.config, partidos.get(e.id))
+    }));
     res.setHeader('cache-control', 'no-store');
     res.status(200).json({ ok: true, torneos });
   } catch (err) {

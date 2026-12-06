@@ -304,3 +304,11 @@ porque también lo usa el pozo.
   que hacía el Apocalipsis antes de arreglarlo aquí. No se tocó por no mezclar
   cambios.
 - La tabla de un grupo no marca qué orden se puso a mano.
+
+## Carga de la lista
+
+`getApocalipsisLista` lee los eventos y pide sus partidos juntos con
+`partidosPorEvento`. Los agrupa por evento y conserva el orden por jornada
+y pista que usa el detalle. Un torneo sin partidos mantiene su lista
+vacía y se calcula su estado con el mismo motor. Con 15 torneos locales
+el listado pasó de 16 lecturas de datos a 2.

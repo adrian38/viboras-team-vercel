@@ -351,58 +351,37 @@ function sortStats(arr){
   })
 }
 
-function renderTable(statsArr){
-  const container = document.getElementById('tableContainer')
-  if(!statsArr || statsArr.length===0){
-    const emptyMessage = currentView === 'teams' ? 'No hay parejas con partidos registrados' : 'No hay jugadores con partidos registrados'
-    container.innerHTML = `<p class="vt-vacio">${emptyMessage}</p>`
-    return
-  }
-
-  sortStats(statsArr)
-
-  const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
-  const thead = document.createElement('thead')
-  const nameLabel = currentView === 'teams' ? 'Pareja' : 'Jugador'
-  thead.innerHTML = '<tr>'+
-    `<th class="name-col" data-key="name">${nameLabel}<span class="ms sortable-ind notranslate" translate="no" aria-hidden="true">swap_vert</span></th>`+
-    '<th class="center" data-key="played">Partidos<span class="ms sortable-ind notranslate" translate="no" aria-hidden="true">swap_vert</span></th>'+
-    '<th class="metric-col" data-key="winPct">Victorias (%)<span class="ms sortable-ind notranslate" translate="no" aria-hidden="true">swap_vert</span></th>'+
-    '<th class="metric-col" data-key="setsPct">Sets (%)<span class="ms sortable-ind notranslate" translate="no" aria-hidden="true">swap_vert</span></th>'+
-    '<th class="metric-col" data-key="gamesPct">Juegos (%)<span class="ms sortable-ind notranslate" translate="no" aria-hidden="true">swap_vert</span></th>'+
-    '</tr>'
-  table.appendChild(thead)
-
-  const tbody = document.createElement('tbody')
-  function createMetricCell(wins, losses, draws, pct, showDraw){
-    const td = document.createElement('td')
-    td.className = 'metric-cell'
-    if(pct===null || pct===undefined || isNaN(pct)){
-      if(showDraw && draws && draws>0){
-        const drawPart = `-${draws}`
-        td.classList.remove('empty')
-        td.innerText = `${wins}-${losses}${drawPart}`
-        return td
-      }
-      td.classList.add('empty')
-      td.innerText = '-'
+function createMetricCell(wins, losses, draws, pct, showDraw){
+  const td = document.createElement('td')
+  td.className = 'metric-cell'
+  if(pct===null || pct===undefined || isNaN(pct)){
+    if(showDraw && draws && draws>0){
+      const drawPart = `-${draws}`
+      td.innerText = `${wins}-${losses}${drawPart}`
       return td
     }
-    const percent = Math.round(pct*100)
-    const bar = document.createElement('div')
-    bar.className = 'bar'
-    bar.style.width = Math.max(4, percent) + '%'
-    bar.style.background = `color-mix(in oklab, var(--vt-loss), var(--vt-win) ${percent}%)`
-
-    td.appendChild(bar)
-    const lblWrap = document.createElement('div')
-    lblWrap.className = 'label'
-    const drawPart = showDraw ? `-${draws||0}` : ''
-    lblWrap.innerText = `${wins}-${losses}${drawPart} (${percent}%)`
-    td.appendChild(lblWrap)
+    td.classList.add('empty')
+    td.innerText = '-'
     return td
   }
+  const percent = Math.round(pct*100)
+  const bar = document.createElement('div')
+  bar.className = 'bar'
+  bar.style.width = Math.max(4, percent) + '%'
+  bar.style.background = `color-mix(in oklab, var(--vt-loss), var(--vt-win) ${percent}%)`
 
+  td.appendChild(bar)
+  const lblWrap = document.createElement('div')
+  lblWrap.className = 'label'
+  const drawPart = showDraw ? `-${draws||0}` : ''
+  lblWrap.innerText = `${wins}-${losses}${drawPart} (${percent}%)`
+  td.appendChild(lblWrap)
+  return td
+}
+
+function filasEstadisticas(statsArr){
+  sortStats(statsArr)
+  const tbody = document.createElement('tbody')
   statsArr.forEach(s=>{
     const tr = document.createElement('tr')
     const tdName = document.createElement('td')
@@ -438,25 +417,49 @@ function renderTable(statsArr){
     tbody.appendChild(tr)
   })
 
-  table.appendChild(tbody)
-  const panel = Object.assign(document.createElement('div'), { className: 'vt-table-wrap' })
-  panel.appendChild(table)
-  container.innerHTML = ''
-  container.appendChild(panel)
+  return tbody
+}
 
-  Array.from(thead.querySelectorAll('th')).forEach(th=>{
-    th.onclick = ()=>{
-      const key = th.getAttribute('data-key') || 'name'
-      const currentSort = getCurrentSort()
-      if(currentSort.key===key) currentSort.dir = -currentSort.dir
-        else { currentSort.key = key; currentSort.dir = (key==='name') ? 1 : -1 }
-      if(key==='record'){ currentSort.key='wins' }
-      if(key==='winPct'){ currentSort.key='winPct' }
-      if(key==='setsPct'){ currentSort.key='setsPct' }
-      if(key==='gamesPct'){ currentSort.key='gamesPct' }
-      renderTable(statsArr)
-    }
+function cabeceraEstadisticas(alOrdenar){
+  const { el } = vtDom
+  const columnas = [
+    ['name','name-col',currentView === 'teams' ? 'Pareja' : 'Jugador'],
+    ['played','center','Partidos'],
+    ['winPct','metric-col','Victorias (%)'],
+    ['setsPct','metric-col','Sets (%)'],
+    ['gamesPct','metric-col','Juegos (%)']
+  ]
+  const { key: activa, dir } = getCurrentSort()
+  const celdas = columnas.map(([key,clase,titulo])=>{
+    const th = el('th', { scope: 'col', class: clase, 'aria-sort': key === activa ? sentido(dir) : null })
+    const icono = el('span', { class: 'ms ms--sm notranslate', translate: 'no', 'aria-hidden': 'true', texto: 'swap_vert' })
+    th.append(el('button', { type: 'button', class: 'vt-btn vt-btn--quiet vt-table__orden',
+      onclick: ()=>alOrdenar(key,th) }, titulo, icono))
+    return th
   })
+  return el('thead', {}, el('tr', {}, celdas))
+}
+
+const sentido = dir=>dir === 1 ? 'ascending' : 'descending'
+
+function renderTable(statsArr){
+  const { el } = vtDom
+  const container = document.getElementById('tableContainer')
+  if(!statsArr.length){
+    const texto = currentView === 'teams' ? 'No hay parejas con partidos registrados' : 'No hay jugadores con partidos registrados'
+    container.replaceChildren(el('p', { class: 'vt-vacio', texto }))
+    return
+  }
+  const cabecera = cabeceraEstadisticas((key,th)=>{
+    const orden = getCurrentSort()
+    orden.dir = orden.key === key ? -orden.dir : key === 'name' ? 1 : -1
+    orden.key = key
+    cabecera.querySelector('[aria-sort]').removeAttribute('aria-sort')
+    th.setAttribute('aria-sort',sentido(orden.dir))
+    table.tBodies[0].replaceWith(filasEstadisticas(statsArr))
+  })
+  const table = el('table', { class: 'vt-table' }, cabecera, filasEstadisticas(statsArr))
+  container.replaceChildren(el('div', { class: 'vt-table-wrap' }, table))
 }
 
 // «Graficas» no es una vista de la tabla: esconde filtros y tabla y la pinta

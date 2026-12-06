@@ -105,3 +105,7 @@ Las fichas sólo nacen al aprobar un alta o desde el panel de administración.
 El calendario de Enviar resultado y el de Historial aplican el mismo
 límite. En Historial, el editor está fuera de la tabla y usa `vtCombo`
 con los jugadores activos e inactivos para poder corregir partidos antiguos.
+Administración abre ese mismo formulario para agregar un partido, con una
+casilla para indicar el super tie-break. Historial conserva el año, el mes y
+el jugador al recargar tras guardar. Si falla la carga, muestra el error y
+permite reintentar sin presentar el fallo como un recuento de cero.

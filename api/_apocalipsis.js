@@ -73,19 +73,29 @@ export function torneoDe(config) {
 
 const numeroONulo = (v) => (v === null || v === undefined ? null : Number(v));
 
-export async function partidosDe(eventId) {
+export async function partidosPorEvento(ids) {
+  const partidos = new Map(ids.map((id) => [id, []]));
+  if (!ids.length) return partidos;
   const { rows } = await sql`
-    SELECT id, round, court, player1a_id, player1b_id, player2a_id, player2b_id, set1_team1, set1_team2
-    FROM matches WHERE event_id = ${eventId}`;
-  return rows.map((f) => ({
-    id: f.id,
-    round: Number(f.round),
-    court: f.court,
-    team1: [f.player1a_id, f.player1b_id],
-    team2: [f.player2a_id, f.player2b_id],
-    juegos1: numeroONulo(f.set1_team1),
-    juegos2: numeroONulo(f.set1_team2)
-  })).sort((a, b) => (a.round - b.round) || (a.court - b.court));
+    SELECT event_id, id, round, court, player1a_id, player1b_id, player2a_id, player2b_id, set1_team1, set1_team2
+    FROM matches WHERE event_id = ANY(${ids}::int[])`;
+  for (const f of rows) {
+    partidos.get(f.event_id).push({
+      id: f.id,
+      round: Number(f.round),
+      court: f.court,
+      team1: [f.player1a_id, f.player1b_id],
+      team2: [f.player2a_id, f.player2b_id],
+      juegos1: numeroONulo(f.set1_team1),
+      juegos2: numeroONulo(f.set1_team2)
+    });
+  }
+  for (const lista of partidos.values()) lista.sort((a, b) => (a.round - b.round) || (a.court - b.court));
+  return partidos;
+}
+
+export async function partidosDe(eventId) {
+  return (await partidosPorEvento([eventId])).get(eventId);
 }
 
 export async function leerEvento(eventId) {

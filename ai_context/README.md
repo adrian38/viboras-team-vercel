@@ -95,7 +95,7 @@ que hay.
 - `tabla_de_rating_en_movil.md`: por qué la tabla lleva `table-layout: fixed`,
   qué hace la media query de 560 px y cómo se mide un desborde en el DOM en vez
   de mirarlo a ojo. También por qué `/statistics` se desplaza de lado con el
-  nombre fijo.
+  nombre fijo y cómo se ordenan sus columnas sin perder el foco.
 - `exportar_jugadores.md`: el Excel de jugadores de los administradores, por
   qué sale de `/rating`, a qué fecha calcula el rating y cómo el filtro del
   panel saca sus estados del API. También cómo `excel-export.js`
@@ -124,11 +124,13 @@ que hay.
 - `marcador_incompleto_se_rechaza.md`: qué cuenta como partido terminado, por
   qué la regla vive sólo en `api/_score.js` y no en las tres páginas que suben
   resultados, por qué los torneos quedan fuera, y qué límite aplican los
-  calendarios y el servidor a la fecha del registro manual.
+  calendarios y el servidor a la fecha del registro manual. Formulario
+  compartido de alta y edición, y estado de carga de Historial.
 - `disponibilidad_quien_la_ve.md`: quién ha votado cada hora sólo lo ve un
   administrador; la restricción está en `getSlots` (`api/read.js`), no en el
   HTML; y por qué `/results`, que dejó de enlazarse desde `/day`, acabó
-  borrada. Las casillas de hora y cómo se conservan las que siguen marcadas.
+  borrada. Las casillas de hora y la serialización de guardados simultáneos
+  por jugador y día.
 - `contar_partidos_de_un_jugador.md`: por qué `count(*)` sobre `matches` da un
   número equivocado: en los torneos las columnas de marcador son juegos y no
   sets, y un partido organizado y sin jugar está ahí con 0-0, que no es NULL.
@@ -138,14 +140,15 @@ que hay.
   desempate pone por delante a quien empezó abajo (y por qué las dos versiones
   de la hoja dicen lo contrario), el empate a juegos que la hoja se quedaba en
   silencio, por qué las rondas no existen hasta que se pueden formar, quién
-  puede corregir qué y a qué pantallas afecta sin querer.
+  puede corregir qué y cómo Torneos protege la clasificación oficial si
+  falla el listado de pozos.
 - `torneo_apocalipsis.md`: el Apocalipsis de `/apocalipsis` (parejas fijas,
   dos grupos, semifinales y una jornada final en la que todas juegan por su
   puesto): dónde vive cada pieza, el CHECK de `events.type` y la columna JSONB
   que se añadieron, por qué el calendario de grupos de 4 cuenta en binario,
   cómo se sortean las parejas por mitades, cómo se corrige un resultado sin perder el
-  cuadro, por qué cada escritura lleva un número de revisión, y qué se probó y
-  qué no.
+  cuadro, por qué cada escritura lleva un número de revisión, y cómo el
+  listado lee conjuntamente los partidos de todos los torneos.
 - `partidos_de_torneo_no_se_editan_como_sueltos.md`: un partido de pozo es una
   fila de `matches` como las demás, así que `submitResult` y `deleteResult` lo
   alcanzaban y sus cuatro jugadores se saltaban el «lo sube un administrador»;

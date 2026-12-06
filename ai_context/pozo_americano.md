@@ -263,6 +263,9 @@ Los partidos entran con `format = 'timed_games'` y los juegos en
   resultados sueltos se siguen viendo. La lista de cuáles son sale de
   `getPozos`, no de `getResults`: así `getResults` no depende del esquema del
   pozo.
+- Si falla `getPozos`, un pozo seleccionado muestra el error y «Reintentar».
+  La tabla genérica solo se ofrece cuando el listado confirma que ese pozo
+  carece de pantalla propia. Los demás tipos siguen disponibles.
 - **Un pozo en marcha aparece en `/tournaments`** con las filas de las rondas
   ya formadas y sin marcador. Es correcto: están organizadas y sin jugar.
 - **Un marcador igualado no cuenta en `/cuenta`.** `decidido()` en

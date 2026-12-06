@@ -57,6 +57,12 @@ miembro -> {"17:00":["Davidmen"],"19:00":["Davidmen"]}
 
 Desde el 2026-12-06 las 13 franjas de `/day` son casillas nativas con
 `.vt-casilla`. En modo de solo lectura se ven las horas votadas y se
-ocultan el selector y Enviar. Al guardar, la sentencia borra solo las horas
-desmarcadas e inserta las nuevas. Borrar también las que siguen marcadas
-hacía que el `ON CONFLICT DO NOTHING` las saltara al añadir otra franja.
+ocultan el selector y Enviar.
+
+Al guardar, `api/_disponibilidad.js` instala y llama a una función PL/pgSQL.
+El bloqueo transaccional distingue jugador y día, incluso sin filas
+previas. Una vez adquirido, los comandos de la función `VOLATILE` ven lo
+que dejó el guardado anterior, borran las horas desmarcadas e insertan las
+nuevas. En una CTE, el bloqueo y las escrituras compartirían la instantánea
+anterior a la espera y podrían mezclar dos envíos simultáneos. El guardado
+viaja por el mismo cliente HTTP que las demás consultas.
