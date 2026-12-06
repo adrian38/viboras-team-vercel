@@ -155,7 +155,7 @@ function filaFicha(titulo, valor, fija){
 // fuera de el, la ficha es una lista que se lee.
 function lapiz(campo, fila){
   const boton = document.createElement('button')
-  boton.className = 'ficha__lapiz'
+  boton.className = 'vt-btn vt-btn--quiet vt-btn--icon ficha__lapiz'
   boton.type = 'button'
   boton.setAttribute('aria-label', 'Cambiar ' + campo.titulo.toLowerCase())
   boton.appendChild(icono('edit_note'))
@@ -186,26 +186,37 @@ function control(campo){
   return select
 }
 
-async function guardarCampo(campo, valor, aviso){
-  const res = await fetch('/api/perfil?action=ficha', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({campo: campo.campo, valor})
-  })
-  const json = await res.json().catch(() => ({}))
-  if(!res.ok || !json.ok){
-    aviso.innerText = json.message || 'No se pudo guardar.'
+// Con vtApi.pedir: un fallo de red tambien llega aqui como mensaje. Con el
+// fetch suelto de antes rechazaba la promesa y «Guardar» se quedaba
+// desactivado para siempre, sin decir nada.
+async function guardarCampo(campo, valor, aviso, entrada){
+  try {
+    const json = await vtApi.pedir('/api/perfil?action=ficha', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({campo: campo.campo, valor})
+    }, 'No se pudo guardar.')
+    return json.ficha
+  } catch(err) {
+    aviso.textContent = err.message
+    aviso.hidden = false
+    entrada.setAttribute('aria-invalid', 'true')
     return null
   }
-  return json.ficha
 }
 
 function abrirEditor(campo, fila){
   const val = fila.querySelector('.ficha__val')
   val.innerHTML = ''
   const entrada = control(campo)
-  const aviso = document.createElement('small')
-  aviso.className = 'ficha__aviso'
+  // El rechazo del servidor, debajo del campo: .vt-nota-aviso--error, como
+  // los demas errores de un formulario (theme.css).
+  const aviso = document.createElement('p')
+  aviso.className = 'vt-nota-aviso vt-nota-aviso--error ficha__aviso'
+  aviso.setAttribute('role', 'alert')
+  aviso.id = 'fichaAviso-' + campo.campo
+  aviso.hidden = true
+  entrada.setAttribute('aria-describedby', aviso.id)
   const guardar = document.createElement('button')
   guardar.className = 'vt-btn vt-btn--sm'
   guardar.type = 'button'
@@ -217,7 +228,8 @@ function abrirEditor(campo, fila){
   cancelar.addEventListener('click', () => pintarFicha(ultimaCuenta))
   guardar.addEventListener('click', async () => {
     guardar.disabled = true
-    const ficha = await guardarCampo(campo, entrada.value, aviso)
+    aviso.hidden = true
+    const ficha = await guardarCampo(campo, entrada.value, aviso, entrada)
     guardar.disabled = false
     if(!ficha) return
     ultimaCuenta = {...ultimaCuenta, ficha}

@@ -95,7 +95,7 @@ function pintarJugador(j) {
   // entera lleva alli, no solo el boton: el boton queda para el teclado y
   // como pista de que se puede tocar. «Ver evolución» (/players) se fue
   // dentro de ese perfil. ai_context/perfil_publico_de_jugador.md
-  const perfil = el('a', 'vt-btn jugador__accion', 'Ver perfil');
+  const perfil = el('a', 'vt-btn vt-btn--sm jugador__accion', 'Ver perfil');
   perfil.href = `/jugador?id=${encodeURIComponent(j.id)}`;
   const flecha = el('span', 'ms ms--sm notranslate', 'chevron_right');
   flecha.setAttribute('translate', 'no');

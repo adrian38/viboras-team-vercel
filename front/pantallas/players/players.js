@@ -68,9 +68,9 @@
 
     function getMatchEventTag(match) {
       const rawType = String(match && (match.event_type || match.type || '')).trim().toLowerCase();
-      if (rawType === 'grupo_liga') return { label: 'Liga', className: 'league' };
-      if (rawType === 'pozo' || rawType === 'doble_ko' || rawType === 'compas' || rawType === 'apocalipsis') return { label: 'Torneo', className: 'tournament' };
-      return { label: 'Partido', className: 'match' };
+      if (rawType === 'grupo_liga') return { label: 'Liga', className: 'vt-chip' };
+      if (rawType === 'pozo' || rawType === 'doble_ko' || rawType === 'compas' || rawType === 'apocalipsis') return { label: 'Torneo', className: 'vt-chip vt-chip--gold' };
+      return { label: 'Partido', className: 'vt-chip vt-chip--apagado' };
     }
 
     function getSelectedPlayerMatchOutcome(match, playerName) {

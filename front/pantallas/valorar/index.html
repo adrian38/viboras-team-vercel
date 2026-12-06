@@ -32,7 +32,8 @@
 .partido__meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .partido__fecha{display:flex;align-items:center;gap:8px;color:var(--vt-gold);font-family:var(--vt-font-head);font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 .partido__fecha::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--vt-win);flex:0 0 auto}
-.partido__evento{max-width:52%;padding:3px 10px;border:1px solid var(--vt-border-strong);border-radius:999px;color:var(--vt-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* El evento es .vt-chip--apagado (theme.css); aqui, que no pase de la mitad. */
+.partido__evento{display:block;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .equipo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;font-size:17px;font-weight:700;line-height:24px;color:var(--vt-text-strong)}
 .equipo--ganador{color:var(--vt-gold-light)}
 .equipo__sets{font-family:var(--vt-font-head);font-size:20px;font-weight:800;letter-spacing:.08em;color:var(--vt-muted)}
@@ -52,7 +53,9 @@
 .voto__nombre{font-weight:700;font-size:16px;color:var(--vt-text-strong)}
 /* Las tres respuestas de cada compañero son .vt-segmentos--apilado
    (theme.css): la misma barra que el resto de la app para elegir una. */
-.enviar-valoracion{width:100%;min-height:48px;margin-top:8px;border-radius:12px;font-family:var(--vt-font-head);font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 7px 20px rgba(245,158,11,.38)}
+/* El boton es .vt-btn.vt-btn--ancho (theme.css), como en las demas pantallas:
+   aqui tenia su propio radio, letra y sombra. Solo queda su sitio. */
+.enviar-valoracion{margin-top:var(--vt-sm)}
 .boton__flecha{width:16px;height:16px;flex:none;fill:none;stroke:currentColor}
 .lista a{display:block;padding:12px 0;border-bottom:1px solid var(--vt-border);color:var(--vt-text);overflow-wrap:anywhere}
 .lista a span{color:var(--vt-muted);font-size:13px}

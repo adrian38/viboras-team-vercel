@@ -130,24 +130,13 @@
       color: var(--vt-text-strong);
     }
 
+    /* Partido suelto, liga o torneo: .vt-chip de theme.css, apagado, normal y
+       dorado (players.js). Hasta el 2026-12-06 era una pildora propia en
+       plata, bronce y oro; aqui solo queda su sitio. */
     .event-tag {
-      display: inline-block;
-      border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-      letter-spacing: 0.02em;
       margin-right: 8px;
       vertical-align: middle;
     }
-
-    /* Partido suelto, liga o torneo: plata, bronce y oro, el mismo trio
-       que las posiciones del podio. Antes eran un lila y un celeste que no
-       estaban en la paleta. */
-    .event-tag.match { background: rgba(148, 163, 184, 0.10); color: var(--vt-silver); border-color: rgba(148, 163, 184, 0.30); }
-    .event-tag.league { background: rgba(217, 119, 6, 0.12); color: var(--vt-bronze); border-color: rgba(217, 119, 6, 0.30); }
-    .event-tag.tournament { background: rgba(245, 158, 11, 0.12); color: var(--vt-gold-light); border-color: var(--vt-border-gold); }
 
     .match-result {
       font-weight: 700;
@@ -186,7 +175,6 @@
       .summary-delta,
       .match-item,
       .match-item strong,
-      .event-tag,
       .match-result {
         font-size: 0.7rem;
       }

@@ -171,7 +171,7 @@ function pintarResumen(partidos, total) {
     const cabecera = el('div', 'partido');
     const meta = el('div', 'partido__meta');
     meta.appendChild(el('span', 'partido__fecha', `Partido del ${diaYMes(p.fecha)}`));
-    if (p.evento) meta.appendChild(el('span', 'partido__evento', p.evento));
+    if (p.evento) meta.appendChild(el('span', 'vt-chip vt-chip--apagado partido__evento', p.evento));
     cabecera.appendChild(meta);
     const marcador = marcadorDelPartido(p);
     const equipo1 = el('div', `equipo${marcador.ganador === 1 ? ' equipo--ganador' : ''}`);
@@ -203,7 +203,7 @@ function pintarPartido(caja, datos) {
   const ids = datos.partidos.map((p) => p.id);
   const controles = PREGUNTAS.map((q) => pintarPregunta(ids, q, datos.otros));
   controles.forEach((c) => caja.appendChild(c.caja));
-  const boton = el('button', 'vt-btn enviar-valoracion');
+  const boton = el('button', 'vt-btn vt-btn--ancho enviar-valoracion');
   boton.type = 'button';
   boton.appendChild(el('span', '', 'Enviar valoración'));
   boton.appendChild(iconoFlecha('M14 5l7 7m0 0l-7 7m7-7H3', '2.5'));

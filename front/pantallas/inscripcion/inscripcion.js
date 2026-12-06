@@ -54,7 +54,7 @@ function mostrarError(campo, mensaje) {
 }
 
 form.addEventListener('input', (ev) => {
-  listo.classList.remove('visible')
+  listo.hidden = true
   if (ev.target.name === errorActual?.campo) {
     errorActual.nota.quitar()
     errorActual = null
@@ -66,7 +66,7 @@ form.onsubmit = (ev) => {
   errorActual?.nota.quitar()
   errorActual = null
   almacenamiento.hidden = true
-  listo.classList.remove('visible')
+  listo.hidden = true
   const { form: respuestas, campo, message } = validarInscripcion(Object.fromEntries(new FormData(form)))
   if (!respuestas) { mostrarError(campo, message); return }
   try{
@@ -75,7 +75,7 @@ form.onsubmit = (ev) => {
     almacenamiento.hidden = false
     return
   }
-  listo.classList.add('visible')
+  listo.hidden = false
   window.vtToast('Formulario guardado')
   listo.scrollIntoView({behavior:'smooth', block:'center'})
 }

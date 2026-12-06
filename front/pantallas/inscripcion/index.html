@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="/front/comun/theme.css">
 
 <style>
-.listo{display:none;margin-top:var(--vt-lg);padding:var(--vt-md);border:1px solid var(--vt-border-gold);border-radius:var(--vt-r);background:rgba(245,158,11,0.08)}
-.listo.visible{display:block}
+/* El paso siguiente es una .vt-nota-aviso (theme.css); aqui, su sitio. */
+#listo{margin-top:var(--vt-lg)}
 #error{margin-top:var(--vt-md)}
 </style>
 </head>
@@ -125,13 +125,16 @@
 
     <!-- Que esta guardado lo dice el toast; este bloque se queda porque lo que
          importa es el paso siguiente, asi que encabeza con el. -->
-    <div class="listo" id="listo" role="status">
-      <strong>Falta terminar el alta.</strong>
-      <p class="vt-small vt-mt-sm">
-        Vuelve a la pestaña de «Crear cuenta» y termina el alta. Si cierras esta
-        pestaña no se pierde nada.
-      </p>
-      <a class="vt-btn vt-btn--ghost vt-mt-md" href="/cuenta?alta">Ir a crear cuenta</a>
+    <div class="vt-nota-aviso" id="listo" role="status" hidden>
+      <span class="ms notranslate" translate="no" aria-hidden="true">info</span>
+      <div>
+        <strong>Falta terminar el alta.</strong>
+        <p class="vt-small vt-mt-sm">
+          Vuelve a la pestaña de «Crear cuenta» y termina el alta. Si cierras esta
+          pestaña no se pierde nada.
+        </p>
+        <a class="vt-btn vt-btn--ghost vt-mt-md" href="/cuenta?alta">Ir a crear cuenta</a>
+      </div>
     </div>
 
   </div>

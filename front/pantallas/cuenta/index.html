@@ -99,15 +99,15 @@
 .ficha__fila--fija .ficha__val{color:var(--vt-muted);font-weight:500}
 .ficha__fila--fija .ms{color:var(--vt-faint)}
 .ficha__val{color:var(--vt-text-strong)}
-.ficha__lapiz{background:none;border:0;padding:0 0 0 2px;color:var(--vt-gold);cursor:pointer;line-height:1}
-@media (hover:hover){.ficha__lapiz:hover{color:var(--vt-gold-light)}}
-.ficha__lapiz:active{color:var(--vt-gold-light);transition-duration:0s}
+/* El lapiz es .vt-btn--quiet.vt-btn--icon (theme.css), como el ojo de la
+   contrasena; aqui solo que no estire la fila. */
+.ficha__lapiz{flex:0 0 auto;margin-block:-8px}
 /* Al editar, la fila se parte en dos lineas: el control y sus dos botones no
    caben al lado de la etiqueta en un telefono. */
 .ficha__fila:has(.ficha__input){flex-wrap:wrap}
 .ficha__val:has(.ficha__input){flex-wrap:wrap;justify-content:flex-end;gap:var(--vt-xs)}
 .ficha__input{width:auto;min-width:160px;flex:1 1 160px;text-align:left}
-.ficha__aviso{flex:1 1 100%;text-align:right;color:var(--vt-error)}
+.ficha__aviso{flex:1 1 100%;margin:0}
 
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--vt-xs);text-align:center}
 .semana__dia{font-family:var(--vt-font-head);font-size:12px;font-weight:700;color:var(--vt-muted)}
