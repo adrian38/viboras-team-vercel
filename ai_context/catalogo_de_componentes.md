@@ -138,6 +138,27 @@ Pendiente:
   los lados) y su variante `.hecho`, con borde y texto en oro. Es un
   `.vt-panel` con una variante dorada que `theme.css` no tiene; visto el
   2026-12-04 y sin migrar porque ninguna otra pantalla lo usa todavía.
+- **Elegir el mes en Jugadores**: `/players` ya usa
+  `vtControles.elegirMes` para el diálogo, pero pinta el botón de apertura
+  `.range-label` en la página. Usar un botón del catálogo y dejar en la
+  página el reparto de espacio con las flechas.
+- **Casilla y diálogo de avisos push**: «No volver a recordármelo» usa el
+  dibujo del navegador con `accent-color`. Reutilizar `.vt-casilla`.
+  El diálogo comparte reglas de CSS con `.vt-dialogo`, pero monta aparte
+  el título, las acciones y el ciclo de cierre. La pieza común tiene que
+  admitir las acciones y los cambios de estado durante la prueba del aviso.
+- **Respuesta al procesar un mensaje**: `/buzon` usa las clases del diálogo
+  común y vuelve a implementar su apertura, foco, confirmación y cierre.
+  Ampliar `vtDialogo.pedir` para admitir una respuesta multilínea opcional
+  con límite de longitud.
+- **Introducir cantidades y marcadores a juegos**: Pozo y Apocalipsis
+  usan `.vt-input` con `type=number` en sus formularios y marcadores. Las
+  flechas de incremento y decremento las dibuja el navegador. Falta una
+  pieza común que conserve el teclado numérico o decimal y los límites.
+- **Errores de validación de campos**: los selectores y las fechas montados
+  por `vt-campo.js` ya muestran `.vt-nota-aviso--error`. En Inscripción,
+  los campos de texto y los grupos de radios aún usan el aviso del
+  navegador. Extender el tratamiento común a estos campos y sus grupos.
 
 Al encontrar una pieza nueva pintada en su página, se apunta aquí antes de
 migrarla.
