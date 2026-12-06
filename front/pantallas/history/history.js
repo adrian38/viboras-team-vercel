@@ -12,8 +12,9 @@ let isAdmin = false
 const editorResultado = document.getElementById('editorResultado')
 const tablaResultados = document.getElementById('tableContainer')
 // Desde el 2026-10-17 los cuatro jugadores de un partido pueden editarlo sin
-// entrar en Administración; borrar sigue siendo solo de admin. El API lo
-// comprueba igual (write.js, updateExistingMatch).
+// entrar en Administración, y desde el 2026-11-01 también eliminarlo, para
+// quitar un partido subido dos veces (ai_context/borrado_de_partidos.md). El
+// API lo comprueba igual (write.js, updateExistingMatch y deleteResult).
 let miNombre = ''
 const juegaEn = (m) => !!miNombre && [m.p1a, m.p1b, m.p2a, m.p2b].includes(miNombre)
 // Partidos propios de los ultimos 14 dias que aun se pueden valorar, por su
