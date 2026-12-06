@@ -30,7 +30,7 @@ export function problemaDelPartido(m) {
 export async function partidoDelCuerpo(data) {
   return {
     date: String(data.date || '').trim(),
-    format: (String(data.format || '').trim() === 'bo3_stb') ? 'bo3_stb' : 'bo3_regular',
+    format: (String(data.format || '').trim().toLowerCase() === 'bo3_stb') ? 'bo3_stb' : 'bo3_regular',
     p1a_id: await getPlayerId(data.p1a),
     p1b_id: await getPlayerId(data.p1b),
     p2a_id: await getPlayerId(data.p2a),

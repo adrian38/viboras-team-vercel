@@ -42,8 +42,10 @@ async function guardarLote(lote, huella, previsto, user, partidos) {
   const { rows } = await sql`
     WITH convocatoria AS (
       SELECT p.id FROM partidos_previstos p
-      WHERE p.id = ${previsto} AND p.tipo = 'ranking' AND p.empieza_at <= now()
+      WHERE p.id = ${previsto} AND p.tipo = 'ranking'
+        AND p.empieza_at + p.duracion_min * interval '1 minute' <= now()
         AND p.cerrado_at IS NULL AND p.cancelado_at IS NULL
+        AND 4 = (SELECT count(*) FROM partido_plazas pl WHERE pl.partido_id = p.id)
         AND (${user.role === 'admin'} OR p.creador_player_id = ${user.player_id} OR EXISTS (
           SELECT 1 FROM partido_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = ${user.player_id}
         ))
@@ -91,6 +93,7 @@ export async function cerrarConvocatoriaDe(m, matchId) {
       WHERE p.cerrado_at IS NULL AND p.cancelado_at IS NULL AND p.id = (
         SELECT c.id FROM partidos_previstos c
         WHERE c.cerrado_at IS NULL AND c.cancelado_at IS NULL
+          AND c.tipo = 'ranking' AND c.empieza_at + c.duracion_min * interval '1 minute' <= now()
           AND ${m.date} IN (to_char(c.empieza_at AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY'),
                             to_char(c.empieza_at AT TIME ZONE 'Europe/Madrid', 'YYYY-MM-DD'))
           AND (SELECT array_agg(pl.player_id ORDER BY pl.player_id) FROM partido_plazas pl WHERE pl.partido_id = c.id)
@@ -170,7 +173,7 @@ export async function submitResults(req, res, user) {
     if (!ids.length) {
       return res.status(409).json({
         ok: false,
-        message: previsto ? 'La convocatoria ya está cerrada o no está disponible para registrar resultados.' : 'Este envío ya existe. Recarga antes de volver a guardar.'
+        message: previsto ? 'Solo se pueden registrar resultados de una convocatoria de ranking abierta que ya haya terminado y tenga las cuatro plazas ocupadas.' : 'Este envío ya existe. Recarga antes de volver a guardar.'
       });
     }
     if (nuevos && !previsto) await cerrarConvocatorias(partidos, ids);

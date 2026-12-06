@@ -99,10 +99,24 @@ function pintarSedes(sedes) {
   $('sede').value = sedes.porDefecto;
 }
 
-const empiezaEn = () => {
+const relojMadrid = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
+
+function desfaseMadrid(instante) {
+  const partes = Object.fromEntries(relojMadrid.formatToParts(instante).map(({ type, value }) => [type, value]));
+  const horaUtc = Date.UTC(partes.year, partes.month - 1, partes.day, partes.hour, partes.minute);
+  return horaUtc - instante;
+}
+
+function empiezaEn() {
   if (!$('fecha').value || !$('hora').value) return null;
-  return new Date(`${$('fecha').value}T${$('hora').value}`);
-};
+  const nominal = Date.parse(`${$('fecha').value}T${$('hora').value}Z`);
+  if (!Number.isFinite(nominal)) return null;
+  const aproximado = nominal - desfaseMadrid(nominal);
+  return new Date(nominal - desfaseMadrid(aproximado));
+}
 
 // El aviso de «la reserva ya esta abierta» sale cuando de verdad lo va a
 // estar, no siempre: si se ensenara en todos los partidos dejaria de

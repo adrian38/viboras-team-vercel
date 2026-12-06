@@ -39,8 +39,9 @@ desaparece sin explicación.
   siempre se juega el tie-break, así que de 7 juegos no se pasa: 8-6 y 9-7 se
   rechazan igual que 3-0, 6-5 o 7-4. La lista es tan corta que la regla se lee
   entera de un vistazo, y conviene que siga así.
-- El super tie-break (set 3 con `format = 'bo3_stb'`) es la excepción: 10
-  puntos y dos de diferencia, sin techo (12-10 vale).
+- El super tie-break (set 3 con `format = 'bo3_stb'`) se gana con 10 puntos
+  y al menos dos de diferencia. A partir de 9-9 termina al abrir una ventaja
+  de exactamente dos: 12-10 vale, mientras que 11-4 y 12-9 se rechazan.
 - Si cada pareja ganó un set, **falta** el tercero.
 - **Si la misma pareja ganó los dos primeros, ahí se acabó el partido y el
   tercero sobra.** Da igual que esté bien jugado: el rating suma los juegos de
@@ -48,6 +49,12 @@ desaparece sin explicación.
   juegos que no contaban. Esto es exactamente lo que el grupo estaba pidiendo
   que diera error, y confundirlo con «el tercero es opcional» costó una
   entrega.
+
+Al editar desde Historial, `getResults` devuelve una versión de la fila y el
+guardado la comprueba en el propio `UPDATE`. Dos ediciones sobre la misma
+versión dejan un guardado y un 409. Un cambio de fecha, jugadores, formato o
+marcador vuelve a calcular el rating guardado. El aviso a los jugadores
+sigue condicionado al cambio de marcador.
 
 ## Lo que queda fuera
 

@@ -54,6 +54,8 @@ con los mismos cuatro**, en cualquier orden y pareja, y le pone el
 individual de `write.js`. Cierra como mucho una, la que antes empieza, y en
 un lote las revanchas del mismo cuarteto cuentan como un solo partido, así
 que una segunda convocatoria ese día con los mismos cuatro sigue abierta.
+Ambas vías de cierre exigen que la convocatoria sea de ranking, tenga cuatro
+plazas ocupadas y haya terminado según la hora de inicio más la duración.
 Un fallo al cerrar no tumba la petición: el resultado ya está guardado.
 Probado en local con los cuatro casos: lote sin convocatoria, individual,
 lote con `previsto` y dos revanchas.
@@ -175,6 +177,9 @@ partido de esa tarde— y prohibirlo devolvería a WhatsApp. Además absorbe el
 desfase de reloj entre el móvil, que valida el formulario, y Neon, que valida
 de verdad: sin margen, un reloj adelantado un minuto daría un 400
 inexplicable.
+
+El formulario calcula ese margen y la nota de reserva con la hora de Bilbao
+(`Europe/Madrid`), incluida la diferencia de verano, igual que Postgres.
 
 ## Las sedes
 

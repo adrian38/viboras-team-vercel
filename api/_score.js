@@ -20,7 +20,8 @@ function toScore(value) {
   const raw = String(value === undefined || value === null ? '' : value).trim();
   if (raw === '') return null;
   if (!/^\d+$/.test(raw)) return NaN;
-  return parseInt(raw, 10);
+  const numero = Number(raw);
+  return numero <= 2147483647 ? numero : NaN;
 }
 
 // Dos cosas distintas que la pagina decia igual: un 3-0 es un set **sin
@@ -48,6 +49,7 @@ function tiebreakProblema(a, b) {
   const l = Math.min(a, b);
   if (w < 10) return 'no está terminado: el super tie-break se gana a 10 puntos';
   if (w - l < 2) return 'no está terminado: el super tie-break se gana por dos puntos de diferencia';
+  if (w > 10 && w - l > 2) return 'no puede ser: después de 9-9 se acaba en cuanto hay dos puntos de diferencia';
   return null;
 }
 
