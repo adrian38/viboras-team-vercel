@@ -191,7 +191,7 @@ function pintarPendientes(filas){
   const caja = $('listaPendientes')
   caja.innerHTML = ''
   if(filas.length === 0){
-    caja.innerHTML = '<p class="vt-small vt-muted">No hay ninguna cuenta esperando.</p>'
+    caja.innerHTML = '<p class="vt-vacio">No hay ninguna cuenta esperando.</p>'
     return
   }
   for(const f of filas){
@@ -281,7 +281,7 @@ async function cargarPendientes(){
     const json = await llamar('listPending')
     pintarPendientes(json.pending || [])
   }catch(e){
-    $('listaPendientes').innerHTML = '<p class="vt-small vt-muted">No se pudo cargar la lista.</p>'
+    $('listaPendientes').innerHTML = '<p class="vt-estado">No se pudo cargar la lista. Recarga para intentarlo otra vez.</p>'
   }
 }
 

@@ -110,7 +110,7 @@ function abrirQuitar() {
   window.vtApuntarA.panel($('incorporar'), {
     pregunta: '¿A quién quitas del partido?', idSelect: 'aQuitar', personas,
     botones: `<div class="vt-partido__acciones">
-      <button type="button" class="vt-btn" data-accion="confirmar-quitar">Quitar y avisarle</button>
+      <button type="button" class="vt-btn vt-btn--danger" data-accion="confirmar-quitar">Quitar y avisarle</button>
       <button type="button" class="vt-btn vt-btn--ghost" data-accion="cerrar-incorporar">Cancelar</button>
     </div>`
   });

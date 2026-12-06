@@ -215,7 +215,7 @@ function renderTable(matches){
       editBtn.addEventListener('click',()=> abrirEditor(m, editBtn))
 
       const delBtn = document.createElement('button')
-      delBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
+      delBtn.className = 'vt-btn vt-btn--danger vt-btn--sm'
       delBtn.innerText = 'Eliminar'
       delBtn.addEventListener('click',()=> deleteMatch(m))
 

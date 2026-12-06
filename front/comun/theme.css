@@ -1783,10 +1783,17 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* La segunda fila de acciones: lo que no es la accion principal. */
 .vt-partido__menores{display:flex;flex-wrap:wrap;gap:var(--vt-md);align-items:center}
 .vt-enlace-accion{
+  position:relative;
   background:none;border:0;padding:0;cursor:pointer;
   font:inherit;font-size:13px;color:var(--vt-muted);
   text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--vt-border);
 }
+/* El texto mide 22 px de alto: poco para el dedo. La zona que se toca crece
+ * por fuera sin mover nada, hasta 38 px. No a 44: en /partidos, cuando
+ * «Cancelar partido» salta de linea, las dos filas estan a 16 px (el gap de
+ * .vt-partido__menores) y con 11 por arriba se comia 6 px de la de encima.
+ * Con 8 se reparten el hueco sin pisarse; por los lados, igual. */
+.vt-enlace-accion::before{content:"";position:absolute;inset:-8px -6px}
 @media (hover:hover){.vt-enlace-accion:hover{color:var(--vt-gold-light)}}
 .vt-enlace-accion:active{color:var(--vt-gold-light);transition-duration:0s}
 .vt-enlace-accion:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
