@@ -259,7 +259,7 @@ function pintarJornadas() {
 
 function cajaDeEquipo(partido, lado, valor) {
   const campo = el('input', {
-    class: 'vt-input juegos', type: 'number', inputmode: 'numeric', min: '0', max: '99',
+    class: 'vt-input vt-input--numero juegos', type: 'number', inputmode: 'numeric', min: '0', max: '99',
     value: valor === null ? '' : String(valor), 'aria-label': 'Juegos de ' + equipoDe(partido, lado)
   });
   const fila = el('div', { class: 'marcador__fila' }, el('span', { class: 'marcador__equipo', texto: equipoDe(partido, lado) }), campo);

@@ -141,7 +141,7 @@ function pintarJugadores() {
 
 function filaDePuntos(pista, gana, pierde) {
   const campo = (clase, valor, etiqueta) => el('input', {
-    class: 'vt-input ' + clase, type: 'number', inputmode: 'numeric', min: '0', max: '999',
+    class: 'vt-input vt-input--numero ' + clase, type: 'number', inputmode: 'numeric', min: '0', max: '999',
     value: valor === null ? '' : String(valor), 'aria-label': `${etiqueta} en la pista ${pista}`
   });
   return el('tr', {},

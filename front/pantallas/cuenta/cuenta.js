@@ -91,17 +91,28 @@ function elegirPestana(alta){
 // deja las respuestas en localStorage; aqui se leen y van con el alta. El
 // evento `storage` avisa cuando la otra pestana las guarda.
 const CLAVE_INSCRIPCION = 'vt-inscripcion'
+let validarBorradorInscripcion
+const inscripcionLista = import('/front/comun/vt-inscripcion.js').then((modulo) => {
+  validarBorradorInscripcion = modulo.validarInscripcion
+  pintarInscripcion()
+}).catch((error) => console.error('No se pudo cargar la validación de inscripción', error))
 
-function respuestasInscripcion(){
+function leerInscripcion(){
   try{ const g = JSON.parse(localStorage.getItem(CLAVE_INSCRIPCION) || 'null'); return (g && g.respuestas) || null }
   catch(e){ return null }
 }
 
+function respuestasInscripcion(borrador = leerInscripcion()){
+  return validarBorradorInscripcion?.(borrador).form || null
+}
+
 function pintarInscripcion(){
-  const hecho = !!respuestasInscripcion()
-  $('estadoInscripcionTexto').textContent = hecho ? 'Formulario de inscripción: rellenado ✓' : 'Formulario de inscripción: sin rellenar'
-  $('enlaceInscripcion').textContent = hecho ? 'Revisar' : 'Rellenar'
-  $('estadoInscripcion').classList.toggle('hecho', hecho)
+  const borrador = leerInscripcion()
+  const hecho = !!respuestasInscripcion(borrador)
+  $('estadoInscripcionTexto').textContent = hecho ? 'Formulario de inscripción: rellenado ✓'
+    : borrador ? 'Revisa el formulario de inscripción' : 'Formulario de inscripción: sin rellenar'
+  $('enlaceInscripcion').textContent = borrador ? 'Revisar' : 'Rellenar'
+  $('estadoInscripcion').classList.toggle('vt-panel--completo', hecho)
   pintarGoogleAlta()
 }
 
@@ -324,6 +335,7 @@ $('formAlta').onsubmit = (ev) => {
   ev.preventDefault()
   conBoton($('btnAlta'), 'Creando...', async () => {
     limpiarAviso()
+    await inscripcionLista
     if(!respuestasInscripcion()){ mostrarAviso('Rellena el formulario de inscripción antes de crear la cuenta.'); return }
     await llamar('register', Object.assign({
       email: $('altaCorreo').value,

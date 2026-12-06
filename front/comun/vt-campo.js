@@ -1,5 +1,6 @@
 // Mantiene el valor y la validación en el control original del formulario.
 import './vt-dom.js';
+import { errorDeCampo } from './vt-validacion.js';
 
 const { el } = window.vtDom;
 const campos = new WeakMap();
@@ -35,30 +36,23 @@ export function montar(campo, { clase, alternativo, texto, abrir, observar, icon
     id, class: campo.className + ' ' + clase, type: 'button', 'aria-haspopup': 'dialog',
     onclick: () => abrir(campo, titulo, boton)
   }, contenido, icono);
-  const error = el('span', { id: id + '-error', class: 'vt-nota-aviso vt-nota-aviso--error', role: 'alert', hidden: true });
   function refrescar() {
     const valor = texto(campo);
     contenido.textContent = valor;
     boton.setAttribute('aria-label', [titulo, valor].filter(Boolean).join(', '));
     boton.disabled = campo.disabled || campo.readOnly || (campo.options && !campo.options.length);
-    if (campo.validity.valid) {
-      error.hidden = true;
-      boton.removeAttribute('aria-invalid');
-      boton.removeAttribute('aria-describedby');
-    }
+    if (campo.validity.valid) error.limpiar();
   }
   campos.set(campo, { actualizar: refrescar });
-  campo.after(boton, error);
+  campo.after(boton);
+  const error = errorDeCampo(boton);
   campo.hidden = true;
   if (etiqueta) etiqueta.htmlFor = id;
   campo.addEventListener('change', refrescar);
   campo.addEventListener('input', refrescar);
   campo.addEventListener('invalid', (evento) => {
     evento.preventDefault();
-    error.textContent = campo.validationMessage;
-    error.hidden = false;
-    boton.setAttribute('aria-invalid', 'true');
-    boton.setAttribute('aria-describedby', error.id);
+    error.mostrar(campo.validationMessage);
     const primero = [...(campo.form?.elements || [campo])].find((nodo) => nodo.willValidate && !nodo.validity.valid);
     if (primero === campo) boton.focus();
   });

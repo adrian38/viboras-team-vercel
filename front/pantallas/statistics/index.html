@@ -89,8 +89,6 @@ td.td-name{background:var(--card)}
 @media(max-width:720px){
   td{font-size:13px}
   .metric-col{min-width:104px}
-  .event-type-filter{gap:var(--vt-xs)}
-  .event-type-filter .vt-casilla{font-size:12px;padding:6px 10px}
   #refreshStatsBtn{flex:1}
 }
 </style>
@@ -125,7 +123,7 @@ td.td-name{background:var(--card)}
       </div>
     </div>
 
-    <div class="vt-casillas event-type-filter" aria-label="Tipos de partidos incluidos">
+    <div class="vt-casillas vt-casillas--compactas event-type-filter" aria-label="Tipos de partidos incluidos">
       <label class="vt-casilla event-checkbox"><input type="checkbox" value="ranked" checked> Partidos</label>
       <label class="vt-casilla event-checkbox"><input type="checkbox" value="grupo_liga" checked> Ligas</label>
       <label class="vt-casilla event-checkbox"><input type="checkbox" value="pozo,compas,doble_ko,apocalipsis" checked> Torneos</label>

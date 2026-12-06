@@ -7,13 +7,20 @@
 // Las respuestas se guardan en este navegador (localStorage) y /cuenta las
 // manda con el alta. Por eso este formulario puede vivir en su propia pestana,
 // como la normativa: la pestana del alta se entera por el evento `storage`.
-// No hay nada que enviar desde aqui; quien valida es el servidor al crear la
-// cuenta (api/_inscripcion.js). /cuenta las borra en cuanto la cuenta existe.
+// La validación es la misma que aplica el servidor al crear la cuenta.
+// /cuenta borra las respuestas en cuanto la cuenta existe.
 //
 // Detalle: ai_context/cuentas_y_sesiones.md
+import { OPCIONES, validarInscripcion } from '../../comun/vt-inscripcion.js'
+import { errorDeCampo } from '../../comun/vt-validacion.js'
+import { actualizar } from '../../comun/vt-campo.js'
+
 const CLAVE = 'vt-inscripcion'
-const CAMPOS = ['fullName', 'phone', 'bkTest', 'bkLevel', 'league', 'tournaments', 'rankingPerWeek', 'availability']
+const CAMPOS = ['fullName', 'phone', ...Object.keys(OPCIONES)]
 const form = document.getElementById('formInscripcion')
+const listo = document.getElementById('listo')
+const almacenamiento = document.getElementById('error')
+let errorActual
 
 function guardadas(){
   try{ const g = JSON.parse(localStorage.getItem(CLAVE) || 'null'); return g && g.respuestas }
@@ -30,22 +37,44 @@ function rellenar(r){
       for(const opcion of el) opcion.checked = opcion.value === r[campo]
     } else {
       el.value = r[campo]
+      actualizar(el)
     }
   }
 }
 
+function mostrarError(campo, mensaje) {
+  const elementos = form.elements[campo]
+  const radio = elementos instanceof RadioNodeList
+  const control = radio ? elementos[0] : elementos.hidden ? elementos.nextElementSibling : elementos
+  const ancla = radio ? control.closest('.vt-casillas') : control
+  const nota = errorDeCampo(control, ancla)
+  nota.mostrar(mensaje)
+  control.focus()
+  errorActual = { campo, nota }
+}
+
+form.addEventListener('input', (ev) => {
+  listo.classList.remove('visible')
+  if (ev.target.name === errorActual?.campo) {
+    errorActual.nota.quitar()
+    errorActual = null
+  }
+})
+
 form.onsubmit = (ev) => {
   ev.preventDefault()
-  const datos = new FormData(form)
-  const respuestas = {}
-  for(const campo of CAMPOS) respuestas[campo] = String(datos.get(campo) || '').trim()
+  errorActual?.nota.quitar()
+  errorActual = null
+  almacenamiento.hidden = true
+  listo.classList.remove('visible')
+  const { form: respuestas, campo, message } = validarInscripcion(Object.fromEntries(new FormData(form)))
+  if (!respuestas) { mostrarError(campo, message); return }
   try{
     localStorage.setItem(CLAVE, JSON.stringify({ respuestas, guardado: Date.now() }))
   }catch(e){
-    document.getElementById('error').hidden = false
+    almacenamiento.hidden = false
     return
   }
-  const listo = document.getElementById('listo')
   listo.classList.add('visible')
   window.vtToast('Formulario guardado')
   listo.scrollIntoView({behavior:'smooth', block:'center'})

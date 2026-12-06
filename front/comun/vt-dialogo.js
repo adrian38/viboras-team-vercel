@@ -23,36 +23,64 @@
     return n;
   }
 
-  function boton(clase, texto) {
+  function boton(clase, texto, alPulsar) {
     const b = crear('button', clase, texto);
     b.type = 'button';
+    if (alPulsar) b.addEventListener('click', alPulsar);
     return b;
   }
 
-  // Monta el cuadro y lo abre. `contenido` son los nodos entre el titulo y los
-  // botones; `botones` es [[boton, valor]]; `alCancelar` es lo que devuelve Esc.
+  // Las acciones que actualizan el diálogo, como la prueba de avisos, pueden
+  // cambiar el mensaje y los botones sin perder el mismo cuadro ni su foco.
+  function montar({ titulo, texto, contenido = [], botones, foco, columna = false, alCerrar, estadoVivo = false }) {
+    const dialogo = crear('dialog', 'vt-dialogo');
+    if (titulo) {
+      dialogo.setAttribute('aria-label', titulo);
+      dialogo.appendChild(crear('h2', null, titulo));
+    }
+    const mensaje = crear('p', null, texto);
+    if (estadoVivo) mensaje.setAttribute('role', 'status');
+    if (texto || estadoVivo) dialogo.appendChild(mensaje);
+    dialogo.append(...contenido);
+    const fila = crear('div', columna ? 'vt-dialogo__botones vt-dialogo__botones--columna' : 'vt-dialogo__botones');
+    fila.append(...botones);
+    dialogo.appendChild(fila);
+    function finalizar() {
+      if (!dialogo.isConnected) return;
+      dialogo.remove();
+      alCerrar?.();
+    }
+    // Resuelve en el mismo gesto. Compartir necesita conservar la activación
+    // del toque que acaba de confirmar el diálogo.
+    function cerrar() {
+      if (!dialogo.open) return;
+      dialogo.close();
+      finalizar();
+    }
+    dialogo.addEventListener('cancel', (evento) => {
+      evento.preventDefault();
+      cerrar();
+    });
+    dialogo.addEventListener('close', finalizar, { once: true });
+    document.body.appendChild(dialogo);
+    dialogo.showModal();
+    (foco || botones[botones.length - 1])?.focus();
+    return { mensaje, fila, cerrar };
+  }
+
   function abrir({ titulo, texto, contenido = [], botones, alCancelar, foco, columna = false }) {
     return new Promise((resolver) => {
-      const dialogo = crear('dialog', 'vt-dialogo');
-      if (titulo) dialogo.appendChild(crear('h2', null, titulo));
-      if (texto) dialogo.appendChild(crear('p', null, texto));
-      contenido.forEach((n) => dialogo.appendChild(n));
-      const fila = crear('div', columna ? 'vt-dialogo__botones vt-dialogo__botones--columna' : 'vt-dialogo__botones');
-      const cerrar = (valor) => {
-        if (!dialogo.open) return;
-        dialogo.close();
-        dialogo.remove();
-        resolver(typeof valor === 'function' ? valor() : valor);
-      };
+      let resultado = alCancelar;
       for (const [b, valor] of botones) {
-        b.addEventListener('click', () => cerrar(valor));
-        fila.appendChild(b);
+        b.addEventListener('click', () => {
+          resultado = typeof valor === 'function' ? valor() : valor;
+          cuadro.cerrar();
+        });
       }
-      dialogo.appendChild(fila);
-      dialogo.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(alCancelar); });
-      document.body.appendChild(dialogo);
-      dialogo.showModal();
-      (foco || botones[botones.length - 1][0]).focus();
+      const cuadro = montar({
+        titulo, texto, contenido, botones: botones.map(([b]) => b), foco, columna,
+        alCerrar: () => resolver(resultado)
+      });
     });
   }
 
@@ -67,15 +95,19 @@
     return abrir({ titulo, texto, botones: [[vale, undefined]], alCancelar: undefined });
   }
 
-  function pedir({ titulo, texto, tipo = 'text', valor = '', min, max, aceptar = 'Aceptar' }) {
-    const campo = crear('input', 'vt-input');
-    campo.type = tipo;
+  function pedir({ titulo, texto, tipo = 'text', valor = '', min, max, aceptar = 'Aceptar',
+    multilinea = false, longitudMaxima, etiqueta, placeholder }) {
+    const campo = multilinea ? crear('textarea', 'vt-textarea') : crear('input', 'vt-input');
+    if (!multilinea) campo.type = tipo;
     campo.value = valor;
-    if (min) campo.min = min;
-    if (max) campo.max = max;
+    if (min != null) campo.min = min;
+    if (max != null) campo.max = max;
+    if (longitudMaxima != null) campo.maxLength = longitudMaxima;
+    if (placeholder) campo.placeholder = placeholder;
+    if (etiqueta || titulo) campo.setAttribute('aria-label', etiqueta || titulo);
     const no = boton('vt-btn vt-btn--quiet', 'Cancelar');
     const si = boton('vt-btn', aceptar);
-    campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') si.click(); });
+    if (!multilinea) campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') si.click(); });
     return abrir({ titulo, texto, contenido: [campo], botones: [[no, null], [si, () => campo.value]], alCancelar: null, foco: campo });
   }
 
@@ -92,5 +124,5 @@
     return abrir({ titulo, texto, botones: [...botones, [no, null]], alCancelar: null, foco: botones[0][0], columna: true });
   }
 
-  window.vtDialogo = { confirmar, avisar, pedir, elegir };
+  window.vtDialogo = { confirmar, avisar, pedir, elegir, montar, boton };
 })();

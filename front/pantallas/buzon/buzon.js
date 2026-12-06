@@ -88,30 +88,14 @@ function pieDeMensaje(m) {
 // torneo (portada.js). Lo pidio Adrian el 2026-11-30 tras probar la caja
 // siempre a la vista bajo cada mensaje. Devuelve el texto (vacio si no
 // escribio nada) al confirmar, o null con Cancelar o Esc.
-function preguntarRespuesta(m) {
-  return new Promise((resolve) => {
-    const dialogo = el('dialog', 'vt-dialogo');
-    const texto = el('textarea', 'vt-textarea mensaje__respuesta-caja');
-    texto.maxLength = 500;
-    texto.placeholder = 'Mensaje (opcional)';
-    texto.setAttribute('aria-label', `Mensaje para ${m.quien}, opcional`);
-    const cerrar = (valor) => { dialogo.close(); dialogo.remove(); resolve(valor); };
-    const cancelar = el('button', 'vt-btn vt-btn--quiet', 'Cancelar');
-    cancelar.type = 'button';
-    cancelar.addEventListener('click', () => cerrar(null));
-    const confirmar = el('button', 'vt-btn', 'Confirmar');
-    confirmar.type = 'button';
-    confirmar.addEventListener('click', () => cerrar(texto.value.trim()));
-    const botones = el('div', 'vt-dialogo__botones');
-    botones.append(cancelar, confirmar);
-    dialogo.append(el('h2', '', '¿Marcar como procesada?'),
-      el('p', '', `A ${m.quien} le llegará un aviso dándole las gracias. Si escribes algo, irá en el mismo aviso.`),
-      texto, botones);
-    dialogo.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(null); });
-    document.body.appendChild(dialogo);
-    dialogo.showModal();
-    texto.focus();
+async function preguntarRespuesta(m) {
+  const respuesta = await vtDialogo.pedir({
+    titulo: '¿Marcar como procesada?',
+    texto: `A ${m.quien} le llegará un aviso dándole las gracias. Si escribes algo, irá en el mismo aviso.`,
+    multilinea: true, longitudMaxima: 500, aceptar: 'Confirmar',
+    etiqueta: `Mensaje para ${m.quien}, opcional`, placeholder: 'Mensaje (opcional)'
   });
+  return respuesta === null ? null : respuesta.trim();
 }
 
 async function procesar(m, boton) {

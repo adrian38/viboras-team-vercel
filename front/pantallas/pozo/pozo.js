@@ -71,7 +71,7 @@ async function cargarPozo(id) {
 
 function cajaDeEquipo(equipo, valor, marca) {
   const campo = el('input', {
-    class: 'vt-input juegos', type: 'number', inputmode: 'numeric',
+    class: 'vt-input vt-input--numero juegos', type: 'number', inputmode: 'numeric',
     min: '0', max: '99', value: valor === null ? '' : String(valor),
     'aria-label': 'Juegos de ' + nombresDe(equipo)
   });

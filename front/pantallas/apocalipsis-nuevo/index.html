@@ -86,7 +86,7 @@
         </div>
         <div class="vt-field">
           <label for="duracion">Minutos por partido</label>
-          <input id="duracion" class="vt-input" type="number" inputmode="numeric" min="5" max="90" value="20">
+          <input id="duracion" class="vt-input vt-input--numero" type="number" inputmode="numeric" min="5" max="90" value="20">
         </div>
         <div class="vt-field">
           <!-- Listas y no <input type="time">, como la hora de /partido-nuevo:
@@ -102,7 +102,7 @@
         </div>
         <div class="vt-field">
           <label for="precio">Precio por jugador (€)</label>
-          <input id="precio" class="vt-input" type="number" inputmode="decimal" min="0" max="1000" step="0.5" placeholder="Sin precio">
+          <input id="precio" class="vt-input vt-input--numero" type="number" inputmode="decimal" min="0" max="1000" step="0.5" placeholder="Sin precio">
         </div>
       </div>
       <p id="avisoHorario" class="vt-nota-aviso vt-mt-sm" hidden></p>
@@ -156,11 +156,11 @@
       <div class="vt-rejilla">
         <div class="vt-field">
           <label for="victoria">Ganar</label>
-          <input id="victoria" class="vt-input" type="number" inputmode="numeric" min="0" max="10">
+          <input id="victoria" class="vt-input vt-input--numero" type="number" inputmode="numeric" min="0" max="10">
         </div>
         <div class="vt-field">
           <label for="derrota">Perder</label>
-          <input id="derrota" class="vt-input" type="number" inputmode="numeric" min="0" max="10">
+          <input id="derrota" class="vt-input vt-input--numero" type="number" inputmode="numeric" min="0" max="10">
         </div>
       </div>
       <p class="vt-small vt-mt-md vt-mb-0">Desempates, en este orden:</p>

@@ -74,7 +74,7 @@ lo está, «✓ Procesada por X el …».
 
 Lo pidió Adrián: al procesar, el administrador puede escribirle algo al autor
 y le llega en la misma notificación. «Marcar como procesada» abre un
-diálogo (`.vt-dialogo`, `preguntarRespuesta` en `buzon.js`) con el texto
+diálogo compartido (`vtDialogo.pedir` con `multilinea`) con el texto
 opcional, «Cancelar» y «Confirmar»; Esc es cancelar. Ya no hay `confirm()`.
 Se probaron otras dos formas el mismo día: la caja dentro de la tarjeta al
 pulsar el botón (no se veía que existiera) y la caja siempre a la vista bajo

@@ -52,9 +52,8 @@
       guardarlo, vuelve a la pestaña de «Crear cuenta»: lo verá relleno.
     </p>
 
-    <!-- Las opciones tienen que coincidir con OPCIONES de
-         api/_inscripcion.js, que es quien las valida. -->
-    <form id="formInscripcion" class="vt-campos vt-mt-lg" autocomplete="on">
+    <!-- vt-inscripcion.js valida las mismas opciones que el API de alta. -->
+    <form id="formInscripcion" class="vt-campos vt-mt-lg" method="post" autocomplete="on" novalidate>
       <div class="vt-field">
         <label for="fFullName">Nombre y apellidos</label>
         <input class="vt-input" type="text" id="fFullName" name="fullName" maxlength="100" autocomplete="name" required>
@@ -138,8 +137,7 @@
   </div>
 </div>
 
-<script src="/front/pantallas/inscripcion/inscripcion.js"></script>
-
 <script type="module" src="/front/comun/vt-controles.js"></script>
+<script type="module" src="/front/pantallas/inscripcion/inscripcion.js"></script>
 </body>
 </html>

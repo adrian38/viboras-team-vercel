@@ -60,9 +60,6 @@
 .google-alta.bloqueado .tapa-google{display:block}
 .pendiente__form{margin-top:6px;font-size:13px;line-height:20px;color:var(--vt-text)}
 .pendiente__form summary{color:var(--vt-gold-light)}
-.inscripcion-estado{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);flex-wrap:wrap;padding:10px 12px;border:1px solid var(--vt-border);border-radius:var(--vt-r);background:var(--vt-surface-2);font-size:14px}
-.inscripcion-estado a{color:var(--vt-gold-light);font-weight:600}
-.inscripcion-estado.hecho{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
 /* «¿Has olvidado la contraseña?» y «Volver a entrar» son .vt-enlace-accion
    (theme.css); aqui solo su sitio. */
 .enlace{align-self:center;padding:4px 0}
@@ -482,9 +479,9 @@
       </div>
       <!-- Justo despues de «quien eres», para rellenar en orden (lo pidio
            Silvia el 2026-10-16). -->
-      <div class="inscripcion-estado" id="estadoInscripcion">
+      <div class="vt-panel vt-panel--estado" id="estadoInscripcion">
         <span id="estadoInscripcionTexto">Formulario de inscripción: sin rellenar</span>
-        <a href="/inscripcion" target="_blank" rel="noopener" id="enlaceInscripcion">Rellenar</a>
+        <a class="vt-enlace-accion" href="/inscripcion" target="_blank" rel="noopener" id="enlaceInscripcion">Rellenar</a>
       </div>
       <div class="vt-field">
         <label for="altaCorreo">Correo</label>
