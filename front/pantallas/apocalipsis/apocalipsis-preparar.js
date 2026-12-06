@@ -388,7 +388,7 @@ function pintarEmpezar() {
     caja.append(titulo('Empezar'));
     if (d.problemas.length) caja.append(el('p', { class: 'vt-muted', texto: 'Antes de empezar: ' + d.problemas[0].charAt(0).toLowerCase() + d.problemas[0].slice(1) }));
     caja.append(el('div', { class: 'vt-acciones' },
-      el('button', { type: 'button', class: 'vt-btn', disabled: puede('iniciar') ? null : 'disabled', onclick: empezar }, icono('padel'), 'Empezar el torneo')));
+      el('button', { type: 'button', class: 'vt-btn', disabled: puede('iniciar') ? null : 'disabled', onclick: empezar }, icono('sports_tennis'), 'Empezar el torneo')));
   }
   caja.append(el('div', { class: 'vt-acciones' }, el('button', { type: 'button', class: 'vt-btn vt-btn--danger vt-btn--sm', onclick: cancelar }, 'Cancelar el torneo')));
 }
