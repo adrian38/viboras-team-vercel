@@ -50,19 +50,19 @@ async function pintarSesion(user){
 }
 
 // El API devuelve {error, message}: el motivo se enseña tal cual, que para eso
-// lo escribe en castellano.
+// lo escribe en castellano. vtApi.pedir lo deja en el message del Error, y un
+// fallo de red llega con el texto por defecto; conBoton lee e.texto.
 async function llamar(action, payload){
   const opciones = payload
     ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)}
     : {headers:{accept:'application/json'}}
-  const res = await fetch('/api/auth?action=' + action, opciones)
-  const json = await res.json().catch(() => ({}))
-  if(!res.ok || !json.ok){
-    const err = new Error(json.error || 'error')
-    err.texto = json.message || 'No se pudo completar la operación. Mira la conexión y vuelve a intentarlo.'
+  try{
+    return await vtApi.pedir('/api/auth?action=' + action, opciones,
+      'No se pudo completar la operación. Mira la conexión y vuelve a intentarlo.')
+  }catch(err){
+    err.texto = err.message
     throw err
   }
-  return json
 }
 
 async function conBoton(boton, textoOcupado, tarea){
@@ -395,8 +395,8 @@ function alVolverDeGoogle(respuesta){
 async function montarGoogle(){
   let clientId = ''
   try{
-    const json = await fetch('/api/auth?action=config').then(r => r.json())
-    clientId = (json && json.googleClientId) || ''
+    const { cuerpo } = await vtApi.respuesta('/api/auth?action=config')
+    clientId = (cuerpo && cuerpo.googleClientId) || ''
   }catch(e){ return }
   if(!clientId) return
   try{ await esperarGoogle() }catch(e){ console.error(e); return }

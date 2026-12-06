@@ -161,9 +161,7 @@ function aplicar() {
 async function cargar() {
   const lista = document.getElementById('lista');
   try {
-    const res = await fetch('/api/read?action=getComunidad&ts=' + Date.now());
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok || !json.ok) throw new Error('No se pudo cargar la comunidad. Inténtalo otra vez.');
+    const json = await vtApi.pedir('/api/read?action=getComunidad&ts=' + Date.now(), undefined, 'No se pudo cargar la comunidad. Inténtalo otra vez.');
     const nombres = json.jugadores.map((j) => j.nombre);
     const [, , partidos] = await Promise.all([window.vtNivel.listo, window.vtInicial.listo, window.vtGlicko.leerPartidos()]);
     // Con la fecha de hoy, no la del ultimo partido: si no, la fiabilidad y

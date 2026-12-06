@@ -31,10 +31,13 @@ function pintarIdentidad(j){
 
 async function cargar(){
   const id = params.get('id') || ''
-  const res = await fetch('/api/perfil?action=jugador&id=' + encodeURIComponent(id), {headers:{accept:'application/json'}})
-  const json = await res.json().catch(() => ({}))
-  if(!res.ok || !json.ok){
-    $('estado').innerText = json.message || 'No se pudo cargar este jugador.'
+  // vtApi.pedir: con el fetch suelto, un fallo de red dejaba la pantalla en
+  // «Cargando» para siempre; ahora dice que no se pudo.
+  let json
+  try{
+    json = await vtApi.pedir('/api/perfil?action=jugador&id=' + encodeURIComponent(id), {headers:{accept:'application/json'}}, 'No se pudo cargar este jugador.')
+  }catch(err){
+    $('estado').innerText = err.message
     return
   }
   pintarIdentidad(json.jugador)

@@ -18,20 +18,19 @@
     history.replaceState(null, '', location.pathname);
   }
 
+  // vtApi.pedir: tambien un fallo de red llega como Error con su mensaje.
   async function llamarCorreo(action, datos) {
-    var res = await fetch('/api/correo?action=' + action, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(datos)
-    });
-    var json = await res.json().catch(function () { return {}; });
-    if (!res.ok || !json.ok) {
+    try {
+      return await vtApi.pedir('/api/correo?action=' + action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos)
+      }, 'No se pudo completar. Mira la conexión y vuelve a intentarlo.');
+    } catch (error) {
       // conBoton ensena e.texto, igual que con los errores de llamar().
-      var error = new Error(json.message || 'No se pudo completar.');
       error.texto = error.message;
       throw error;
     }
-    return json;
   }
 
   // Solo uno de los cuatro formularios a la vista.

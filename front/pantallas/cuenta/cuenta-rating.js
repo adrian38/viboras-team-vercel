@@ -95,9 +95,9 @@ function pintar(hoy, hace30, puesto, curva, salida){
   $('pTarjetaRating').classList.remove('oculto')
 }
 
+// Un fallo tira pintarRating, y quien la llama ya lo recoge.
 async function nombresActivos(){
-  const res = await fetch('/api/read?action=getNames')
-  const db = await res.json()
+  const db = await vtApi.leer('/api/read?action=getNames')
   return (db && db.names) ? db.names : []
 }
 

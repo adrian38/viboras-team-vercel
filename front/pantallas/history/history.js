@@ -36,8 +36,7 @@ function anadirValorar(td, m){
 }
 async function cargarValorables(){
   try{
-    const res = await fetch('/api/avisos?action=pendientes')
-    const json = await res.json()
+    const json = await vtApi.pedir('/api/avisos?action=pendientes')
     ;(json.partidos || []).forEach(p => valorables.add(p.id))
   }catch(e){ console.warn('Sin partidos para valorar', e) }
 }
@@ -272,11 +271,12 @@ altaResultado.addEventListener('click', ()=>abrirEditor(null,altaResultado))
 
 async function deleteMatch(m){
   if(!await vtDialogo.confirmar({ titulo: '¿Eliminar este partido?', aceptar: 'Eliminar', peligro: true })) return
+  // vtApi.pedir: el rechazo del servidor y un fallo de red llegan igual, con
+  // su texto. Se recarga en los dos casos: el partido puede haber cambiado.
   try{
-    const res = await fetch('/api/write?action=deleteResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,date:m.date,p1a:m.p1a,p1b:m.p1b,p2a:m.p2a,p2b:m.p2b})})
-    if(!res.ok){ const j = await res.json().catch(()=>({})); vtDialogo.avisar(j.message || 'No se pudo eliminar') }
-    loadData()
-  }catch(e){ console.error(e); vtDialogo.avisar('Error al eliminar') }
+    await vtApi.pedir('/api/write?action=deleteResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,date:m.date,p1a:m.p1a,p1b:m.p1b,p2a:m.p2a,p2b:m.p2b})}, 'No se pudo eliminar. Mira la conexión y vuelve a intentarlo.')
+  }catch(e){ vtDialogo.avisar(e.message) }
+  loadData()
 }
 
 // Descargar Excel de resultados (botón central); el .xlsx lo hace excel-export.js
@@ -284,9 +284,17 @@ document.getElementById('downloadBtn').addEventListener('click', ()=>{
   downloadCSV()
 })
 
+// vtApi.leer: antes un fallo de red rechazaba la promesa y el boton no decia
+// nada. Null si fallo, ya avisado.
+function resultadosParaDescargar(){
+  return vtApi.leer("/api/read?action=getResults", undefined,
+    'No se pudieron descargar los resultados. Mira la conexión y vuelve a intentarlo.')
+    .catch((e) => { vtDialogo.avisar(e.message); return null })
+}
+
 async function downloadCSV(){
-  const res = await fetch("/api/read?action=getResults")
-  const db = await res.json()
+  const db = await resultadosParaDescargar()
+  if(!db) return
 
   if(!db.matches || db.matches.length===0){
     vtDialogo.avisar("No hay resultados")

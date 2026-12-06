@@ -92,7 +92,7 @@ muestra con `.vt-estado` y la lista vacía con `.vt-vacio`.
 | Confirmar que algo se hizo | `vtToast('…')` (`pwa.js`) | |
 | Compartir algo después de hablar con el servidor | `vtCompartirPartido.compartir()`: si Safari ya no deja abrir la hoja (`NotAllowedError`, el toque caducó durante las peticiones), pide un toque nuevo con `vtDialogo.confirmar` y comparte desde él. La pantalla tiene que cargar `vt-dialogo.js` | partido, partidos, partidos abiertos, editar partido |
 | Esperar mientras carga | `vtCargando.arranque(fn, 'texto')` | ver [[pantalla_de_carga]] |
-| Pedir algo al API | `vtApi.pedir(url, opciones, 'mensaje')` (`front/comun/vt-api.js`): devuelve el JSON o lanza un `Error`, también si falla la red, con su `message`, para pintarlo en la nota o el estado. Si la pantalla decide según el código HTTP o lee el cuerpo de un rechazo, `vtApi.respuesta(url, opciones)`, que devuelve `{ ok, status, cuerpo }`. Ni un `fetch` suelto ni otra copia de `pedir()` en la página | buzón, tablón, estadísticas, valorar, el cartel del Apocalipsis, Administración → Jugadores y `vt-foto.js` (`pedir`); pozo y apocalipsis (`respuesta`, desde el 2026-12-04; hasta entonces cada una tenía su copia) |
+| Pedir algo al API | `vtApi.pedir(url, opciones, 'mensaje')` (`front/comun/vt-api.js`): devuelve el JSON o lanza un `Error`, también si falla la red, con su `message`, para pintarlo en la nota o el estado. Para una lectura cuyo cuerpo no trae `ok`, `vtApi.leer`. Si la pantalla decide según el código HTTP o lee el cuerpo de un rechazo, `vtApi.respuesta(url, opciones)`, que devuelve `{ ok, status, cuerpo }`. Ni un `fetch` suelto ni otra copia de `pedir()` en la página | buzón, tablón, estadísticas, valorar, el cartel del Apocalipsis, Administración → Jugadores y `vt-foto.js` (`pedir`); pozo y apocalipsis (`respuesta`, desde el 2026-12-04; hasta entonces cada una tenía su copia). Desde el 2026-12-06, todas las pantallas: `/cuenta`, `/comunidad`, `/history`, `/jugador`, `/players`, `/pozo-nuevo`, `/apocalipsis-nuevo` y la exportación de `/rating` tenían su `fetch` suelto, y varias se quedaban mudas o en «Cargando» al fallar la red. **`getNames` y `getResults` no llevan `ok` en el cuerpo**: con ellas, `vtApi.leer(url, opciones, 'mensaje')`, que devuelve el cuerpo o lanza el `Error` como `pedir`, porque `pedir` las daría por fallidas. Solo quedan `fetch` en `front/comun/`, que es donde se monta lo demás |
 | Crear nodos desde el JavaScript | `vtDom.nodo(tag, clase, texto)` o, con atributos, eventos e hijos, `vtDom.el(tag, props, ...hijos)` (`front/comun/vt-dom.js`); en la página, `const el = vtDom.nodo` (o `.el`). Nunca `innerHTML` con datos ni otra copia de `el()` | buzón, comunidad, tablón, valorar y gráficas (`nodo`); pozo, crear pozo, apocalipsis, crear apocalipsis, el cartel y Administración → Jugadores (`el`). Hasta el 2026-12-04 cada una tenía su copia |
 | **Ordenar por una columna** | Botón `.vt-btn.vt-btn--quiet.vt-table__orden` dentro de `th[scope=col]`, con `aria-sort` en la cabecera activa. Al ordenar, cambiar solo el cuerpo conserva el foco del botón. | Estadísticas |
 | **Foto de un jugador** en su círculo de iniciales | `vtFoto.pintar(circulo, id, version)` (`vt-foto.js`), que pone la imagen sobre las iniciales. Con el nombre como cuarto argumento, la foto abre `vtVisor` al tocarla. **Foto propia**: `.vt-foto-editar` con su lápiz abre el visor con las acciones de cámara, galería y quitar. Si falta la imagen, esas acciones se abren en `vtDialogo`. Subirla: `vtFoto.preparar(fichero)` y `vtFoto.guardar(dataUrl)`. Ver [[fotos_de_jugador]] | Comunidad, Cuenta y ficha del jugador |
@@ -134,17 +134,6 @@ mostrar y esconder se usa `hidden`, nunca `style.display`.
 Estadísticas usa `.vt-casillas--compactas` en la fila de tipos. La variante
 compacta el grupo por debajo de 720 px y también está disponible para otras
 pantallas.
-
-**Peticiones con `fetch` suelto** (revisión del 2026-12-06). La fila «Pedir
-algo al API» pide `vtApi`, y todavía no lo usan `/apocalipsis-nuevo`,
-`/comunidad`, `/cuenta` (`cuenta.js`, `cuenta-correo.js`, `cuenta-rating.js` y
-la carga de `cuenta-perfil.js`), `/history`, `/jugador`, `/players`,
-`/pozo-nuevo` y la exportación de `/rating`. Migrarlas cambia qué pasa cuando
-falla la red (hoy varias se quedan sin decir nada), así que va en su propio
-commit y probando cada pantalla. El lápiz de la ficha de `/cuenta` ya pasó: con
-el `fetch` suelto, un fallo de red dejaba «Guardar» desactivado para siempre.
-Las de `front/comun/` (`auth-client.js`, `avisos-push.js`, `vt-partido-tarjeta.js`
-…) son la base sobre la que montan las demás y se quedan.
 
 Al encontrar una pieza nueva pintada en su página, se apunta aquí antes de
 migrarla.
