@@ -515,7 +515,7 @@
         a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true })
       );
 
-      select.innerHTML = '<option value="">-- Selecciona un jugador --</option>';
+      select.innerHTML = '<option value="">Selecciona un jugador</option>';
       sortedNames.forEach((name) => {
         const option = document.createElement('option');
         option.value = name;

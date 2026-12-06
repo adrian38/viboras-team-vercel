@@ -245,8 +245,8 @@ function toggleAdmin(on){
   isAdmin = !!on
   const panel = document.getElementById('adminPanel')
   if(panel) panel.hidden = !isAdmin
-  const btn = document.getElementById('adminBtn')
-  if(btn) btn.innerText = isAdmin ? 'Salir admin' : 'Administración'
+  // Solo el texto: con innerText sobre el boton se perdia el icono.
+  document.getElementById('adminTexto').textContent = isAdmin ? 'Salir admin' : 'Administración'
   if(!cargaFallida) renderTable(lastFiltered)
 }
 
@@ -256,6 +256,11 @@ function normalizeDateInput(value){
 }
 
 // Admin handling
+// Al cargar y no antes: auth-client.js va con defer y window.vtMe no existe
+// todavia cuando se ejecuta este fichero.
+document.addEventListener('DOMContentLoaded', ()=>window.vtMe.then(me=>{
+  document.getElementById('adminBtn').hidden = !(me && me.role === 'admin')
+}))
 document.getElementById('adminBtn').addEventListener('click', ()=>{
   if(isAdmin){
     toggleAdmin(false)

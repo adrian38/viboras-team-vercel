@@ -290,6 +290,7 @@ function marcarLado(lado){
 // deja la pulsacion sin efecto visible medio segundo. Devuelve si se guardo.
 async function elegirLado(lado, anterior){
   marcarLado(lado)
+  texto('pLadoError', '')
   const botones = document.querySelectorAll('.lado__op')
   for(const b of botones) b.disabled = true
   try{
@@ -298,21 +299,25 @@ async function elegirLado(lado, anterior){
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({lado})
     })
-    texto('pLadoPie', '')
+    $('pLadoPie').hidden = true
     window.vtToast('Guardado.')
     return true
   }catch(err){
     marcarLado(anterior)
-    texto('pLadoPie', 'No se pudo guardar. Vuelve a intentarlo.')
+    texto('pLadoError', err.message || 'No se pudo guardar. Vuelve a intentarlo.')
     return false
   }finally{
     for(const b of botones) b.disabled = false
   }
 }
 
+// «Mientras no elijas…» explica por que sale marcado «Los dos» sin haberlo
+// tocado; con Drive o Reves elegido era falso y se seguia viendo (hasta el
+// 2026-12-07). El servidor da 'ambos' tambien a quien no ha elegido.
 function pintarLado(lado){
   let actual = lado
   marcarLado(actual)
+  $('pLadoPie').hidden = lado !== 'ambos'
   for(const boton of document.querySelectorAll('.lado__op')){
     // Si no se guarda, `actual` vuelve al de antes, como el boton: si no, se
     // quedaba con el nuevo y volver a tocarlo no hacia nada (hasta 2026-12-06).

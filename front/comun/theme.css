@@ -535,6 +535,10 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
    suelta a la derecha (visto en el movil de Adrian, 2026-11-30). */
 .vt-dialogo__botones--columna{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
 .vt-dialogo__botones--columna > .vt-btn{width:100%}
+/* En el movil, dos botones que no caben en una fila saltaban cada uno con su
+   ancho y pegados a la derecha, en escalera («Ahora no» arriba y «Activar
+   avisos» debajo, a 320 px; 2026-12-07). Aqui crecen y llenan su fila. */
+@media(max-width:420px){.vt-dialogo__botones > .vt-btn{flex:1 0 auto}}
 
 /* ------------------------------------------- visor de fotos con zoom -- */
 
@@ -1695,11 +1699,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* `width:100%` y no `max-width`: con nowrap, el nombre largo fija el tamano
  * minimo de su plaza y las cuatro juntas desbordaban la tarjeta en un movil
  * (402 px de scroll en una pantalla de 375). Con el ancho atado al de la
- * plaza, que si puede encoger, el nombre se recorta en vez de empujar. */
+ * plaza, que si puede encoger, el nombre se recorta en vez de empujar.
+ * Recortado en una linea, «Alvaro G» y «Alvaro» o «Jorge R» y «Jorge S»
+ * salian iguales a 320 px («Adriá…»): desde el 2026-12-07 salta a una
+ * segunda linea y solo se recorta a partir de la tercera. */
 .vt-plaza__nombre{
-  font-size:12px;font-weight:600;color:var(--vt-text);
+  font-size:12px;line-height:16px;font-weight:600;color:var(--vt-text);
   width:100%;min-width:0;text-align:center;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  overflow:hidden;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;
 }
 .vt-plaza__pie{
   font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--vt-faint);
@@ -1824,7 +1832,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   .vt-partido__cuando{font-size:19px;line-height:23px}
   .vt-plaza{padding:6px var(--vt-xs)}
   .vt-plaza__ficha{width:38px;height:38px;font-size:14px}
+  .vt-plaza__pie{letter-spacing:0}
 }
+/* A 320 px cada plaza deja 50 px de texto y «ORGANIZA» pide 52: con 4 px
+ * entre plazas en vez de 8 cabe entero. */
+@media(max-width:360px){.vt-partido__plazas{gap:var(--vt-xs)}}
 
 /* La barra de scroll clara desentona sobre el carbono. */
 *::-webkit-scrollbar{width:8px;height:8px}

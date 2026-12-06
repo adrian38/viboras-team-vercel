@@ -176,7 +176,10 @@ td:nth-child(4) button + button{margin-left:6px}
     <div id="tableContainer"></div>
 
     <div class="vt-acciones">
-      <button class="vt-btn vt-btn--danger" id="adminBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">admin_panel_settings</span>Administración</button>
+      <!-- Solo para administradores, y escondido para los demas: hasta el
+           2026-12-07 lo veia todo el mundo, en el rojo de borrar, y a un
+           miembro le contestaba «Solo para administradores». -->
+      <button type="button" class="vt-btn vt-btn--ghost" id="adminBtn" hidden><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">admin_panel_settings</span><span id="adminTexto">Administración</span></button>
       <button class="vt-btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>
     </div>
 
