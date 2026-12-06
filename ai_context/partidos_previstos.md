@@ -43,6 +43,21 @@ El cierre de la convocatoria pertenece al guardado del lote. La acción
 independiente `cerrar` se retiró el 2026-12-06 porque ya no tenía consumidores
 y omitía comprobar el permiso sobre esa convocatoria.
 
+**Un resultado subido sin convocatoria también la cierra** (2026-12-06). La
+convocatoria sólo se enteraba si el resultado entraba por «Meter resultado»,
+que pasa `?previsto=`. Subido desde la portada o desde `/submit-result`
+directamente, seguía en «Jugados» pidiendo resultado, y quien la viera lo
+subía otra vez: un partido duplicado. Ahora `cerrarConvocatoriaDe`
+(`api/_resultados-lote.js`) cierra la convocatoria abierta **del mismo día y
+con los mismos cuatro**, en cualquier orden y pareja, y le pone el
+`match_id`. Lo llaman `submitResults` sin `previsto` y el `submitResult`
+individual de `write.js`. Cierra como mucho una, la que antes empieza, y en
+un lote las revanchas del mismo cuarteto cuentan como un solo partido, así
+que una segunda convocatoria ese día con los mismos cuatro sigue abierta.
+Un fallo al cerrar no tumba la petición: el resultado ya está guardado.
+Probado en local con los cuatro casos: lote sin convocatoria, individual,
+lote con `previsto` y dos revanchas.
+
 ## `TIMESTAMPTZ`, y no el `TEXT` de `matches.date`
 
 `matches.date` arrastra dos formatos conviviendo, `DD/MM/YYYY` y

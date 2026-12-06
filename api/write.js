@@ -2,7 +2,7 @@ import { sql } from '@vercel/postgres';
 import { ensureSchema, getPlayerId, nombreDeJugadorValido, readBody, toInt, EVENTOS_DE_TORNEO } from './_db.js';
 import { validateBo3Score } from './_score.js';
 import { partidoDelCuerpo, problemaDelPartido } from './_resultado.js';
-import { submitResults } from './_resultados-lote.js';
+import { submitResults, cerrarConvocatoriaDe } from './_resultados-lote.js';
 import { exigirSesion, cerrarSesionesDe } from './_auth.js';
 import { validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avisos.js';
@@ -217,6 +217,7 @@ async function submitResult(req, res, user) {
     }
 
     const matchId = await avisarAltaDePartido(user, m);
+    await cerrarConvocatoriaDe(m, matchId);
     await recalcularSinRuido('resultado nuevo');
     res.status(200).json({ ok: true, matchId });
   } catch (err) {
