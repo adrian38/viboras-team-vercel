@@ -60,6 +60,15 @@ Un fallo al cerrar no tumba la petición: el resultado ya está guardado.
 Probado en local con los cuatro casos: lote sin convocatoria, individual,
 lote con `previsto` y dos revanchas.
 
+**Y con `previsto`, el resultado tiene que ser de esa convocatoria**
+(2026-12-07): el mismo día y los mismos cuatro, en cualquier pareja, la regla
+de `cerrarConvocatoriaDe` al revés. Hasta entonces sólo se miraba el estado de
+la convocatoria y que quien sube estuviera en ella; en `/submit-result` los
+nombres y la fecha se pueden cambiar, así que un resultado de otros cuatro u
+otro día la cerraba. Ahora `ajenoALaConvocatoria` responde 400 con el
+`indice` de la tarjeta que no cuadra. Probado en local: otro día y otro
+jugador, 400; los mismos cuatro con otras parejas, guardado y cerrada.
+
 ## `TIMESTAMPTZ`, y no el `TEXT` de `matches.date`
 
 `matches.date` arrastra dos formatos conviviendo, `DD/MM/YYYY` y
@@ -115,6 +124,15 @@ nadie.
 El nivel se enseña **siempre** en la tarjeta y en el mensaje de WhatsApp,
 también cuando es «todos»: un hueco donde a veces hay algo y a veces no se
 lee como que ese partido no tiene nivel, no como que admite a cualquiera.
+
+**Al editar, los niveles nuevos tienen que dejar jugar a los que se quedan**
+(2026-12-07), igual que al crear no se aceptan unos que dejen fuera a quien
+convoca. Antes `editar` no lo miraba. Sólo se comprueba si los niveles
+cambian: la categoría de un apuntado se mueve con su rating, y por eso no se
+le echa al tocar la hora. Si cambian, sale de la lista de espera quien ya no
+entraría (`limpiarEspera` en `api/partidos.js`), sin aviso: si no, se le
+avisaba de una plaza que `apuntarme` le negaba. El filtro de nivel en sí está
+en [[rating_en_el_servidor]].
 
 ## Ranking o amistoso (2026-12-01)
 
@@ -456,6 +474,12 @@ cron no manda el recordatorio de resultado y la campanita lo oculta.
 
 No hay borrado automático de estos: decisión de Adrián, que prefirió el
 botón a ocultarlos solos a los X días.
+
+**Un apuntado sólo puede quitarlo cuando ha terminado**, no cuando ha
+empezado (2026-12-07): `partidoPasado` devuelve los empezados, y hasta
+entonces cualquier apuntado podía cancelar uno que se estaba jugando. La
+pantalla ya ofrecía los dos enlaces a partir de `termina_at`; quien lo creó y
+los administradores siguen pudiendo en cuanto empieza.
 
 ## El `sql` no compone fragmentos
 

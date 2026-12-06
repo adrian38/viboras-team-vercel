@@ -145,6 +145,30 @@ async function preparar(resultados) {
   return { partidos };
 }
 
+// Con `previsto`, cada resultado tiene que ser de esa convocatoria: el mismo
+// dia y los mismos cuatro, en cualquier pareja. Es la regla con la que
+// `cerrarConvocatoriaDe` reconoce un resultado subido sin convocatoria. Hasta
+// el 2026-12-07 no se miraba, y como en /submit-result los nombres y la fecha
+// se pueden cambiar, un resultado de otros cuatro u otro dia cerraba la
+// convocatoria. Las plazas ya no cambian: solo se sube cuando ha terminado.
+// Devuelve { indice, message } del primero que no cuadra, o null.
+async function ajenoALaConvocatoria(previsto, partidos) {
+  const { rows } = await sql`
+    SELECT to_char(p.empieza_at AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY') AS dia,
+      (SELECT array_agg(pl.player_id ORDER BY pl.player_id) FROM partido_plazas pl WHERE pl.partido_id = p.id) AS jugadores
+    FROM partidos_previstos p WHERE p.id = ${previsto}`;
+  // Si no existe, decide guardarLote con su 409, como hasta ahora.
+  if (!rows.length) return null;
+  const { dia, jugadores } = rows[0];
+  const suyos = (jugadores || []).join(',');
+  for (const [indice, m] of partidos.entries()) {
+    if (m.date !== dia) return { indice, message: `Este resultado es de otro día: el partido convocado fue el ${dia}.` };
+    const estos = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id].sort((a, b) => a - b).join(',');
+    if (estos !== suyos) return { indice, message: 'Estos cuatro no son los del partido convocado. Revisa los nombres.' };
+  }
+  return null;
+}
+
 async function avisarLote(user, partidos, ids) {
   for (const [i, m] of partidos.entries()) {
     const jugadores = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id];
@@ -169,6 +193,8 @@ export async function submitResults(req, res, user) {
 
     const { partidos, indice, message } = await preparar(resultados);
     if (message) return res.status(400).json({ ok: false, indice, message });
+    const ajeno = previsto ? await ajenoALaConvocatoria(previsto, partidos) : null;
+    if (ajeno) return res.status(400).json({ ok: false, ...ajeno });
     const { ids, nuevos } = await guardarORecuperar(lote, huella, previsto, user, partidos);
     if (!ids.length) {
       return res.status(409).json({

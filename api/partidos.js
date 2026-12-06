@@ -263,6 +263,9 @@ async function moverme(req, res, user) {
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya ha empezado o no existe.');
   const puesto = toInt(data?.puesto);
   if (!(puesto >= 1 && puesto <= 4)) return error(res, 'bad_request', 400, 'Esa plaza no existe.');
+  // Sin esto, quien no esta en el partido recibia «Esa plaza ya está
+  // ocupada»: `cambiarDePlaza` no distingue los dos casos.
+  if (!await apuntadoEn(partido.id, user.player_id)) return error(res, 'not_joined', 409, 'No estás apuntado a ese partido.');
   const r = await cambiarDePlaza(partido.id, user.player_id, puesto);
   if (r === 'ocupada') return error(res, 'taken', 409, 'Esa plaza ya está ocupada.');
   res.status(200).json({ ok: true, puesto });
@@ -374,6 +377,33 @@ async function aQuienApuntar(req, res, user) {
   res.status(200).json({ ok: true, ...huecosEnCadena(plazas, ya, await incorporables(partido.id)) });
 }
 
+// Los niveles nuevos tienen que dejar jugar a los que se quedan, igual que al
+// crear no se aceptan unos que dejen fuera a quien convoca. Hasta el
+// 2026-12-07 editar no lo miraba. Solo si los niveles cambian: el nivel de un
+// apuntado se mueve con su rating y no se le echa por eso. Devuelve el texto
+// del primero que no entra, o null.
+const mismosNiveles = (a, b) => [...(a || [])].sort().join() === [...(b || [])].sort().join();
+
+async function quienNoEntra(partido, niveles, aQuitar) {
+  if (mismosNiveles(partido.niveles, niveles)) return null;
+  for (const id of await jugadoresDe(partido.id)) {
+    if (aQuitar.includes(id)) continue;
+    const falta = await nivelQueFalta({ niveles }, id);
+    if (!falta) continue;
+    const jugador = await apuntadoEn(partido.id, id);
+    return `${falta.replace('tu nivel ahora es', `el nivel de ${jugador ? jugador.name : 'un apuntado'} es`)} Quita a esa persona del partido o cambia los niveles.`;
+  }
+  return null;
+}
+
+// Quien esperaba plaza y con los niveles nuevos ya no entraria sale de la
+// espera: si no, se le avisaria de una plaza que `apuntarme` le niega.
+async function limpiarEspera(partidoId, niveles) {
+  for (const id of await enEsperaDe(partidoId)) {
+    if (await nivelQueFalta({ niveles }, id)) await salirDeEspera(partidoId, id);
+  }
+}
+
 // La edición guarda los cambios y las bajas juntas. El solape sólo se
 // comprueba para quienes conservan su plaza.
 async function editar(req, res, user) {
@@ -394,11 +424,14 @@ async function editar(req, res, user) {
     || new Set(aQuitar).size !== aQuitar.length) {
     return error(res, 'bad_players', 400, 'Revisa a quién quieres quitar del partido.');
   }
+  const fuera = await quienNoEntra(partido, datos.niveles, aQuitar);
+  if (fuera) return error(res, 'bad_level', 400, fuera);
   const edicion = await editarPartido(partido.id, { ...datos, empieza }, user, aQuitar);
   if (!edicion) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
   if (edicion.faltan) return error(res, 'not_joined', 409, 'Algún jugador ya no está apuntado. Recarga el partido antes de editarlo.');
   if (edicion.solape) return error(res, 'overlap', 409, 'A esa hora alguno de vosotros ya tiene otro partido.');
   if (!edicion.ahora) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
+  if (!edicion.ahora.cancelado_at && !mismosNiveles(partido.niveles, datos.niveles)) await limpiarEspera(partido.id, datos.niveles);
   await avisarEdicion(edicion, quienEs(user)).catch((err) => console.error('Avisos de edición', err));
   res.status(200).json({
     ok: true,
@@ -455,7 +488,11 @@ async function cancelar(req, res, user) {
   const partido = vivo || await partidoPasado(toInt(data?.id));
   if (!partido) return error(res, 'not_found', 404, 'Ese partido ya no existe.');
   const jugadores = await jugadoresDe(partido.id);
-  const apuntadoEnUnoPasado = !vivo && jugadores.includes(user.player_id);
+  // Terminado, no solo empezado: /partidos ofrece «No se jugó» y «Quitarlo de
+  // aquí» a partir de `termina_at`. Hasta el 2026-12-07 cualquier apuntado
+  // podía quitarlo mientras se estaba jugando.
+  const terminado = !vivo && new Date(partido.empieza_at).getTime() + partido.duracion_min * 60000 <= Date.now();
+  const apuntadoEnUnoPasado = terminado && jugadores.includes(user.player_id);
   if (partido.creador_player_id !== user.player_id && user.role !== 'admin' && !apuntadoEnUnoPasado) {
     return error(res, 'forbidden', 403, 'Solo pueden cancelarlo quien lo creó y los administradores.');
   }
