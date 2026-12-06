@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { sql } from '@vercel/postgres';
 import { readBody } from './_db.js';
 import { ensurePartidosSchema } from './_partidos.js';
-import { partidoDelCuerpo, problemaDelPartido } from './_resultado.js';
+import { partidoDelCuerpo, problemaDelPartido, noJuegaEn } from './_resultado.js';
 import { validateBo3Score } from './_score.js';
 import { avisarResultadoNuevo, avisarPartidoNuevo } from './_avisos.js';
 import { recalcularSinRuido } from './_rating.js';
@@ -129,7 +129,7 @@ async function guardarORecuperar(lote, huella, previsto, user, partidos) {
   return { ids: await recuperados(lote, user.id, huella), nuevos: false };
 }
 
-async function preparar(resultados) {
+async function preparar(resultados, user) {
   const partidos = [];
   for (const [indice, resultado] of resultados.entries()) {
     if (!resultado || typeof resultado !== 'object' || Array.isArray(resultado) || resultado._original) {
@@ -140,6 +140,8 @@ async function preparar(resultados) {
     const partido = await partidoDelCuerpo(resultado);
     const problema = problemaDelPartido(partido);
     if (problema) return { indice, message: problema };
+    const ajeno = noJuegaEn(user, partido);
+    if (ajeno) return { indice, message: ajeno, estado: 403 };
     partidos.push(partido);
   }
   return { partidos };
@@ -191,8 +193,8 @@ export async function submitResults(req, res, user) {
     const guardados = await recuperados(lote, user.id, huella);
     if (guardados.length) return res.status(200).json({ ok: true, matchIds: guardados });
 
-    const { partidos, indice, message } = await preparar(resultados);
-    if (message) return res.status(400).json({ ok: false, indice, message });
+    const { partidos, indice, message, estado = 400 } = await preparar(resultados, user);
+    if (message) return res.status(estado).json({ ok: false, indice, message });
     const ajeno = previsto ? await ajenoALaConvocatoria(previsto, partidos) : null;
     if (ajeno) return res.status(400).json({ ok: false, ...ajeno });
     const { ids, nuevos } = await guardarORecuperar(lote, huella, previsto, user, partidos);

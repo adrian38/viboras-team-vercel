@@ -23,6 +23,16 @@ export function problemaDelPartido(m) {
   return null;
 }
 
+// Un resultado nuevo lo sube uno de sus cuatro jugadores o un administrador
+// (Adrian, 2026-12-07). Hasta entonces bastaba con tener sesion: cualquiera
+// metia un partido de otros cuatro, que les movia el rating. Es la misma
+// regla que ya tenian editar y borrar. Devuelve el texto del rechazo o null.
+export function noJuegaEn(user, m) {
+  if (user.role === 'admin') return null;
+  if (user.player_id && [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id].includes(user.player_id)) return null;
+  return 'Solo puedes subir partidos en los que juegas. Si no jugaste, que lo suba uno de los cuatro o un administrador.';
+}
+
 // El cuerpo de la peticion convertido en la fila que se va a guardar. Los
 // nombres se cambian por ids aqui y no mas adelante: un nombre que no esta
 // en `players` sale como null y lo caza `problemaDelPartido`, que es quien
