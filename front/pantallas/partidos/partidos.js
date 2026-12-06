@@ -34,7 +34,7 @@ function accionesDe(partido) {
     return `<div class="vt-partido__acciones">
       <button type="button" class="vt-btn" data-accion="resultado" data-id="${partido.id}">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">scoreboard</span>Meter resultado
-      </button></div>`;
+      </button></div>${quitarSinResultado(partido)}`;
   }
   // Editar (y con el, quitar jugadores) y cancelar: quien lo creo y los
   // administradores, la misma regla que aplican `editar`, `sacar` y
@@ -63,6 +63,17 @@ function accionesDe(partido) {
     </div>
     <div class="vt-partido__menores">${enlaceApuntar(partido)}${propias}</div>
     <div class="vt-card vt-partido__incorporar" data-incorporar="${partido.id}" hidden></div>`;
+}
+
+// Llego a cuatro, ya paso y nadie mete el resultado porque al final no se
+// jugo: sin esto se quedaba en «Mis partidos» para siempre (lo conto Dave,
+// 2026-12-06). Es `cancelar`, con la regla de «Quitarlo de aqui»: quien lo
+// creo, un admin o cualquiera de los apuntados.
+function quitarSinResultado(partido) {
+  if (!(partido.soyElCreador || soyAdmin || partido.estoyDentro)) return '';
+  return `<div class="vt-partido__menores">
+      <button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">No se jugó</button>
+    </div>`;
 }
 
 // Apuntar a otro: quien lo creo y cualquiera que ya juegue, con hueco libre.
@@ -223,7 +234,9 @@ async function cancelar(id) {
   let aviso = partido.libres < 3
     ? '¿Cancelas el partido? Se lo diremos a los que estaban apuntados.'
     : '¿Cancelas el partido?';
-  if (partido.jugado) aviso = '¿Lo quitas? Desaparece también para los demás apuntados.';
+  if (partido.jugado) aviso = partido.libres > 0
+    ? '¿Lo quitas? Desaparece también para los demás apuntados.'
+    : '¿No se jugó? Lo quitamos sin resultado, también para los demás apuntados.';
   if (!await vtDialogo.confirmar({ titulo: aviso, aceptar: partido.jugado ? 'Quitarlo' : 'Cancelar partido', cancelar: 'Volver', peligro: true })) return;
   const r = await window.vtPartido.llamar('cancelar', { id: partido.id });
   window.vtToast(r.ok ? (partido.jugado ? 'Quitado.' : 'Partido cancelado.') : r.mensaje);

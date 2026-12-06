@@ -400,15 +400,34 @@ dos salidas:
   quien lo creó y los administradores, lo puede quitar **cualquiera de los
   apuntados** (decisión de Adrián); a uno futuro, no. `mios` manda
   `soyAdmin` para que la pantalla aplique la misma regla. `cancelar` lo
-  acepta con `partidoPasadoIncompleto`, porque `partidoVivo` rechaza todo lo
+  acepta con `partidoPasado`, porque `partidoVivo` rechaza todo lo
   que ya empezó. **Hasta el 7ae4f17 el botón siempre
   contestaba «Ese partido ya no existe»** por eso. No manda aviso.
 - **Solo**: a las 24 h de terminar, `misPartidos` deja de devolverlo. Sólo
   se oculta, la fila sigue sin `cancelado_at`. Las 24 h son a ojo.
 
-Un completo ya jugado no entra en ninguna de las dos: se cierra metiendo el
-resultado. Si es amistoso, ni eso: deja de salir en cuanto termina (ver
-«Ranking o amistoso»).
+Un completo de ranking ya terminado se cierra metiendo el resultado. Si es
+amistoso, ni eso: deja de salir en cuanto termina (ver «Ranking o
+amistoso»).
+
+## El completo que al final no se jugó: «No se jugó» (2026-12-06)
+
+Lo contó Dave: un partido de ranking con los cuatro que luego no se juega
+**no se iba nunca**. Seguía en «Mis partidos», pestaña «Jugados», con «Meter
+resultado» para siempre, y nadie podía quitarlo, ni un administrador:
+`partidoVivo` rechaza lo que ya empezó y el de los pasados sólo aceptaba
+menos de cuatro. En `dev` había dos así, de 4 y 6 días.
+
+Ahora, debajo de «Meter resultado», sale el enlace **«No se jugó»**
+(`quitarSinResultado` en `front/pantallas/partidos/partidos.js`). Es el
+mismo `cancelar` que «Quitarlo de aquí», con su misma regla (quien lo creó,
+un administrador o cualquiera de los apuntados), sin aviso a nadie y sin
+tocar `matches`. Para eso `partidoPasadoIncompleto` pasó a ser
+`partidoPasado` y ya no mira cuántos hay. Al quedar con `cancelado_at`, el
+cron no manda el recordatorio de resultado y la campanita lo oculta.
+
+No hay borrado automático de estos: decisión de Adrián, que prefirió el
+botón a ocultarlos solos a los X días.
 
 ## El `sql` no compone fragmentos
 

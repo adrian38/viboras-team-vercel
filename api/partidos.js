@@ -12,7 +12,7 @@ import {
   tipoValido, tiposParaLaPagina,
   DURACIONES, SEDE_LIBRE_MAXIMA, MARGEN_MINUTOS, DIAS_MAXIMOS, POR_DIA,
   instanteDe, partidoQueSePisa, creadosHoy, crearPartido, tomarPlaza, soltarPlaza,
-  partidoVivo, partidoPasadoIncompleto, cancelarPartido, cerrarPartido, jugadoresDe, enEsperaDe,
+  partidoVivo, partidoPasado, cancelarPartido, cerrarPartido, jugadoresDe, enEsperaDe,
   jugadorIncorporable, incorporables, cambiarDePlaza, ladoDe, ladoNormal, puestoQueTomaria, apuntadoEn, pasarOrganizacion
 } from './_partidos.js';
 import { misPartidos, partidosAbiertos, unPartido } from './_partidos-lista.js';
@@ -431,16 +431,17 @@ async function noEsperarme(req, res, user) {
 // Cancelar es del creador o de un administrador. Borrarse uno mismo es otra
 // cosa y la hace `borrarme`.
 //
-// Tambien quita uno que ya paso sin llegar a cuatro («Quitarlo de aqui» en
-// /partidos). Ese lo puede quitar ademas cualquiera de los apuntados,
-// decision de Adrian: no se jugo y no se le quita nada a nadie. No avisa: no
+// Tambien quita uno que ya paso sin cerrar: «Quitarlo de aqui» si no llego
+// a cuatro y «No se jugo» si llego pero no hay resultado (en /partidos). Ese
+// lo puede quitar ademas cualquiera de los apuntados, decision de Adrian: no
+// se jugo y no se le quita nada a nadie. No avisa: no
 // se iba a jugar nada, y «ha cancelado el partido del lunes» un jueves no le
 // dice nada util a nadie.
 async function cancelar(req, res, user) {
   if (!exigirFicha(res, user)) return;
   const data = await readBody(req);
   const vivo = await partidoVivo(toInt(data?.id));
-  const partido = vivo || await partidoPasadoIncompleto(toInt(data?.id));
+  const partido = vivo || await partidoPasado(toInt(data?.id));
   if (!partido) return error(res, 'not_found', 404, 'Ese partido ya no existe.');
   const jugadores = await jugadoresDe(partido.id);
   const apuntadoEnUnoPasado = !vivo && jugadores.includes(user.player_id);
