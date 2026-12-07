@@ -182,7 +182,21 @@ function pintar() {
     <article class="vt-card vt-partido" data-partido="${p.id}">
       ${window.vtPartido.cuerpo(p, { miId })}
       ${accionesDe(p)}
+      <p class="vt-nota-aviso vt-nota-aviso--error" data-error="${p.id}" hidden>
+        <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
+      </p>
     </article>`).join('');
+}
+
+// El rechazo va en la tarjeta que lo provoco, como en /partido y
+// /partidos-abiertos, y no en un toast que se va solo: «ya estás en otro
+// partido a esa hora» no se entiende sin ver de que partido habla. Hasta el
+// 2026-12-07 esta pantalla era la unica de las tres que lo mandaba al toast.
+function errorEn(id, texto) {
+  const caja = lista.querySelector(`[data-error="${id}"]`);
+  if (!caja) { window.vtDialogo.avisar(texto); return; }
+  caja.lastElementChild.textContent = texto;
+  caja.hidden = false;
 }
 
 const buscar = (id) => partidos.find((p) => p.id === Number(id));
@@ -205,7 +219,7 @@ async function cargar() {
 // esta pintado puede tener un minuto y haber cambiado quien va.
 async function compartir(id) {
   const r = await window.vtPartido.llamar(`uno&id=${id}`);
-  if (!r.ok) { window.vtToast(r.mensaje); return; }
+  if (!r.ok) { errorEn(id, r.mensaje); return; }
   await window.vtCompartirPartido.compartir(r.datos.partido);
 }
 
@@ -223,14 +237,12 @@ async function borrarme(id) {
   }
   if (!await vtDialogo.confirmar({ titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true })) return;
   const r = await window.vtPartido.llamar('borrarme', { id: partido.id });
-  let hecho = r.mensaje;
-  if (r.ok) {
-    hecho = 'Te has borrado.';
-    if (r.datos.cancelado) hecho = 'Te has borrado. Como no quedaba nadie, el partido se ha cancelado.';
-    else if (r.datos.nuevoOrganizador) hecho = `Te has borrado. Ahora organiza ${r.datos.nuevoOrganizador}.`;
-  }
-  window.vtToast(hecho);
   await cargar();
+  if (!r.ok) { errorEn(id, r.mensaje); return; }
+  let hecho = 'Te has borrado.';
+  if (r.datos.cancelado) hecho = 'Te has borrado. Como no quedaba nadie, el partido se ha cancelado.';
+  else if (r.datos.nuevoOrganizador) hecho = `Te has borrado. Ahora organiza ${r.datos.nuevoOrganizador}.`;
+  window.vtToast(hecho);
 }
 
 async function cancelar(id) {
@@ -244,8 +256,9 @@ async function cancelar(id) {
     : '¿No se jugó? Lo quitamos sin resultado, también para los demás apuntados.';
   if (!await vtDialogo.confirmar({ titulo: aviso, aceptar: partido.jugado ? 'Quitarlo' : 'Cancelar partido', cancelar: 'Volver', peligro: true })) return;
   const r = await window.vtPartido.llamar('cancelar', { id: partido.id });
-  window.vtToast(r.ok ? (partido.jugado ? 'Quitado.' : 'Partido cancelado.') : r.mensaje);
   await cargar();
+  if (!r.ok) { errorEn(id, r.mensaje); return; }
+  window.vtToast(partido.jugado ? 'Quitado.' : 'Partido cancelado.');
 }
 
 // Lleva a /submit-result con la fecha y los cuatro ya puestos, y con el id
@@ -264,8 +277,9 @@ function meterResultado(id) {
 
 async function apuntarme(id) {
   const r = await window.vtPartido.llamar('apuntarme', { id: Number(id) });
-  window.vtToast(r.ok ? 'Apuntado.' : r.mensaje);
   await cargar();
+  if (!r.ok) { errorEn(id, r.mensaje); return; }
+  window.vtToast('Apuntado.');
 }
 
 const ACCIONES = {

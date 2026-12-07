@@ -25,8 +25,8 @@
 .valorar-page{max-width:430px}
 .detalle{display:flex;flex-direction:column;gap:16px}
 /* El resumen y cada pregunta son .vt-card (theme.css). */
-.resumen{position:relative;overflow:hidden}
-.resumen::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--vt-gold),var(--vt-gold-light))}
+/* El filo dorado de arriba es .vt-card--accent (theme.css): hasta el
+   2026-12-07 era una copia aqui, con otro degradado. */
 .partido{display:flex;flex-direction:column;gap:10px;padding-top:4px}
 .partido+.partido{border-top:1px solid var(--vt-border);margin-top:14px;padding-top:18px}
 .partido__meta{display:flex;align-items:center;justify-content:space-between;gap:10px}

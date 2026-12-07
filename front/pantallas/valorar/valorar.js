@@ -166,7 +166,7 @@ function marcadorDelPartido(p) {
 }
 
 function pintarResumen(partidos, total) {
-  const resumen = el('div', 'vt-card resumen');
+  const resumen = el('div', 'vt-card vt-card--accent resumen');
   partidos.forEach((p) => {
     const cabecera = el('div', 'partido');
     const meta = el('div', 'partido__meta');

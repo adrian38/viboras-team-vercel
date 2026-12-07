@@ -46,13 +46,9 @@
 
 /* Un aviso. La categoria «Importante» se marca en rojo por el borde, como en
    la maqueta: es el unico color distinto. */
-.aviso{
-  background:var(--vt-surface);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
-  padding:var(--vt-md);
-  display:flex;flex-direction:column;gap:var(--vt-sm);
-}
+/* La caja es .vt-panel (theme.css), la de dentro de una tarjeta: hasta el
+   2026-12-07 era una copia aqui con el fondo de la tarjeta. */
+.aviso{display:flex;flex-direction:column;gap:var(--vt-sm)}
 .aviso--importante{border-left:4px solid var(--vt-error)}
 .aviso__cabeza{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-xs) var(--vt-sm)}
 .aviso__cuando{font-size:13px;color:var(--vt-muted)}

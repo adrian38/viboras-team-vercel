@@ -114,7 +114,7 @@ async function cargarFoto(img) {
 }
 
 function pintarAviso(a, esAdmin) {
-  const caja = el('article', a.categoria === 'importante' ? 'aviso aviso--importante' : 'aviso');
+  const caja = el('article', a.categoria === 'importante' ? 'vt-panel aviso aviso--importante' : 'vt-panel aviso');
   caja.appendChild(cabezaDeAviso(a, esAdmin));
   caja.appendChild(el('h2', 'aviso__titulo', a.titulo));
   if (a.tieneImagen) caja.appendChild(fotoDeAviso(a));
