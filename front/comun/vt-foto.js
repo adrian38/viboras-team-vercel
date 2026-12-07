@@ -84,6 +84,15 @@ async function guardar(foto){
   return json.foto
 }
 
-window.vtFoto = {pintar, preparar, guardar}
+// Las iniciales del circulo: la primera letra de las dos primeras palabras,
+// o «?» sin nombre. Hasta el 2026-12-07 /cuenta, /jugador y /comunidad tenian
+// cada una su copia, y solo la de /cuenta sabia que hacer con un nombre vacio.
+function iniciales(nombre){
+  const partes = String(nombre || '').trim().split(/\s+/).filter(Boolean)
+  if(!partes.length) return '?'
+  return partes.slice(0, 2).map((p) => p[0]).join('').toUpperCase()
+}
+
+window.vtFoto = {pintar, preparar, guardar, iniciales}
 
 })()

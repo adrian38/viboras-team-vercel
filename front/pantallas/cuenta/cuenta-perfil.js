@@ -36,18 +36,12 @@ function fecha(valor){
   return d.getDate() + ' ' + MESES[d.getMonth()] + ' ' + d.getFullYear()
 }
 
-function iniciales(nombre){
-  const partes = String(nombre || '').trim().split(/\s+/).filter(Boolean)
-  if(!partes.length) return '?'
-  return (partes[0][0] + (partes[1] ? partes[1][0] : '')).toUpperCase()
-}
-
 /* ------------------------------------------------------------- cuenta -- */
 
 function pintarCuenta(c){
   // El nombre y el correo los pinta ya pintarSesion() con lo que devuelve
   // /api/auth?action=me, antes de que esto llegue.
-  texto('pInicial', iniciales(c.nombre || c.correo))
+  texto('pInicial', window.vtFoto.iniciales(c.nombre || c.correo))
   ver('pVerificado', c.correoVerificado)
   ver('pActivo', c.estado === 'active')
   texto('pAlta', fecha(c.alta) || 'fecha desconocida')
@@ -343,7 +337,7 @@ function pintarPersona(id, dato, sufijo){
     ? dato.veces + ' partidos · ' + dato.porcentaje + '% ganados'
     : dato.veces + ' partidos')
   const ini = $(id + 'Ini')
-  if(ini) ini.innerText = iniciales(dato.nombre)
+  if(ini) ini.innerText = window.vtFoto.iniciales(dato.nombre)
   window.vtFoto.pintar(ini, dato.id, dato.foto)
 }
 

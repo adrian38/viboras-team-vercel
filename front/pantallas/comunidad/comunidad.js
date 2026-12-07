@@ -21,12 +21,6 @@ document.getElementById('buscar').value = vtEstadoUrl.leer('q') || '';
 // front/comun/vt-dom.js
 const el = vtDom.nodo;
 
-// Dos letras como mucho: la primera de cada palabra del nombre.
-function iniciales(nombre) {
-  return String(nombre).split(/\s+/).filter(Boolean).slice(0, 2)
-    .map((p) => p[0].toUpperCase()).join('');
-}
-
 function dato(clave, valor) {
   const caja = el('div', 'dato');
   caja.appendChild(el('span', 'dato__clave', clave));
@@ -54,7 +48,7 @@ function calificacion(j) {
 
 function cabezaDeJugador(j) {
   const cabeza = el('div', 'jugador__cabeza');
-  const circulo = el('div', 'jugador__iniciales', iniciales(j.nombre));
+  const circulo = el('div', 'jugador__iniciales', window.vtFoto.iniciales(j.nombre));
   window.vtFoto.pintar(circulo, j.id, j.foto, j.nombre);
   cabeza.appendChild(circulo);
   const identidad = el('div', 'jugador__id');
