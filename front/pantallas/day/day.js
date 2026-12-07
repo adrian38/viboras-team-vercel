@@ -67,7 +67,10 @@ slotsDiv.hidden = pasado
 // poder volver a marcar las horas propias cuando se sabe quien eres.
 let votos = {}
 
-for(let h=9; h<=21; h++){
+// De 7:00 a 23:00, como la hora de empezar de /partido-nuevo y
+// /apocalipsis-nuevo. El servidor acepta las mismas (HORAS_DE_DISPONIBILIDAD
+// en api/_disponibilidad.js): si cambia una lista, cambian las dos.
+for(let h=7; h<=23; h++){
   const time = `${h}:00`
   const franja = document.createElement(readonly ? 'span' : 'label')
   franja.className = readonly ? 'vt-chip' : 'vt-casilla'

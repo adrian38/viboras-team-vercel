@@ -30,6 +30,14 @@ async function instalarGuardado() {
     $instalar$`;
 }
 
+// Las horas que se pueden marcar en /day: de 7:00 a 23:00, en punto, las
+// mismas que ofrecen /partido-nuevo y /apocalipsis-nuevo para empezar un
+// partido (las pistas se reservan asi). Hasta el 2026-12-07 eran de 9:00 a
+// 21:00 y nadie podia decir que jugaba a una hora a la que si se podia
+// convocar. Se guardan sin cero delante («7:00»), como siempre; front/
+// pantallas/day/day.js pinta la misma lista.
+export const HORAS_DE_DISPONIBILIDAD = Array.from({ length: 17 }, (_, i) => `${i + 7}:00`);
+
 // Hoy en el calendario del grupo, AAAA-MM-DD. En Vercel el reloj va en UTC, y
 // `new Date().getDate()` daba todavia el dia de ayer entre las 00:00 y la
 // 01:00 (las 02:00 en verano) de Madrid.
