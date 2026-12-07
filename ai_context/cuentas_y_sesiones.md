@@ -525,7 +525,7 @@ avisa «Solo puedes apuntar tu propia disponibilidad».
 Desde el 2026-11-30, `api/write` y `api/league-admin` rechazan cualquier método
 que no sea POST antes de despachar una acción. No basta con que la interfaz use
 POST: una URL GET no puede crear, editar ni borrar. `submitVote` valida además
-una fecha ISO real y sólo las diecisiete horas que pinta `/day` (7:00–23:00, desde el 2026-12-07 las mismas que se ofrecen para empezar un partido; antes 9:00–21:00); el
+una fecha ISO real y sólo las trece horas que pinta `/day` (09:00–21:00); el
 reemplazo de las horas se hace en una sola sentencia para no dejar un voto a
 medias si falla la base.
 
