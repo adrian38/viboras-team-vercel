@@ -825,10 +825,13 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
  *     Pozo / Apocalipsis. La elegida lleva su propio nombre, asi que el oro
  *     se desliza de una opcion a la otra en vez de fundirse.
  *
- * El cargado de la pantalla que entra los escondia con el resto del <body>
- * y el velo los tapaba, asi que el fundido iba de la barra a un velo negro y
- * la transicion se perdia (Adrian, 2026-12-07). Por eso, mientras carga,
- * siguen visibles y por encima del velo, como la barra de abajo.
+ * El cargado de la pantalla que entra los escondia con el resto del <body>,
+ * asi que el fundido iba de la barra a la nada y la transicion se perdia
+ * (Adrian, 2026-12-07). Por eso siguen visibles mientras carga: entran en la
+ * foto del fundido, que se pinta por encima de todo, y al acabar este quedan
+ * DEBAJO del velo como el resto de la pantalla. Primero la transicion y luego
+ * el cargado encima; subirlos por encima del velo (lo que se hizo primero)
+ * los dejaba flotando sobre el cargado, y eso no lo queria Adrian.
  *
  * El titulo NO entra: en /day, /partido-nuevo, /apocalipsis-nuevo y
  * Administracion lo rellena el JavaScript, y ensenarlo antes de la carga
@@ -841,9 +844,6 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
 .vt-segmentos--pantallas{view-transition-name:vt-segmentos-pantallas}
 .vt-segmentos--pantallas > [aria-selected="true"]{view-transition-name:vt-segmentos-elegida}
 html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visible}
-body:has(> .vt-cargando) :is(.vt-volver,.vt-segmentos--pantallas){
-  position:relative;z-index:calc(var(--vt-z-velo) + 1);
-}
 
 /* Con «reducir movimiento» no hay fundido: la navegacion vuelve a ser un
  * corte, que es lo que se pide cuando se pide eso. */

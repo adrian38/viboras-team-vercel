@@ -59,8 +59,9 @@ se compara es el orden dentro de cada fila, no los totales entre filas.
 
 ## Lo que el velo no tapa
 
-La barra de abajo, «Atrás» y los segmentos que cambian de pantalla
-(`.vt-segmentos--pantallas`) son cromo, no contenido: siguen visibles y por
-encima del velo. Si no, el fundido entre pantallas iba de ellos a un velo
-negro ([[transicion_entre_pantallas]], 2026-12-07). El título sí se tapa,
-porque en varias pantallas lo rellena el JavaScript.
+La barra de abajo es cromo: sigue visible y el velo acaba donde empieza.
+«Atrás» y los segmentos que cambian de pantalla (`.vt-segmentos--pantallas`)
+siguen visibles para entrar en la foto del fundido, pero **debajo** del velo:
+primero la transición y luego el cargado encima
+([[transicion_entre_pantallas]], 2026-12-07). El título se esconde, porque en
+varias pantallas lo rellena el JavaScript.

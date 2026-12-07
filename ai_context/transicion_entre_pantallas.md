@@ -19,9 +19,9 @@ Lo vio Adrián el 2026-12-07: al pasar de `/pozo` a `/apocalipsis` con la
 barra «Pozo / Apocalipsis» de arriba, «el cargado me elimina la transición en
 la barra». Las dos pantallas llevan `vt-cargando.js` ([[pantalla_de_carga]]),
 y la que entra nace con `vt-cargando-pagina`: todo hijo del `<body>` menos la
-barra de abajo pasa a `visibility:hidden` y el velo lo tapa. La instantánea de
-la pantalla nueva ya no tenía barra, así que el fundido iba de la barra a un
-velo negro y la barra reaparecía al acabar la carga.
+barra de abajo pasa a `visibility:hidden`. La instantánea de la pantalla nueva
+ya no tenía barra, así que el fundido iba de la barra a la nada y la barra
+reaparecía al acabar la carga.
 
 **No era sólo esa barra.** Lo mismo le pasaba a «Atrás» en todas las
 secundarias que cargan: está en el mismo sitio en la de salida y en la de
@@ -31,8 +31,9 @@ El arreglo, en `theme.css`, junto al `vt-barra`:
 
 - `.vt-volver` y los segmentos que cambian de pantalla
   (`.vt-segmentos--pantallas`, hoy sólo Pozo / Apocalipsis) siguen visibles
-  con `vt-cargando-pagina` y, mientras haya velo (`body:has(> .vt-cargando)`),
-  suben por encima de él.
+  con `vt-cargando-pagina`, **pero debajo del velo**. Mientras dura el fundido
+  se ven igual, porque las fotos con nombre propio se pintan por encima de
+  todo; al acabar, el cargado queda encima como en el resto de la pantalla.
 - Tienen nombre propio de transición (`vt-volver`, `vt-segmentos-pantallas`),
   y la opción elegida el suyo (`vt-segmentos-elegida`): el oro se desliza de
   «Pozo» a «Apocalipsis» en vez de fundirse.
@@ -41,6 +42,12 @@ El arreglo, en `theme.css`, junto al `vt-barra`:
 `/apocalipsis-nuevo` y Administración lo rellena el JavaScript, y enseñarlo
 antes de la carga sería pintar un título que luego cambia.
 
+**Primero la transición y luego el cargado encima.** La primera versión del
+mismo día los subía también por encima del velo (`z-index` con
+`body:has(> .vt-cargando)`) y Adrián lo descartó al verlo: se quedaban
+flotando sobre el cargado. Hacer visible es lo que hace falta para la foto;
+subir, no.
+
 Una barra de segmentos que cambie de pantalla en otra sección lleva
 `.vt-segmentos--pantallas` y hereda todo esto. Sólo puede haber una por
 pantalla: un nombre de transición repetido hace que el navegador descarte la
@@ -48,8 +55,8 @@ transición entera sin avisar.
 
 Medido el 2026-12-07 en local, en `/apocalipsis`, con la clase
 `vt-cargando-pagina` y el velo puestos a mano: la barra, la opción elegida y
-«Atrás» calculan `visible` y `elementFromPoint` en su centro devuelve ellos
-mismos, no el velo; el `h1` calcula `hidden` y encima está el velo. En la
+«Atrás» calculan `visible` (entran en la foto) y `elementFromPoint` en su
+centro devuelve el velo (el cargado va encima); el `h1` calcula `hidden`. En la
 página hay seis nombres de transición y ninguno repetido. **No se vio el
 fundido moverse**: el panel del navegador estaba oculto, y entonces no hay
 transición (ver abajo). Falta mirarlo en el móvil.

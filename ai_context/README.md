@@ -46,7 +46,7 @@ que hay.
   iba al color del fondo, qué se gana (funde también los saltos con
   `window.location`), qué se paga (en Firefox no hay fundido) y por qué con el
   panel del navegador oculto no ocurre ninguna transición. Y por qué «Atrás» y
-  los segmentos que cambian de pantalla no los tapa el cargado.
+  los segmentos que cambian de pantalla siguen visibles mientras carga.
 - `pantalla_de_carga.md`: el velo no se quita hasta que está pintado todo,
   cálculos incluidos; por qué lo que la tarea de arranque no espera aparece
   después y se ve como un flashazo, y cómo se mide en milisegundos.
