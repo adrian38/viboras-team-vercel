@@ -55,7 +55,19 @@ function configureDateInput(matches) {
   const bounds = getDateBoundsFromMatches(matches);
   input.min = bounds.min;
   input.max = bounds.max;
-  input.value = bounds.max;
+  // La fecha y los demás filtros, de la URL si los trae (vt-estado-url.js):
+  // «Atrás» desde /players o /rating-info vuelve con ellos puestos.
+  const fecha = vtEstadoUrl.leer('fecha');
+  input.value = fecha && fecha >= bounds.min && fecha <= bounds.max ? fecha : bounds.max;
+  window.vtControles?.actualizar(input);
+  document.getElementById('toggleInactive').checked = vtEstadoUrl.leer('inactivos') === '1';
+  document.getElementById('toggleShowRD').checked = vtEstadoUrl.leer('rd') === '1';
+  const fiabilidad = document.getElementById('minReliability');
+  const pedida = vtEstadoUrl.leer('fiabilidad');
+  if (pedida && [...fiabilidad.options].some((o) => o.value === pedida)) {
+    fiabilidad.value = pedida;
+    window.vtControles?.actualizar(fiabilidad);
+  }
 }
 
 function computeRatings(entries, includeInactive = false, minReliability = 'any') {
@@ -159,7 +171,7 @@ function renderTable(rows) {
         reliabilityHtml = progressHtml;
       }
 
-      const playerLink = `/players?player=${encodeURIComponent(r.name)}`;
+      const playerLink = `/players?player=${encodeURIComponent(r.name)}&volver=${encodeURIComponent(vtEstadoUrl.aqui())}`;
 
       html.push(`<tr>
         <td class="rank-col">${r.rank}</td>
@@ -184,6 +196,12 @@ function handleFilterChange() {
   const minReliability = document.getElementById('minReliability').value;
   const dateSel = document.getElementById('ratingDate');
   const selected = dateSel ? dateSel.value : 'latest';
+  vtEstadoUrl.poner({
+    fecha: dateSel && selected !== dateSel.max ? selected : null,
+    inactivos: showInactive ? '1' : null,
+    fiabilidad: minReliability === 'any' ? null : minReliability,
+    rd: document.getElementById('toggleShowRD').checked ? '1' : null
+  });
 
   const names = window._allNames || [];
   const allMatches = window._allMatches || [];

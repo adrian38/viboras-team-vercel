@@ -145,7 +145,9 @@ const FILTROS = [
 // opciones fijas, asi que van en .vt-segmentos, como las pestanas de
 // /ranking o /cuenta, y siempre hay una elegida (Adrian, 2026-12-03: las
 // pastillas sueltas de .vt-filtros no se parecian a las demas).
-let filtro = 'por-jugar';
+// El elegido vive en la URL (?filtro=jugados, front/comun/vt-estado-url.js):
+// al volver de /submit-result o /partido-nuevo sigue marcado.
+let filtro = FILTROS.some(([clave]) => clave === vtEstadoUrl.leer('filtro')) ? vtEstadoUrl.leer('filtro') : 'por-jugar';
 
 // Las dos opciones salen siempre, aunque una tenga 0 o las coja todas
 // (Adrian, 2026-11-30): la barra no aparece y desaparece segun los datos.
@@ -160,6 +162,7 @@ document.getElementById('filtros').addEventListener('click', (ev) => {
   const boton = ev.target.closest('[data-filtro]');
   if (!boton) return;
   filtro = boton.dataset.filtro;
+  vtEstadoUrl.poner({ filtro: filtro === FILTROS[0][0] ? null : filtro });
   pintar();
 });
 
@@ -254,7 +257,7 @@ function meterResultado(id) {
   const nombres = partido.plazas.map((p) => p.nombre || '');
   const q = new URLSearchParams({
     fecha: f, p1a: nombres[0], p1b: nombres[1], p2a: nombres[2], p2b: nombres[3], previsto: String(partido.id),
-    volver: '/partidos'
+    volver: vtEstadoUrl.aqui()
   });
   window.location = `/submit-result?${q.toString()}`;
 }

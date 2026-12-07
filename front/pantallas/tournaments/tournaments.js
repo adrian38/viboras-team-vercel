@@ -102,7 +102,9 @@ function buildEventOption(value, label){
 
 function setupEventSelector(events, matches){
   const select = document.getElementById('eventSelect')
-  const seleccionado = select.value
+  // Al entrar, el de la URL (?torneo=, front/comun/vt-estado-url.js): «Atrás»
+  // desde /pozo o /apocalipsis vuelve al torneo que se estaba mirando.
+  const seleccionado = select.value || vtEstadoUrl.leer('torneo') || ''
   const uniqueEvents = []
   const seen = new Set()
 
@@ -176,13 +178,20 @@ async function loadPozosPropios(){
 
 async function loadPlayerNames(){
   try{
-    await vtResultados.cargarNombres(document.getElementById('player'))
+    const jugador = document.getElementById('player')
+    await vtResultados.cargarNombres(jugador)
+    const deLaUrl = vtEstadoUrl.leer('jugador')
+    if(!jugador.value && deLaUrl && [...jugador.options].some(o => o.value === deLaUrl)){
+      jugador.value = deLaUrl
+      window.vtControles?.actualizar(jugador)
+    }
   }catch(e){ console.error('Could not load player names', e) }
 }
 
 function applyFilter(){
   const selectedEvent = (document.getElementById('eventSelect').value || '').trim()
   const player = (document.getElementById('player').value || '').trim().toLowerCase()
+  if(!cargaFallida) vtEstadoUrl.poner({ torneo: selectedEvent || null, jugador: document.getElementById('player').value || null })
   const error = document.getElementById('errorTorneos')
   const texto = cargaFallida ? 'No se pudieron cargar los torneos.'
     : esPozoSinConfirmar(selectedEvent) ? 'No se pudo cargar la clasificación del Pozo.' : ''
@@ -333,7 +342,7 @@ function enlazarApocalipsis(container, eventId){
   const enlace = document.createElement('button')
   enlace.className = 'vt-btn'
   enlace.textContent = 'Ver el torneo'
-  enlace.addEventListener('click', () => { window.location = '/apocalipsis?id=' + encodeURIComponent(eventId) + '&volver=%2Ftournaments' })
+  enlace.addEventListener('click', () => { window.location = '/apocalipsis?id=' + encodeURIComponent(eventId) + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui()) })
   container.appendChild(aviso)
   container.appendChild(enlace)
 }
@@ -349,7 +358,7 @@ function renderRating(matches, eventType = '', eventId = ''){
     const enlace = document.createElement('button')
     enlace.className = 'vt-btn'
     enlace.textContent = 'Ver la clasificación del pozo'
-    enlace.addEventListener('click', () => { window.location = '/pozo?id=' + encodeURIComponent(eventId) + '&volver=%2Ftournaments' })
+    enlace.addEventListener('click', () => { window.location = '/pozo?id=' + encodeURIComponent(eventId) + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui()) })
     container.appendChild(aviso)
     container.appendChild(enlace)
     return

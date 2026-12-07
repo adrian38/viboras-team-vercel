@@ -54,7 +54,9 @@ que hay.
   diga su `onclick`, y escribir `/` deja de valer en cuanto una pantalla tiene
   dos entradas; la convención `?volver=` y su regla contra el redirect abierto,
   por qué `history.back()` no sirve en una pestaña abierta con `target="_blank"`
-  y por qué la etiqueta «Volver al inicio» tiene que cambiar con ella.
+  y por qué la etiqueta «Volver al inicio» tiene que cambiar con ella. Y cómo
+  los filtros de una pantalla sobreviven a «Atrás»: en su URL
+  (`vt-estado-url.js`) y el referrer en `vt-volver.js`.
 
 ## El rating
 

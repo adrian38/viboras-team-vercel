@@ -31,7 +31,8 @@ function anadirValorar(td, m){
   b.className = 'vt-btn vt-btn--ghost vt-btn--sm'
   b.innerText = 'Valorar'
   // Con ?volver=: el «Atrás» de /valorar vuelve aqui, no a la portada.
-  b.addEventListener('click', ()=>{ location.href = '/valorar?partido=' + id + '&volver=%2Fhistory' })
+  // Con la URL entera: vuelve con el mes y el jugador que estaban elegidos.
+  b.addEventListener('click', ()=>{ location.href = '/valorar?partido=' + id + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui()) })
   td.appendChild(b)
 }
 async function cargarValorables(){
@@ -65,6 +66,7 @@ async function loadData(){
     const { ok, cuerpo } = await vtApi.respuesta(url)
     if(!ok || !Array.isArray(cuerpo.matches)) throw new Error('Respuesta de resultados incompleta.')
     await vtResultados.cargarNombres(document.getElementById('player'))
+    elegirDeLaUrl(document.getElementById('player'), 'jugador')
     parsedMatches = parseMatches(cuerpo.matches)
     setupSelectors(parsedMatches)
     cargaFallida = false
@@ -81,14 +83,25 @@ async function loadData(){
   }
 }
 
+// Año, mes y jugador viven en la URL (?anio=&mes=&jugador=;
+// front/comun/vt-estado-url.js): «Atrás» desde /valorar los devuelve puestos.
+// Solo al entrar, con el desplegable aun vacio; despues manda lo elegido.
+function elegirDeLaUrl(select, clave){
+  const valor = vtEstadoUrl.leer(clave)
+  if(!valor || select.value || ![...select.options].some(o=>o.value===valor)) return
+  select.value = valor
+  window.vtControles?.actualizar(select)
+}
+
 function setupSelectors(matches){
   const now = new Date()
   const years = [...new Set(matches.map(m=>m.__date.getFullYear()))].sort((a,b)=>b-a)
   if(!years.length) years.push(now.getFullYear())
   const yearSel = document.getElementById('year')
-  const year = Number(yearSel.value)
+  const year = Number(yearSel.value || vtEstadoUrl.leer('anio'))
   const monthSel = document.getElementById('month')
-  const month = monthSel.value
+  const mesUrl = Number(vtEstadoUrl.leer('mes'))
+  const month = monthSel.value || (mesUrl >= 1 && mesUrl <= 12 ? mesUrl : '')
   yearSel.replaceChildren(...years.map(y=>new Option(y,y)))
   yearSel.value = years.includes(year) ? year : years.includes(now.getFullYear()) ? now.getFullYear() : years[0]
   monthSel.replaceChildren(...monthsNames.map((name,i)=>new Option(name,i+1)))
@@ -103,6 +116,7 @@ function applyFilter(){
   const y = parseInt(document.getElementById('year').value,10)
   const m = parseInt(document.getElementById('month').value,10)
   const player = (document.getElementById('player').value || '').trim().toLowerCase()
+  vtEstadoUrl.poner({ anio: y, mes: m, jugador: document.getElementById('player').value || null })
 
   let filtered = parsedMatches.filter(x=> x.__date.getFullYear()===y && (x.__date.getMonth()+1)===m )
 

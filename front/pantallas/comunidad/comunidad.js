@@ -13,7 +13,10 @@
 // «Los dos», como el botón de /cuenta donde cada uno lo elige.
 const LADOS = { drive: 'Drive', reves: 'Revés', ambos: 'Los dos' };
 let jugadores = [];
-let filtro = 'todos';
+// El filtro y la búsqueda viven en la URL (?filtro=, ?q=;
+// front/comun/vt-estado-url.js): al volver de /jugador siguen puestos.
+let filtro = vtEstadoUrl.leer('filtro') || 'todos';
+document.getElementById('buscar').value = vtEstadoUrl.leer('q') || '';
 
 // front/comun/vt-dom.js
 const el = vtDom.nodo;
@@ -97,7 +100,7 @@ function pintarJugador(j) {
   // como pista de que se puede tocar. «Ver evolución» (/players) se fue
   // dentro de ese perfil. ai_context/perfil_publico_de_jugador.md
   const perfil = el('a', 'vt-btn vt-btn--sm jugador__accion', 'Ver perfil');
-  perfil.href = `/jugador?id=${encodeURIComponent(j.id)}`;
+  perfil.href = `/jugador?id=${encodeURIComponent(j.id)}&volver=${encodeURIComponent(vtEstadoUrl.aqui())}`;
   const flecha = el('span', 'ms ms--sm notranslate', 'chevron_right');
   flecha.setAttribute('translate', 'no');
   flecha.setAttribute('aria-hidden', 'true');
@@ -127,6 +130,8 @@ function pintarFiltros() {
   const grupos = [['todos', `Todos (${jugadores.length})`]]
     .concat([['drive', 'Drive'], ['reves', 'Revés']].filter(([l]) => jugadores.some((j) => j.lado === l || j.lado === 'ambos')))
     .concat(categorias.map((c) => [`categoria:${c}`, c]));
+  // Uno de la URL que ya no existe (una categoría que se quedó vacía): todos.
+  if (!grupos.some(([clave]) => clave === filtro)) filtro = 'todos';
   for (const [clave, nombre] of grupos) {
     const boton = el('button', 'vt-filtro', nombre);
     boton.type = 'button';
@@ -145,7 +150,9 @@ function pasaElFiltro(j) {
 // El filtro y la búsqueda se aplican juntos: elegir «Drive» y escribir un
 // nombre tiene que cruzar las dos cosas, no quedarse con la última.
 function aplicar() {
-  const busca = vtBusqueda.normalizar(document.getElementById('buscar').value);
+  const escrito = document.getElementById('buscar').value;
+  vtEstadoUrl.poner({ filtro: filtro === 'todos' ? null : filtro, q: escrito.trim() || null });
+  const busca = vtBusqueda.normalizar(escrito);
   const lista = document.getElementById('lista');
   lista.textContent = '';
   const visibles = jugadores.filter((j) => {
