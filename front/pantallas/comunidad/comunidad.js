@@ -13,16 +13,13 @@
 // «Los dos», como el botón de /cuenta donde cada uno lo elige.
 const LADOS = { drive: 'Drive', reves: 'Revés', ambos: 'Los dos' };
 let jugadores = [];
-let filtro = 'todos';
+// El filtro y la búsqueda viven en la URL (?filtro=, ?q=;
+// front/comun/vt-estado-url.js): al volver de /jugador siguen puestos.
+let filtro = vtEstadoUrl.leer('filtro') || 'todos';
+document.getElementById('buscar').value = vtEstadoUrl.leer('q') || '';
 
 // front/comun/vt-dom.js
 const el = vtDom.nodo;
-
-// Dos letras como mucho: la primera de cada palabra del nombre.
-function iniciales(nombre) {
-  return String(nombre).split(/\s+/).filter(Boolean).slice(0, 2)
-    .map((p) => p[0].toUpperCase()).join('');
-}
 
 function dato(clave, valor) {
   const caja = el('div', 'dato');
@@ -51,7 +48,7 @@ function calificacion(j) {
 
 function cabezaDeJugador(j) {
   const cabeza = el('div', 'jugador__cabeza');
-  const circulo = el('div', 'jugador__iniciales', iniciales(j.nombre));
+  const circulo = el('div', 'jugador__iniciales', window.vtFoto.iniciales(j.nombre));
   window.vtFoto.pintar(circulo, j.id, j.foto, j.nombre);
   cabeza.appendChild(circulo);
   const identidad = el('div', 'jugador__id');
@@ -61,8 +58,12 @@ function cabezaDeJugador(j) {
   if (j.categoria) identidad.appendChild(el('span', 'vt-badge', j.categoria));
   cabeza.appendChild(identidad);
   const cuentas = el('div', 'jugador__cuentas');
-  cuentas.appendChild(el('span', 'jugador__numero', Number.isFinite(j.rating) ? Math.round(j.rating).toLocaleString('en-US') : '—'));
-  cuentas.appendChild(el('span', 'jugador__nota', 'Fiabilidad'));
+  // El rating con dos decimales y coma, como en /rating, /cuenta y /jugador.
+  // Hasta el 2026-12-07 salia «1,679» (miles a la inglesa, que en español se
+  // lee 1,7) bajo la etiqueta «Fiabilidad», que en el perfil es el nivel del
+  // RD («Media»), no el rating.
+  cuentas.appendChild(el('span', 'jugador__numero', Number.isFinite(j.rating) ? j.rating.toFixed(2).replace('.', ',') : '—'));
+  cuentas.appendChild(el('span', 'jugador__nota', 'Rating'));
   cabeza.appendChild(cuentas);
   // La flecha de las filas que llevan a otra pantalla: dice que la tarjeta
   // entera se toca, no solo el boton del pie.
@@ -97,7 +98,7 @@ function pintarJugador(j) {
   // como pista de que se puede tocar. «Ver evolución» (/players) se fue
   // dentro de ese perfil. ai_context/perfil_publico_de_jugador.md
   const perfil = el('a', 'vt-btn vt-btn--sm jugador__accion', 'Ver perfil');
-  perfil.href = `/jugador?id=${encodeURIComponent(j.id)}`;
+  perfil.href = `/jugador?id=${encodeURIComponent(j.id)}&volver=${encodeURIComponent(vtEstadoUrl.aqui())}`;
   const flecha = el('span', 'ms ms--sm notranslate', 'chevron_right');
   flecha.setAttribute('translate', 'no');
   flecha.setAttribute('aria-hidden', 'true');
@@ -127,6 +128,8 @@ function pintarFiltros() {
   const grupos = [['todos', `Todos (${jugadores.length})`]]
     .concat([['drive', 'Drive'], ['reves', 'Revés']].filter(([l]) => jugadores.some((j) => j.lado === l || j.lado === 'ambos')))
     .concat(categorias.map((c) => [`categoria:${c}`, c]));
+  // Uno de la URL que ya no existe (una categoría que se quedó vacía): todos.
+  if (!grupos.some(([clave]) => clave === filtro)) filtro = 'todos';
   for (const [clave, nombre] of grupos) {
     const boton = el('button', 'vt-filtro', nombre);
     boton.type = 'button';
@@ -145,7 +148,9 @@ function pasaElFiltro(j) {
 // El filtro y la búsqueda se aplican juntos: elegir «Drive» y escribir un
 // nombre tiene que cruzar las dos cosas, no quedarse con la última.
 function aplicar() {
-  const busca = vtBusqueda.normalizar(document.getElementById('buscar').value);
+  const escrito = document.getElementById('buscar').value;
+  vtEstadoUrl.poner({ filtro: filtro === 'todos' ? null : filtro, q: escrito.trim() || null });
+  const busca = vtBusqueda.normalizar(escrito);
   const lista = document.getElementById('lista');
   lista.textContent = '';
   const visibles = jugadores.filter((j) => {

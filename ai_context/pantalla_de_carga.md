@@ -56,3 +56,12 @@ Medido en local el 2026-10-31 en `/cuenta`, misma sesión y mismos datos:
 Antes había **184 ms de página sin la tarjeta**, y luego aparecía de golpe.
 Después el velo es lo último, 209 ms después de que esté todo pintado. Lo que
 se compara es el orden dentro de cada fila, no los totales entre filas.
+
+## Lo que el velo no tapa
+
+La barra de abajo es cromo: sigue visible y el velo acaba donde empieza.
+«Atrás» y los segmentos que cambian de pantalla (`.vt-segmentos--pantallas`)
+siguen visibles para entrar en la foto del fundido, pero **debajo** del velo:
+primero la transición y luego el cargado encima
+([[transicion_entre_pantallas]], 2026-12-07). El título se esconde, porque en
+varias pantallas lo rellena el JavaScript.

@@ -10,6 +10,7 @@ import { recalcularSinRuido } from './_rating.js';
 import { createPozo, editPozoPlayers, submitPozoResult } from './_pozo-api.js';
 import { escribirApocalipsis } from './_apocalipsis-api.js';
 import { guardarDisponibilidad, hoyEnMadrid } from './_disponibilidad.js';
+import { franjasDelDia } from './_horario.js';
 
 // Dar de alta jugadores es de administradores desde el 2026-10-17: la pagina
 // solo lo ensenaba a ellos, pero el API lo dejaba a cualquiera con sesion.
@@ -91,9 +92,17 @@ async function submitName(req, res, user) {
 // una correccion que solo cambio el marcador o el formato.
 //
 // Solo editan los cuatro jugadores del partido (los de antes de la edicion) y
-// los administradores. El aviso a los demas sale solo si cambia el marcador y
-// lo cambia uno de los jugadores (editado). Devuelve forbidden, el id de la
-// fila editada o null si no la encontro (y submitResult responde 409).
+// los administradores. Y un jugador tiene que seguir siendo uno de los cuatro
+// despues de editar (Adrian, 2026-12-07): si no, podia cambiar a los cuatro y
+// dejar un partido de otros, que es justo lo que noJuegaEn cierra al subir
+// uno nuevo. El aviso a los demas sale solo si cambia el marcador y lo
+// cambia uno de los jugadores (editado). Devuelve forbidden, fuera, el id de
+// la fila editada o null si no la encontro (y submitResult responde 409).
+const RECHAZOS_DE_EDICION = {
+  forbidden: 'Solo pueden editar este partido sus jugadores y los administradores.',
+  fuera: 'No puedes quitarte del partido al editarlo. Si no jugaste, que lo corrija uno de los cuatro o un administrador.'
+};
+
 async function updateExistingMatch(original, m, user) {
   const id = toInt(original.id);
   const o_p1a = await getPlayerId(original.p1a);
@@ -103,6 +112,7 @@ async function updateExistingMatch(original, m, user) {
   const o_date = String(original.date || '').trim();
   const jugadores = [o_p1a, o_p1b, o_p2a, o_p2b, m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id];
   if (user.role !== 'admin' && !(user.player_id && jugadores.slice(0, 4).includes(user.player_id))) return 'forbidden';
+  if (noJuegaEn(user, m)) return 'fuera';
   // Las pestañas que se abrieron antes de tener versión deben recargar.
   if (!id || typeof original.version !== 'string' || !/^\d+$/.test(original.version)) return null;
 
@@ -205,8 +215,8 @@ async function submitResult(req, res, user) {
     const original = data._original;
     if (await vetadoPorTorneo(res, toInt(original?.id))) return;
     const editada = (original && typeof original === 'object') ? await updateExistingMatch(original, m, user) : null;
-    if (editada === 'forbidden') {
-      res.status(403).json({ ok: false, error: 'forbidden', message: 'Solo pueden editar este partido sus jugadores y los administradores.' });
+    if (RECHAZOS_DE_EDICION[editada]) {
+      res.status(403).json({ ok: false, error: 'forbidden', message: RECHAZOS_DE_EDICION[editada] });
       return;
     }
     if (editada) {
@@ -398,7 +408,8 @@ async function submitVote(req, res, user) {
     const fecha = partes && new Date(Date.UTC(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3])));
     const fechaValida = fecha && fecha.getUTCFullYear() === Number(partes[1])
       && fecha.getUTCMonth() === Number(partes[2]) - 1 && fecha.getUTCDate() === Number(partes[3]);
-    const horasValidas = new Set(Array.from({ length: 13 }, (_, i) => `${i + 9}:00`));
+    // Las franjas del horario de las pistas de ese dia (api/_horario.js).
+    const horasValidas = new Set(franjasDelDia(date));
     if (!fechaValida || slots.some((hora) => !horasValidas.has(hora))) {
       res.status(400).send('invalid availability');
       return;

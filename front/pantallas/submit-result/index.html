@@ -37,24 +37,8 @@
 
 .players{display:flex;flex-direction:column;gap:var(--vt-sm)}
 
-/* El marcador: un .vt-input grande, centrado y en la letra de los numeros. */
-.score{
-  padding:12px 8px;
-  color:var(--vt-text-strong);
-  font-family:var(--vt-font-head);
-  font-size:22px;font-weight:700;
-  text-align:center;
-}
-/* El marcador: el rotulo de cada pareja y sus tres sets. */
-.sets-head,.score-grid{display:grid;grid-template-columns:110px repeat(3,1fr);gap:8px;align-items:center}
-.sets-head{margin-bottom:10px}
-.score-grid input.score{width:100%;box-sizing:border-box}
-.score-label{
-  display:flex;align-items:center;
-  font-size:13px;font-weight:600;
-  color:var(--vt-text);
-  padding:8px 0;
-}
+/* El marcador es .vt-marcador (theme.css), compartido con /history: hasta el
+   2026-12-07 su rejilla (.sets-head, .score-grid, .score) vivia aqui. */
 
 @media(min-width:820px){
   .teams{display:grid;grid-template-columns:1fr 1fr;gap:var(--vt-md)}
@@ -62,12 +46,6 @@
 }
 @media(max-width:820px){
   .teams{grid-template-columns:1fr}
-}
-/* La rejilla del marcador lleva 110px fijos de etiqueta en linea; a 375 px
-   los tres sets no caben al lado, asi que la etiqueta encoge. */
-@media(max-width:520px){
-  .score-grid,.sets-head{grid-template-columns:64px repeat(3,1fr)}
-  .score{font-size:18px;padding:10px 4px}
 }
 </style>
 </head>
@@ -131,30 +109,9 @@
 
       <div class="vt-panel team-card team-3">
         <div class="vt-sec-title team-title">Marcador</div>
-        <div class="sets-head vt-label">
-          <div></div>
-          <div class="vt-centro">Set 1</div>
-          <div class="vt-centro">Set 2</div>
-          <div class="vt-centro">Set 3</div>
-        </div>
-
-        <div class="score-grid vt-mb-sm">
-          <div class="score-label">Equipo 1</div>
-          <input data-campo="s11" aria-label="Equipo 1, set 1" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input data-campo="s12" aria-label="Equipo 1, set 2" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input data-campo="s13" aria-label="Equipo 1, set 3" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-        </div>
-
-        <div class="score-grid">
-          <div class="score-label">Equipo 2</div>
-          <input data-campo="s21" aria-label="Equipo 2, set 1" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input data-campo="s22" aria-label="Equipo 2, set 2" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-          <input data-campo="s23" aria-label="Equipo 2, set 3" class="vt-input score" type="text" inputmode="numeric" pattern="\\d*" placeholder="" />
-        </div>
-
-        <div class="vt-raya vt-mt-md">
-          <label class="vt-casilla"><input data-campo="stb" type="checkbox"> Set 3 es super tie-break</label>
-        </div>
+        <!-- Lo monta vtMarcador (front/comun/vt-marcador.js), el mismo que el
+             editor de /history. -->
+        <div data-marcador></div>
       </div>
 
     </div>
@@ -163,6 +120,7 @@
 </div>
 
 <script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-marcador.js"></script>
 <script src="/front/pantallas/submit-result/submit-result.js"></script>
 
 <script type="module" src="/front/comun/vt-controles.js"></script>

@@ -46,23 +46,16 @@
 
 /* Un aviso. La categoria «Importante» se marca en rojo por el borde, como en
    la maqueta: es el unico color distinto. */
-.aviso{
-  background:var(--vt-surface);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
-  padding:var(--vt-md);
-  display:flex;flex-direction:column;gap:var(--vt-sm);
-}
+/* La caja es .vt-panel (theme.css), la de dentro de una tarjeta: hasta el
+   2026-12-07 era una copia aqui con el fondo de la tarjeta. */
+.aviso{display:flex;flex-direction:column;gap:var(--vt-sm)}
 .aviso--importante{border-left:4px solid var(--vt-error)}
 .aviso__cabeza{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-xs) var(--vt-sm)}
 .aviso__cuando{font-size:13px;color:var(--vt-muted)}
 .aviso__herramientas{display:flex;gap:var(--vt-xs);margin-left:auto}
-.aviso__titulo{
-  margin:0;
-  font-family:var(--vt-font-head);
-  font-size:22px;line-height:26px;font-weight:700;letter-spacing:0.02em;
-  text-transform:uppercase;color:var(--vt-text-strong);
-}
+/* El tamano es el de h2 en theme.css, como el titulo de cualquier tarjeta:
+   hasta el 2026-12-07 iba a 22 px y en las demas pantallas a 21. */
+.aviso__titulo{margin:0;text-transform:uppercase;color:var(--vt-text-strong)}
 .aviso__foto{width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:var(--vt-r);border:1px solid var(--vt-border);display:block;cursor:zoom-in}
 .aviso__texto{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--vt-text)}
 .aviso__autor{

@@ -10,14 +10,9 @@ const $ = (id) => document.getElementById(id)
 const LADOS = {drive: 'Drive', reves: 'Revés', ambos: 'Los dos'}
 const params = new URLSearchParams(window.location.search)
 
-function iniciales(nombre){
-  return String(nombre).split(/\s+/).filter(Boolean).slice(0, 2)
-    .map((p) => p[0].toUpperCase()).join('')
-}
-
 function pintarIdentidad(j){
   document.title = j.nombre + ' · Viboras Team'
-  $('pInicial').innerText = iniciales(j.nombre)
+  $('pInicial').innerText = window.vtFoto.iniciales(j.nombre)
   window.vtFoto.pintar($('pInicial'), j.id, j.foto)
   $('pNombre').innerText = j.nombre
   $('pLado').innerText = LADOS[j.lado] || j.lado

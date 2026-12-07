@@ -29,7 +29,10 @@ const TORNEOS = new Set(['pozo', 'compas', 'doble_ko', 'apocalipsis']);
 // Las tres tablas ya calculadas, y cual se esta viendo. Se llenan una sola
 // vez en init: cambiar de pestana no vuelve a pedir nada.
 let datos = {};
-let categoriaActual = 'actividad';
+// La pestaña vive en la URL (?categoria=, front/comun/vt-estado-url.js):
+// «Atrás» desde /ranking-info vuelve a la que se estaba mirando.
+const CATEGORIAS_RANKING = ['actividad', 'fairplay', 'revelacion'];
+let categoriaActual = CATEGORIAS_RANKING.includes(vtEstadoUrl.leer('categoria')) ? vtEstadoUrl.leer('categoria') : 'actividad';
 
 // ============================================================================
 // FECHAS
@@ -267,6 +270,7 @@ function toggleColumns() {
 
 function cambiarCategoria(clave) {
   categoriaActual = clave;
+  vtEstadoUrl.poner({ categoria: clave === CATEGORIAS_RANKING[0] ? null : clave });
   document.querySelectorAll('.cat-tab').forEach((b) => {
     const suya = b.dataset.cat === clave;
     b.classList.toggle('is-active', suya);

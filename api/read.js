@@ -215,6 +215,14 @@ function filasDeComunidad() {
          + CASE WHEN set2_team2 > set2_team1 THEN 1 ELSE 0 END
          + CASE WHEN set3_team2 > set3_team1 THEN 1 ELSE 0 END) AS sets2
       FROM matches m
+      -- Sin los de torneo, como el perfil (api/perfil.js, partidosDe): la
+      -- tarjeta y el perfil que abre tienen que dar los mismos partidos.
+      -- Hasta el 2026-12-07 aqui contaban, y en local Adrian C salia con
+      -- «25 ganados de 47» en la tarjeta y 6 de 14 en su perfil.
+      WHERE NOT EXISTS (
+        SELECT 1 FROM events e
+        WHERE e.id = m.event_id AND e.type = ANY(${EVENTOS_DE_TORNEO})
+      )
     ),
     -- Un partido organizado y sin jugar esta en la tabla con 0-0, y no es un
     -- partido jugado: ai_context/contar_partidos_de_un_jugador.md

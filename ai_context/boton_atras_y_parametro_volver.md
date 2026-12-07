@@ -10,7 +10,7 @@ La regla anterior ocultaba el botón según el destino y dejaba pantallas como
 Jugadores sin regreso al entrar desde Inicio.
 
 La cabecera lleva `.vt-volver` con `aria-label="Atrás"`, `data-volver` y la
-flecha de la app. El área táctil mide 44 × 44 px y comparte fila con el título.
+flecha de la app. El área táctil mide 44 × 44 px y comparte fila con el título. La flecha va siempre arriba (16 px del borde en el móvil) y el título se centra en esa fila de 44 px; el subtítulo, si lo hay, va debajo y no la mueve (2026-12-07).
 Cada página carga `front/comun/vt-volver.js`. La guarda
 `node tools/barra-navegacion.mjs` comprueba la presencia del control.
 
@@ -31,6 +31,35 @@ dinámico puede llamar a `vtVolver.poner(boton, ruta)`: por ejemplo, el detalle
 de Valoraciones vuelve a `/valorar`, y la edición de un Apocalipsis vuelve
 al torneo correspondiente. En la ficha de Administración sí se puede usar
 `history.back()` porque la misma pantalla creó antes esa entrada.
+
+## Los filtros sobreviven a «Atrás»
+
+Hasta el 2026-12-07 «Atrás» iba a la ruta madre a secas: se marcaba «Jugados»
+en `/partidos`, se subía un resultado, y al volver salía otra vez «Por
+jugar». Lo mismo con el filtro de `/comunidad`, el mes de `/history`, el
+torneo de `/tournaments`, la pestaña de `/ranking` y los filtros de
+`/rating`. Dos piezas lo arreglan:
+
+1. **La pantalla guarda lo elegido en su propia URL** con
+   `front/comun/vt-estado-url.js`: `vtEstadoUrl.leer(clave)` al arrancar,
+   `vtEstadoUrl.poner({ clave: valor })` al cambiar. Usa `replaceState`, no
+   `pushState`: cambiar de filtro no es otra pantalla, y el «atrás» del móvil
+   no debe ir deshaciendo filtros. El valor de entrada se pasa como `null` y
+   no se escribe, para que la barra inferior siga abriendo la pantalla limpia.
+   Un valor de la URL que ya no existe (una categoría vacía, un torneo
+   borrado) se ignora y vale el de entrada.
+2. **`vt-volver.js` vuelve a la URL entera de la pantalla de antes** si su
+   ruta es la del destino (`document.referrer`). Así funcionan sin tocarlos los
+   enlaces con un `?volver=` fijo y los que no llevan ninguno. Los enlaces que
+   pueden encadenar otra pantalla por medio (`/comunidad` → `/jugador` →
+   `/players`) pasan además `?volver=` con `vtEstadoUrl.aqui()`, porque ahí
+   el referrer ya es la pantalla de en medio.
+
+Claves en uso: `/partidos` y `/partidos-abiertos` `filtro`; `/comunidad`
+`filtro` y `q`; `/history` `anio`, `mes` y `jugador`; `/tournaments`
+`torneo` y `jugador`; `/ranking` `categoria`; `/rating` `fecha`,
+`inactivos`, `fiabilidad` y `rd`. Ninguna se llama `volver`, que es de este
+mecanismo.
 
 En `/cuenta` el parámetro `volver` pertenece al flujo de autenticación:
 se usa al terminar de iniciar sesión.

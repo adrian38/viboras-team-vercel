@@ -45,7 +45,8 @@ que hay.
   reglas de CSS y ningún JavaScript; por qué duró un día el fundido a mano que
   iba al color del fondo, qué se gana (funde también los saltos con
   `window.location`), qué se paga (en Firefox no hay fundido) y por qué con el
-  panel del navegador oculto no ocurre ninguna transición.
+  panel del navegador oculto no ocurre ninguna transición. Y por qué «Atrás» y
+  los segmentos que cambian de pantalla siguen visibles mientras carga.
 - `pantalla_de_carga.md`: el velo no se quita hasta que está pintado todo,
   cálculos incluidos; por qué lo que la tarea de arranque no espera aparece
   después y se ve como un flashazo, y cómo se mide en milisegundos.
@@ -53,7 +54,9 @@ que hay.
   diga su `onclick`, y escribir `/` deja de valer en cuanto una pantalla tiene
   dos entradas; la convención `?volver=` y su regla contra el redirect abierto,
   por qué `history.back()` no sirve en una pestaña abierta con `target="_blank"`
-  y por qué la etiqueta «Volver al inicio» tiene que cambiar con ella.
+  y por qué la etiqueta «Volver al inicio» tiene que cambiar con ella. Y cómo
+  los filtros de una pantalla sobreviven a «Atrás»: en su URL
+  (`vt-estado-url.js`) y el referrer en `vt-volver.js`.
 
 ## El rating
 
@@ -79,8 +82,8 @@ que hay.
 - `los_torneos_no_puntuan_para_el_rating.md`: un partido de torneo no da rating
   ni mueve la fiabilidad; qué movía antes (24 de 42 jugadores, hasta 125
   puntos), por qué el filtro está en `calcularRatings` y no al pedir los
-  partidos, por qué `/players` tiene el suyo, y qué sigue sin estar arreglado
-  en los votos de nivel.
+  partidos, por qué `/players` tiene el suyo, y cómo se sacaron los votos de
+  nivel de los torneos.
 - `rating_en_el_servidor.md`: el rating, que sólo existía mientras una
   pantalla lo calculaba, ahora también se guarda; cómo el servidor corre el
   MISMO motor en un `vm` sin que haya un segundo motor, las tres cosas que
@@ -222,6 +225,10 @@ que hay.
   veinte pushes de golpe, por qué `vercel.json` no tiene `crons`, y por qué
   el reloj es cron-job.org y no el `schedule` de GitHub, que corrió cada
   ocho horas en vez de cada cinco minutos.
+- `horario_de_pistas.md`: de lunes a sábado de 8:00 a 21:00 y el domingo de
+  9:00 a 18:00, con el partido entero dentro; sus dos copias
+  (`api/_horario.js` y `front/comun/vt-horario.js`), dónde se aplica, por qué
+  una hora guardada antes se conserva al editar y que no conoce festivos.
 - `partidos_previstos.md`: convocar un partido antes de jugarlo; por qué va en
   tabla propia y no en `matches` a 0-0, por qué la fecha es `TIMESTAMPTZ`, por
   qué aquí no se puede crear en el pasado y en el resto de la app sí, de dónde

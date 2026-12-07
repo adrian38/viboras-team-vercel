@@ -5,7 +5,6 @@
   const previsto = Number(parametros.get('previsto')) || null
   const regreso = window.vtVolver.poner(document.querySelector('.vt-volver'))
   const jugadores = ['p1a', 'p1b', 'p2a', 'p2b']
-  const sets = ['s11', 's12', 's13', 's21', 's22', 's23']
   const lista = $('resultados')
   const guardar = $('guardarResultado')
   const otro = $('otroResultado')
@@ -23,34 +22,16 @@
     if (texto) caja.scrollIntoView({ block: 'center' })
   }
 
-  function tope(tarjeta, entrada) {
-    return entrada.dataset.campo.endsWith('3') && campo(tarjeta, 'stb').checked ? 99 : 7
-  }
-
-  function vigilarMarcador(tarjeta) {
-    for (const clave of sets) {
-      const entrada = campo(tarjeta, clave)
-      entrada.addEventListener('input', () => {
-        const limpio = entrada.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
-        const maximo = tope(tarjeta, entrada)
-        if (Number(limpio) > maximo) {
-          entrada.value = entrada.dataset.ultimo || ''
-          aviso(maximo === 99 ? 'Un super tie-break no llega a 100 puntos.' :
-            'Un set no pasa de 7 juegos. Si el tercero fue un super tie-break, marca su casilla.', tarjeta)
-          return
-        }
-        entrada.value = entrada.dataset.ultimo = limpio
-        if ($('aviso').parentElement === tarjeta) aviso('')
-      })
-    }
-    campo(tarjeta, 'stb').addEventListener('change', () => {
-      for (const clave of ['s13', 's23']) {
-        const entrada = campo(tarjeta, clave)
-        if (Number(entrada.value) <= tope(tarjeta, entrada)) continue
-        entrada.value = entrada.dataset.ultimo = ''
-        aviso('El set 3 se queda en blanco. Sin super tie-break no pasa de 7 juegos.', tarjeta)
+  // El marcador es vtMarcador (front/comun/vt-marcador.js): frena al
+  // escribir un set de mas de 7 juegos y dice el motivo en esta tarjeta.
+  function montarMarcador(tarjeta) {
+    const marcador = window.vtMarcador.crear({
+      alAvisar: (texto) => {
+        if (texto) aviso(texto, tarjeta)
+        else if ($('aviso').parentElement === tarjeta) aviso('')
       }
     })
+    tarjeta.querySelector('[data-marcador]').replaceWith(marcador)
   }
 
   function rotularTarjetas() {
@@ -76,7 +57,7 @@
       rotularTarjetas()
       siguiente?.querySelector('[data-titulo]').focus()
     })
-    vigilarMarcador(tarjeta)
+    montarMarcador(tarjeta)
     rotularTarjetas()
     return tarjeta
   }
@@ -91,9 +72,7 @@
     if (new Set(nombres).size !== 4) throw new Error('Cada jugador solo puede estar en una pareja del partido.')
     const datos = { date }
     jugadores.forEach((clave, i) => { datos[clave] = nombres[i] })
-    sets.forEach((clave) => { datos[clave] = campo(tarjeta, clave).value.trim() })
-    if (campo(tarjeta, 'stb').checked) datos.format = 'bo3_stb'
-    return datos
+    return Object.assign(datos, window.vtMarcador.leer(tarjeta.querySelector('.vt-marcador')))
   }
 
   function leerResultados(tarjetas) {

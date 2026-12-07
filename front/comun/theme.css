@@ -369,8 +369,12 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 }
 .vt-panel--completo{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
 
+/* 16 px a los lados en el movil, en TODAS las pantallas. Hasta el 2026-12-07
+   aqui eran 12 (0.75rem) y /cuenta, /jugador y /comunidad se ponian 16 por su
+   cuenta: al pasar de Inicio a Comunidad o a Perfil las tarjetas encogian
+   8 px y se metian hacia dentro. Ninguna pagina repinta ya este lateral. */
 @media(max-width:720px){
-  body{padding:var(--vt-md) 0.75rem}
+  body{padding:var(--vt-md)}
   .vt-card{padding:var(--vt-md);border-radius:var(--vt-r-lg)}
 }
 
@@ -813,6 +817,34 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
  * El nombre tiene que ser unico en el documento, y lo es: solo hay una. */
 .vt-nav{view-transition-name:vt-barra}
 
+/* El resto del cromo, igual: lo que esta en la misma pantalla de salida y de
+ * llegada y no depende de ningun dato. Hoy son dos cosas:
+ *
+ *   - «Atras» (.vt-volver), en todas las secundarias y en el mismo sitio.
+ *   - Los segmentos que cambian de pantalla (.vt-segmentos--pantallas): hoy
+ *     Pozo / Apocalipsis. La elegida lleva su propio nombre, asi que el oro
+ *     se desliza de una opcion a la otra en vez de fundirse.
+ *
+ * El cargado de la pantalla que entra los escondia con el resto del <body>,
+ * asi que el fundido iba de la barra a la nada y la transicion se perdia
+ * (Adrian, 2026-12-07). Por eso siguen visibles mientras carga: entran en la
+ * foto del fundido, que se pinta por encima de todo, y al acabar este quedan
+ * DEBAJO del velo como el resto de la pantalla. Primero la transicion y luego
+ * el cargado encima; subirlos por encima del velo (lo que se hizo primero)
+ * los dejaba flotando sobre el cargado, y eso no lo queria Adrian.
+ *
+ * El titulo NO entra: en /day, /partido-nuevo, /apocalipsis-nuevo y
+ * Administracion lo rellena el JavaScript, y ensenarlo antes de la carga
+ * seria pintar un titulo que luego cambia.
+ *
+ * Cada nombre tiene que ser unico en el documento, o el navegador descarta
+ * la transicion entera sin avisar: un «Atras» y una barra de estas por
+ * pantalla. Detalle: ai_context/transicion_entre_pantallas.md */
+.vt-volver{view-transition-name:vt-volver}
+.vt-segmentos--pantallas{view-transition-name:vt-segmentos-pantallas}
+.vt-segmentos--pantallas > [aria-selected="true"]{view-transition-name:vt-segmentos-elegida}
+html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visible}
+
 /* Con «reducir movimiento» no hay fundido: la navegacion vuelve a ser un
  * corte, que es lo que se pide cuando se pide eso. */
 @media(prefers-reduced-motion:reduce){
@@ -826,7 +858,10 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
   align-items:center;
   justify-content:center;
   gap:var(--vt-sm);
-  padding:10px 20px;
+  /* 11 + 20 de linea + 11 + 1 de borde por cada lado: 44 px de alto, lo
+     mismo que un campo y que «Atras». Con 10 (hasta el 2026-12-07) media 42
+     y al lado de un campo se veia mas pequeno. */
+  padding:11px 20px;
   border:1px solid transparent;
   border-radius:var(--vt-r);
   background:var(--vt-gold);
@@ -939,7 +974,7 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
   padding:9px 4px;
   background:transparent;border:0;border-radius:var(--vt-r-full);
   color:var(--vt-muted);
-  font-family:var(--vt-font-body);font-size:14px;font-weight:600;
+  font-family:var(--vt-font-body);font-size:14px;line-height:17px;font-weight:600;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   cursor:pointer;
   transition:background .15s ease,color .15s ease;
@@ -1176,6 +1211,33 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
     content:"";width:6px;height:6px;border-radius:var(--vt-r-full);background:var(--vt-bg);
   }
   .vt-casilla input:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:3px}
+}
+
+/* ------------------------------------------------ marcador al mejor de 3 -- */
+/* Los sets de un partido: una fila de rotulos (Set 1, 2, 3) y una por pareja,
+ * con un .vt-input grande por set, y la casilla del super tie-break debajo.
+ * Lo monta vtMarcador (front/comun/vt-marcador.js). Hasta el 2026-12-07 había
+ * dos: la rejilla de /submit-result y, en el editor de /history, tres campos
+ * con su etiqueta dentro de cada equipo. El de un torneo, a juegos y con una
+ * sola casilla por pareja, es otra pieza: .marcador de vt-torneo.css. */
+.vt-marcador{display:flex;flex-direction:column;gap:var(--vt-sm)}
+.vt-marcador__fila{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:var(--vt-sm);align-items:center}
+.vt-marcador__set{
+  text-align:center;
+  font-family:var(--vt-font-head);font-size:12px;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;color:var(--vt-muted);
+}
+.vt-marcador__equipo{font-size:13px;font-weight:600;color:var(--vt-text)}
+.vt-input.vt-marcador__juegos{
+  padding:12px 8px;
+  font-family:var(--vt-font-head);font-size:22px;font-weight:700;
+  color:var(--vt-text-strong);text-align:center;
+}
+/* A 375 px los tres sets no caben junto a 110 px de rotulo: el rotulo encoge
+   y la cifra baja a 18 px, que sigue por encima de los 16 del iPhone. */
+@media(max-width:520px){
+  .vt-marcador__fila{grid-template-columns:64px repeat(3,minmax(0,1fr))}
+  .vt-input.vt-marcador__juegos{font-size:18px;padding:10px 4px}
 }
 
 /* ------------------------------------------------- buscador de opciones -- */
@@ -1421,19 +1483,26 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  *   prescinden de «Atrás». Las secundarias lo llevan sea cual sea el destino.
  * Con «Atrás», el título y el subtítulo comparten una columna que puede
  * encoger sin superponerse al botón. */
+/* El titulo ocupa siempre una fila de 44 px, lo que mide «Atras», y el
+ * subtitulo va debajo. Asi el titulo cae a la misma altura en todas las
+ * pantallas, con flecha o sin ella, y la flecha no se mueve: hasta el
+ * 2026-12-07 se centraba en el alto de la cabecera entera, y como ese alto
+ * depende del subtitulo, saltaba de 16 a 35 px de una pantalla a otra. */
 .vt-cabecera{display:flex;flex-direction:column;align-items:center;gap:var(--vt-xs);text-align:center}
-.vt-cabecera h1{margin:0;overflow-wrap:anywhere}
+.vt-cabecera h1{
+  margin:0;overflow-wrap:anywhere;
+  min-height:44px;display:flex;align-items:center;justify-content:center;
+}
 .vt-cabecera:has(> .vt-volver:not([hidden])){
   display:grid;
   grid-template-columns:44px minmax(0,1fr);
   gap:0 var(--vt-sm);
   text-align:start;
-  align-items:center;
-  min-height:44px;
+  align-items:start;
 }
+.vt-cabecera:has(> .vt-volver:not([hidden])) > h1{justify-content:flex-start}
 .vt-cabecera:has(> .vt-volver:not([hidden])) > :not(.vt-volver){grid-column:2;min-width:0}
 .vt-cabecera:has(> .vt-volver:not([hidden])) > .vt-label{margin-top:var(--vt-xs)}
-.vt-cabecera:has(> .vt-label:not([hidden])) > .vt-volver{grid-row:1 / span 2}
 .vt-volver{
   display:grid;
   place-items:center;
@@ -1849,8 +1918,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   .vt-plaza__pie{letter-spacing:0}
 }
 /* A 320 px cada plaza deja 50 px de texto y «ORGANIZA» pide 52: con 4 px
- * entre plazas en vez de 8 cabe entero. */
-@media(max-width:360px){.vt-partido__plazas{gap:var(--vt-xs)}}
+ * entre plazas en vez de 8 cabe entero. Desde que la pagina tiene 16 px de
+ * lado en el movil (2026-12-07) se quedaba en 51 y salia «ORGANI…»: con 2 px
+ * de relleno lateral en vez de 4 quedan 55. */
+@media(max-width:360px){
+  .vt-partido__plazas{gap:var(--vt-xs)}
+  .vt-plaza{padding-inline:2px}
+}
 
 /* La barra de scroll clara desentona sobre el carbono. */
 *::-webkit-scrollbar{width:8px;height:8px}

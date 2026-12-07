@@ -15,26 +15,34 @@ const MARGEN_MINUTOS = 15;
 const AVISO_RESERVA_MINUTOS = 48 * 60 + 30;
 
 // Las pistas se reservan por hora en punto, asi que la hora de inicio es una
-// lista cerrada y no un reloj. De 7:00 a 23:00: no es una franja inventada
-// por horario de nadie, es sencillamente el dia, y lo que no cabe fuera de
-// ahi tampoco se juega.
+// lista cerrada y no un reloj. Y la lista es la del horario de las pistas de
+// ese dia (front/comun/vt-horario.js: de lunes a sabado de 8:00 a 21:00, el
+// domingo de 9:00 a 18:00), hasta la ultima hora en la que cabe un partido de
+// una hora; uno de dos que no quepa lo para problemaDeCliente. Hasta el
+// 2026-12-07 era de 7:00 a 23:00 todos los dias.
 //
-// El servidor exige lo mismo (`:00`), asi que esta lista no es una comodidad
-// de la pagina: es la regla, escrita dos veces porque la pagina es estatica.
-const PRIMERA_HORA = 7;
-const ULTIMA_HORA = 23;
+// El servidor exige lo mismo (horaPermitida en api/partidos.js), asi que esta
+// lista no es una comodidad de la pagina: es la regla, escrita dos veces
+// porque la pagina es estatica.
+// El horario con el que se guardo el partido que se edita
+// ({ fecha, hora, duracion }): si no se toca, se conserva aunque no quepa, y
+// el servidor tambien lo acepta.
+let guardado = null;
 
-const comoHora = (n) => `${String(n).padStart(2, '0')}:00`;
-
+// Al cambiar el dia se rehace la lista y se queda la hora elegida si existe
+// ese dia; si no, la ultima del dia (el domingo cierra a las 18:00 y las
+// 19:00 de por defecto no estan).
 function pintarHoras(actual) {
-  const horas = [];
-  for (let h = PRIMERA_HORA; h <= ULTIMA_HORA; h += 1) horas.push(comoHora(h));
-  // Un partido viejo a una hora que ya no esta en la lista conserva la suya:
-  // editar el nivel no puede moverle la hora por la espalda.
-  if (actual && !horas.includes(actual)) horas.push(actual);
+  const fecha = $('fecha').value || new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
+  const horas = window.vtHorario.horas(fecha, 0, 60);
+  // Un partido viejo a una hora que ya no esta en la lista conserva la suya
+  // en su dia: editar el nivel no puede moverle la hora por la espalda.
+  if (guardado && guardado.fecha === fecha && !horas.includes(guardado.hora)) horas.push(guardado.hora);
   horas.sort();
   $('hora').innerHTML = horas.map((h) => `<option value="${h}">${h}</option>`).join('');
-  $('hora').value = actual && horas.includes(actual) ? actual : comoHora(19);
+  const elegida = horas.includes(actual) ? actual : horas.includes('19:00') ? '19:00' : horas[horas.length - 1];
+  $('hora').value = elegida || '';
+  window.vtControles?.actualizar($('hora'));
 }
 
 // Las casillas de nivel. «Todos» no es un nivel mas: es la ausencia de
@@ -147,6 +155,10 @@ function datosDelFormulario() {
 
 function problemaDeCliente(datos) {
   if (!datos.fecha || !datos.hora) return 'Pon el día y la hora.';
+  const sinTocar = guardado && datos.fecha === guardado.fecha && datos.hora === guardado.hora && datos.duracion === guardado.duracion;
+  if (!sinTocar && !window.vtHorario.cabe(datos.fecha, datos.hora, datos.duracion)) {
+    return `El partido tiene que caber entero en el horario de las pistas: ${window.vtHorario.dice(datos.fecha)}.`;
+  }
   const cuando = empiezaEn();
   if (!cuando || Number.isNaN(cuando.getTime())) return 'Esa fecha no existe.';
   if (cuando.getTime() < Date.now() + MARGEN_MINUTOS * 60000) {
@@ -254,7 +266,9 @@ function rellenarCon(partido) {
   // que es justo lo que piden <input type=date> y <input type=time>.
   $('fecha').value = d.toLocaleDateString('en-CA', opciones);
   window.vtControles?.actualizar($('fecha'));
-  pintarHoras(d.toLocaleTimeString('en-GB', { ...opciones, hour: '2-digit', minute: '2-digit', hour12: false }));
+  const hora = d.toLocaleTimeString('en-GB', { ...opciones, hour: '2-digit', minute: '2-digit', hour12: false });
+  guardado = { fecha: $('fecha').value, hora, duracion: Number(partido.duracion) };
+  pintarHoras(hora);
   document.querySelector(`input[name=duracion][value="${partido.duracion}"]`).checked = true;
   $('sede').value = partido.sede;
   window.vtControles?.actualizar($('sede'));
@@ -300,7 +314,7 @@ function mostrarSedeLibre() {
 
 $('sede').addEventListener('change', mostrarSedeLibre);
 $('tipos').addEventListener('change', repintarNotaTipo);
-$('fecha').addEventListener('change', repintarAvisoReserva);
+$('fecha').addEventListener('change', () => { pintarHoras($('hora').value); repintarAvisoReserva(); });
 $('hora').addEventListener('change', repintarAvisoReserva);
 $('todosLosNiveles').addEventListener('change', () => {
   $('niveles').hidden = $('todosLosNiveles').checked;

@@ -35,7 +35,10 @@
       margin-bottom: var(--vt-md);
     }
 
-    label {
+    /* Acotado a la barra: con `label` a secas tambien pintaba en mayusculas y
+       en columna la casilla del dialogo de avisos (vt-casilla), que no es de
+       esta pagina. Lo mismo el svg, que alcanzaba a cualquier otro. */
+    .toolbar label {
       display: flex;
       flex-direction: column;
       gap: var(--vt-xs);
@@ -70,7 +73,7 @@
       min-height: 300px;
     }
 
-    svg {
+    .chart-shell svg {
       display: block;
       width: 100%;
       /* 580 y no 700: a 768 px (tablet) la caja deja 644 de contenido y el
@@ -92,7 +95,6 @@
     /* El circulo grande de cada punto es solo zona de click: sigue invisible. */
     .chart-shell svg circle[fill="transparent"] { fill: transparent; stroke: none; }
 
-    .muted { color: var(--vt-muted); }
 
     /* .vt-panel (theme.css); aqui su sitio y su letra. */
     .summary {
@@ -117,12 +119,10 @@
       gap: 10px;
     }
 
+    /* Cada partido del dia es un .vt-panel (theme.css); aqui su letra. Hasta
+       el 2026-12-07 era una caja propia con filo izquierdo que repetia el
+       fondo, el borde y el radio del panel. */
     .match-item {
-      padding: 10px 12px;
-      border: 1px solid var(--vt-border);
-      border-left: 3px solid var(--vt-border-strong);
-      border-radius: var(--vt-r);
-      background: var(--vt-surface-2);
       line-height: 1.5;
       color: var(--vt-text);
     }
@@ -170,21 +170,11 @@
       .toolbar { align-items: stretch; }
       .vt-jugador-grafica { width: 100%; min-width: 0; }
       .chart-shell { padding: 8px; }
-      svg { min-width: 620px; }
+      .chart-shell svg { min-width: 620px; }
 
-      .summary,
-      .summary-delta,
-      .match-item,
-      .match-item strong,
-      .match-result {
-        font-size: 0.7rem;
-      }
-
-      .summary,
-      .match-item {
-        line-height: 1.45;
-      }
-
+      /* Sin bajar la letra: hasta el 2026-12-07 el resumen y los partidos
+         pasaban a 0.7rem (11 px) en el movil, la unica pantalla que leia
+         sus datos a ese tamano. */
       .match-item {
         display: block;
       }
@@ -238,7 +228,7 @@
         <svg id="ratingChart" viewBox="0 0 820 310" preserveAspectRatio="none" aria-label="Evolución del rating"></svg>
       </div>
 
-      <div id="summary" class="vt-panel summary muted">Selecciona un punto para ver el detalle del día.</div>
+      <div id="summary" class="vt-panel summary">Selecciona un punto para ver el detalle del día.</div>
       <div id="matchList" class="match-list"></div>
 
     </div>

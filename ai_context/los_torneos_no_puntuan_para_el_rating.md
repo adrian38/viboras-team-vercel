@@ -64,11 +64,21 @@ motor y sus votos no se aplican. En producción el 14/11 **no hubo más partidos
 que los 20 del pozo**, así que las 90 valoraciones de ese pozo dejan de mover
 la fiabilidad sin tocar la base.
 
-**Pero `getNivelVotos` (`api/read.js`) no sabe de torneos**: suma por día y
-jugador sobre `match_feedback_por_dia`, que agrupa por fecha y cuatro
-jugadores, sin mirar el evento. El día que un pozo caiga en la misma fecha que
-un partido `ranked`, los votos del pozo se aplicarán al jugador que jugó los
-dos. No está arreglado; está medido y escrito aquí.
+**Y `getNivelVotos` ya sabe de torneos, desde el 2026-12-07.** Sumaba por día
+y jugador sobre `match_feedback_por_dia`, que agrupa por fecha y cuatro
+jugadores sin mirar el evento: el día que un pozo cayera en la misma fecha que
+un partido `ranked`, los votos del pozo se aplicaban al jugador que jugó los
+dos. Ahora la vista expone `tipos_de_evento` (los tipos de los partidos de
+cada opinión) y `votosDeNivel` (`api/_lecturas.js`) deja fuera las opiniones
+que son sólo de torneo. La lista de torneos no está en la vista porque un
+`CREATE VIEW` no admite parámetros: va en la consulta, con
+`EVENTOS_DE_TORNEO`.
+
+Comprobado en local sembrando el caso: Dani con dos votos «por debajo» en el
+pozo del 14/11 y uno «en su nivel» en un partido suelto del mismo día daba
+neto −1 ese día; ahora da +1. El caso límite que queda: un pozo y un partido
+suelto el mismo día **entre los mismos cuatro** son una sola opinión lógica en
+la vista, y cuenta.
 
 ## Lo que esto no cambia
 

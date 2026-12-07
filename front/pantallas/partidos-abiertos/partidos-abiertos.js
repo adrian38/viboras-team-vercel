@@ -34,7 +34,8 @@ const FILTROS = [
   ['con-sitio', 'Con sitio', (p) => p.libres > 0, 'Ahora mismo no hay ninguno con sitio.'],
   ['completos', 'Completos', (p) => p.libres <= 0, 'Ahora mismo no hay ninguno completo.']
 ];
-let filtro = 'con-sitio';
+// En la URL (?filtro=completos): «Atrás» desde /partido lo devuelve marcado.
+let filtro = FILTROS.some(([clave]) => clave === vtEstadoUrl.leer('filtro')) ? vtEstadoUrl.leer('filtro') : 'con-sitio';
 
 function pintarFiltros() {
   document.getElementById('filtros').innerHTML = FILTROS.map(([clave, nombre, pasa]) => `
@@ -46,6 +47,7 @@ document.getElementById('filtros').addEventListener('click', (ev) => {
   const boton = ev.target.closest('[data-filtro]');
   if (!boton) return;
   filtro = boton.dataset.filtro;
+  vtEstadoUrl.poner({ filtro: filtro === FILTROS[0][0] ? null : filtro });
   pintar();
 });
 
@@ -100,7 +102,7 @@ async function apuntarme(id) {
     errorEn(id, r.mensaje);
     return;
   }
-  window.location = `/partido?id=${id}&volver=%2Fpartidos-abiertos`;
+  window.location = `/partido?id=${id}&volver=${encodeURIComponent(vtEstadoUrl.aqui())}`;
 }
 
 // Como en /partidos: el partido se pide al servidor antes de componer el

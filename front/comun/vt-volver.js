@@ -5,6 +5,8 @@
 //    / y no por // (un //otro.com seria un redirect abierto).
 // 2. Si no, el data-volver del boton, que es la pantalla madre.
 // 3. Si no, la portada.
+// En los tres casos, si la pantalla de antes es esa misma ruta, se vuelve a
+// su URL completa (document.referrer), con los filtros que llevaba.
 //
 // Las pestañas directas de la barra inferior no llevan el botón en su HTML.
 // Una pantalla secundaria lo muestra también si vuelve a una pestaña.
@@ -22,10 +24,23 @@
     catch { return false; }
   }
 
+  // Si se llego desde esa misma pantalla, su URL completa: lleva los filtros
+  // que dejo puestos (vt-estado-url.js). Sin esto «Atras» la abria limpia.
+  function conSuEstado(ruta) {
+    try {
+      const antes = new URL(document.referrer);
+      const ir = new URL(ruta, location.origin);
+      if (antes.origin === location.origin && antes.pathname === ir.pathname && antes.search) {
+        return antes.pathname + antes.search;
+      }
+    } catch { /* sin referrer */ }
+    return ruta;
+  }
+
   function destino(boton) {
     const pedido = new URLSearchParams(location.search).get('volver');
-    if (valida(pedido)) return pedido;
-    return valida(boton.dataset.volver) ? boton.dataset.volver : '/';
+    if (valida(pedido)) return conSuEstado(pedido);
+    return conSuEstado(valida(boton.dataset.volver) ? boton.dataset.volver : '/');
   }
 
   function poner(boton, porDefecto) {

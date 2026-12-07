@@ -25,12 +25,27 @@ import {
   entrarEnEspera, salirDeEspera, avisarPlazaLibre
 } from './_partidos-editar.js';
 import { sellarVencidos } from './_partidos-cron.js';
+import { cabe, horarioDice } from './_horario.js';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 // Hora EN PUNTO. Las pistas se reservan por franja horaria, asi que las y
 // veinte no existen: no son una hora rara, son una hora que no se puede
 // reservar. Y los recordatorios de la reserva cuentan franjas enteras.
-const HORA = /^([01]\d|2[0-3]):00$/;
+// Y dentro del horario de las pistas, que cambia el domingo (api/_horario.js):
+// el partido entero tiene que caber, no solo empezar. La pagina dice lo
+// mismo con front/comun/vt-horario.js.
+const HORA = /^\d{2}:00$/;
+const horaEnMadrid = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const fechaEnMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
+
+// Un partido guardado antes con otro horario lo conserva al editarlo si no se
+// tocan ni el dia, ni la hora ni la duracion: cambiarle el nivel no puede
+// obligar a moverlo. Es lo que hace la pagina. `guardado` es
+// { fecha, hora, duracion }.
+function horaPermitida(fecha, hora, duracion, guardado) {
+  if (cabe(fecha, hora, duracion)) return true;
+  return Boolean(guardado) && fecha === guardado.fecha && hora === guardado.hora && duracion === guardado.duracion;
+}
 
 function error(res, codigo, estado, mensaje) {
   res.status(estado).json({ ok: false, error: codigo, message: mensaje });
@@ -55,7 +70,7 @@ function exigirFicha(res, user) {
 // contestado ya el error. La sede libre es obligatoria con «otro» y tiene que
 // faltar con cualquier otra: la misma regla de caracteres que un nombre de
 // jugador, porque la sede se pinta con innerHTML y va en los avisos.
-async function leerFormulario(req, res) {
+async function leerFormulario(req, res, guardado = null) {
   const data = await readBody(req);
   const fecha = String(data?.fecha || '').trim();
   const hora = String(data?.hora || '').trim();
@@ -68,6 +83,9 @@ async function leerFormulario(req, res) {
   }
   if (!DURACIONES.includes(duracion)) {
     return error(res, 'bad_duration', 400, 'El partido dura una hora o dos.');
+  }
+  if (!horaPermitida(fecha, hora, duracion, guardado)) {
+    return error(res, 'bad_date', 400, `El partido tiene que caber entero en el horario de las pistas: ${horarioDice(fecha)}.`);
   }
   if (!sedeValida(sede)) return error(res, 'bad_venue', 400, 'Elige dónde se juega.');
   if (sede === 'otro' && (sedeLibre.length < 2 || sedeLibre.length > SEDE_LIBRE_MAXIMA || /[<>"'`&]/.test(sedeLibre))) {
@@ -414,7 +432,11 @@ async function editar(req, res, user) {
   if (partido.creador_player_id !== user.player_id && user.role !== 'admin') {
     return error(res, 'forbidden', 403, 'Solo pueden cambiarlo quien lo creó y los administradores.');
   }
-  const datos = await leerFormulario(req, res);
+  const datos = await leerFormulario(req, res, {
+    fecha: fechaEnMadrid.format(new Date(partido.empieza_at)),
+    hora: horaEnMadrid.format(new Date(partido.empieza_at)),
+    duracion: partido.duracion_min
+  });
   if (!datos) return;
   const empieza = await leerInstante(res, datos.fecha, datos.hora);
   if (!empieza) return;

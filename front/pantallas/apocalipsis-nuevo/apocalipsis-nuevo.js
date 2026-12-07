@@ -77,20 +77,32 @@ function pintarCriterios() {
 
 // --- Horario -----------------------------------------------------------------
 
-// Las pistas se reservan por hora en punto, como en /partido-nuevo, y de 7:00
-// a 23:00. Una hora guardada antes que no este en la lista se conserva: abrir
-// la configuracion no puede cambiarla por la espalda.
-const PRIMERA_HORA = 7;
-const ULTIMA_HORA = 23;
+// Las pistas se reservan por hora en punto, como en /partido-nuevo, y dentro
+// del horario de ese dia (front/comun/vt-horario.js: de lunes a sabado de 8:00
+// a 21:00, el domingo de 9:00 a 18:00). «Empieza» llega hasta una hora antes
+// de cerrar y «Acaba» arranca una hora despues de abrir. El servidor exige lo
+// mismo (leerConfiguracion en api/_apocalipsis-preparar.js). Hasta el
+// 2026-12-07 era de 7:00 a 23:00 todos los dias.
+//
+// Una hora guardada antes que no este en la lista se conserva: abrir la
+// configuracion no puede cambiarla por la espalda.
+const LISTAS_DE_HORAS = { horaInicio: [0, 60], horaFin: [60, 0] };
+const guardadas = { horaInicio: '', horaFin: '' };
 
-function pintarHoras(select, actual) {
-  const horas = [];
-  for (let h = PRIMERA_HORA; h <= ULTIMA_HORA; h += 1) horas.push(`${String(h).padStart(2, '0')}:00`);
-  if (actual && !horas.includes(actual)) horas.push(actual);
+function fechaIso() {
+  if (estado.fecha) return estado.fecha;
+  return $('fecha').value || hoy();
+}
+
+function pintarHoras(id, actual) {
+  const select = $(id);
+  const horas = window.vtHorario.horas(fechaIso(), ...LISTAS_DE_HORAS[id]);
+  if (guardadas[id] && !horas.includes(guardadas[id])) horas.push(guardadas[id]);
   horas.sort();
   select.textContent = '';
   select.append(el('option', { value: '', texto: 'Sin hora' }), ...horas.map((h) => el('option', { value: h, texto: h })));
-  select.value = actual || '';
+  select.value = horas.includes(actual) ? actual : '';
+  window.vtControles?.actualizar(select);
 }
 
 function minutos(hhmm) {
@@ -181,8 +193,10 @@ function poner(config) {
   for (const campo of ['participantes', 'jornadas', 'duracion', 'metodoParejas', 'metodoGrupos']) {
     if (config[campo] !== null && config[campo] !== undefined) $(campo).value = String(config[campo]);
   }
-  pintarHoras($('horaInicio'), config.horaInicio || '');
-  pintarHoras($('horaFin'), config.horaFin || '');
+  for (const id of ['horaInicio', 'horaFin']) {
+    guardadas[id] = config[id] || '';
+    pintarHoras(id, guardadas[id]);
+  }
   $('precio').value = config.precio === null || config.precio === undefined ? '' : String(config.precio);
   for (const k of ['victoria', 'derrota']) $(k).value = String(config.puntuacion[k]);
   estado.empate = Number(config.puntuacion.empate);
@@ -196,6 +210,9 @@ async function cargarExistente(id) {
     d = await vtApi.pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`, undefined, 'No se ha podido cargar el torneo.');
   } catch (err) { $('aviso').textContent = err.message; return; }
   estado.id = d.evento.id;
+  // La fecha del torneo ya no se cambia aqui: viene como DD/MM/AAAA y el
+  // horario la pide como AAAA-MM-DD.
+  estado.fecha = String(d.evento.fecha || '').split('/').reverse().join('-');
   poner(d.config);
   $('titulo').textContent = 'Configurar el torneo';
   $('guardarTexto').textContent = 'Guardar la configuración';
@@ -232,6 +249,11 @@ async function arrancar() {
 }
 
 $('participantes').addEventListener('change', pintarPistas);
+// Otro dia, otro horario: el domingo cierra antes.
+$('fecha').addEventListener('change', () => {
+  for (const id of ['horaInicio', 'horaFin']) pintarHoras(id, $(id).value);
+  revisarHorario();
+});
 for (const id of ['horaInicio', 'horaFin', 'duracion', 'jornadas']) $(id).addEventListener('input', revisarHorario);
 $('guardarBtn').addEventListener('click', guardar);
 

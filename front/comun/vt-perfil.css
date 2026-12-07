@@ -3,24 +3,15 @@
    (cuenta-perfil.js, cuenta-rating.js) y los mismos id. Hasta el 2026-11-30
    estas reglas estaban copiadas en las dos paginas: cambiar una dejaba la
    otra atras. Cada pagina carga esta hoja detras de theme.css y antes de su
-   <style>, que es donde queda lo suyo: .identidad, el tamano de los chips,
+   <style>, que es donde queda lo suyo: .identidad,
    .oculto (que tiene que ir el ultimo) y, en /cuenta, todo lo de entrar.
    Detalle: ai_context/perfil_publico_de_jugador.md */
 
-/* La columna de esta pagina. El diseno deja las tarjetas a 16px del borde de
-   la pantalla, y aqui se sumaban los 12px laterales del body de theme.css y
-   los 16 de la columna: 28, con lo que en un telefono de 375 la tarjeta se
-   quedaba en 319px y los chips de la cabecera y el dato del companero no
-   cabian en su linea. Se le quita el lateral al body —solo en esta pagina— y los
-   16px los pone la columna. Con un margin-inline negativo habria valido
-   igual, pero pisa el `margin:0 auto` de .vt-page y la descentra en una
-   pantalla ancha. Arriba la columna no pone nada: los 16px del body ya son
-   la separacion que el diseno deja sobre la cabecera. */
-body{padding-inline:0}
-.vt-page{
-  padding:0 var(--vt-md) var(--vt-lg);
-  gap:var(--vt-md);
-}
+/* La columna: la de theme.css, como en todas las pantallas. Hasta el
+   2026-12-07 esta hoja le quitaba el lateral al body y ponia 16 px en la
+   columna, con 16 de hueco entre piezas: era la unica pantalla con 16 a los
+   lados (el resto tenia 12) y con la primera tarjeta mas pegada al titulo.
+   Hoy theme.css da 16 a los lados en todas y aqui no se repinta nada. */
 
 /* El perfil de quien ha entrado. Todo con las variables de theme.css: lo que
    no tiene pieza alli son la cuadricula de cifras, los medidores, la lista de
@@ -40,6 +31,11 @@ body{padding-inline:0}
    en los 239px que deja la inicial; en la condensada de los titulos ocupan
    unos 25px menos cada uno y entran de sobra. */
 .chips{display:flex;flex-wrap:wrap;gap:var(--vt-sm);margin-top:var(--vt-sm)}
+/* El mismo tamano en tu perfil y en el de otro: hasta el 2026-12-07 /cuenta
+   los ponia a 10 px y /jugador a 12, cada una en su <style>. A 12 px con
+   0.06em de espaciado, «Miembro activo» y «Correo verificado» sumaban 244 px
+   en los 237 que deja la inicial a 375; con 0.02em entran en una linea. */
+.chips .vt-chip{font-family:var(--vt-font-head);font-size:12px;letter-spacing:0.02em}
 .pie-tarjeta{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
   gap:var(--vt-sm);margin:var(--vt-md) 0 0;padding-top:var(--vt-sm);
