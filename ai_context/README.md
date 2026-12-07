@@ -145,7 +145,8 @@ que hay.
   desempate pone por delante a quien empezó abajo (y por qué las dos versiones
   de la hoja dicen lo contrario), el empate a juegos que la hoja se quedaba en
   silencio, por qué las rondas no existen hasta que se pueden formar, quién
-  puede corregir qué y cómo Torneos protege la clasificación oficial si
+  puede corregir qué, cómo se confirman las pérdidas sobre una revisión del
+  cuadro y cómo Torneos protege la clasificación oficial si
   falla el listado de pozos.
 - `torneo_apocalipsis.md`: el Apocalipsis de `/apocalipsis` (parejas fijas,
   dos grupos, semifinales y una jornada final en la que todas juegan por su

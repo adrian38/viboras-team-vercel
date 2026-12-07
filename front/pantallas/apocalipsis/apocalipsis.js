@@ -61,7 +61,7 @@ async function escribir(op, datos = {}) {
   const mandar = (extra) => pedir('/api/write?action=apocalipsis', {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ op, eventId: estado.id, ...datos, ...extra })
-  });
+  }).catch(() => ({ ok: false }));
   const extra = {};
   let r = await mandar(extra);
   // Una correccion que deja un empate en un grupo pide antes su orden; puede
@@ -73,11 +73,7 @@ async function escribir(op, datos = {}) {
     r = await mandar(extra);
   }
   if (r.status === 409 && r.cuerpo && r.cuerpo.error === 'dependientes') {
-    const si = await vtDialogo.confirmar({
-      titulo: '¿Rehacer los cruces?',
-      texto: `${r.cuerpo.message} Los partidos que no cambian se quedan como están.`,
-      aceptar: `Sí, perder ${r.cuerpo.perdidos}`, peligro: true
-    });
+    const si = await vtMarcadorTorneo.confirmarPerdida(r.cuerpo);
     if (!si) return null;
     r = await mandar({ ...extra, confirmar: true });
   }
@@ -257,55 +253,16 @@ function pintarJornadas() {
 
 // --- Marcador --------------------------------------------------------------
 
-function cajaDeEquipo(partido, lado, valor) {
-  const campo = el('input', {
-    class: 'vt-input vt-input--numero juegos', type: 'number', inputmode: 'numeric', min: '0', max: '99',
-    value: valor === null ? '' : String(valor), 'aria-label': 'Juegos de ' + equipoDe(partido, lado)
-  });
-  const fila = el('div', { class: 'marcador__fila' }, el('span', { class: 'marcador__equipo', texto: equipoDe(partido, lado) }), campo);
-  return { fila, campo };
-}
-
-// Un empate no se guarda: se juega la bola de oro, como en el pozo. La
-// pantalla lo dice y deja el boton de guardar apagado mientras los dos
-// numeros sean iguales (Silvia y Adrián, 2026-12-04).
 function editorDeMarcador(partido) {
-  const uno = cajaDeEquipo(partido, 1, partido.juegos1);
-  const dos = cajaDeEquipo(partido, 2, partido.juegos2);
-  const nota = el('div');
-  const acciones = el('div', { class: 'vt-acciones' });
-  const refrescar = () => {
-    const a = uno.campo.value.trim();
-    const b = dos.campo.value.trim();
-    const empatan = a !== '' && Number(a) === Number(b) && b !== '';
-    nota.textContent = '';
-    if (empatan) {
-      nota.append(el('div', { class: 'empate' }, el('p', { class: 'empate__texto', texto: 'Vais empatados a juegos: jugad la bola de oro y apuntad cómo queda.' })));
-    }
-    acciones.textContent = '';
-    acciones.append(...botonesDelEditor(partido, a, b, empatan));
-  };
-  for (const c of [uno.campo, dos.campo]) c.addEventListener('input', refrescar);
-  refrescar();
-  return el('div', { class: 'marcador' }, uno.fila, dos.fila, nota, acciones);
-}
-
-function botonesDelEditor(partido, a, b, empatan) {
-  const listo = a !== '' && b !== '' && !empatan;
-  const botones = [el('button', {
-    type: 'button', class: 'vt-btn', disabled: listo ? null : 'disabled',
-    onclick: () => enviarMarcador(partido, { juegos1: Number(a), juegos2: Number(b) })
-  }, icono('scoreboard'), 'Guardar resultado')];
-  if (partido.juegos1 !== null) {
-    botones.push(el('button', {
-      type: 'button', class: 'vt-btn vt-btn--danger vt-btn--sm', texto: 'Borrar',
-      onclick: async () => {
-        if (await vtDialogo.confirmar({ titulo: '¿Borrar el resultado de esta pista?', aceptar: 'Borrar', peligro: true })) enviarMarcador(partido, { borrar: true });
-      }
-    }));
-  }
-  botones.push(el('button', { type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', texto: 'Cancelar', onclick: () => { estado.editando = null; pintarJornadas(); } }));
-  return botones;
+  return vtMarcadorTorneo.crear({
+    equipos: [
+      { nombre: equipoDe(partido, 1), juegos: partido.juegos1 },
+      { nombre: equipoDe(partido, 2), juegos: partido.juegos2 }
+    ],
+    guardar: (datos) => enviarMarcador(partido, datos),
+    borrar: partido.juegos1 !== null && (() => enviarMarcador(partido, { borrar: true })),
+    cancelar: () => { estado.editando = null; pintarJornadas(); }
+  });
 }
 
 async function enviarMarcador(partido, datos) {

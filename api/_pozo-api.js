@@ -12,12 +12,11 @@
 // Detalle: ai_context/pozo_americano.md
 import { sql } from '@vercel/postgres';
 import { ensureSchema, getPlayerId, readBody, toInt } from './_db.js';
+import { leerMarcadorTorneo } from './_score.js';
 import {
-  cambiarSiembra, crearPozo, ensurePozoSchema, eventoPozo, guardarMarcador,
-  leerPozo, partidosDelPozo, problemaDeLaConfig, sincronizarRondas
+  crearPozo, ensurePozoSchema, eventoPozo, guardarPozo,
+  leerPozo, partidosDelPozo, planificarPozo, problemaDeLaConfig
 } from './_pozo.js';
-
-const JUEGOS_MAX = 99;
 
 async function preparar() {
   await ensureSchema();
@@ -219,27 +218,29 @@ export async function createPozo(req, res, user) {
 
 // --- submitPozoResult ----------------------------------------------------
 
-// Un empate no se guarda. La ronda a reloj deja veinte minutos de sobra y
-// descansos, asi que cuando suena el silbato con los juegos iguales se juega
-// la bola de oro y se apunta el resultado de verdad (Silvia y Adrian,
-// 2026-11-12, ya dicho al grupo). Antes la pantalla preguntaba que pareja
-// ganaba la pista y lo guardaba en matches.tie_winner; esa columna ya no la
-// usa nadie.
-function problemaDelMarcador(juegos1, juegos2) {
-  for (const n of [juegos1, juegos2]) {
-    if (!Number.isInteger(n) || n < 0 || n > JUEGOS_MAX) {
-      return `Los juegos son números enteros de 0 a ${JUEGOS_MAX}.`;
-    }
-  }
-  if (juegos1 === juegos2) {
-    return 'Un empate no vale: jugad la bola de oro y apuntad cómo queda.';
-  }
-  return null;
-}
-
 function puedeTocar(user) {
   if (user.role === 'admin') return null;
   return 'El marcador lo sube un administrador. Apuntad parejas y resultado en la hoja.';
+}
+
+function conflicto(res) {
+  return res.status(409).json({
+    ok: false, error: 'conflicto', message: 'El torneo ha cambiado. Revisa los datos antes de volver a guardar.'
+  });
+}
+
+async function aplicarCambio(res, body, evento, partidos, cambio) {
+  const rev = evento.config.rev ?? 0;
+  if (body.rev !== undefined && body.rev !== rev) return conflicto(res);
+  const plan = planificarPozo(evento.config, partidos, cambio);
+  if (plan.perdidos && (body.confirmar !== true || body.rev !== rev)) {
+    return res.status(409).json({
+      ok: false, error: 'dependientes', rev, perdidos: plan.perdidos,
+      message: plan.perdidos === 1 ? 'Se perdería 1 resultado.' : `Se perderían ${plan.perdidos} resultados.`
+    });
+  }
+  if (!await guardarPozo(evento, plan, cambio.siembra)) return conflicto(res);
+  return res.status(200).json({ ok: true, perdidos: plan.perdidos });
 }
 
 export async function submitPozoResult(req, res, user) {
@@ -256,18 +257,9 @@ export async function submitPozoResult(req, res, user) {
     const veto = puedeTocar(user);
     if (veto) { res.status(403).json({ ok: false, error: 'forbidden', message: veto }); return; }
 
-    if (body?.borrar) {
-      await guardarMarcador(partido.id, null, null);
-    } else {
-      const juegos1 = toInt(body?.juegos1);
-      const juegos2 = toInt(body?.juegos2);
-      const problema = problemaDelMarcador(juegos1, juegos2);
-      if (problema) { res.status(400).json({ ok: false, error: 'marcador', message: problema }); return; }
-      await guardarMarcador(partido.id, juegos1, juegos2);
-    }
-
-    const perdidos = await sincronizarRondas(evento);
-    res.status(200).json({ ok: true, perdidos });
+    const { juegos1, juegos2, problema } = leerMarcadorTorneo(body);
+    if (problema) return res.status(400).json({ ok: false, error: 'marcador', message: problema });
+    return await aplicarCambio(res, body, evento, partidos, { marcador: { id: partido.id, juegos1, juegos2 } });
   } catch (err) {
     console.error('write:submitPozoResult error', err);
     res.status(500).json({ ok: false, error: 'server_error' });
@@ -300,8 +292,8 @@ export async function editPozoPlayers(req, res, user) {
     const problema = problemaDeLaConfig({ ...evento.config, siembra: resuelta.ids });
     if (problema) { res.status(400).json({ ok: false, error: 'datos', message: problema }); return; }
 
-    const perdidos = await cambiarSiembra(evento, resuelta.ids);
-    res.status(200).json({ ok: true, perdidos });
+    const partidos = await partidosDelPozo(evento.id);
+    return await aplicarCambio(res, body, evento, partidos, { siembra: resuelta.ids });
   } catch (err) {
     console.error('write:editPozoPlayers error', err);
     res.status(500).json({ ok: false, error: 'server_error' });

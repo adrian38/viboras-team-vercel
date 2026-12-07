@@ -14,6 +14,7 @@
 import { ensureSchema, readBody, toInt } from './_db.js';
 import { ensureAuthSchema } from './_auth.js';
 import { ensureRatingSchema } from './_rating.js';
+import { leerMarcadorTorneo } from './_score.js';
 import { fechaValida, nombreLibre } from './_pozo-api.js';
 import { GRUPOS } from './_apocalipsis-reglas.js';
 import { PERMITIDAS, estadoDe, problemasParaEmpezar, clasificacionCerrada } from './_apocalipsis-motor.js';
@@ -24,8 +25,6 @@ import {
 } from './_apocalipsis.js';
 import * as preparar from './_apocalipsis-preparar.js';
 import { construirVista } from './_apocalipsis-vista.js';
-
-const JUEGOS_MAX = 99;
 
 async function listos() {
   await ensureSchema();
@@ -106,16 +105,6 @@ async function crear(body, res) {
 
 // --- Resultados y fases ----------------------------------------------------
 
-// Un empate a juegos no vale: se juega la bola de oro, como en el pozo
-// (api/_pozo-api.js). Silvia y Adrián, 2026-12-04.
-function problemaDelMarcador(juegos1, juegos2) {
-  for (const n of [juegos1, juegos2]) {
-    if (!Number.isInteger(n) || n < 0 || n > JUEGOS_MAX) return `Los juegos son números enteros de 0 a ${JUEGOS_MAX}.`;
-  }
-  if (juegos1 === juegos2) return 'Un empate no vale: jugad la bola de oro y apuntad cómo queda.';
-  return null;
-}
-
 // Antes de escribir: si poner al dia las eliminatorias va a borrar
 // marcadores ya apuntados, se para y se pregunta. Con `confirmar` se hace.
 async function conDependientes(res, evento, config, partidos, body, escribir) {
@@ -173,10 +162,7 @@ function empateQueDeshace(res, config, partidos) {
 async function resultado(body, res, evento, partidos) {
   const partido = partidos.find((p) => p.id === toInt(body?.matchId));
   if (!partido) { res.status(404).json({ ok: false, error: 'no_existe' }); return; }
-  const borrar = Boolean(body?.borrar);
-  const juegos1 = borrar ? null : toInt(body?.juegos1);
-  const juegos2 = borrar ? null : toInt(body?.juegos2);
-  const problema = borrar ? null : problemaDelMarcador(juegos1, juegos2);
+  const { juegos1, juegos2, problema } = leerMarcadorTorneo(body);
   if (problema) { res.status(400).json({ ok: false, error: 'marcador', message: problema }); return; }
   // Quien pasaba en un empate de antes deja de valer al corregir su marcador.
   const resoluciones = { ...(evento.config.resoluciones || {}) };

@@ -165,16 +165,6 @@ export async function crearPozo({ nombre, fecha, pistas, rondas, puntos, siembra
   return eventId;
 }
 
-// Borra las rondas que ya no se pueden formar. Devuelve cuantos marcadores se
-// han perdido, que no es lo mismo que cuantos partidos: los que estaban sin
-// jugar no los echa nadie de menos.
-export async function borrarDesdeLaRonda(partidos, desde) {
-  const fuera = partidos.filter((p) => p.round >= desde);
-  if (!fuera.length) return 0;
-  await sql`DELETE FROM matches WHERE id = ANY(${fuera.map((p) => p.id)})`;
-  return fuera.filter((p) => p.juegos1 !== null).length;
-}
-
 function mismosJugadores(partido, deseado) {
   return partido.team1[0] === deseado.team1[0]
     && partido.team1[1] === deseado.team1[1]
@@ -182,84 +172,65 @@ function mismosJugadores(partido, deseado) {
     && partido.team2[1] === deseado.team2[1];
 }
 
-// Reescribe una ronda ya existente para que sea la que toca. Un partido cuyos
-// cuatro jugadores no cambian conserva su marcador; el que cambia lo pierde,
-// porque ya no es el mismo partido.
-async function ajustarRonda(eventId, fecha, actuales, deseados) {
+function planificarRonda(actuales, deseados, marcador) {
   const porPista = new Map(actuales.map((p) => [p.court, p]));
-  let cambios = 0;
-  let reiniciados = 0;
-
-  for (const deseado of deseados) {
+  return deseados.map((deseado) => {
     const actual = porPista.get(deseado.court);
-    if (!actual) continue;
-    porPista.delete(deseado.court);
-    if (mismosJugadores(actual, deseado)) continue;
-    await sql`
-      UPDATE matches SET
-        player1a_id = ${deseado.team1[0]}, player1b_id = ${deseado.team1[1]},
-        player2a_id = ${deseado.team2[0]}, player2b_id = ${deseado.team2[1]},
-        set1_team1 = NULL, set1_team2 = NULL
-      WHERE id = ${actual.id}`;
-    if (actual.juegos1 !== null) reiniciados += 1;
-    cambios += 1;
-  }
-
-  const nuevos = deseados.filter((d) => !actuales.some((a) => a.court === d.court));
-  if (nuevos.length) await insertarPartidos(eventId, fecha, nuevos);
-  const sobran = [...porPista.values()];
-  if (sobran.length) await sql`DELETE FROM matches WHERE id = ANY(${sobran.map((p) => p.id)})`;
-
-  return { cambios: cambios + nuevos.length + sobran.length, reiniciados };
-}
-
-// Despues de tocar cualquier marcador: encadena las rondas que ya se pueden
-// formar y borra las que han dejado de poder formarse. Devuelve cuantos
-// resultados posteriores se han perdido por el camino.
-export async function sincronizarRondas(evento) {
-  const { id: eventId, fecha, config } = evento;
-  let partidos = await partidosDelPozo(eventId);
-  let perdidos = 0;
-
-  for (let r = 1; r < config.rondas; r++) {
-    const porRonda = agrupaPorRonda(partidos);
-    const esta = porRonda.get(r) || [];
-    const siguiente = rondaSiguiente(esta, config.pistas, r + 1);
-    if (!siguiente) {
-      perdidos += await borrarDesdeLaRonda(partidos, r + 1);
-      break;
+    if (actual && mismosJugadores(actual, deseado)) {
+      return actual.id === marcador?.id ? { ...actual, ...marcador } : actual;
     }
-    const actuales = porRonda.get(r + 1) || [];
-    const hecho = await ajustarRonda(eventId, fecha, actuales, siguiente);
-    perdidos += hecho.reiniciados;
-    if (hecho.cambios) partidos = await partidosDelPozo(eventId);
+    return { ...deseado, id: actual?.id ?? null, juegos1: null, juegos2: null };
+  });
+}
+
+// La simulación es el mismo cuadro que se guarda después de confirmar.
+export function planificarPozo(config, anteriores, { siembra, marcador } = {}) {
+  const porRonda = agrupaPorRonda(anteriores);
+  const partidos = [];
+  let deseados = siembra ? rondaInicial(siembra, config.pistas) : porRonda.get(1) || [];
+  for (let r = 1; r <= config.rondas && deseados?.length; r++) {
+    const ronda = planificarRonda(porRonda.get(r) || [], deseados, marcador);
+    partidos.push(...ronda);
+    deseados = rondaSiguiente(ronda, config.pistas, r + 1);
   }
-  return perdidos;
+  const porId = new Map(partidos.map((p) => [p.id, p]));
+  const perdidos = anteriores.filter((p) => p.id !== marcador?.id && p.juegos1 !== null
+    && porId.get(p.id)?.juegos1 == null).length;
+  const quitados = anteriores.filter((p) => !porId.has(p.id)).map((p) => p.id);
+  return { partidos, perdidos, quitados };
 }
 
-// Cambiar los jugadores de un pozo ya creado. La lista que entra es la misma
-// que la de crear —la primera ronda entera, puesto por puesto— y con ella se
-// vuelve a montar la ronda 1; de ahi en adelante lo encadena
-// sincronizarRondas(), igual que un marcador corregido.
-//
-// Asi que vale lo mismo que corregir una ronda cerrada: la pista cuyos cuatro
-// jugadores se quedan como estaban conserva su resultado, la que cambia lo
-// pierde, y las rondas posteriores se vuelven a formar. Devuelve cuantos
-// resultados se han perdido, que es lo que la pantalla tiene que decir.
-//
-// El numero de pistas y de rondas no se toca: lo valida quien llama con
-// problemaDeLaConfig(), que exige tantos jugadores como puestos hay.
-export async function cambiarSiembra(evento, siembra) {
-  const config = { ...evento.config, siembra };
-  await sql`UPDATE events SET pozo_config = ${JSON.stringify(config)}::jsonb WHERE id = ${evento.id}`;
-  const actuales = agrupaPorRonda(await partidosDelPozo(evento.id)).get(1) || [];
-  const hecho = await ajustarRonda(evento.id, evento.fecha, actuales, rondaInicial(siembra, config.pistas));
-  return hecho.reiniciados + await sincronizarRondas({ ...evento, config });
-}
-
-export async function guardarMarcador(matchId, juegos1, juegos2) {
-  await sql`
-    UPDATE matches
-    SET set1_team1 = ${juegos1}, set1_team2 = ${juegos2}
-    WHERE id = ${matchId}`;
+export async function guardarPozo(evento, plan, siembra = evento.config.siembra) {
+  const rev = evento.config.rev ?? 0;
+  const config = { ...evento.config, siembra, rev: rev + 1 };
+  const filas = plan.partidos.map(({ id, round, court, team1, team2, juegos1, juegos2 }) => ({
+    id, round: String(round), court, p1a: team1[0], p1b: team1[1],
+    p2a: team2[0], p2b: team2[1], juegos1, juegos2
+  }));
+  const { rows } = await sql`
+    WITH vigente AS (
+      UPDATE events SET pozo_config = ${JSON.stringify(config)}::jsonb
+      WHERE id = ${evento.id} AND type = 'pozo' AND COALESCE((pozo_config->>'rev')::int, 0) = ${rev}
+      RETURNING id
+    ), cuadro AS (
+      SELECT * FROM jsonb_to_recordset(${JSON.stringify(filas)}::jsonb) AS p(
+        id int, round text, court int, p1a int, p1b int, p2a int, p2b int, juegos1 int, juegos2 int
+      )
+    ), actualizados AS (
+      UPDATE matches m SET player1a_id = p.p1a, player1b_id = p.p1b,
+        player2a_id = p.p2a, player2b_id = p.p2b, set1_team1 = p.juegos1, set1_team2 = p.juegos2
+      FROM cuadro p, vigente v WHERE m.id = p.id AND m.event_id = v.id
+        AND (m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id, m.set1_team1, m.set1_team2)
+          IS DISTINCT FROM (p.p1a, p.p1b, p.p2a, p.p2b, p.juegos1, p.juegos2)
+    ), borrados AS (
+      DELETE FROM matches m USING vigente v WHERE m.event_id = v.id AND m.id = ANY(${plan.quitados}::int[])
+    ), nuevos AS (
+      INSERT INTO matches (date, format, event_id, round, court,
+        player1a_id, player1b_id, player2a_id, player2b_id, set1_team1, set1_team2)
+      SELECT ${evento.fecha}, 'timed_games', v.id, p.round, p.court,
+        p.p1a, p.p1b, p.p2a, p.p2b, p.juegos1, p.juegos2
+      FROM cuadro p CROSS JOIN vigente v WHERE p.id IS NULL
+    )
+    SELECT id FROM vigente`;
+  return rows.length > 0;
 }

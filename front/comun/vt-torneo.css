@@ -72,13 +72,7 @@
   font-family:var(--vt-font-head);font-size:28px;font-weight:700;
   text-align:center;padding:6px 4px;
 }
-.empate{
-  display:flex;flex-direction:column;gap:var(--vt-sm);
-  padding:var(--vt-sm) var(--vt-md);
-  background:var(--vt-error-bg);
-  border-radius:var(--vt-r);
-}
-.empate__texto{margin:0;font-size:14px;font-weight:600;color:var(--vt-error)}
+.marcador > .vt-nota-aviso{margin:0}
 
 @media(max-width:620px){
   .partido{gap:var(--vt-sm);flex-wrap:wrap}
