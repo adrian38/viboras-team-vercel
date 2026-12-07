@@ -26,16 +26,12 @@
 
 <style>
 /* Sin barra de arriba desde el 2026-11-27: Comunidad es una pestana de la
-   barra de abajo, y la flecha de volver y el rotulo repetian lo que ella ya
-   dice. Arriba queda el mismo margen que el resto de pantallas. */
-body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
-.comunidad{max-width:760px;gap:0;padding:var(--vt-sm) 16px 0}
+   barra de abajo. Desde el 2026-12-07 su cabecera es la .vt-cabecera de
+   theme.css, como Avisos y Partidos, y los margenes son los del body: antes
+   tenia su titulo blanco de 22 px a la izquierda y 16 px de lateral propios,
+   y al cambiar de pestana todo saltaba. */
+.comunidad{max-width:760px;gap:0}
 .presentacion{position:relative;margin-bottom:var(--vt-sm)}
-.presentacion::before{content:'';position:absolute;inset:-30px 20% auto;height:80px;background:rgba(245,158,11,.08);filter:blur(32px);pointer-events:none}
-.cabeza{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm)}
-.cabeza__texto{display:flex;flex-direction:column}
-.cabeza h1{margin:0;font-size:22px;line-height:26px;color:var(--vt-text);text-transform:uppercase}
-.cabeza .vt-label{color:var(--vt-gold-soft)}
 /* El contador es .vt-chip--gold (theme.css), sin repintar. */
 .contador{white-space:nowrap}
 
@@ -131,14 +127,12 @@ body{padding:var(--vt-md) 0 var(--vt-lg);background:var(--vt-bg)}
 </nav>
 <main class="vt-page comunidad">
   <section class="presentacion" aria-labelledby="titulo-comunidad">
-    <div class="cabeza">
-      <div class="cabeza__texto">
-        <span class="vt-label">Directorio oficial</span>
-        <h1 id="titulo-comunidad">Comunidad Víboras</h1>
-      </div>
+    <header class="vt-cabecera">
+      <h1 class="vt-gold" id="titulo-comunidad">Comunidad Víboras</h1>
+      <span class="vt-label">Directorio oficial</span>
       <span class="vt-chip vt-chip--gold contador" id="cuantos">—</span>
-    </div>
-    <div class="vt-mt-md">
+    </header>
+    <div class="vt-mt-lg">
       <label class="vt-solo-lector" for="buscar">Buscar jugador</label>
       <input class="vt-input" id="buscar" type="search" data-vt-busqueda placeholder="Nombre o nivel">
     </div>

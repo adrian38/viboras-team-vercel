@@ -369,8 +369,12 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 }
 .vt-panel--completo{border-color:var(--vt-border-gold);color:var(--vt-gold-light)}
 
+/* 16 px a los lados en el movil, en TODAS las pantallas. Hasta el 2026-12-07
+   aqui eran 12 (0.75rem) y /cuenta, /jugador y /comunidad se ponian 16 por su
+   cuenta: al pasar de Inicio a Comunidad o a Perfil las tarjetas encogian
+   8 px y se metian hacia dentro. Ninguna pagina repinta ya este lateral. */
 @media(max-width:720px){
-  body{padding:var(--vt-md) 0.75rem}
+  body{padding:var(--vt-md)}
   .vt-card{padding:var(--vt-md);border-radius:var(--vt-r-lg)}
 }
 
@@ -854,7 +858,10 @@ body:has(> .vt-cargando) :is(.vt-volver,.vt-segmentos--pantallas){
   align-items:center;
   justify-content:center;
   gap:var(--vt-sm);
-  padding:10px 20px;
+  /* 11 + 20 de linea + 11 + 1 de borde por cada lado: 44 px de alto, lo
+     mismo que un campo y que «Atras». Con 10 (hasta el 2026-12-07) media 42
+     y al lado de un campo se veia mas pequeno. */
+  padding:11px 20px;
   border:1px solid transparent;
   border-radius:var(--vt-r);
   background:var(--vt-gold);
@@ -967,7 +974,7 @@ body:has(> .vt-cargando) :is(.vt-volver,.vt-segmentos--pantallas){
   padding:9px 4px;
   background:transparent;border:0;border-radius:var(--vt-r-full);
   color:var(--vt-muted);
-  font-family:var(--vt-font-body);font-size:14px;font-weight:600;
+  font-family:var(--vt-font-body);font-size:14px;line-height:17px;font-weight:600;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   cursor:pointer;
   transition:background .15s ease,color .15s ease;
@@ -1449,19 +1456,26 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  *   prescinden de «Atrás». Las secundarias lo llevan sea cual sea el destino.
  * Con «Atrás», el título y el subtítulo comparten una columna que puede
  * encoger sin superponerse al botón. */
+/* El titulo ocupa siempre una fila de 44 px, lo que mide «Atras», y el
+ * subtitulo va debajo. Asi el titulo cae a la misma altura en todas las
+ * pantallas, con flecha o sin ella, y la flecha no se mueve: hasta el
+ * 2026-12-07 se centraba en el alto de la cabecera entera, y como ese alto
+ * depende del subtitulo, saltaba de 16 a 35 px de una pantalla a otra. */
 .vt-cabecera{display:flex;flex-direction:column;align-items:center;gap:var(--vt-xs);text-align:center}
-.vt-cabecera h1{margin:0;overflow-wrap:anywhere}
+.vt-cabecera h1{
+  margin:0;overflow-wrap:anywhere;
+  min-height:44px;display:flex;align-items:center;justify-content:center;
+}
 .vt-cabecera:has(> .vt-volver:not([hidden])){
   display:grid;
   grid-template-columns:44px minmax(0,1fr);
   gap:0 var(--vt-sm);
   text-align:start;
-  align-items:center;
-  min-height:44px;
+  align-items:start;
 }
+.vt-cabecera:has(> .vt-volver:not([hidden])) > h1{justify-content:flex-start}
 .vt-cabecera:has(> .vt-volver:not([hidden])) > :not(.vt-volver){grid-column:2;min-width:0}
 .vt-cabecera:has(> .vt-volver:not([hidden])) > .vt-label{margin-top:var(--vt-xs)}
-.vt-cabecera:has(> .vt-label:not([hidden])) > .vt-volver{grid-row:1 / span 2}
 .vt-volver{
   display:grid;
   place-items:center;
