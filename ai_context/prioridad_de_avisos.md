@@ -15,7 +15,10 @@ La caducidad se aplica al consultar la bandeja. La apertura se quita al llegar
 la hora de reserva, los avisos de convocatoria al empezar o cancelarse el
 partido, y la oferta de plaza en cuanto deja de ser accesible. «Partido
 completo» se quita si deja de haber cuatro. El aviso de cancelación conserva
-su plazo hasta la hora a la que habría empezado el partido. La misma lista
+su plazo hasta la hora a la que habría empezado el partido, salvo que el
+jugador ya esté apuntado a otro partido vivo que se pise con él: un cancelado
+no se reabre, se crea otro a la misma hora, y entonces la cancelación pasa a
+«Otros avisos». La misma lista
 filtrada alimenta los contadores.
 
 Cada aviso tiene un máximo de 7 días desde su creación, incluidos resultados,
