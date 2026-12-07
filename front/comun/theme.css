@@ -1891,8 +1891,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   .vt-plaza__pie{letter-spacing:0}
 }
 /* A 320 px cada plaza deja 50 px de texto y «ORGANIZA» pide 52: con 4 px
- * entre plazas en vez de 8 cabe entero. */
-@media(max-width:360px){.vt-partido__plazas{gap:var(--vt-xs)}}
+ * entre plazas en vez de 8 cabe entero. Desde que la pagina tiene 16 px de
+ * lado en el movil (2026-12-07) se quedaba en 51 y salia «ORGANI…»: con 2 px
+ * de relleno lateral en vez de 4 quedan 55. */
+@media(max-width:360px){
+  .vt-partido__plazas{gap:var(--vt-xs)}
+  .vt-plaza{padding-inline:2px}
+}
 
 /* La barra de scroll clara desentona sobre el carbono. */
 *::-webkit-scrollbar{width:8px;height:8px}
