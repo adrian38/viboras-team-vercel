@@ -83,12 +83,21 @@ async function puedoOcupar(fila, playerId) {
     && !await partidoQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
 }
 
+// Un partido cancelado no se reabre: quien quiere jugarlo igualmente crea otro
+// a la misma hora. Si ya estás en ese otro, la cancelación deja de ser
+// urgente y queda como historial en «Otros avisos»; en «Ahora» contradecía al
+// «te ha apuntado» del nuevo (Oti, 9 dic, 2026-12-07).
+async function cancelacion(fila, inicio, playerId) {
+  const otro = await partidoQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
+  return otro ? {} : ahora(0, inicio);
+}
+
 async function estadoDe(fila, evento, hoy, playerId) {
   const id = fila.partido_id;
   const inicio = +new Date(fila.empieza_at);
   const abierto = id && !fila.cerrado_at && !fila.cancelado_at;
   const vivo = abierto && hoy < inicio;
-  if (evento === 'cancelacion') return id && hoy < inicio ? ahora(0, inicio) : null;
+  if (evento === 'cancelacion') return id && hoy < inicio ? cancelacion(fila, inicio, playerId) : null;
   if (evento === 'cambio') return vivo && fila.apuntado ? ahora(0, inicio) : null;
   if (evento === 'plaza') return vivo && await puedoOcupar(fila, playerId) ? ahora(1, inicio) : null;
   if (evento === 'completo') return vivo && fila.apuntado && fila.plazas === 4 ? { actualizarEn: inicio } : null;
