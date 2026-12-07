@@ -49,6 +49,14 @@ async function filasDe(playerId) {
       p.id AS partido_id, enlace.id AS convocatoria_enlazada,
       p.empieza_at, p.duracion_min, p.tipo, p.sede, p.sede_libre, p.niveles,
       p.cerrado_at, p.cancelado_at,
+      EXISTS (
+        SELECT 1 FROM partidos_previstos siguiente
+        JOIN partido_plazas plaza ON plaza.partido_id = siguiente.id
+        WHERE plaza.player_id = a.player_id AND siguiente.id <> p.id
+          AND siguiente.created_at >= p.cancelado_at
+          AND siguiente.empieza_at = p.empieza_at AND siguiente.duracion_min = p.duracion_min
+          AND siguiente.sede = p.sede AND siguiente.sede_libre IS NOT DISTINCT FROM p.sede_libre
+      ) AS tuvo_relevo,
       (SELECT count(*)::int FROM partido_plazas pl WHERE pl.partido_id = p.id) AS plazas,
       EXISTS (SELECT 1 FROM partido_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = a.player_id) AS apuntado,
       EXISTS (SELECT 1 FROM partido_espera e WHERE e.partido_id = p.id AND e.player_id = a.player_id) AS espera
@@ -83,13 +91,12 @@ async function puedoOcupar(fila, playerId) {
     && !await partidoQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
 }
 
-// Un partido cancelado no se reabre: quien quiere jugarlo igualmente crea otro
-// a la misma hora. Si ya estás en ese otro, la cancelación deja de ser
-// urgente y queda como historial en «Otros avisos»; en «Ahora» contradecía al
-// «te ha apuntado» del nuevo (Oti, 9 dic, 2026-12-07).
+// Si el jugador pasó a una convocatoria nueva para la misma franja y sede,
+// la cancelación anterior sigue en el historial incluso si la nueva se cancela.
 async function cancelacion(fila, inicio, playerId) {
+  if (fila.tuvo_relevo) return { texto: `Convocatoria anterior. ${fila.texto}`, actualizarEn: inicio };
   const otro = await partidoQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
-  return otro ? {} : ahora(0, inicio);
+  return otro ? { actualizarEn: inicio } : ahora(0, inicio);
 }
 
 async function estadoDe(fila, evento, hoy, playerId) {
