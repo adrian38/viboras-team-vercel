@@ -153,11 +153,8 @@ Estadísticas usa `.vt-casillas--compactas` en la fila de tipos. La variante
 compacta el grupo por debajo de 720 px y también está disponible para otras
 pantallas.
 
-Encontrado en la revisión del 2026-12-07, sin migrar todavía:
-
-- `/cuenta` y `/jugador` esconden con su propia clase `.oculto{display:none}`
-  (unas 50 veces entre marcado y JavaScript) en vez de con `hidden`. Es un
-  refactor sin cambio visible: va en su propio commit.
+Cuenta y el perfil público de jugador usan también `hidden` en los
+formularios, chips y paneles que se muestran al tener datos.
 
 Al encontrar una pieza nueva pintada en su página, se apunta aquí antes de
 migrarla.

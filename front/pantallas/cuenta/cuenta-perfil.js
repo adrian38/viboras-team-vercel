@@ -23,7 +23,7 @@ function texto(id, valor){
 
 function ver(id, visible){
   const nodo = $(id)
-  if(nodo) nodo.classList.toggle('oculto', !visible)
+  if(nodo) nodo.hidden = !visible
 }
 
 // 2026-10-31 -> "31 oct 2026". Las fechas llegan como ISO (timestamptz de
@@ -268,7 +268,7 @@ function pintarFicha(c){
     caja.appendChild(fila)
   }
   const boton = $('pEditarFicha')
-  if(boton) boton.classList.toggle('oculto', !(c.ficha || []).some((f) => f.editable))
+  if(boton) boton.hidden = !(c.ficha || []).some((f) => f.editable)
 }
 
 /* ------------------------------------------------------ lado de pista -- */

@@ -36,9 +36,9 @@
   // Solo uno de los cuatro formularios a la vista.
   function soloFormulario(id) {
     ['formEntrar', 'formAlta', 'formOlvido', 'formRestablecer'].forEach(function (f) {
-      $(f).classList.toggle('oculto', f !== id);
+      $(f).hidden = f !== id;
     });
-    document.querySelector('.pestanas').classList.toggle('oculto', id === 'formOlvido' || id === 'formRestablecer');
+    document.querySelector('.pestanas').hidden = id === 'formOlvido' || id === 'formRestablecer';
   }
 
   $('btnOlvido').onclick = function () {
@@ -81,8 +81,8 @@
   // restablecer manda aunque hubiera una sesion abierta en este navegador.
   function alCargar() {
     if (tokenRestablecer) {
-      $('panelSesion').classList.add('oculto');
-      $('panelAcceso').classList.remove('oculto');
+      $('panelSesion').hidden = true;
+      $('panelAcceso').hidden = false;
       soloFormulario('formRestablecer');
       $('restablecerPassword').focus();
     }

@@ -85,14 +85,14 @@ function pintar(hoy, hace30, puesto, curva, salida){
     const nodo = $('pRatingMes')
     if(Math.abs(delta) >= 0.01){
       $('pRatingMesTexto').innerText = (delta > 0 ? '+' : '−') + coma(Math.abs(delta)) + ' este mes'
-      nodo.classList.remove('oculto')
+      nodo.hidden = false
     }
   }
   if(curva.length){
     $('pRatingMax').innerText = 'Máx ' + coma(Math.max(...curva))
     pintarCurva(curva)
   }
-  $('pTarjetaRating').classList.remove('oculto')
+  $('pTarjetaRating').hidden = false
 }
 
 // Un fallo tira pintarRating, y quien la llama ya lo recoge.
