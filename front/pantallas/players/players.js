@@ -477,7 +477,7 @@
 
       listEl.innerHTML = validMatches.length
         ? validMatches.join('')
-        : '<div class="match-item muted">No hubo partidos para este jugador en este día.</div>';
+        : '<p class="vt-vacio">No hubo partidos para este jugador en este día.</p>';
     }
 
     function openDayDetail(playerName, day) {
