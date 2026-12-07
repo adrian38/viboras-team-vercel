@@ -13,6 +13,47 @@ tres reglas en `front/comun/theme.css` y **ningún JavaScript**:
 La barra de pestañas tiene nombre propio para que no entre en el fundido:
 [[barra_de_navegacion]].
 
+## El cargado se comía el resto del cromo
+
+Lo vio Adrián el 2026-12-07: al pasar de `/pozo` a `/apocalipsis` con la
+barra «Pozo / Apocalipsis» de arriba, «el cargado me elimina la transición en
+la barra». Las dos pantallas llevan `vt-cargando.js` ([[pantalla_de_carga]]),
+y la que entra nace con `vt-cargando-pagina`: todo hijo del `<body>` menos la
+barra de abajo pasa a `visibility:hidden` y el velo lo tapa. La instantánea de
+la pantalla nueva ya no tenía barra, así que el fundido iba de la barra a un
+velo negro y la barra reaparecía al acabar la carga.
+
+**No era sólo esa barra.** Lo mismo le pasaba a «Atrás» en todas las
+secundarias que cargan: está en el mismo sitio en la de salida y en la de
+llegada, y desaparecía y volvía en cada salto.
+
+El arreglo, en `theme.css`, junto al `vt-barra`:
+
+- `.vt-volver` y los segmentos que cambian de pantalla
+  (`.vt-segmentos--pantallas`, hoy sólo Pozo / Apocalipsis) siguen visibles
+  con `vt-cargando-pagina` y, mientras haya velo (`body:has(> .vt-cargando)`),
+  suben por encima de él.
+- Tienen nombre propio de transición (`vt-volver`, `vt-segmentos-pantallas`),
+  y la opción elegida el suyo (`vt-segmentos-elegida`): el oro se desliza de
+  «Pozo» a «Apocalipsis» en vez de fundirse.
+
+**El título no entra, a propósito**: en `/day`, `/partido-nuevo`,
+`/apocalipsis-nuevo` y Administración lo rellena el JavaScript, y enseñarlo
+antes de la carga sería pintar un título que luego cambia.
+
+Una barra de segmentos que cambie de pantalla en otra sección lleva
+`.vt-segmentos--pantallas` y hereda todo esto. Sólo puede haber una por
+pantalla: un nombre de transición repetido hace que el navegador descarte la
+transición entera sin avisar.
+
+Medido el 2026-12-07 en local, en `/apocalipsis`, con la clase
+`vt-cargando-pagina` y el velo puestos a mano: la barra, la opción elegida y
+«Atrás» calculan `visible` y `elementFromPoint` en su centro devuelve ellos
+mismos, no el velo; el `h1` calcula `hidden` y encima está el velo. En la
+página hay seis nombres de transición y ninguno repetido. **No se vio el
+fundido moverse**: el panel del navegador estaba oculto, y entonces no hay
+transición (ver abajo). Falta mirarlo en el móvil.
+
 ## Hubo un fundido a mano, y duró un día
 
 Hasta el 2026-11-02 esto lo hacía `front/comun/vt-transicion.js`, 120 líneas

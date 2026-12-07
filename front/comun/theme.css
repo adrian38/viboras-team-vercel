@@ -813,6 +813,34 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
  * El nombre tiene que ser unico en el documento, y lo es: solo hay una. */
 .vt-nav{view-transition-name:vt-barra}
 
+/* El resto del cromo, igual: lo que esta en la misma pantalla de salida y de
+ * llegada y no depende de ningun dato. Hoy son dos cosas:
+ *
+ *   - «Atras» (.vt-volver), en todas las secundarias y en el mismo sitio.
+ *   - Los segmentos que cambian de pantalla (.vt-segmentos--pantallas): hoy
+ *     Pozo / Apocalipsis. La elegida lleva su propio nombre, asi que el oro
+ *     se desliza de una opcion a la otra en vez de fundirse.
+ *
+ * El cargado de la pantalla que entra los escondia con el resto del <body>
+ * y el velo los tapaba, asi que el fundido iba de la barra a un velo negro y
+ * la transicion se perdia (Adrian, 2026-12-07). Por eso, mientras carga,
+ * siguen visibles y por encima del velo, como la barra de abajo.
+ *
+ * El titulo NO entra: en /day, /partido-nuevo, /apocalipsis-nuevo y
+ * Administracion lo rellena el JavaScript, y ensenarlo antes de la carga
+ * seria pintar un titulo que luego cambia.
+ *
+ * Cada nombre tiene que ser unico en el documento, o el navegador descarta
+ * la transicion entera sin avisar: un «Atras» y una barra de estas por
+ * pantalla. Detalle: ai_context/transicion_entre_pantallas.md */
+.vt-volver{view-transition-name:vt-volver}
+.vt-segmentos--pantallas{view-transition-name:vt-segmentos-pantallas}
+.vt-segmentos--pantallas > [aria-selected="true"]{view-transition-name:vt-segmentos-elegida}
+html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visible}
+body:has(> .vt-cargando) :is(.vt-volver,.vt-segmentos--pantallas){
+  position:relative;z-index:calc(var(--vt-z-velo) + 1);
+}
+
 /* Con «reducir movimiento» no hay fundido: la navegacion vuelve a ser un
  * corte, que es lo que se pide cuando se pide eso. */
 @media(prefers-reduced-motion:reduce){

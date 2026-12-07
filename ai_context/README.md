@@ -45,7 +45,8 @@ que hay.
   reglas de CSS y ningún JavaScript; por qué duró un día el fundido a mano que
   iba al color del fondo, qué se gana (funde también los saltos con
   `window.location`), qué se paga (en Firefox no hay fundido) y por qué con el
-  panel del navegador oculto no ocurre ninguna transición.
+  panel del navegador oculto no ocurre ninguna transición. Y por qué «Atrás» y
+  los segmentos que cambian de pantalla no los tapa el cargado.
 - `pantalla_de_carga.md`: el velo no se quita hasta que está pintado todo,
   cálculos incluidos; por qué lo que la tarea de arranque no espera aparece
   después y se ve como un flashazo, y cómo se mide en milisegundos.
