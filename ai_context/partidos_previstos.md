@@ -420,6 +420,11 @@ hace un administrador.
   administradores**, la misma regla que ya aplicaban `editar`, `sacar` y
   `cancelar` en el servidor. Hasta entonces solo salían al creador, y un
   administrador no podía quitar a nadie desde un partido de otro.
+- «Mis partidos» sigue limitado a las convocatorias que creaste, a las que
+  estás apuntado y a aquellas en las que esperas plaza. Para editar una
+  convocatoria ajena, el administrador tiene «Editar» en las tarjetas de
+  «Partidos abiertos del grupo». El enlace pasa el filtro en `volver`, de
+  modo que «Atrás» conserva «Con sitio» o «Completos».
 - Al editar, el botón es **«Guardar cambios y compartir en WhatsApp»**, y es
   el único: **no hay «Guardar sin compartir»**. Se puso y se quitó el mismo
   2026-11-30 (Adrián y Silvia): un cambio que no se manda deja en el grupo de

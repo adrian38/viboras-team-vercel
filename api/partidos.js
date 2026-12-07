@@ -123,7 +123,7 @@ async function mios(req, res, user) {
 
 async function abiertos(req, res, user) {
   if (!exigirFicha(res, user)) return;
-  res.status(200).json({ ok: true, yo: user.player_id, partidos: await partidosAbiertos(user.player_id) });
+  res.status(200).json({ ok: true, yo: user.player_id, soyAdmin: user.role === 'admin', partidos: await partidosAbiertos(user.player_id) });
 }
 
 async function uno(req, res, user) {
