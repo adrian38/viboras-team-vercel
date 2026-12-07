@@ -64,8 +64,12 @@ function cabezaDeJugador(j) {
   if (j.categoria) identidad.appendChild(el('span', 'vt-badge', j.categoria));
   cabeza.appendChild(identidad);
   const cuentas = el('div', 'jugador__cuentas');
-  cuentas.appendChild(el('span', 'jugador__numero', Number.isFinite(j.rating) ? Math.round(j.rating).toLocaleString('en-US') : '—'));
-  cuentas.appendChild(el('span', 'jugador__nota', 'Fiabilidad'));
+  // El rating con dos decimales y coma, como en /rating, /cuenta y /jugador.
+  // Hasta el 2026-12-07 salia «1,679» (miles a la inglesa, que en español se
+  // lee 1,7) bajo la etiqueta «Fiabilidad», que en el perfil es el nivel del
+  // RD («Media»), no el rating.
+  cuentas.appendChild(el('span', 'jugador__numero', Number.isFinite(j.rating) ? j.rating.toFixed(2).replace('.', ',') : '—'));
+  cuentas.appendChild(el('span', 'jugador__nota', 'Rating'));
   cabeza.appendChild(cuentas);
   // La flecha de las filas que llevan a otra pantalla: dice que la tarjeta
   // entera se toca, no solo el boton del pie.

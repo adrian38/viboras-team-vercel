@@ -103,7 +103,7 @@ sección. Con ella se fue el `?volver=` que `/cuenta` ponía en su enlace a esta
 página, que sólo servía a esa flecha.
 
 Dentro de la ficha, la categoría va como subtítulo del nombre, el número del
-motor a la derecha con la etiqueta `FIABILIDAD` y la matriz queda en
+motor a la derecha con la etiqueta `RATING` y la matriz queda en
 `Lado · Calificación · Horarios`. La categoría actual se usa también para
 los filtros. Si falta un dato,
 la rejilla cambia a una o dos columnas: no deja una casilla vacía para mantener tres huecos. Los filtros sí
@@ -111,7 +111,7 @@ desbordan horizontalmente a propósito en móvil, como la maqueta; las tarjetas
 no. Medido a 375 px: tarjeta de 343 px con 16 px de margen. A 320 px: tarjeta
 de 280 px y cero elementos recortados por un ancestro.
 
-La cifra superior usa separador de miles por coma (`1,679`). El enlace «Ver
+La cifra superior va con dos decimales y coma (`1679,42`), como en `/rating`, `/cuenta` y `/jugador`. Hasta el 2026-12-07 la maqueta la ponía como `1,679` bajo `FIABILIDAD`: en español se lee «uno coma siete», y en el perfil «Fiabilidad» es el nivel del RD, no el rating. El enlace «Ver
 evolución» fija también su color oscuro en `hover` y `focus-visible`: la regla
 global `a:hover` lo volvía dorado sobre fondo dorado y el texto desaparecía.
 
