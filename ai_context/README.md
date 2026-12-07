@@ -128,7 +128,8 @@ que hay.
   qué la regla vive sólo en `api/_score.js` y no en las tres páginas que suben
   resultados, por qué los torneos quedan fuera, y qué límite aplican los
   calendarios y el servidor a la fecha del registro manual. Formulario
-  compartido de alta y edición, y estado de carga de Historial.
+  compartido de alta y edición, reintento sin duplicados y edición de
+  resultados históricos a un set.
 - `disponibilidad_quien_la_ve.md`: quién ha votado cada hora sólo lo ve un
   administrador; la restricción está en `getSlots` (`api/read.js`), no en el
   HTML; y por qué `/results`, que dejó de enlazarse desde `/day`, acabó

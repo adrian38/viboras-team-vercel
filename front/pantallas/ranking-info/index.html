@@ -29,9 +29,13 @@
 /* La tabla del ejemplo de fiabilidad: .vt-table en su .vt-table-wrap. */
 .vt-table-wrap{margin:var(--vt-md) 0 var(--vt-lg)}
 .points-table td.pts{font-weight:700;color:var(--vt-gold);font-variant-numeric:tabular-nums}
-/* «Opiniones recibidas» en una linea empujaba la tabla 30 px fuera de su caja
-   a 375 px: en el movil, la cabecera parte. */
-@media(max-width:560px){.points-table th{white-space:normal}}
+@media(max-width:560px){
+  .points-table{table-layout:fixed}
+  .points-table :is(th,td){white-space:normal;overflow-wrap:anywhere}
+  .points-table th:nth-child(1){width:34%}
+  .points-table th:nth-child(2){width:16%}
+  .points-table th:nth-child(3){width:20%}
+}
 </style>
 </head>
 <body>

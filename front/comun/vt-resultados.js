@@ -2,6 +2,22 @@
   const fechaMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
   const hoy = () => fechaMadrid.format(new Date());
 
+  function prepararLote() {
+    let instantanea;
+    let lote;
+    return (resultados, previsto = null) => {
+      const datos = JSON.stringify({ previsto, resultados });
+      if (datos !== instantanea) {
+        lote = crypto.randomUUID();
+        instantanea = datos;
+      }
+      return global.vtApi.respuesta('/api/write?action=submitResults', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lote, previsto, resultados })
+      });
+    };
+  }
+
   function montarJugador(select, nombres, elegido) {
     select.replaceChildren(new Option('Buscar jugador', ''), ...nombres.map((nombre) => new Option(nombre, nombre)));
     select.value = nombres.includes(elegido) ? elegido : '';
@@ -29,5 +45,5 @@
     if (cuerpo.names.includes(elegido)) select.value = elegido;
   }
 
-  global.vtResultados = Object.freeze({ cargarNombres, crearChip, hoy, montarJugador });
+  global.vtResultados = Object.freeze({ cargarNombres, crearChip, hoy, montarJugador, prepararLote });
 })(window);

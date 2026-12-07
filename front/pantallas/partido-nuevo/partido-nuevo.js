@@ -33,7 +33,7 @@ let guardado = null;
 // ese dia; si no, la ultima del dia (el domingo cierra a las 18:00 y las
 // 19:00 de por defecto no estan).
 function pintarHoras(actual) {
-  const fecha = $('fecha').value || new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
+  const fecha = $('fecha').value || window.vtHorario.hoy();
   const horas = window.vtHorario.horas(fecha, 0, 60);
   // Un partido viejo a una hora que ya no esta en la lista conserva la suya
   // en su dia: editar el nivel no puede moverle la hora por la espalda.

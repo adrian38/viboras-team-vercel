@@ -11,7 +11,7 @@
   const campo = (tarjeta, clave) => tarjeta.querySelector('[data-campo="' + clave + '"]')
   let nombres = []
   let enviando = false
-  let peticion
+  const guardarLote = vtResultados.prepararLote()
 
   function aviso(texto, tarjeta) {
     const caja = $('aviso')
@@ -100,17 +100,12 @@
     const tarjetas = [...lista.children]
     const resultados = leerResultados(tarjetas)
     if (!resultados) return
-    const instantanea = JSON.stringify(resultados)
-    if (peticion?.instantanea !== instantanea) peticion = { instantanea, lote: crypto.randomUUID() }
     bloquear(tarjetas, true)
     guardar.textContent = 'Guardando…'
     let guardado = false
     let fallo
     try {
-      const { ok, cuerpo } = await vtApi.respuesta('/api/write?action=submitResults', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lote: peticion.lote, previsto, resultados })
-      })
+      const { ok, cuerpo } = await guardarLote(resultados, previsto)
       if (!ok || !cuerpo?.ok) {
         fallo = { texto: cuerpo?.message || 'No se pudo guardar. Inténtalo otra vez.', tarjeta: tarjetas[cuerpo?.indice] }
         return

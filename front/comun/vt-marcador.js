@@ -7,9 +7,9 @@
 //
 // vtMarcador.crear({ valores, stb, alAvisar }) devuelve el nodo:
 //   valores  { s11, s12, s13, s21, s22, s23 } con lo que ya hay.
-//   stb      true o false pinta la casilla, marcada o no. null la quita: un
-//            partido viejo de otro formato se edita sin cambiarle el formato,
-//            y entonces tampoco se frena ninguna cifra.
+//   stb      true o false pinta la casilla, marcada o no. null la quita
+//            para los formatos históricos.
+//   unSet    representa un partido histórico al mejor de un set.
 //   alAvisar recibe el motivo cuando se rechaza lo tecleado, y '' cuando
 //            vuelve a valer.
 // vtMarcador.leer(nodo) devuelve { s11 … s23, format }, con format null si
@@ -28,17 +28,17 @@ function nodo(tag, clase, texto){
   return n
 }
 
-function cabecera(){
+function cabecera(sets){
   const fila = nodo('div', 'vt-marcador__fila')
   fila.setAttribute('aria-hidden', 'true')
-  fila.append(nodo('span'), ...SETS.map((set) => nodo('span', 'vt-marcador__set', 'Set ' + set)))
+  fila.append(nodo('span'), ...sets.map((set) => nodo('span', 'vt-marcador__set', 'Set ' + set)))
   return fila
 }
 
-function filaDeEquipo(equipo, valores){
+function filaDeEquipo(equipo, valores, sets){
   const fila = nodo('div', 'vt-marcador__fila')
   fila.append(nodo('span', 'vt-marcador__equipo', 'Equipo ' + equipo))
-  for(const set of SETS){
+  for(const set of sets){
     const clave = 's' + equipo + set
     const entrada = nodo('input', 'vt-input vt-marcador__juegos')
     Object.assign(entrada, { type: 'text', inputMode: 'numeric', name: clave, autocomplete: 'off' })
@@ -65,7 +65,7 @@ const campo = (raiz, clave) => raiz.querySelector('[data-campo="' + clave + '"]'
 
 function tope(raiz, entrada){
   const stb = campo(raiz, 'stb')
-  if(!stb) return Infinity
+  if(!stb) return raiz.classList.contains('vt-marcador--un-set') ? TOPE_SET : Infinity
   return entrada.dataset.campo.endsWith('3') && stb.checked ? TOPE_STB : TOPE_SET
 }
 
@@ -78,8 +78,10 @@ function vigilar(raiz, alAvisar){
       const maximo = tope(raiz, entrada)
       if(Number(limpio) > maximo){
         entrada.value = entrada.dataset.ultimo || ''
-        alAvisar(maximo === TOPE_STB ? 'Un super tie-break no llega a 100 puntos.' :
-          'Un set no pasa de 7 juegos. Si el tercero fue un super tie-break, marca su casilla.')
+        const motivo = maximo === TOPE_STB ? 'Un super tie-break no llega a 100 puntos.' : 'Un set no pasa de 7 juegos.'
+        const ayuda = entrada.dataset.campo.endsWith('3') && campo(raiz, 'stb') && maximo === TOPE_SET
+          ? ' Si el tercero fue un super tie-break, marca su casilla.' : ''
+        alAvisar(motivo + ayuda)
         return
       }
       entrada.value = entrada.dataset.ultimo = limpio
@@ -96,10 +98,12 @@ function vigilar(raiz, alAvisar){
   })
 }
 
-function crear({ valores = {}, stb = false, alAvisar = () => {} } = {}){
+function crear({ valores = {}, stb = false, unSet = false, alAvisar = () => {} } = {}){
   const raiz = nodo('div', 'vt-marcador')
-  raiz.append(cabecera(), ...EQUIPOS.map((equipo) => filaDeEquipo(equipo, valores)))
-  if(stb !== null) raiz.append(casillaStb(stb))
+  const sets = unSet ? [1] : SETS
+  raiz.classList.toggle('vt-marcador--un-set', unSet)
+  raiz.append(cabecera(sets), ...EQUIPOS.map((equipo) => filaDeEquipo(equipo, valores, sets)))
+  if(!unSet && stb !== null) raiz.append(casillaStb(stb))
   vigilar(raiz, alAvisar)
   return raiz
 }

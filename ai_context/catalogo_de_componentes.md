@@ -74,6 +74,7 @@ muestra con `.vt-estado` y la lista vacía con `.vt-vacio`.
 | **Volver atrás** | `.vt-volver` dentro de la cabecera, con flecha, `aria-label="Atrás"`, `data-volver` y `front/comun/vt-volver.js`. Tiene un área táctil de 44 × 44 px y comparte fila con el título. Solo se omite en las cinco pantallas enlazadas directamente desde la barra inferior. En el fundido entre pantallas se queda quieto, y después el cargado queda encima (2026-12-07). Si la pantalla de antes es su destino, vuelve a su URL entera, con los filtros que llevaba (2026-12-07) | Todas las pantallas secundarias. Ver [[boton_atras_y_parametro_volver]] |
 | **Título de una sección** | `.vt-sec-title`, con la barrita dorada como única marca (antes había punto, cuadrado y barrita) | pozo, crear pozo, enviar resultado, valorar, las categorías de rating |
 | **Página de texto largo** | `.vt-doc` sobre la tarjeta: líneas de 72ch, `h2` con la marca, `h3` en oro suave | normativa, `/pozo-info`, `/ranking-info`, `/rating-info` |
+| **Bloque de fórmulas** | `.vt-formula` dentro del documento. Las igualdades largas se pueden dividir con `aligned` de MathJax. El bloque permite desplazarse si una expresión aún no cabe. | `/rating-info` |
 | **El perfil de un jugador** (cabecera, cifras, medidores, estrellas) | `front/comun/vt-perfil.css`, enlazada detrás de `theme.css` | `/cuenta`, `/jugador` |
 | **La lista de resultados** (filtros, sets, fecha larga y corta, escritorio y móvil) | `front/comun/vt-resultados.css`, enlazada detrás de `theme.css` | `/history`, `/tournaments` |
 | **Un torneo por pistas**: el partido con su pista, sus dos parejas y su marcador (`.partido`, `.partido__pista`, `.partido__equipos`, `.resultado`, `.pendiente`), qué se juega en esa pista encima de las parejas (`.partido__cruce`: «Semifinal 1», «Puestos 5.º y 6.º»), el botón de apuntar o corregir su marcador (`.partido__accion` sobre `.vt-btn--ghost.vt-btn--sm`, con icono y texto: a la derecha en pantalla ancha y en su línea bajo los nombres por debajo de 620 px; hasta el 2026-12-04 era solo el icono, al lado, y una pareja ocupaba tres líneas a 320 px), la jornada plegable (`.ronda`, `.ronda--futura`) y el editor del marcador (`.marcador`, `.juegos`, `.empate`) | `front/comun/vt-torneo.css`, enlazada detrás de `theme.css`. Salió del `<style>` de `/pozo` el 2026-12-03, tal cual, al llegar el Apocalipsis. `.partido__cruce` nació después, con el Apocalipsis | `/pozo`, `/apocalipsis` |
@@ -121,6 +122,12 @@ muestra con `.vt-estado` y la lista vacía con `.vt-vacio`.
 Colores, tipografía y radios: siempre los `--vt-*` del `:root` de
 `theme.css` ([[sistema_visual_viper_strike]]); lo vigila `tools/palette.mjs`.
 Iconos: solo los de la lista de glifos (`tools/iconos.mjs`).
+
+El selector de rol en las cuentas pendientes de `/cuenta` usa la altura
+común de 44 px y el formulario de inscripción usa el aspecto de
+`.vt-plegable`. La tabla de ejemplo de `/ranking-info` conserva las cuatro
+columnas a 320 px y deja partir el texto. El marcador común usa
+`.vt-marcador--un-set` al editar un resultado histórico a un set.
 
 ## Pendiente de unificar
 

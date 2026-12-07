@@ -10,6 +10,8 @@
 // acaba) y /day (las franjas de una hora).
 (function () {
   const HORARIO = { diario: [8, 21], domingo: [9, 18] };
+  const fechaMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
+  const hoy = () => fechaMadrid.format(new Date());
 
   // Acepta AAAA-MM-DD, que es lo que da el calendario de la app.
   function horarioDelDia(fecha) {
@@ -51,5 +53,5 @@
     return `${h.domingo ? 'el domingo' : 'de lunes a sábado'}, de ${comoHora(h.abre, true)} a ${comoHora(h.cierra, true)}`;
   }
 
-  window.vtHorario = { horarioDelDia, horas, cabe, dice };
+  window.vtHorario = { hoy, horarioDelDia, horas, cabe, dice };
 })();

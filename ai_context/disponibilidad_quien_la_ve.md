@@ -52,12 +52,18 @@ miembro -> {"17:00":["Davidmen"],"19:00":["Davidmen"]}
 - Un usuario sin jugador enlazado (`player_id` nulo) recibe un objeto vacío,
   que es lo correcto: no tiene disponibilidad ninguna.
 - `/day` normalmente se abre desde el perfil con `?date=AAAA-MM-DD`. Si se
-  entra escribiendo la URL o la fecha no existe, usa el día local de hoy: no
+  entra escribiendo la URL o la fecha no existe, usa el día de hoy en Madrid: no
   intenta hacer `split` sobre `null` ni manda `date=null` al API.
 
 Desde el 2026-12-06 las 13 franjas de `/day` son casillas nativas con
 `.vt-casilla`. En modo de solo lectura se ven las horas votadas y se
 ocultan el selector y Enviar.
+
+La semana de Cuenta y la entrada a `/day` usan el día de Madrid, como
+`submitVote`. La cifra de Cuenta cuenta solo los días desde hoy y las franjas
+que muestra `/day` según el horario de las pistas. Un voto pasado que aún no
+se ha limpiado o un voto antiguo fuera de horario permanece en la base sin
+sumar a la cifra.
 
 Al guardar, `api/_disponibilidad.js` instala y llama a una función PL/pgSQL.
 El bloqueo transaccional distingue jugador y día, incluso sin filas
