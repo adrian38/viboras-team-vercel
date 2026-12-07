@@ -12,19 +12,26 @@ el borrado solo a los administradores: se queda como está. El riesgo que se
 acepta es que un jugador borre un partido que perdió, porque borrar cambia
 el rating de los cuatro.
 
-Es también la salida para un resultado subido de un partido que al final no
-se jugó. «No se jugó» en «Mis partidos» ya no sirve en ese caso, porque al
-subir el resultado la convocatoria queda cerrada y desaparece de la lista
-([[partidos_previstos]]). Borrar el resultado no la reabre.
+Si se borra el resultado que cerró una convocatoria, el borrado conserva el
+cierre y lo enlaza a otra revancha del mismo envío si queda alguna. Cuando se
+borra la última, se reabre y vuelve a «Jugados», desde donde se puede registrar
+el resultado correcto o indicar «No se jugó» ([[partidos_previstos]]).
 
 La pantalla aplica la misma condición que para editar: `isAdmin || juegaEn(m)`.
 No es la barrera de seguridad. `api/write.js` resuelve los cuatro nombres a sus
 ids y exige que `user.player_id` esté entre ellos, salvo que la sesión tenga rol
 `admin`; los demás reciben 403.
 
-El borrado sigue identificando la fila por `matches.id` y confirma fecha y los
-cuatro jugadores en el propio `DELETE`. Así, una pestaña antigua no borra una
-fila que otro usuario haya cambiado y una petición no puede autorizarse con un
-partido para borrar otro distinto.
+El borrado identifica la fila por `matches.id`, comprueba fecha y jugadores y
+bloquea la fila antes de cambiar el vínculo. `_borrar-resultado.js` instala la
+función de Postgres desde el esquema de lotes. La función actualiza el vínculo
+y borra el marcador en una transacción. Dos bajas simultáneas se serializan
+para que la segunda vea a qué resultado apunta la convocatoria tras la primera.
+La instalación también repara las convocatorias que ya quedaron cerradas sin
+resultado. El primer uso del esquema de lotes o el cron instala la función.
+
+El envío original queda registrado para impedir duplicados. Si falta uno de
+sus resultados, repetirlo da 409 y pide revisar Historial. Un lote intacto
+devuelve sus mismos identificadores aunque se haya perdido la respuesta inicial.
 
 Relacionado: [[cuentas_y_sesiones]], [[valoraciones_y_avisos]].

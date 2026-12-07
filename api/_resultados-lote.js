@@ -6,6 +6,7 @@ import { partidoDelCuerpo, problemaDelPartido, noJuegaEn } from './_resultado.js
 import { validateBo3Score } from './_score.js';
 import { avisarResultadoNuevo, avisarPartidoNuevo } from './_avisos.js';
 import { recalcularSinRuido } from './_rating.js';
+import { borrarResultado, instalarBorradoDeResultados } from './_borrar-resultado.js';
 
 let esquema;
 
@@ -21,6 +22,7 @@ async function crearTabla() {
       match_id INTEGER UNIQUE REFERENCES matches(id) ON DELETE SET NULL,
       PRIMARY KEY (lote, orden)
     )`;
+  await instalarBorradoDeResultados();
 }
 
 function ensureLotes() {
@@ -84,22 +86,30 @@ async function guardarLote(lote, huella, previsto, user, partidos) {
 // «Jugados» pidiendo resultado, y quien la viera lo subia otra vez: un
 // partido duplicado. Cierra como mucho una, la que antes empieza. No puede
 // tirar la peticion: el resultado ya esta guardado.
-export async function cerrarConvocatoriaDe(m, matchId) {
+export async function cerrarConvocatoriaDe(m, matchId, vinculados = [matchId]) {
   const jugadores = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id];
   if (!matchId || !jugadores.every(Number.isInteger)) return null;
   try {
+    await ensureLotes();
     const { rows } = await sql`
-      UPDATE partidos_previstos p SET cerrado_at = now(), match_id = ${matchId}
-      WHERE p.cerrado_at IS NULL AND p.cancelado_at IS NULL AND p.id = (
-        SELECT c.id FROM partidos_previstos c
-        WHERE c.cerrado_at IS NULL AND c.cancelado_at IS NULL
-          AND c.tipo = 'ranking' AND c.empieza_at + c.duracion_min * interval '1 minute' <= now()
-          AND ${m.date} IN (to_char(c.empieza_at AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY'),
-                            to_char(c.empieza_at AT TIME ZONE 'Europe/Madrid', 'YYYY-MM-DD'))
-          AND (SELECT array_agg(pl.player_id ORDER BY pl.player_id) FROM partido_plazas pl WHERE pl.partido_id = c.id)
-            = ${[...jugadores].sort((a, b) => a - b)}::int[]
-        ORDER BY c.empieza_at LIMIT 1)
-      RETURNING p.id`;
+      WITH cierre AS (
+        UPDATE partidos_previstos p SET cerrado_at = now(), match_id = ${matchId}
+        WHERE p.cerrado_at IS NULL AND p.cancelado_at IS NULL AND p.id = (
+          SELECT c.id FROM partidos_previstos c
+          WHERE c.cerrado_at IS NULL AND c.cancelado_at IS NULL
+            AND c.tipo = 'ranking' AND c.empieza_at + c.duracion_min * interval '1 minute' <= now()
+            AND ${m.date} IN (to_char(c.empieza_at AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY'),
+                              to_char(c.empieza_at AT TIME ZONE 'Europe/Madrid', 'YYYY-MM-DD'))
+            AND (SELECT array_agg(pl.player_id ORDER BY pl.player_id) FROM partido_plazas pl WHERE pl.partido_id = c.id)
+              = ${[...jugadores].sort((a, b) => a - b)}::int[]
+          ORDER BY c.empieza_at LIMIT 1
+        )
+        RETURNING p.id
+      ), lote AS (
+        UPDATE resultados_lote r SET partido_previsto_id = c.id FROM cierre c
+        WHERE r.match_id = ANY(${vinculados}::int[]) AND r.partido_previsto_id IS NULL
+      )
+      SELECT id FROM cierre`;
     return rows.length ? rows[0].id : null;
   } catch (err) {
     console.error('Cierre de la convocatoria del resultado', err);
@@ -154,13 +164,20 @@ export async function cerrarConvocatoriasYaJugadas() {
 // En un lote, dos partidos del mismo dia con los mismos cuatro son revanchas
 // de una sola convocatoria: la cierra el primero.
 async function cerrarConvocatorias(partidos, ids) {
-  const vistos = new Set();
+  const grupos = new Map();
   for (const [i, m] of partidos.entries()) {
     const clave = [m.date, ...[m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id].sort((a, b) => a - b)].join('|');
-    if (vistos.has(clave)) continue;
-    vistos.add(clave);
-    await cerrarConvocatoriaDe(m, ids[i]);
+    if (!grupos.has(clave)) grupos.set(clave, { partido: m, ids: [] });
+    grupos.get(clave).ids.push(ids[i]);
   }
+  for (const { partido, ids: grupo } of grupos.values()) {
+    await cerrarConvocatoriaDe(partido, grupo[0], grupo);
+  }
+}
+
+export async function borrarResultadoConConvocatoria(id, fecha, jugadores) {
+  await ensureLotes();
+  return borrarResultado(id, fecha, jugadores);
 }
 
 async function guardarORecuperar(lote, huella, previsto, user, partidos) {
@@ -236,6 +253,16 @@ async function avisarLote(user, partidos, ids) {
   await recalcularSinRuido('resultados nuevos');
 }
 
+function responderLote(res, ids) {
+  if (ids.includes(null)) {
+    return res.status(409).json({
+      ok: false,
+      message: 'Se ha borrado algún resultado de este envío. Revisa el Historial antes de volver a registrar un resultado.'
+    });
+  }
+  return res.status(200).json({ ok: true, matchIds: ids });
+}
+
 export async function submitResults(req, res, user) {
   try {
     const { lote, previsto = null, resultados } = (await readBody(req)) || {};
@@ -247,7 +274,7 @@ export async function submitResults(req, res, user) {
     await ensureLotes();
     const huella = createHash('sha256').update(JSON.stringify({ previsto, resultados })).digest('hex');
     const guardados = await recuperados(lote, user.id, huella);
-    if (guardados.length) return res.status(200).json({ ok: true, matchIds: guardados });
+    if (guardados.length) return responderLote(res, guardados);
 
     const { partidos, indice, message, estado = 400 } = await preparar(resultados, user);
     if (message) return res.status(estado).json({ ok: false, indice, message });
@@ -262,7 +289,7 @@ export async function submitResults(req, res, user) {
     }
     if (nuevos && !previsto) await cerrarConvocatorias(partidos, ids);
     if (nuevos) await avisarLote(user, partidos, ids);
-    return res.status(200).json({ ok: true, matchIds: ids });
+    return responderLote(res, ids);
   } catch (err) {
     console.error('write:submitResults error', err);
     return res.status(500).json({ ok: false, message: 'No se pudo guardar. Inténtalo otra vez.' });

@@ -219,7 +219,8 @@ que hay.
   lleva el texto y el límite de cinco por hora.
 - `borrado_de_partidos.md`: por qué pueden eliminar un partido sus cuatro
   participantes y los administradores, y cómo la API comprueba la sesión y la
-  identidad exacta de la fila antes de borrarla.
+  identidad exacta de la fila antes de borrarla. Cómo se reabre la convocatoria
+  o se enlaza a la revancha y qué devuelve el reintento de un lote borrado.
 - `recordatorios_y_cron.md`: los seis avisos de un partido convocado y el
   primer cron del proyecto; por qué los de dos horas llevan dos avisos de
   reserva, por qué el aviso de «se abre la reserva» va la tarde antes en los

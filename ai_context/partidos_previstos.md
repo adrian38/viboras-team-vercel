@@ -485,6 +485,11 @@ Un completo de ranking ya terminado se cierra metiendo el resultado. Si es
 amistoso, ni eso: deja de salir en cuanto termina (ver «Ranking o
 amistoso»).
 
+Al borrar un resultado que cerró una convocatoria, se enlaza a otra revancha
+del mismo envío si queda alguna. Borrar la última vuelve a abrirla para
+«Meter resultado» o «No se jugó». El lote conserva sus filas y rechaza el
+reintento que devolvería un resultado borrado. Ver [[borrado_de_partidos]].
+
 ## El completo que al final no se jugó: «No se jugó» (2026-12-06)
 
 Lo contó Dave: un partido de ranking con los cuatro que luego no se juega

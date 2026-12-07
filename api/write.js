@@ -2,7 +2,7 @@ import { sql } from '@vercel/postgres';
 import { ensureSchema, getPlayerId, nombreDeJugadorValido, readBody, toInt, EVENTOS_DE_TORNEO } from './_db.js';
 import { validateBo1Score, validateBo3Score } from './_score.js';
 import { partidoDelCuerpo, problemaDelPartido, noJuegaEn } from './_resultado.js';
-import { submitResults, cerrarConvocatoriaDe, conflictoDeConvocatoria } from './_resultados-lote.js';
+import { submitResults, cerrarConvocatoriaDe, conflictoDeConvocatoria, borrarResultadoConConvocatoria } from './_resultados-lote.js';
 import { exigirSesion, cerrarSesionesDe } from './_auth.js';
 import { validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avisos.js';
@@ -273,15 +273,7 @@ async function deleteResult(req, res, user) {
 
     // Por id, como la edicion: por fecha y jugadores se borraban tambien las
     // revanchas del mismo dia. El resto confirma que es el partido que se veia.
-    const borrado = id ? await sql`
-      DELETE FROM matches
-      WHERE id = ${id}
-        AND date = ${date}
-        AND player1a_id IS NOT DISTINCT FROM ${p1a_id}
-        AND player1b_id IS NOT DISTINCT FROM ${p1b_id}
-        AND player2a_id IS NOT DISTINCT FROM ${p2a_id}
-        AND player2b_id IS NOT DISTINCT FROM ${p2b_id}` : { rowCount: 0 };
-    if (!borrado.rowCount) {
+    if (!id || !await borrarResultadoConConvocatoria(id, date, jugadores)) {
       res.status(409).json({ ok: false, error: 'conflict', message: 'Ese partido ha cambiado o ya no existe. Recarga y vuelve a intentarlo.' });
       return;
     }
