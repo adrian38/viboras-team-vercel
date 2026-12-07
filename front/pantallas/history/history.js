@@ -385,17 +385,23 @@ function camposEquipo(equipo){
     name: `p${equipo}${letra}`, class: 'vt-select', 'data-vt-busqueda': '',
     'aria-label': `Equipo ${equipo}, jugador ${indice + 1}`
   }))
-  const juegos = [1,2,3].map(set=>{
-    const id = `editar-s${equipo}${set}`
-    const titulo = `Set ${set}`
-    return el('div', { class: 'vt-field' },
-      el('label', { for: id, texto: titulo }),
-      el('input', { id, name: `s${equipo}${set}`, class: 'vt-input', inputmode: 'numeric',
-        'aria-label': `Equipo ${equipo}, ${titulo}` }))
-  })
   return el('fieldset', { class: 'vt-field' }, el('legend', { texto: `Equipo ${equipo}` }),
-    el('div', { class: 'vt-rejilla' }, nombres.map(select=>el('div', {}, select))),
-    el('div', { class: 'historial-juegos vt-mt-sm' }, juegos))
+    el('div', { class: 'vt-rejilla' }, nombres.map(select=>el('div', {}, select))))
+}
+
+// Los sets son vtMarcador (front/comun/vt-marcador.js), el mismo de
+// /submit-result: hasta el 2026-12-07 aqui iban tres campos con etiqueta
+// dentro de cada equipo y no se frenaba un set de mas de 7 juegos. Un partido
+// viejo de otro formato se edita sin casilla y sin tocarle el formato.
+function campoMarcador(partido, aviso){
+  const { el } = vtDom
+  const admiteStb = !partido || ['bo3_regular','bo3_stb'].includes(partido.format)
+  const marcador = vtMarcador.crear({
+    valores: partido || {},
+    stb: admiteStb ? partido?.format === 'bo3_stb' : null,
+    alAvisar: (texto)=>{ aviso.textContent = texto; aviso.hidden = !texto }
+  })
+  return el('fieldset', { class: 'vt-field' }, el('legend', { texto: 'Marcador' }), marcador)
 }
 
 async function cargarEditor(form, partido){
@@ -404,17 +410,14 @@ async function cargarEditor(form, partido){
   if(!form.isConnected) return
   const nombres = cuerpo.names.slice().sort((a,b)=>a.localeCompare(b,'es'))
   for (const select of form.querySelectorAll('select')) vtResultados.montarJugador(select,nombres,partido?.[select.name])
-  for (const entrada of form.querySelectorAll('input[inputmode=numeric]')) entrada.value = partido?.[entrada.name] ?? ''
 }
 
 async function guardarEditor(form, partido, guardar, cancelar, aviso){
   aviso.hidden = true
   const fecha = form.elements.namedItem('date').value
-  const stb = form.elements.namedItem('stb')
-  const format = stb ? (stb.checked ? 'bo3_stb' : 'bo3_regular') : partido.format
-  const datos = { date: normalizeDateInput(fecha), format }
+  const { format, ...sets } = vtMarcador.leer(form.querySelector('.vt-marcador'))
+  const datos = { date: normalizeDateInput(fecha), format: format || partido.format, ...sets }
   for (const select of form.querySelectorAll('select')) datos[select.name] = select.vtCombo.valorFirme()
-  for (const entrada of form.querySelectorAll('input[inputmode=numeric]')) datos[entrada.name] = entrada.value.trim()
   const incorrecto = !fecha || fecha > vtResultados.hoy() || ['p1a','p1b','p2a','p2b'].some(clave=>!datos[clave])
   if(incorrecto){
     aviso.textContent = 'Elige una fecha hasta hoy y los cuatro jugadores.'
@@ -448,16 +451,13 @@ async function abrirEditor(partido, origen){
   const fecha = el('input', { id: 'editar-fecha', name: 'date', type: 'date', class: 'vt-input vt-fecha-campo',
     max: vtResultados.hoy() })
   fecha.value = partido ? partido.date.split('/').reverse().join('-') : ''
-  const admiteStb = !partido || ['bo3_regular','bo3_stb'].includes(partido.format)
-  const formato = admiteStb && el('label', { class: 'vt-casilla' },
-    el('input', { type: 'checkbox', name: 'stb', checked: partido?.format === 'bo3_stb' }), 'Super tie-break en el tercer set')
   const aviso = el('p', { class: 'vt-nota-aviso vt-nota-aviso--error', role: 'alert', hidden: '' })
   const guardar = el('button', { type: 'submit', class: 'vt-btn', disabled: '', texto: 'Guardar' })
   const cancelar = el('button', { type: 'button', class: 'vt-btn vt-btn--ghost', texto: 'Cancelar',
     onclick: ()=>{ cerrarEditor(); origen.focus() } })
   const form = el('form', { class: 'vt-panel vt-campos', novalidate: '' }, titulo,
     el('div', { class: 'vt-field' }, el('label', { for: fecha.id, texto: 'Fecha' }), fecha),
-    camposEquipo(1), camposEquipo(2), formato, aviso,
+    camposEquipo(1), camposEquipo(2), campoMarcador(partido, aviso), aviso,
     el('div', { class: 'vt-row' }, guardar,cancelar))
   editorResultado.replaceChildren(form)
   tablaResultados.hidden = true

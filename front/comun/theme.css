@@ -1213,6 +1213,33 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   .vt-casilla input:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:3px}
 }
 
+/* ------------------------------------------------ marcador al mejor de 3 -- */
+/* Los sets de un partido: una fila de rotulos (Set 1, 2, 3) y una por pareja,
+ * con un .vt-input grande por set, y la casilla del super tie-break debajo.
+ * Lo monta vtMarcador (front/comun/vt-marcador.js). Hasta el 2026-12-07 había
+ * dos: la rejilla de /submit-result y, en el editor de /history, tres campos
+ * con su etiqueta dentro de cada equipo. El de un torneo, a juegos y con una
+ * sola casilla por pareja, es otra pieza: .marcador de vt-torneo.css. */
+.vt-marcador{display:flex;flex-direction:column;gap:var(--vt-sm)}
+.vt-marcador__fila{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:var(--vt-sm);align-items:center}
+.vt-marcador__set{
+  text-align:center;
+  font-family:var(--vt-font-head);font-size:12px;font-weight:700;
+  letter-spacing:0.08em;text-transform:uppercase;color:var(--vt-muted);
+}
+.vt-marcador__equipo{font-size:13px;font-weight:600;color:var(--vt-text)}
+.vt-input.vt-marcador__juegos{
+  padding:12px 8px;
+  font-family:var(--vt-font-head);font-size:22px;font-weight:700;
+  color:var(--vt-text-strong);text-align:center;
+}
+/* A 375 px los tres sets no caben junto a 110 px de rotulo: el rotulo encoge
+   y la cifra baja a 18 px, que sigue por encima de los 16 del iPhone. */
+@media(max-width:520px){
+  .vt-marcador__fila{grid-template-columns:64px repeat(3,minmax(0,1fr))}
+  .vt-input.vt-marcador__juegos{font-size:18px;padding:10px 4px}
+}
+
 /* ------------------------------------------------- buscador de opciones -- */
 
 /* La pinta de vt-combo.js: el campo que se pone delante de un <select> para
