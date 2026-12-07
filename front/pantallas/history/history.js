@@ -406,10 +406,9 @@ function campoMarcador(partido, aviso){
 }
 
 async function cargarEditor(form, partido){
-  const { ok, cuerpo } = await vtApi.respuesta('/api/read?action=getNames&includeInactive=1')
-  if(!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.')
+  const disponibles = await vtResultados.leerNombres({ incluirInactivos: true })
   if(!form.isConnected) return
-  const nombres = cuerpo.names.slice().sort((a,b)=>a.localeCompare(b,'es'))
+  const nombres = disponibles.slice().sort((a,b)=>a.localeCompare(b,'es'))
   for (const select of form.querySelectorAll('select')) vtResultados.montarJugador(select,nombres,partido?.[select.name])
 }
 

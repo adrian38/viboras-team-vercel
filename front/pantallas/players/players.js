@@ -52,7 +52,7 @@
     function formatDisplayDate(iso) {
       if (!iso) return '-';
       const d = new Date(`${iso}T00:00:00Z`);
-      return d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      return d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
     }
 
     function formatShortDate(iso) {
@@ -275,9 +275,7 @@
 
     function formatMonthLabel(date) {
       const safeDate = date instanceof Date ? new Date(date) : new Date();
-      const month = monthNames()[safeDate.getUTCMonth() || safeDate.getMonth()];
-      const year = safeDate.getUTCFullYear ? safeDate.getUTCFullYear() : safeDate.getFullYear();
-      return `${month} ${year}`;
+      return `${monthNames()[safeDate.getUTCMonth()]} ${safeDate.getUTCFullYear()}`;
     }
 
     function getVisibleMonthStart(date) {
@@ -298,50 +296,25 @@
       return new Date(date);
     }
 
-    function getVisibleMonthSeries() {
-      const monthStart = getVisibleMonthStart(currentMonthDate);
-      const monthEnd = getVisibleMonthEnd(currentMonthDate);
-      const startIso = monthStart.toISOString().slice(0, 10);
-      const endDate = new Date(monthEnd);
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-      if (endDate > today) endDate.setTime(today.getTime());
-      const endIso = endDate.toISOString().slice(0, 10);
-      return dailySeries.filter((point) => point.date >= startIso && point.date <= endIso);
-    }
-
-    // Con datos o sin ellos dice el mes: las dos ramas que tenia eran iguales.
-    function updateRangeLabel() {
-      document.getElementById('rangeLabel').textContent = formatMonthLabel(currentMonthDate);
+    function vaciarGrafica(texto) {
+      document.getElementById('ratingChart').replaceChildren();
+      document.getElementById('matchList').replaceChildren();
+      document.getElementById('summary').textContent = texto;
+      selectedDay = null;
     }
 
     function renderChart() {
       const playerName = document.getElementById('playerSelect').value;
-      if (!playerName) {
-        document.getElementById('ratingChart').innerHTML = '';
-        document.getElementById('summary').textContent = 'Selecciona un jugador para ver su evolución.';
-        document.getElementById('matchList').innerHTML = '';
-        return;
-      }
-
-      const series = getPlayerSeries(playerName);
-      if (!series.length) {
-        document.getElementById('ratingChart').innerHTML = '';
-        document.getElementById('summary').textContent = 'No hay datos para este jugador en el rango seleccionado.';
-        document.getElementById('matchList').innerHTML = '';
-        return;
-      }
+      document.getElementById('rangeLabel').textContent = formatMonthLabel(currentMonthDate);
+      syncNavigationButtons();
+      if (!playerName) return vaciarGrafica('Selecciona un jugador para ver su evolución.');
 
       const monthStart = getVisibleMonthStart(currentMonthDate);
       const monthEnd = getVisibleMonthEnd(currentMonthDate);
       const startIso = monthStart.toISOString().slice(0, 10);
       const endIso = monthEnd.toISOString().slice(0, 10);
-      const visibleSeries = series.filter((point) => point.date >= startIso && point.date <= endIso);
-      if (!visibleSeries.length) {
-        document.getElementById('summary').textContent = 'Sin datos disponibles en este intervalo.';
-        document.getElementById('matchList').innerHTML = '';
-        return;
-      }
+      const visibleSeries = getPlayerSeries(playerName).filter((point) => point.date >= startIso && point.date <= endIso);
+      if (!visibleSeries.length) return vaciarGrafica('Sin datos disponibles en este intervalo.');
 
       const svg = document.getElementById('ratingChart');
       const daysInMonth = getVisibleMonthEnd(currentMonthDate).getUTCDate();
@@ -402,13 +375,7 @@
       `;
 
       const selected = visibleSeries.find((point) => point.date === selectedDay) || visibleSeries[visibleSeries.length - 1];
-      if (selected) {
-        selectedDay = selected.date;
-        updateSelectedDayDetails(playerName, selectedDay);
-      } else {
-        document.getElementById('summary').textContent = 'Selecciona un punto para ver el detalle del día';
-        document.getElementById('matchList').innerHTML = '';
-      }
+      openDayDetail(playerName, selected.date);
 
       svg.querySelectorAll('[data-day]').forEach((node) => {
         node.addEventListener('click', () => {
@@ -417,9 +384,6 @@
           openDayDetail(playerName, day);
         });
       });
-
-      updateRangeLabel();
-      syncNavigationButtons();
     }
 
     function getPreviousDayRatingDelta(playerName, day) {
@@ -449,9 +413,9 @@
         return;
       }
 
-      const selectedData = getPlayerSeries(playerName).find((point) => point.date === day) || { rating: null, rd: null };
-      const rating = selectedData.rating ?? 0;
-      const rd = selectedData.rd ?? 0;
+      const selectedData = getPlayerSeries(playerName).find((point) => point.date === day);
+      if (!selectedData) return vaciarGrafica('Sin datos disponibles para ese día.');
+      const { rating, rd } = selectedData;
       const dayMatches = allMatches.filter((m) => {
         const matchDay = toIsoDate(m.date) || toIsoDate(m.start_date);
         if (matchDay !== day) return false;
@@ -550,10 +514,7 @@
     function handlePlayerChange() {
       const selected = document.getElementById('playerSelect').value;
       if (!selected || !Array.isArray(dailySeries) || !dailySeries.length) {
-        document.getElementById('ratingChart').innerHTML = '';
-        document.getElementById('summary').textContent = 'Selecciona un jugador para ver su evolución.';
-        document.getElementById('matchList').innerHTML = '';
-        return;
+        return vaciarGrafica('Selecciona un jugador para ver su evolución.');
       }
       currentMonthDate = clampMonthDate(new Date());
       renderChart();

@@ -222,6 +222,36 @@
     if (!r.ok) mostrarError(r.mensaje);
   }
 
+  function accionesTerminadas(partido, soyAdmin) {
+    if (!partido.jugado || partido.cancelado || partido.cerrado || partido.tipo !== 'ranking') return '';
+    const puede = partido.soyElCreador || soyAdmin || partido.estoyDentro;
+    const incompleto = partido.libres > 0;
+    if (!puede && !incompleto) return '';
+    const marcador = !incompleto ? `<div class="vt-partido__acciones">
+      <button type="button" class="vt-btn" data-accion="resultado" data-id="${partido.id}">
+        <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">scoreboard</span>Meter resultado
+      </button></div>` : '';
+    const quitar = puede ? `<button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">
+      ${incompleto ? 'Quitarlo de aquí' : 'No se jugó'}</button>` : '';
+    return `${marcador}<div class="vt-partido__menores">
+      ${incompleto ? '<span class="vt-small">Se quedó sin los cuatro.</span>' : ''}${quitar}</div>`;
+  }
+
+  function urlResultado(partido, volver) {
+    return '/submit-result?' + new URLSearchParams({ previsto: String(partido.id), volver });
+  }
+
+  async function confirmarCancelacion(partido) {
+    let titulo = partido.libres < 3
+      ? '¿Cancelas el partido? Se lo diremos a los que estaban apuntados.' : '¿Cancelas el partido?';
+    if (partido.jugado) titulo = partido.libres > 0
+      ? '¿Lo quitas? Desaparece también para los demás apuntados.'
+      : '¿No se jugó? Lo quitamos sin resultado, también para los demás apuntados.';
+    const aceptar = partido.jugado ? 'Quitarlo' : 'Cancelar partido';
+    if (!await window.vtDialogo.confirmar({ titulo, aceptar, cancelar: 'Volver', peligro: true })) return null;
+    return llamar('cancelar', { id: partido.id });
+  }
+
   window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo,
-    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera };
+    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, accionesTerminadas, urlResultado, confirmarCancelacion };
 })();

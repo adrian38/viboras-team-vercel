@@ -64,7 +64,8 @@ que hay.
   veces y desde el 2026-10-31 vive en `vt-glicko.js`; qué se quedó en cada
   página (el bucle de días), cuál era la única diferencia escondida, por qué
   en `players.html` los nombres van con `let`, y cómo /players reparte el
-  cambio del día entre sus partidos sin tocar el motor.
+  cambio del día entre sus partidos sin tocar el motor. También describe los
+  días civiles de la gráfica y cómo se limpia al abrir un mes sin datos.
 - `valoraciones_y_avisos.md`: valorar a los compañeros tras un partido
   (ambiente y nivel), cómo los votos de nivel mueven el RD sin tocar el motor
   por dentro, quién puede editar un resultado y el aviso a los demás, y por
@@ -235,8 +236,8 @@ que hay.
   qué aquí no se puede crear en el pasado y en el resto de la app sí, de dónde
   salen las tres sedes de Bilbao Kirolak, y por qué la carrera de las plazas la
   arbitra el índice y no el código. Edición y bajas en una sola sentencia y
-  cierre desde el guardado por lotes. La lista de espera y sus rechazos
-  comparten el mismo flujo en las tres vistas de partidos.
+  cierre desde el guardado por lotes. Cómo Historial conserva el vínculo, cómo
+  se recuperan las plazas inactivas y qué acciones comparten las vistas.
 
 ## Lo que lee el grupo
 

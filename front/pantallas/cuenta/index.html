@@ -417,7 +417,7 @@
       <button class="vt-segmentos__opcion pestana" type="button" id="tabAlta" role="tab" aria-selected="false" aria-controls="formAlta">Crear cuenta</button>
     </div>
 
-    <form id="formEntrar" class="vt-campos" autocomplete="on">
+    <form id="formEntrar" class="vt-campos" autocomplete="on" data-vt-validar>
       <div class="vt-field">
         <label for="entrarCorreo">Correo</label>
         <input class="vt-input" type="email" id="entrarCorreo" name="email" autocomplete="username" required>
@@ -435,7 +435,7 @@
     </form>
 
     <!-- La logica de estos dos formularios esta en cuenta-correo.js. -->
-    <form id="formOlvido" class="vt-campos" hidden autocomplete="on">
+    <form id="formOlvido" class="vt-campos" hidden autocomplete="on" data-vt-validar>
       <p class="vt-small vt-muted">
         Escribe el correo de tu cuenta y te mandamos un enlace para poner una contraseña nueva.
       </p>
@@ -447,7 +447,7 @@
       <button class="vt-enlace-accion enlace" type="button" id="btnOlvidoVolver">Volver a entrar</button>
     </form>
 
-    <form id="formRestablecer" class="vt-campos" hidden autocomplete="on">
+    <form id="formRestablecer" class="vt-campos" hidden autocomplete="on" data-vt-validar>
       <p class="vt-small vt-muted">Elige tu contraseña nueva.</p>
       <div class="vt-field">
         <label for="restablecerPassword">Contraseña nueva (mínimo 6 caracteres)</label>
@@ -456,7 +456,7 @@
       <button class="vt-btn" type="submit" id="btnRestablecer">Guardar contraseña</button>
     </form>
 
-    <form id="formAlta" class="vt-campos" hidden autocomplete="on">
+    <form id="formAlta" class="vt-campos" hidden autocomplete="on" data-vt-validar>
       <p class="vt-small vt-muted">
         El grupo es cerrado: la cuenta queda pendiente hasta que un administrador la aprueba.
       </p>

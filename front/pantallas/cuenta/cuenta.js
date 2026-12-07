@@ -292,6 +292,7 @@ function botonesVerContrasena(){
   for(const input of document.querySelectorAll('input[type=password]')){
     const caja = document.createElement('div')
     caja.className = 'clave'
+    caja.dataset.vtErrorAncla = ''
     input.parentNode.insertBefore(caja, input)
     caja.appendChild(input)
     const boton = document.createElement('button')

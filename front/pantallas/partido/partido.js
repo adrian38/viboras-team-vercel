@@ -23,6 +23,7 @@ const idPartido = Number(parametros.get('id')) || 0;
 
 let partido = null;
 let yo = { id: null, nombre: '' };
+let soyAdmin = false;
 
 function nota(texto, esError) {
   $('nota').firstElementChild.textContent = esError ? 'error' : 'info';
@@ -141,7 +142,7 @@ function pintarAcciones() {
 function pintarBotones() {
   const propuesto = puestoPropuesto();
   if (!partido.admiteCambios) {
-    $('acciones').innerHTML = '';
+    $('acciones').innerHTML = window.vtPartido.accionesTerminadas(partido, soyAdmin);
     $('menores').innerHTML = '';
     return;
   }
@@ -201,6 +202,7 @@ async function recargar() {
   propuesto = r.datos.propuesto || null;
   puedoQuitar = Boolean(r.datos.puedoQuitar);
   puedoApuntar = Boolean(r.datos.puedoApuntar);
+  soyAdmin = Boolean(r.datos.soyAdmin);
   yo = { id: r.datos.yo, nombre: r.datos.yoSoy || 'Tú' };
   pintar();
   return true;
@@ -265,6 +267,13 @@ async function compartirLoQueHay(aviso) {
 }
 
 const ACCIONES = {
+  resultado: () => { window.location = window.vtPartido.urlResultado(partido, location.pathname + location.search); },
+  cancelar: async () => {
+    const r = await window.vtPartido.confirmarCancelacion(partido);
+    if (!r) return;
+    await recargar();
+    if (!r.ok) nota(r.mensaje, true);
+  },
   compartir: compartirLoQueHay,
   incorporar: abrirIncorporar,
   'confirmar-incorporar': () => confirmarIncorporar(true),

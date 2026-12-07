@@ -84,6 +84,15 @@ otro día la cerraba. Ahora `ajenoALaConvocatoria` responde 400 con el
 `indice` de la tarjeta que no cuadra. Probado en local: otro día y otro
 jugador, 400; los mismos cuatro con otras parejas, guardado y cerrada.
 
+El editor de Historial aplica esa misma comprobación al cambiar fecha o
+jugadores. Busca tanto el primer resultado en `partidos_previstos.match_id`
+como las revanchas en `resultados_lote`. Un cambio de marcador puede guardar
+también en resultados históricos que ya tenían un vínculo incoherente.
+La convocatoria y las plazas se leen de nuevo al abrir Enviar resultado.
+Se pueden seleccionar las cuatro plazas aunque alguna ficha esté inactiva.
+El detalle abierto por enlace y la lista comparten «Meter resultado»,
+«No se jugó» y «Quitarlo de aquí» con los mismos permisos.
+
 ## `TIMESTAMPTZ`, y no el `TEXT` de `matches.date`
 
 `matches.date` arrastra dos formatos conviviendo, `DD/MM/YYYY` y
