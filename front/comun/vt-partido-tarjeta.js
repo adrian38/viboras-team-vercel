@@ -204,5 +204,54 @@
   const notaEspera = () => `<p class="vt-nota-aviso">
       <span class="ms notranslate" translate="no" aria-hidden="true">info</span><span>${ESPERA_NOTA}</span></p>`;
 
-  window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo, botonEspera, notaEspera, ESPERA_NOTA };
+  const cajaError = (id) => `<p class="vt-nota-aviso vt-nota-aviso--error" data-error="${Number(id)}" hidden>
+    <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span></p>`;
+
+  function errorEn(lista, id, mensaje) {
+    const caja = lista.querySelector(`[data-error="${Number(id)}"]`);
+    if (!caja) { window.vtDialogo.avisar(mensaje); return; }
+    caja.lastElementChild.textContent = mensaje;
+    caja.hidden = false;
+  }
+
+  // Recargar aunque el cambio falle: la plaza o el partido pueden haber
+  // cambiado mientras se veía la tarjeta. El rechazo se muestra al final.
+  async function cambiarEspera(accion, id, recargar, mostrarError) {
+    const r = await llamar(accion, { id: Number(id) });
+    await recargar();
+    if (!r.ok) mostrarError(r.mensaje);
+  }
+
+  function accionesTerminadas(partido, soyAdmin) {
+    if (!partido.jugado || partido.cancelado || partido.cerrado || partido.tipo !== 'ranking') return '';
+    const puede = partido.soyElCreador || soyAdmin || partido.estoyDentro;
+    const incompleto = partido.libres > 0;
+    if (!puede && !incompleto) return '';
+    const marcador = !incompleto ? `<div class="vt-partido__acciones">
+      <button type="button" class="vt-btn" data-accion="resultado" data-id="${partido.id}">
+        <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">scoreboard</span>Meter resultado
+      </button></div>` : '';
+    const quitar = puede ? `<button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">
+      ${incompleto ? 'Quitarlo de aquí' : 'No se jugó'}</button>` : '';
+    return `${marcador}<div class="vt-partido__menores">
+      ${incompleto ? '<span class="vt-small">Se quedó sin los cuatro.</span>' : ''}${quitar}</div>`;
+  }
+
+  function urlResultado(partido, volver) {
+    return '/submit-result?' + new URLSearchParams({ previsto: String(partido.id), volver });
+  }
+
+  async function confirmarCancelacion(partido) {
+    let titulo = partido.libres < 3
+      ? '¿Cancelas el partido? Se lo diremos a los que estaban apuntados.' : '¿Cancelas el partido?';
+    if (partido.jugado) titulo = partido.libres > 0
+      ? '¿Lo quitas? Desaparece también para los demás apuntados.'
+      : '¿No se jugó? Lo quitamos sin resultado, también para los demás apuntados.';
+    const aceptar = partido.jugado ? 'Quitarlo' : 'Cancelar partido';
+    if (!await window.vtDialogo.confirmar({ titulo, aceptar, cancelar: 'Volver', peligro: true })) return null;
+    return llamar('cancelar', { id: partido.id });
+  }
+
+  window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo,
+    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, accionesTerminadas, urlResultado, confirmarCancelacion };
 })();

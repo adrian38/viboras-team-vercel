@@ -17,26 +17,7 @@ function accionesDe(partido) {
     return `${window.vtPartido.notaEspera()}<div class="vt-partido__acciones">
       ${window.vtPartido.botonEspera(partido)}${window.vtCompartirPartido.boton(partido.id)}</div>`;
   }
-  // Ya se jugo y nadie ha metido el resultado: lo unico que queda por hacer.
-  if (partido.jugado) {
-    const faltan = partido.libres > 0;
-    if (faltan) {
-      // Quitarlo es cancelarlo para todos: quien lo creo, un admin o
-      // cualquiera de los apuntados, la misma regla que aplica `cancelar`.
-      const quitar = partido.soyElCreador || soyAdmin || partido.estoyDentro
-        ? `<button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">Quitarlo de aquí</button>`
-        : '';
-      return `<div class="vt-partido__menores">
-        <span class="vt-small">Se quedó sin los cuatro.</span>
-        ${quitar}
-      </div>`;
-    }
-    if (!(partido.soyElCreador || soyAdmin || partido.estoyDentro)) return '';
-    return `<div class="vt-partido__acciones">
-      <button type="button" class="vt-btn" data-accion="resultado" data-id="${partido.id}">
-        <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">scoreboard</span>Meter resultado
-      </button></div>${quitarSinResultado(partido)}`;
-  }
+  if (partido.jugado) return window.vtPartido.accionesTerminadas(partido, soyAdmin);
   if (!partido.admiteCambios) return '';
   // Editar (y con el, quitar jugadores) y cancelar: quien lo creo y los
   // administradores, la misma regla que aplican `editar`, `sacar` y
@@ -65,17 +46,6 @@ function accionesDe(partido) {
     </div>
     <div class="vt-partido__menores">${enlaceApuntar(partido)}${propias}</div>
     <div class="vt-card vt-partido__incorporar" data-incorporar="${partido.id}" hidden></div>`;
-}
-
-// Llego a cuatro, ya paso y nadie mete el resultado porque al final no se
-// jugo: sin esto se quedaba en «Mis partidos» para siempre (lo conto Dave,
-// 2026-12-06). Es `cancelar`, con la regla de «Quitarlo de aqui»: quien lo
-// creo, un admin o cualquiera de los apuntados.
-function quitarSinResultado(partido) {
-  if (!(partido.soyElCreador || soyAdmin || partido.estoyDentro)) return '';
-  return `<div class="vt-partido__menores">
-      <button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">No se jugó</button>
-    </div>`;
 }
 
 // Apuntar a otro: quien lo creo y cualquiera que ya juegue, con hueco libre.
@@ -182,22 +152,11 @@ function pintar() {
     <article class="vt-card vt-partido" data-partido="${p.id}">
       ${window.vtPartido.cuerpo(p, { miId })}
       ${accionesDe(p)}
-      <p class="vt-nota-aviso vt-nota-aviso--error" data-error="${p.id}" hidden>
-        <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
-      </p>
+      ${window.vtPartido.cajaError(p.id)}
     </article>`).join('');
 }
 
-// El rechazo va en la tarjeta que lo provoco, como en /partido y
-// /partidos-abiertos, y no en un toast que se va solo: «ya estás en otro
-// partido a esa hora» no se entiende sin ver de que partido habla. Hasta el
-// 2026-12-07 esta pantalla era la unica de las tres que lo mandaba al toast.
-function errorEn(id, texto) {
-  const caja = lista.querySelector(`[data-error="${id}"]`);
-  if (!caja) { window.vtDialogo.avisar(texto); return; }
-  caja.lastElementChild.textContent = texto;
-  caja.hidden = false;
-}
+const errorEn = (id, texto) => window.vtPartido.errorEn(lista, id, texto);
 
 const buscar = (id) => partidos.find((p) => p.id === Number(id));
 
@@ -248,31 +207,16 @@ async function borrarme(id) {
 async function cancelar(id) {
   const partido = buscar(id);
   if (!partido) return;
-  let aviso = partido.libres < 3
-    ? '¿Cancelas el partido? Se lo diremos a los que estaban apuntados.'
-    : '¿Cancelas el partido?';
-  if (partido.jugado) aviso = partido.libres > 0
-    ? '¿Lo quitas? Desaparece también para los demás apuntados.'
-    : '¿No se jugó? Lo quitamos sin resultado, también para los demás apuntados.';
-  if (!await vtDialogo.confirmar({ titulo: aviso, aceptar: partido.jugado ? 'Quitarlo' : 'Cancelar partido', cancelar: 'Volver', peligro: true })) return;
-  const r = await window.vtPartido.llamar('cancelar', { id: partido.id });
+  const r = await window.vtPartido.confirmarCancelacion(partido);
+  if (!r) return;
   await cargar();
   if (!r.ok) { errorEn(id, r.mensaje); return; }
   window.vtToast(partido.jugado ? 'Quitado.' : 'Partido cancelado.');
 }
 
-// Lleva a /submit-result con la fecha y los cuatro ya puestos, y con el id
-// del partido previsto para que al guardar se cierre.
 function meterResultado(id) {
   const partido = buscar(id);
-  if (!partido) return;
-  const f = new Date(partido.empieza).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric' });
-  const nombres = partido.plazas.map((p) => p.nombre || '');
-  const q = new URLSearchParams({
-    fecha: f, p1a: nombres[0], p1b: nombres[1], p2a: nombres[2], p2b: nombres[3], previsto: String(partido.id),
-    volver: vtEstadoUrl.aqui()
-  });
-  window.location = `/submit-result?${q.toString()}`;
+  if (partido) window.location = window.vtPartido.urlResultado(partido, vtEstadoUrl.aqui());
 }
 
 async function apuntarme(id) {
@@ -293,10 +237,7 @@ const ACCIONES = {
   'incorporar-sin-compartir': (id) => confirmarApuntar(id, false),
   'cerrar-incorporar': cerrarApuntar,
   editar: (id) => { window.location = `/partido-nuevo?id=${id}`; },
-  'no-esperarme': async (id) => {
-    await window.vtPartido.llamar('no-esperarme', { id: Number(id) });
-    await cargar();
-  }
+  'no-esperarme': (id) => window.vtPartido.cambiarEspera('no-esperarme', id, cargar, (texto) => errorEn(id, texto))
 };
 
 lista.addEventListener('click', (ev) => {

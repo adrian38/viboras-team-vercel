@@ -1,8 +1,8 @@
 import { sql } from '@vercel/postgres';
 import { ensureSchema, getPlayerId, nombreDeJugadorValido, readBody, toInt, EVENTOS_DE_TORNEO } from './_db.js';
-import { validateBo3Score } from './_score.js';
+import { validateBo1Score, validateBo3Score } from './_score.js';
 import { partidoDelCuerpo, problemaDelPartido, noJuegaEn } from './_resultado.js';
-import { submitResults, cerrarConvocatoriaDe } from './_resultados-lote.js';
+import { submitResults, cerrarConvocatoriaDe, conflictoDeConvocatoria } from './_resultados-lote.js';
 import { exigirSesion, cerrarSesionesDe } from './_auth.js';
 import { validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avisos.js';
@@ -38,14 +38,17 @@ function esAdmin(user, res) {
 // La lista de tipos esta en `_db.js` desde el 2026-11-12: la comparten este
 // veto, el listado del panel y el borrado de torneos.
 //
-// true si el partido es de un torneo, y entonces ya ha respondido 403. Una
-// fila que no existe no es de torneo: de eso se encarga el 409 de cada accion.
-async function vetadoPorTorneo(res, id) {
-  if (!id) return false;
+async function contextoDeResultado(id) {
+  if (!id) return null;
   const { rows } = await sql`
-    SELECT e.type FROM matches m LEFT JOIN events e ON e.id = m.event_id
+    SELECT m.format, e.type FROM matches m LEFT JOIN events e ON e.id = m.event_id
     WHERE m.id = ${id}`;
-  const tipo = rows.length ? String(rows[0].type || '').toLowerCase() : '';
+  return rows[0] || null;
+}
+
+// true si el partido es de un torneo y ya ha respondido 403.
+function vetadoPorTorneo(res, contexto) {
+  const tipo = String(contexto?.type || '').toLowerCase();
   if (!EVENTOS_DE_TORNEO.includes(tipo)) return false;
   res.status(403).json({
     ok: false,
@@ -115,6 +118,11 @@ async function updateExistingMatch(original, m, user) {
   if (noJuegaEn(user, m)) return 'fuera';
   // Las pestañas que se abrieron antes de tener versión deben recargar.
   if (!id || typeof original.version !== 'string' || !/^\d+$/.test(original.version)) return null;
+  const cambiaDatos = o_date !== m.date || jugadores.slice(0, 4).some((j, i) => j !== jugadores[i + 4]);
+  if (cambiaDatos) {
+    const conflicto = await conflictoDeConvocatoria(id, m);
+    if (conflicto) return conflicto;
+  }
 
   // `antes` lee la fila como estaba: en un UPDATE ... FROM, la subconsulta ve
   // los valores previos al cambio.
@@ -141,7 +149,6 @@ async function updateExistingMatch(original, m, user) {
       AND player2a_id IS NOT DISTINCT FROM ${o_p2a}
       AND player2b_id IS NOT DISTINCT FROM ${o_p2b}
     RETURNING matches.id, antes.*`;
-  const cambiaDatos = o_date !== m.date || jugadores.slice(0, 4).some((j, i) => j !== jugadores[i + 4]);
   return editado(upd, user, jugadores, m, cambiaDatos);
 }
 
@@ -197,32 +204,33 @@ async function submitResult(req, res, user) {
       return;
     }
 
-    // Antes de tocar la base, y antes de crear jugadores: un partido a medias
-    // no se guarda ni se arregla en silencio, se devuelve el motivo.
-    const scoreError = validateBo3Score(data);
+    // La edición toma el formato histórico de la fila. El marcador se
+    // valida antes de escribir.
+    const original = data._original;
+    const contexto = await contextoDeResultado(toInt(original?.id));
+    if (vetadoPorTorneo(res, contexto)) return;
+    const esAUnSet = contexto?.format === 'bo1_regular';
+    const scoreError = esAUnSet ? validateBo1Score(data) : validateBo3Score(data);
     if (scoreError) {
       res.status(400).json({ ok: false, error: 'invalid_score', message: scoreError });
       return;
     }
 
     const m = await partidoDelCuerpo(data);
+    if (esAUnSet) m.format = 'bo1_regular';
     const problema = problemaDelPartido(m);
     if (problema) {
       res.status(400).json({ ok: false, error: 'bad_match', message: problema });
       return;
     }
 
-    const original = data._original;
-    if (await vetadoPorTorneo(res, toInt(original?.id))) return;
     const editada = (original && typeof original === 'object') ? await updateExistingMatch(original, m, user) : null;
     if (RECHAZOS_DE_EDICION[editada]) {
       res.status(403).json({ ok: false, error: 'forbidden', message: RECHAZOS_DE_EDICION[editada] });
       return;
     }
-    if (editada) {
-      res.status(200).json({ ok: true });
-      return;
-    }
+    if (editada?.message) return res.status(400).json({ ok: false, error: 'bad_match', message: editada.message });
+    if (editada) return res.status(200).json({ ok: true });
     // Una edicion que no encuentra su partido no se convierte en un partido
     // nuevo: casi siempre es que otro lo edito mientras tanto, y guardarlo
     // lo duplicaria.
@@ -251,7 +259,7 @@ async function deleteResult(req, res, user) {
     await ensureSchema();
     const data = await readBody(req);
     const id = toInt(data.id);
-    if (await vetadoPorTorneo(res, id)) return;
+    if (vetadoPorTorneo(res, await contextoDeResultado(id))) return;
     const date = String(data.date || '').trim();
     const p1a_id = await getPlayerId(data.p1a);
     const p1b_id = await getPlayerId(data.p1b);

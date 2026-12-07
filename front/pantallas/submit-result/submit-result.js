@@ -11,7 +11,7 @@
   const campo = (tarjeta, clave) => tarjeta.querySelector('[data-campo="' + clave + '"]')
   let nombres = []
   let enviando = false
-  let peticion
+  const guardarLote = vtResultados.prepararLote()
 
   function aviso(texto, tarjeta) {
     const caja = $('aviso')
@@ -100,17 +100,12 @@
     const tarjetas = [...lista.children]
     const resultados = leerResultados(tarjetas)
     if (!resultados) return
-    const instantanea = JSON.stringify(resultados)
-    if (peticion?.instantanea !== instantanea) peticion = { instantanea, lote: crypto.randomUUID() }
     bloquear(tarjetas, true)
     guardar.textContent = 'Guardando…'
     let guardado = false
     let fallo
     try {
-      const { ok, cuerpo } = await vtApi.respuesta('/api/write?action=submitResults', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lote: peticion.lote, previsto, resultados })
-      })
+      const { ok, cuerpo } = await guardarLote(resultados, previsto)
       if (!ok || !cuerpo?.ok) {
         fallo = { texto: cuerpo?.message || 'No se pudo guardar. Inténtalo otra vez.', tarjeta: tarjetas[cuerpo?.indice] }
         return
@@ -136,20 +131,28 @@
     const pedida = parametros.get('fecha')
     fecha.value = /^\d{2}\/\d{2}\/\d{4}$/.test(pedida || '') ? pedida.split('/').reverse().join('-') : hoy
     if (!fecha.value) fecha.value = hoy
-    window.vtControles?.actualizar(fecha)
     try {
-      const { ok, cuerpo } = await vtApi.respuesta('/api/read?action=getNames')
-      if (!ok || !Array.isArray(cuerpo?.names)) throw new Error('Sin lista')
-      nombres = cuerpo.names.slice().sort((a, b) => a.localeCompare(b, 'es'))
-      const precarga = jugadores.map(clave => parametros.get(clave))
+      const { disponibles, precarga, dia } = await jugadoresDelFormulario()
+      if (dia) fecha.value = dia
+      window.vtControles?.actualizar(fecha)
+      nombres = disponibles.slice().sort((a, b) => a.localeCompare(b, 'es'))
       const primera = crearTarjeta(precarga)
       if (!precarga.some(nombre => nombres.includes(nombre))) {
         await window.vtPreseleccionarJugador(campo(primera, 'p1a'))
       }
       guardar.disabled = otro.disabled = false
     } catch (err) {
-      aviso('No se pudo cargar la lista de jugadores. Recarga para intentarlo otra vez.')
+      aviso((err.message || 'No se pudo cargar la lista de jugadores.') + ' Recarga para intentarlo otra vez.')
     }
+  }
+
+  async function jugadoresDelFormulario() {
+    if (!previsto) {
+      return { disponibles: await vtResultados.leerNombres(), precarga: jugadores.map(clave => parametros.get(clave)) }
+    }
+    const { partido } = await vtApi.pedir(`/api/partidos?action=uno&id=${previsto}`, undefined, 'No se pudo cargar la convocatoria.')
+    const precarga = partido.plazas.map(plaza => plaza.nombre).filter(Boolean)
+    return { disponibles: precarga, precarga, dia: vtResultados.fechaEnMadrid(partido.empieza) }
   }
 
   otro.addEventListener('click', () => {

@@ -23,7 +23,7 @@ function texto(id, valor){
 
 function ver(id, visible){
   const nodo = $(id)
-  if(nodo) nodo.classList.toggle('oculto', !visible)
+  if(nodo) nodo.hidden = !visible
 }
 
 // 2026-10-31 -> "31 oct 2026". Las fechas llegan como ISO (timestamptz de
@@ -268,7 +268,7 @@ function pintarFicha(c){
     caja.appendChild(fila)
   }
   const boton = $('pEditarFicha')
-  if(boton) boton.classList.toggle('oculto', !(c.ficha || []).some((f) => f.editable))
+  if(boton) boton.hidden = !(c.ficha || []).some((f) => f.editable)
 }
 
 /* ------------------------------------------------------ lado de pista -- */
@@ -453,8 +453,6 @@ function pintarValoracion(v){
 
 const DIAS = ['L','M','X','J','V','S','D']
 
-const pad = (n) => String(n).padStart(2, '0')
-
 const enlaceDeDia = (iso) => '/day?date=' + iso + '&volver=' + encodeURIComponent('/cuenta')
 
 // Los siete dias que vienen, empezando hoy. La base no guarda el pasado
@@ -465,18 +463,16 @@ function pintarDisponibilidad(d){
   if(!caja) return
   const votados = new Set((d.dias || []).map((x) => x.dia))
   caja.innerHTML = ''
-  const hoy = new Date()
+  const dia = new Date(window.vtHorario.hoy() + 'T00:00:00Z')
   let primeroSinVotar = null
-  for(let i = 0; i < 7; i++){
-    const dia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i)
-    // toISOString pasa por UTC y en invierno nos devolveria el dia anterior.
-    const iso = dia.getFullYear() + '-' + pad(dia.getMonth() + 1) + '-' + pad(dia.getDate())
+  for(let i = 0; i < 7; i++, dia.setUTCDate(dia.getUTCDate() + 1)){
+    const iso = dia.toISOString().slice(0, 10)
     const si = votados.has(iso)
     if(!si && !primeroSinVotar) primeroSinVotar = iso
     const col = document.createElement('div')
     const et = document.createElement('span')
     et.className = 'semana__dia'
-    et.innerText = DIAS[(dia.getDay() + 6) % 7]
+    et.innerText = DIAS[(dia.getUTCDay() + 6) % 7]
     // Cada dia lleva a su pagina de votacion. El `volver` es lo que hace que
     // su «Atras» traiga de vuelta aqui y no a la portada.
     const celda = document.createElement('a')

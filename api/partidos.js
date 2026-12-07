@@ -140,7 +140,7 @@ async function uno(req, res, user) {
   const puedoQuitar = partido.admiteCambios && (partido.soyElCreador || user.role === 'admin');
   // Y `puedoApuntar`, la de `apuntar-a`: quien lo creo o ya juega en el.
   const puedoApuntar = partido.admiteCambios && (partido.soyElCreador || partido.estoyDentro);
-  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
+  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
 async function crear(req, res, user) {

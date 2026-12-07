@@ -10,7 +10,9 @@
 // api/_tablon.js pasa por crearAviso. Detalle: ai_context/tablon_de_avisos.md
 let CATEGORIAS = {};
 let avisos = [];
-let filtro = 'todos';
+// La categoría vive en la URL para conservarla al volver de un aviso
+// personal que abre otra pantalla.
+let filtro = vtEstadoUrl.leer('filtro') || 'todos';
 let editando = null;
 // null = no se toca la foto que ya tenga; '' = quitarla; data URL = la nueva.
 let fotoNueva = null;
@@ -46,15 +48,22 @@ function pintarFiltros() {
   const caja = document.getElementById('filtros');
   caja.textContent = '';
   const usadas = Object.keys(CATEGORIAS).filter((c) => avisos.some((a) => a.categoria === c));
+  // Una categoría de la URL que ya no tiene avisos no tiene botón: «Todos».
+  if (filtro !== 'todos' && !usadas.includes(filtro)) elegirFiltro('todos');
   const grupos = [['todos', 'Todos', avisos.length]]
     .concat(usadas.map((c) => [c, CATEGORIAS[c], avisos.filter((a) => a.categoria === c).length]));
   for (const [clave, nombre, cuantos] of grupos) {
     const boton = el('button', 'vt-filtro', `${nombre} (${cuantos})`);
     boton.type = 'button';
     boton.setAttribute('aria-pressed', String(clave === filtro));
-    boton.addEventListener('click', () => { filtro = clave; pintar(); });
+    boton.addEventListener('click', () => { elegirFiltro(clave); pintar(); });
     caja.appendChild(boton);
   }
+}
+
+function elegirFiltro(clave) {
+  filtro = clave;
+  vtEstadoUrl.poner({ filtro: clave === 'todos' ? null : clave });
 }
 
 function herramientasDeAviso(a) {

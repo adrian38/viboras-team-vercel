@@ -6,36 +6,25 @@
 
 const params = new URLSearchParams(window.location.search)
 
-function fechaLocalDeHoy(){
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
+const hoy = window.vtHorario.hoy()
 
 function fechaValidaOHoy(value){
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''))
-  if(!match) return fechaLocalDeHoy()
-  const parsed = new Date(+match[1], +match[2] - 1, +match[3])
-  const valid = parsed.getFullYear() === +match[1]
-    && parsed.getMonth() === +match[2] - 1 && parsed.getDate() === +match[3]
-  return valid ? value : fechaLocalDeHoy()
+  if(!match) return hoy
+  const parsed = new Date(value + 'T00:00:00Z')
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : hoy
 }
 
 const date = fechaValidaOHoy(params.get("date"))
 const parts = date.split("-")
 
-const selectedDate = new Date(+parts[0], +parts[1] - 1, +parts[2])
-const today = new Date()
-
-const diffTime = selectedDate - today
-const diffDays = diffTime / (1000 * 60 * 60 * 24)
+const selectedDate = new Date(date + 'T00:00:00Z')
+const diffDays = (selectedDate - new Date(hoy + 'T00:00:00Z')) / 86400000
 const readonly = params.get("readonly") === "1"
 
 // Un dia pasado no se vota (submitVote lo rechaza: getSlots borra lo vencido).
 // Se llega escribiendo la URL o con un enlace viejo del grupo.
-const pasado = !readonly && date < fechaLocalDeHoy()
+const pasado = !readonly && date < hoy
 
 if(pasado){
   const aviso = document.getElementById("warning")
@@ -51,9 +40,7 @@ if(pasado){
 // «Sabado» a secas no distingue dos sabados.
 const formatted = `${parts[2]}/${parts[1]}/${parts[0]}`
 const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
-// Con los numeros del texto y no con el Date de arriba: `new Date("2026-10-31")`
-// es medianoche UTC, que en invierno cae en el dia anterior aqui.
-const diaDeLaSemana = DIAS_SEMANA[new Date(+parts[0], +parts[1] - 1, +parts[2]).getDay()]
+const diaDeLaSemana = DIAS_SEMANA[selectedDate.getUTCDay()]
 document.getElementById("title").innerText = diaDeLaSemana
 document.getElementById("fecha").innerText = formatted
 

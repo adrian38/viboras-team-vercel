@@ -28,7 +28,6 @@
    Detalle: ai_context/perfil_publico_de_jugador.md */
 .identidad{display:flex;align-items:center;gap:var(--vt-md)}
 .identidad h4{margin:0;overflow-wrap:anywhere}
-.oculto{display:none}
 </style>
 </head>
 
@@ -68,7 +67,7 @@
   <!-- Sin correo, telefono ni ficha de inscripcion: este perfil lo ve
        cualquiera del grupo. Lo que se ensena lo decide api/perfil.js
        (jugadorPublico), no esta pagina. -->
-  <div id="perfil" class="perfil oculto">
+  <div id="perfil" class="perfil" hidden>
 
     <section class="vt-card vt-card--accent">
       <div class="identidad">
@@ -77,20 +76,20 @@
           <h4 id="pNombre"></h4>
           <div class="chips">
             <span class="vt-chip vt-chip--gold" id="pLado"></span>
-            <span class="vt-chip oculto" id="pHorarios"></span>
+            <span class="vt-chip" hidden id="pHorarios"></span>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="vt-card oculto" id="pTarjetaRating">
+    <section class="vt-card" hidden id="pTarjetaRating">
       <div class="vt-between">
         <span class="vt-label">Rating</span>
         <span class="vt-badge" id="pRatingCategoria"></span>
       </div>
       <div class="rating-cifra">
         <span class="vt-score" id="pRating"></span>
-        <span class="vt-chip vt-chip--gold oculto" id="pRatingMes">
+        <span class="vt-chip vt-chip--gold" hidden id="pRatingMes">
           <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">trending_up</span><span id="pRatingMesTexto"></span>
         </span>
       </div>
@@ -124,14 +123,14 @@
       <div class="barra"><span id="pBarraSets"></span></div>
       <p class="vt-small vt-mt-xs vt-mb-0">Último partido: <span id="pUltimo"></span></p>
       <div class="vt-raya">
-        <div class="persona oculto" id="pCompa">
+        <div class="persona" hidden id="pCompa">
           <span class="persona__id">
             <span class="inicial inicial--sm" id="pCompaIni"></span>
             <span><b id="pCompaNombre"></b><span class="vt-label">Con quien más juega</span></span>
           </span>
           <b class="vt-gold" id="pCompaDato"></b>
         </div>
-        <div class="persona oculto" id="pRival">
+        <div class="persona" hidden id="pRival">
           <span class="persona__id">
             <span class="inicial inicial--sm inicial--gris" id="pRivalIni"></span>
             <span><b id="pRivalNombre"></b><span class="vt-label">Rival más frecuente</span></span>
@@ -147,8 +146,8 @@
         Depende de la fiabilidad de su rating y de las opiniones de buen rollo
         o mal rollo de sus compañeros.
       </p>
-      <p class="vt-vacio oculto" id="pSinVotos">Todavía no le ha dado su opinión nadie.</p>
-      <div class="vt-well oculto" id="pConVotos">
+      <p class="vt-vacio" hidden id="pSinVotos">Todavía no le ha dado su opinión nadie.</p>
+      <div class="vt-well" hidden id="pConVotos">
         <div class="nota">
           <span class="estrellas" id="pEstrellas" role="img"></span>
           <span class="nota__cifra"><b id="pNota"></b><br><span class="vt-label" id="pVotos"></span></span>

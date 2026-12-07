@@ -61,6 +61,14 @@ function sets(data) {
   ];
 }
 
+export function validateBo1Score(data) {
+  const [[a, b], ...sobrantes] = sets(data);
+  if (!Number.isInteger(a) || !Number.isInteger(b)) return 'Introduce un marcador entero para el primer set.';
+  if (sobrantes.flat().some((valor) => valor !== null)) return 'Este partido se jugó a un solo set.';
+  const problema = setProblema(a, b);
+  return problema ? `El set 1 (${a}-${b}) ${problema}.` : null;
+}
+
 // null si el marcador describe un partido terminado; si no, el mensaje que
 // ve quien lo esta subiendo.
 export function validateBo3Score(data) {

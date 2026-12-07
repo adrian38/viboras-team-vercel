@@ -64,7 +64,8 @@ que hay.
   veces y desde el 2026-10-31 vive en `vt-glicko.js`; qué se quedó en cada
   página (el bucle de días), cuál era la única diferencia escondida, por qué
   en `players.html` los nombres van con `let`, y cómo /players reparte el
-  cambio del día entre sus partidos sin tocar el motor.
+  cambio del día entre sus partidos sin tocar el motor. También describe los
+  días civiles de la gráfica y cómo se limpia al abrir un mes sin datos.
 - `valoraciones_y_avisos.md`: valorar a los compañeros tras un partido
   (ambiente y nivel), cómo los votos de nivel mueven el RD sin tocar el motor
   por dentro, quién puede editar un resultado y el aviso a los demás, y por
@@ -128,7 +129,8 @@ que hay.
   qué la regla vive sólo en `api/_score.js` y no en las tres páginas que suben
   resultados, por qué los torneos quedan fuera, y qué límite aplican los
   calendarios y el servidor a la fecha del registro manual. Formulario
-  compartido de alta y edición, y estado de carga de Historial.
+  compartido de alta y edición, reintento sin duplicados y edición de
+  resultados históricos a un set.
 - `disponibilidad_quien_la_ve.md`: quién ha votado cada hora sólo lo ve un
   administrador; la restricción está en `getSlots` (`api/read.js`), no en el
   HTML; y por qué `/results`, que dejó de enlazarse desde `/day`, acabó
@@ -234,14 +236,15 @@ que hay.
   qué aquí no se puede crear en el pasado y en el resto de la app sí, de dónde
   salen las tres sedes de Bilbao Kirolak, y por qué la carrera de las plazas la
   arbitra el índice y no el código. Edición y bajas en una sola sentencia y
-  cierre desde el guardado por lotes.
+  cierre desde el guardado por lotes. Cómo Historial conserva el vínculo, cómo
+  se recuperan las plazas inactivas y qué acciones comparten las vistas.
 
 ## Lo que lee el grupo
 
 - `tablon_de_avisos.md`: el tablón de `/tablon`; por qué publicar avisa al
   grupo y editar no, por qué la foto va como data URL dentro de la fila y se
-  pide aparte, los tres estados de la foto al editar, y qué traía la maqueta
-  que no tenía de dónde salir.
+  pide aparte, los tres estados de la foto al editar y cómo «Atrás»
+  recupera la categoría al volver desde un aviso personal.
 - `comunidad_de_jugadores.md`: el directorio de `/comunidad`; de dónde sale
   cada casilla de la tarjeta, qué tres datos de admin se abrieron al grupo y
   qué no (las horas de `/day`), y por qué no enseña rating ni estrellas.

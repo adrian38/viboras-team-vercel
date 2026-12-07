@@ -198,21 +198,33 @@ async function preparar(resultados, user) {
 // se pueden cambiar, un resultado de otros cuatro u otro dia cerraba la
 // convocatoria. Las plazas ya no cambian: solo se sube cuando ha terminado.
 // Devuelve { indice, message } del primero que no cuadra, o null.
-async function ajenoALaConvocatoria(previsto, partidos) {
+async function convocatoriaDe({ previsto = null, resultado = null }) {
   const { rows } = await sql`
     SELECT to_char(p.empieza_at AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY') AS dia,
       (SELECT array_agg(pl.player_id ORDER BY pl.player_id) FROM partido_plazas pl WHERE pl.partido_id = p.id) AS jugadores
-    FROM partidos_previstos p WHERE p.id = ${previsto}`;
+    FROM partidos_previstos p
+    WHERE p.id = ${previsto} OR p.match_id = ${resultado} OR p.id IN (
+      SELECT partido_previsto_id FROM resultados_lote WHERE match_id = ${resultado}
+    )`;
+  return rows;
+}
+
+function ajenoALaConvocatoria(convocatorias, partidos) {
   // Si no existe, decide guardarLote con su 409, como hasta ahora.
-  if (!rows.length) return null;
-  const { dia, jugadores } = rows[0];
-  const suyos = (jugadores || []).join(',');
-  for (const [indice, m] of partidos.entries()) {
-    if (m.date !== dia) return { indice, message: `Este resultado es de otro día: el partido convocado fue el ${dia}.` };
-    const estos = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id].sort((a, b) => a - b).join(',');
-    if (estos !== suyos) return { indice, message: 'Estos cuatro no son los del partido convocado. Revisa los nombres.' };
+  for (const { dia, jugadores } of convocatorias) {
+    const suyos = (jugadores || []).join(',');
+    for (const [indice, m] of partidos.entries()) {
+      if (m.date !== dia) return { indice, message: `Este resultado es de otro día: el partido convocado fue el ${dia}.` };
+      const estos = [m.p1a_id, m.p1b_id, m.p2a_id, m.p2b_id].sort((a, b) => a - b).join(',');
+      if (estos !== suyos) return { indice, message: 'Estos cuatro no son los del partido convocado. Revisa los nombres.' };
+    }
   }
   return null;
+}
+
+export async function conflictoDeConvocatoria(resultado, partido) {
+  await ensureLotes();
+  return ajenoALaConvocatoria(await convocatoriaDe({ resultado }), [partido]);
 }
 
 async function avisarLote(user, partidos, ids) {
@@ -239,7 +251,7 @@ export async function submitResults(req, res, user) {
 
     const { partidos, indice, message, estado = 400 } = await preparar(resultados, user);
     if (message) return res.status(estado).json({ ok: false, indice, message });
-    const ajeno = previsto ? await ajenoALaConvocatoria(previsto, partidos) : null;
+    const ajeno = previsto ? ajenoALaConvocatoria(await convocatoriaDe({ previsto }), partidos) : null;
     if (ajeno) return res.status(400).json({ ok: false, ...ajeno });
     const { ids, nuevos } = await guardarORecuperar(lote, huella, previsto, user, partidos);
     if (!ids.length) {

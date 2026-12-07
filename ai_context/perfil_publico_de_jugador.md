@@ -63,9 +63,9 @@ en `/cuenta` rompe `/jugador` sin dar error: sus `texto()` y `ver()` no fallan
 si el nodo no existe, simplemente no pintan. El CSS de esas tarjetas es
 `front/comun/vt-perfil.css`, que cargan las dos páginas desde el 2026-11-30;
 hasta entonces estaba copiado en `jugador/index.html`. En cada página queda
-solo lo suyo: `.identidad` y `.oculto`, que tiene que ir el último del
-`<style>` de la página. El tamaño de los chips pasó a `vt-perfil.css` el
-2026-12-07: `/cuenta` los tenía a 10 px y `/jugador` a 12.
+solo lo suyo, como `.identidad`. Ambas páginas muestran y ocultan sus
+paneles con el atributo común `hidden`. El tamaño de los chips pasó a
+`vt-perfil.css` el 2026-12-07: `/cuenta` los tenía a 10 px y `/jugador` a 12.
 
 Relacionado: [[comunidad_de_jugadores]], [[boton_atras_y_parametro_volver]],
 [[barra_de_navegacion]].

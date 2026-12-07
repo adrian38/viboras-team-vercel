@@ -95,6 +95,11 @@ intencionada.
 
 ## El aporte de cada partido en `/players` (una cuarta copia, vigilada)
 
+La serie usa días civiles `YYYY-MM-DD`. El punto de la gráfica, su etiqueta
+y los partidos mostrados debajo tienen que corresponder al mismo día, incluso
+si el navegador está al oeste de UTC. Al cambiar a un mes sin observaciones,
+se actualiza el rótulo y se limpian el gráfico, la lista y el día seleccionado.
+
 Desde el 2026-10-16, en el detalle de un día de `/players`, cada partido
 lleva al lado lo que aportó al cambio del día (lo pidió Dani). Lo hace
 `players-aportes.js`.

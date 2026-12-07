@@ -21,6 +21,8 @@
 import { sql } from '@vercel/postgres';
 import { exigirSesion, sinCache } from './_auth.js';
 import { ensureSchema, readBody, EVENTOS_DE_TORNEO } from './_db.js';
+import { hoyEnMadrid } from './_disponibilidad.js';
+import { franjasDelDia } from './_horario.js';
 import { ensureAvisosSchema, partidosParaValorar } from './_avisos.js';
 import { describirInscripcion, validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { ensurePushSchema } from './_push.js';
@@ -212,18 +214,21 @@ async function valoraciones(playerId) {
   return { ...v, pendientes: pendientes.length };
 }
 
-// Las franjas votadas que quedan por delante. Las pasadas no estan: getSlots
-// las borra cada vez que alguien abre un dia, asi que de aqui no sale ningun
-// historico, solo lo que viene.
+// La ficha cuenta las mismas franjas que se pueden ver y marcar en /day.
 async function disponibilidad(playerId) {
   const { rows } = await sql`
-    SELECT date, count(*)::int AS horas
+    SELECT date, array_agg(hour) AS horas
     FROM availability
-    WHERE player_id = ${playerId} AND date ~ '^\\d{4}-\\d{2}-\\d{2}$'
+    WHERE player_id = ${playerId} AND date >= ${hoyEnMadrid()}
+      AND date ~ '^\\d{4}-\\d{2}-\\d{2}$'
     GROUP BY date ORDER BY date`;
+  const dias = rows.map(({ date, horas }) => {
+    const visibles = franjasDelDia(date);
+    return { dia: date, horas: horas.filter((hora) => visibles.includes(hora)).length };
+  }).filter(({ horas }) => horas > 0);
   return {
-    franjas: rows.reduce((n, r) => n + r.horas, 0),
-    dias: rows.map((r) => ({ dia: r.date, horas: r.horas }))
+    franjas: dias.reduce((n, r) => n + r.horas, 0),
+    dias
   };
 }
 

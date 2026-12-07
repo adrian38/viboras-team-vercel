@@ -72,10 +72,20 @@
   // Tus avisos: solo en las paginas que tengan #vtAvisos (hoy /tablon), y solo
   // con sesion. Todo con textContent: los avisos llevan nombres que escribio
   // quien se registro.
+  function enlaceDeAviso(enlace) {
+    var destino = new URL(enlace || '/cuenta', location.origin);
+    if (destino.origin !== location.origin) return destino.href;
+    var esPestana = Array.from(document.querySelectorAll('.vt-nav__item')).some(function (a) {
+      return a.pathname === destino.pathname;
+    });
+    if (!esPestana && destino.pathname !== location.pathname) destino.searchParams.set('volver', location.pathname);
+    return destino.href;
+  }
+
   function filaDeAviso(it) {
     var a = document.createElement('a');
     a.className = 'vt-avisos__item';
-    a.href = it.enlace || '/cuenta';
+    a.href = enlaceDeAviso(it.enlace);
     a.textContent = it.texto;
     if (it.id && it.marcarVisto !== false) {
       a.addEventListener('click', function () {

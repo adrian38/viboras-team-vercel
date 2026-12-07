@@ -116,3 +116,10 @@ Administración abre ese mismo formulario para agregar un partido, con una
 casilla para indicar el super tie-break. Historial conserva el año, el mes y
 el jugador al recargar tras guardar. Si falla la carga, muestra el error y
 permite reintentar sin presentar el fallo como un recuento de cero.
+
+El alta desde Historial y Administración comparte el envío por lotes de
+Enviar resultado. Mientras el formulario siga abierto, reintentar los mismos
+datos usa el mismo identificador y recupera el resultado aunque se perdiera
+la confirmación del primer guardado. Las ediciones siguen comprobando la
+versión de la fila. Si la fila es `bo1_regular`, el editor muestra un solo
+set y el servidor lo valida y conserva el formato original.

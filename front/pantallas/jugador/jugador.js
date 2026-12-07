@@ -19,7 +19,7 @@ function pintarIdentidad(j){
   // Sin horarios en el formulario de alta no hay chip: nada de relleno.
   if(j.horarios){
     $('pHorarios').innerText = j.horarios
-    $('pHorarios').classList.remove('oculto')
+    $('pHorarios').hidden = false
   }
   const aqui = '/jugador?id=' + j.id + (params.get('volver') ? '&volver=' + encodeURIComponent(params.get('volver')) : '')
   $('pEvolucion').href = '/players?player=' + encodeURIComponent(j.nombre) + '&volver=' + encodeURIComponent(aqui)
@@ -39,8 +39,8 @@ async function cargar(){
   pintarIdentidad(json.jugador)
   window.vtPerfil.pintarPartidos(json.partidos)
   window.vtPerfil.pintarValoracion(json.valoraciones)
-  $('estado').classList.add('oculto')
-  $('perfil').classList.remove('oculto')
+  $('estado').hidden = true
+  $('perfil').hidden = false
   // Se espera, como en /cuenta: la tarjeta de rating y las estrellas tienen
   // que estar antes de quitar el velo. Si falla, sale el resto sin ella.
   await window.pintarRating(json.jugador.nombre, json.jugador.salida)

@@ -31,10 +31,10 @@ function limpiarAviso(){ $('aviso').hidden = true }
 // que se lance aqui sin esperar aparece DESPUES, encima de la pagina ya
 // visible, y eso es un flashazo.
 async function pintarSesion(user){
-  $('cargando').classList.add('oculto')
-  $('panelSesion').classList.toggle('oculto', !user)
-  $('panelAcceso').classList.toggle('oculto', !!user)
-  $('panelAdmin').classList.toggle('oculto', !user || user.role !== 'admin')
+  $('cargando').hidden = true
+  $('panelSesion').hidden = !user
+  $('panelAcceso').hidden = !!user
+  $('panelAdmin').hidden = !user || user.role !== 'admin'
   dibujarBotonesGoogle()
   if(!user) return
   $('sesionJugador').innerText = user.playerName || 'Sin jugador asignado'
@@ -79,8 +79,8 @@ async function conBoton(boton, textoOcupado, tarea){
 function elegirPestana(alta){
   $('tabEntrar').setAttribute('aria-selected', String(!alta))
   $('tabAlta').setAttribute('aria-selected', String(alta))
-  $('formEntrar').classList.toggle('oculto', alta)
-  $('formAlta').classList.toggle('oculto', !alta)
+  $('formEntrar').hidden = alta
+  $('formAlta').hidden = !alta
   limpiarAviso()
   dibujarBotonesGoogle()
 }
@@ -292,6 +292,7 @@ function botonesVerContrasena(){
   for(const input of document.querySelectorAll('input[type=password]')){
     const caja = document.createElement('div')
     caja.className = 'clave'
+    caja.dataset.vtErrorAncla = ''
     input.parentNode.insertBefore(caja, input)
     caja.appendChild(input)
     const boton = document.createElement('button')
@@ -452,7 +453,7 @@ function dibujarBotonesGoogle(){
 
 function dibujarBoton(hueco, separador, texto){
   const caja = $(hueco)
-  $(separador).classList.remove('oculto')
+  $(separador).hidden = false
   const ancho = Math.min(400, Math.floor(caja.clientWidth))
   if(ancho < 200 || caja.dataset.ancho === String(ancho)) return
   caja.dataset.ancho = String(ancho)

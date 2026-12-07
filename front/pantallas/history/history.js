@@ -399,20 +399,20 @@ function campoMarcador(partido, aviso){
   const marcador = vtMarcador.crear({
     valores: partido || {},
     stb: admiteStb ? partido?.format === 'bo3_stb' : null,
+    unSet: partido?.format === 'bo1_regular',
     alAvisar: (texto)=>{ aviso.textContent = texto; aviso.hidden = !texto }
   })
   return el('fieldset', { class: 'vt-field' }, el('legend', { texto: 'Marcador' }), marcador)
 }
 
 async function cargarEditor(form, partido){
-  const { ok, cuerpo } = await vtApi.respuesta('/api/read?action=getNames&includeInactive=1')
-  if(!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.')
+  const disponibles = await vtResultados.leerNombres({ incluirInactivos: true })
   if(!form.isConnected) return
-  const nombres = cuerpo.names.slice().sort((a,b)=>a.localeCompare(b,'es'))
+  const nombres = disponibles.slice().sort((a,b)=>a.localeCompare(b,'es'))
   for (const select of form.querySelectorAll('select')) vtResultados.montarJugador(select,nombres,partido?.[select.name])
 }
 
-async function guardarEditor(form, partido, guardar, cancelar, aviso){
+async function guardarEditor(form, partido, guardar, cancelar, aviso, guardarLote){
   aviso.hidden = true
   const fecha = form.elements.namedItem('date').value
   const { format, ...sets } = vtMarcador.leer(form.querySelector('.vt-marcador'))
@@ -430,9 +430,11 @@ async function guardarEditor(form, partido, guardar, cancelar, aviso){
   }
   guardar.disabled = cancelar.disabled = true
   try{
-    const { ok, cuerpo } = await vtApi.respuesta('/api/write?action=submitResult',{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)
-    })
+    const { ok, cuerpo } = partido
+      ? await vtApi.respuesta('/api/write?action=submitResult',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)
+      })
+      : await guardarLote([datos])
     if(!ok || !cuerpo?.ok) throw new Error(cuerpo?.message || 'No se pudo guardar el resultado.')
     window.vtToast('Resultado guardado')
     cerrarEditor()
@@ -464,9 +466,10 @@ async function abrirEditor(partido, origen){
   altaResultado.hidden = true
   editorResultado.hidden = false
   titulo.focus()
+  const guardarLote = vtResultados.prepararLote()
   form.addEventListener('submit', ev=>{
     ev.preventDefault()
-    if(!guardar.disabled) guardarEditor(form,partido,guardar,cancelar,aviso)
+    if(!guardar.disabled) guardarEditor(form,partido,guardar,cancelar,aviso,guardarLote)
   })
   try{
     await cargarEditor(form,partido)

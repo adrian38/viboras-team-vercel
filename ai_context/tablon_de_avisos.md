@@ -118,7 +118,11 @@ administrador corrige una tilde.
   Postgres no sabe de qué tipo es el parámetro y habría que escribir el cast a
   mano; dos ramas se leen mejor.
 - **Las categorías con cero avisos no salen como filtro.** Un filtro que
-  enseña una lista vacía no dice por qué está vacía.
+  llega en la URL y ya no tiene avisos vuelve a «Todos» y se quita de la URL.
+- El filtro se guarda en `?filtro=` con `vtEstadoUrl`. Los enlaces de «Tus
+  avisos» hacia pantallas secundarias llevan `volver=/tablon`, así que
+  «Atrás» recupera también el filtro que llevaba el tablón
+  ([[boton_atras_y_parametro_volver]]).
 - **No hay contador de «nuevos» en la portada.** Haría falta guardar qué ha
   visto cada uno, y para avisar de una publicación nueva ya está la campanita,
   que es donde el grupo lo mira. El «2 NUEVOS» de la maqueta no tenía de dónde

@@ -1,6 +1,6 @@
 // Mantiene el valor y la validación en el control original del formulario.
 import './vt-dom.js';
-import { errorDeCampo } from './vt-validacion.js';
+import { errorDeCampo, mensajeDeCampo } from './vt-validacion.js';
 
 const { el } = window.vtDom;
 const campos = new WeakMap();
@@ -52,7 +52,7 @@ export function montar(campo, { clase, alternativo, texto, abrir, observar, icon
   campo.addEventListener('input', refrescar);
   campo.addEventListener('invalid', (evento) => {
     evento.preventDefault();
-    error.mostrar(campo.validationMessage);
+    error.mostrar(mensajeDeCampo(campo));
     const primero = [...(campo.form?.elements || [campo])].find((nodo) => nodo.willValidate && !nodo.validity.valid);
     if (primero === campo) boton.focus();
   });

@@ -69,7 +69,7 @@
   <div id="adminFicha" hidden></div>
 </section>
 <section class="vt-card" data-vista="alta" hidden>
-  <form class="vt-campos" id="adminAlta">
+  <form class="vt-campos" id="adminAlta" data-vt-validar>
     <div class="vt-field"><label for="nombre-jugador">Nombre completo</label><input id="nombre-jugador" name="nombre-jugador" type="text" class="vt-input"  required></div>
     <p class="vt-nota-aviso vt-nota-aviso--error" role="alert" hidden></p>
     <div class="vt-acciones"><button class="vt-btn" type="submit"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">person_add</span>Registrar jugador</button></div>
@@ -113,7 +113,7 @@
   <div class="admin-borrar"><a class="vt-btn vt-btn--danger vt-btn--sm" href="?vista=borrar"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">close</span>Borrar torneo</a></div>
 </div>
 <section class="vt-card" data-vista="importar-pozo" hidden>
-  <form class="vt-campos" data-importar="Pozo">
+  <form class="vt-campos" data-importar="Pozo" data-vt-validar>
     <div class="vt-field"><label for="nombre-importar-pozo">Nombre del torneo</label><input id="nombre-importar-pozo" name="nombre-importar-pozo" type="text" class="vt-input"  required></div>
     <div class="vt-rejilla"><div class="vt-field"><label for="inicio-importar-pozo">Fecha de inicio</label><input id="inicio-importar-pozo" name="inicio-importar-pozo" type="date" class="vt-input vt-fecha-campo"  required></div> <div class="vt-field"><label for="fin-importar-pozo">Fecha de fin</label><input id="fin-importar-pozo" name="fin-importar-pozo" type="date" class="vt-input vt-fecha-campo"  required></div></div>
     <div class="vt-field"><label for="csv-importar-pozo">Archivo CSV</label><input id="csv-importar-pozo" name="csv-importar-pozo" type="file" class="vt-fichero" accept=".csv,text/csv" required></div>
@@ -126,7 +126,7 @@
   </form>
 </section>
 <section class="vt-card" data-vista="importar-compas" hidden>
-  <form class="vt-campos" data-importar="Compas">
+  <form class="vt-campos" data-importar="Compas" data-vt-validar>
     <div class="vt-field"><label for="nombre-importar-compas">Nombre del torneo</label><input id="nombre-importar-compas" name="nombre-importar-compas" type="text" class="vt-input"  required></div>
     <div class="vt-rejilla"><div class="vt-field"><label for="inicio-importar-compas">Fecha de inicio</label><input id="inicio-importar-compas" name="inicio-importar-compas" type="date" class="vt-input vt-fecha-campo"  required></div> <div class="vt-field"><label for="fin-importar-compas">Fecha de fin</label><input id="fin-importar-compas" name="fin-importar-compas" type="date" class="vt-input vt-fecha-campo"  required></div></div>
     <div class="vt-field"><label for="csv-importar-compas">Archivo CSV</label><input id="csv-importar-compas" name="csv-importar-compas" type="file" class="vt-fichero" accept=".csv,text/csv" required></div>
@@ -139,7 +139,7 @@
   </form>
 </section>
 <section class="vt-card" data-vista="borrar" hidden>
-  <form class="vt-campos" id="adminBorrar">
+  <form class="vt-campos" id="adminBorrar" data-vt-validar>
     <div class="vt-field">
       <label for="borrarTorneoSelect">Torneo</label>
       <select class="vt-select" id="borrarTorneoSelect" required disabled></select>

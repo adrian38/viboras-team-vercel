@@ -59,13 +59,10 @@
 .tapa-google{display:none;position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:not-allowed}
 .google-alta.bloqueado .tapa-google{display:block}
 .pendiente__form{margin-top:6px;font-size:13px;line-height:20px;color:var(--vt-text)}
-.pendiente__form summary{color:var(--vt-gold-light)}
 /* «¿Has olvidado la contraseña?» y «Volver a entrar» son .vt-enlace-accion
    (theme.css); aqui solo su sitio. */
 .enlace{align-self:center;padding:4px 0}
-/* Sin font-size propio: por debajo de 16 px el iPhone amplia la pagina al
-   tocarlo (theme.css, .vt-input). */
-.pendiente .vt-select{width:auto;min-height:0;padding-top:6px;padding-bottom:6px}
+.pendiente__acciones .vt-selector{width:auto}
 
 /* El perfil (la columna, las tarjetas, las cifras, los medidores) es
    front/comun/vt-perfil.css, compartido con /jugador. Aqui, lo que solo
@@ -120,11 +117,6 @@
 /* Avisos y buzon son .vt-fila-enlace (theme.css): aqui solo su sitio. */
 .ajustes{display:grid;gap:var(--vt-sm)}
 
-/* Al final del bloque y no al principio: .vt-campos (theme.css) y
-   .separador declaran su propio display y, a igualdad de especificidad, gana
-   la regla de abajo. Con .oculto arriba, el formulario de alta se veia debajo
-   del de entrar. */
-.oculto{display:none}
 </style>
 </head>
 
@@ -169,7 +161,7 @@
   <!-- El perfil de quien ha entrado. Lo rellena cuenta-perfil.js con
        /api/perfil; hasta entonces las tarjetas estan en blanco, no con
        numeros de mentira. -->
-  <div id="panelSesion" class="perfil oculto">
+  <div id="panelSesion" class="perfil" hidden>
 
     <section class="vt-card vt-card--accent">
       <div class="identidad">
@@ -191,10 +183,10 @@
           <p class="vt-small vt-muted vt-mt-xs vt-mb-0" id="sesionCorreo">
           </p>
           <div class="chips">
-            <span class="vt-chip vt-chip--verde oculto" id="pActivo">
+            <span class="vt-chip vt-chip--verde" hidden id="pActivo">
               <span class="vt-badge__dot"></span>Miembro activo
             </span>
-            <span class="vt-chip vt-chip--gold oculto" id="pVerificado">
+            <span class="vt-chip vt-chip--gold" hidden id="pVerificado">
               <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">verified_user</span>Correo verificado
             </span>
           </div>
@@ -210,7 +202,7 @@
           Cuenta creada el <span id="pAlta"></span>
         </span>
       </p>
-      <div class="vt-nota-aviso vt-nota-aviso--error oculto" id="pErrorPerfil">
+      <div class="vt-nota-aviso vt-nota-aviso--error" hidden id="pErrorPerfil">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">error</span>
         <span>No se pudieron cargar tus datos. Prueba a recargar la página.</span>
       </div>
@@ -254,14 +246,14 @@
     <!-- El rating lo calcula el navegador con el motor compartido
          (/front/vt-glicko.js), el mismo que /rating: aqui no se copia nada. Tarda,
          asi que la tarjeta se queda escondida hasta tenerlo. -->
-    <section class="vt-card oculto" id="pTarjetaRating">
+    <section class="vt-card" hidden id="pTarjetaRating">
       <div class="vt-between">
         <span class="vt-label">Tu rating</span>
         <span class="vt-badge" id="pRatingCategoria"></span>
       </div>
       <div class="rating-cifra">
         <span class="vt-score" id="pRating"></span>
-        <span class="vt-chip vt-chip--gold oculto" id="pRatingMes">
+        <span class="vt-chip vt-chip--gold" hidden id="pRatingMes">
           <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">trending_up</span><span id="pRatingMesTexto"></span>
         </span>
       </div>
@@ -295,14 +287,14 @@
       <div class="barra"><span id="pBarraSets"></span></div>
       <p class="vt-small vt-mt-xs vt-mb-0">Último partido: <span id="pUltimo"></span></p>
       <div class="vt-raya">
-        <div class="persona oculto" id="pCompa">
+        <div class="persona" hidden id="pCompa">
           <span class="persona__id">
             <span class="inicial inicial--sm" id="pCompaIni"></span>
             <span><b id="pCompaNombre"></b><span class="vt-label">Con quien más juegas</span></span>
           </span>
           <b class="vt-gold" id="pCompaDato"></b>
         </div>
-        <div class="persona oculto" id="pRival">
+        <div class="persona" hidden id="pRival">
           <span class="persona__id">
             <span class="inicial inicial--sm inicial--gris" id="pRivalIni"></span>
             <span><b id="pRivalNombre"></b><span class="vt-label">Rival más frecuente</span></span>
@@ -312,7 +304,7 @@
       </div>
       <p class="pie-tarjeta">
         <span><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">trending_up</span>
-          Tu rating se calcula en <a href="/rating?volver=%2Fcuenta">la página de rating</a>.<span class="oculto" id="pSalidaFrase">
+          Tu rating se calcula en <a href="/rating?volver=%2Fcuenta">la página de rating</a>.<span hidden id="pSalidaFrase">
           Saliste de <span id="pSalida"></span>.</span></span>
       </p>
     </section>
@@ -323,8 +315,8 @@
         Tu calificación: depende de la fiabilidad de tu rating y de las
         opiniones de buen rollo o mal rollo de tus compañeros.
       </p>
-      <p class="vt-vacio oculto" id="pSinVotos">Todavía no te ha dado su opinión nadie.</p>
-      <div class="vt-well oculto" id="pConVotos">
+      <p class="vt-vacio" hidden id="pSinVotos">Todavía no te ha dado su opinión nadie.</p>
+      <div class="vt-well" hidden id="pConVotos">
         <div class="nota">
           <span class="estrellas" id="pEstrellas" role="img"></span>
           <span class="nota__cifra"><b id="pNota"></b><br><span class="vt-label" id="pVotos"></span></span>
@@ -345,7 +337,7 @@
       </div>
       <div class="vt-acciones">
         <small id="pPendientes"></small>
-        <button class="vt-btn vt-btn--sm oculto" id="pValorar" onclick="window.location.href='/valorar?volver=%2Fcuenta'">Valorar ahora</button>
+        <button class="vt-btn vt-btn--sm" hidden id="pValorar" onclick="window.location.href='/valorar?volver=%2Fcuenta'">Valorar ahora</button>
       </div>
     </section>
 
@@ -367,12 +359,12 @@
           <span class="vt-label">Tu ficha</span>
           <p class="vt-small vt-muted vt-mt-xs vt-mb-0">Datos registrados de tu inscripción</p>
         </div>
-        <button class="vt-btn vt-btn--ghost vt-btn--sm oculto" id="pEditarFicha" type="button">
+        <button class="vt-btn vt-btn--ghost vt-btn--sm" hidden id="pEditarFicha" type="button">
           <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">edit_note</span>Editar
         </button>
       </div>
       <div class="ficha vt-mt-sm" id="pFicha"></div>
-      <p class="vt-small vt-muted oculto" id="pSinFicha">
+      <p class="vt-small vt-muted" hidden id="pSinFicha">
         Tu cuenta es anterior al formulario de inscripción, así que no hay nada
         que enseñar aquí.
       </p>
@@ -419,13 +411,13 @@
 
   </div>
 
-  <section id="panelAcceso" class="vt-card vt-card--accent oculto">
+  <section id="panelAcceso" class="vt-card vt-card--accent" hidden>
     <div class="vt-segmentos pestanas" role="tablist">
       <button class="vt-segmentos__opcion pestana" type="button" id="tabEntrar" role="tab" aria-selected="true" aria-controls="formEntrar">Entrar</button>
       <button class="vt-segmentos__opcion pestana" type="button" id="tabAlta" role="tab" aria-selected="false" aria-controls="formAlta">Crear cuenta</button>
     </div>
 
-    <form id="formEntrar" class="vt-campos" autocomplete="on">
+    <form id="formEntrar" class="vt-campos" autocomplete="on" data-vt-validar>
       <div class="vt-field">
         <label for="entrarCorreo">Correo</label>
         <input class="vt-input" type="email" id="entrarCorreo" name="email" autocomplete="username" required>
@@ -438,12 +430,12 @@
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">login</span>Entrar
       </button>
       <button class="vt-enlace-accion enlace" type="button" id="btnOlvido">¿Has olvidado la contraseña?</button>
-      <div class="separador oculto" id="sepEntrar">o</div>
+      <div class="separador" hidden id="sepEntrar">o</div>
       <div class="google" id="googleEntrar"></div>
     </form>
 
     <!-- La logica de estos dos formularios esta en cuenta-correo.js. -->
-    <form id="formOlvido" class="vt-campos oculto" autocomplete="on">
+    <form id="formOlvido" class="vt-campos" hidden autocomplete="on" data-vt-validar>
       <p class="vt-small vt-muted">
         Escribe el correo de tu cuenta y te mandamos un enlace para poner una contraseña nueva.
       </p>
@@ -455,7 +447,7 @@
       <button class="vt-enlace-accion enlace" type="button" id="btnOlvidoVolver">Volver a entrar</button>
     </form>
 
-    <form id="formRestablecer" class="vt-campos oculto" autocomplete="on">
+    <form id="formRestablecer" class="vt-campos" hidden autocomplete="on" data-vt-validar>
       <p class="vt-small vt-muted">Elige tu contraseña nueva.</p>
       <div class="vt-field">
         <label for="restablecerPassword">Contraseña nueva (mínimo 6 caracteres)</label>
@@ -464,7 +456,7 @@
       <button class="vt-btn" type="submit" id="btnRestablecer">Guardar contraseña</button>
     </form>
 
-    <form id="formAlta" class="vt-campos oculto" autocomplete="on">
+    <form id="formAlta" class="vt-campos" hidden autocomplete="on" data-vt-validar>
       <p class="vt-small vt-muted">
         El grupo es cerrado: la cuenta queda pendiente hasta que un administrador la aprueba.
       </p>
@@ -494,7 +486,7 @@
       <button class="vt-btn" type="submit" id="btnAlta">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">person</span>Crear cuenta
       </button>
-      <div class="separador oculto" id="sepAlta">o</div>
+      <div class="separador" hidden id="sepAlta">o</div>
       <div class="google-alta bloqueado" id="cajaGoogleAlta">
         <div class="google" id="googleAlta"></div>
         <button type="button" class="tapa-google" id="tapaGoogleAlta" aria-label="Registrarse con Google"></button>
@@ -502,7 +494,7 @@
     </form>
   </section>
 
-  <section id="panelAdmin" class="vt-card oculto">
+  <section id="panelAdmin" class="vt-card" hidden>
     <span class="vt-label vt-gold">Administración</span>
     <h4 class="vt-mt-xs">Cuentas pendientes</h4>
     <div id="listaPendientes" class="vt-mt-md"></div>
@@ -524,6 +516,7 @@
 <script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-visor.js"></script>
 <script src="/front/comun/vt-foto.js"></script>
+<script src="/front/comun/vt-horario.js"></script>
 <script src="/front/pantallas/cuenta/cuenta-perfil.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta-rating.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta.js"></script>

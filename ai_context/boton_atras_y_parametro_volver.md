@@ -58,8 +58,8 @@ torneo de `/tournaments`, la pestaña de `/ranking` y los filtros de
 Claves en uso: `/partidos` y `/partidos-abiertos` `filtro`; `/comunidad`
 `filtro` y `q`; `/history` `anio`, `mes` y `jugador`; `/tournaments`
 `torneo` y `jugador`; `/ranking` `categoria`; `/rating` `fecha`,
-`inactivos`, `fiabilidad` y `rd`. Ninguna se llama `volver`, que es de este
-mecanismo.
+`inactivos`, `fiabilidad` y `rd`; `/tablon` `filtro`. Los avisos personales
+que abren pantallas secundarias indican el Tablón como destino de vuelta.
 
 En `/cuenta` el parámetro `volver` pertenece al flujo de autenticación:
 se usa al terminar de iniciar sesión.
