@@ -167,6 +167,13 @@ todo obliga a calcular el rating en el servidor.
   bandeja es de 7 días, también para los recordatorios de valorar.
 - **El permiso de editar mira los jugadores de antes de la edición**, no los
   de después: si no, cualquiera se metería en un partido ajeno poniéndose en él.
+  Y desde el 2026-12-07 mira también los de después (Adrián: editar, solo
+  los jugadores del partido o un administrador): un jugador que edita tiene
+  que seguir siendo uno de los cuatro. Antes podía cambiarlos a todos, salir
+  él y dejar un partido de otros, lo mismo que `noJuegaEn` cierra al subir
+  uno nuevo. `updateExistingMatch` devuelve `fuera` y `submitResult` responde
+  403 «No puedes quitarte del partido al editarlo». Probado en local con una
+  cuenta de miembro: quitarse, 403; editar quedándose, 200.
 - **Subir un resultado nuevo es también de los cuatro jugadores y de los
   administradores** (Adrián, 2026-12-07). Hasta entonces bastaba con tener
   sesión: cualquiera metía un partido de otros cuatro y les movía el rating.
