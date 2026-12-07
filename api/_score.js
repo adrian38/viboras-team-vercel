@@ -11,8 +11,8 @@
 // `league-results.html`, retirada el 2026-10-16), y el motor de rating ya esta
 // triplicado en este repositorio. Las paginas ensenan el mensaje del API.
 //
-// Fuera de aqui quedan los torneos (`timed_games`, pozo y cuadros), que se
-// cargan por `api/league-admin.js` y si admiten marcadores a juegos.
+// Pozo y Apocalipsis comparten la lectura de sus marcadores a juegos. Las
+// importaciones históricas por CSV siguen su propio formato.
 
 const NOMBRE_SET = ['set 1', 'set 2', 'set 3'];
 
@@ -22,6 +22,17 @@ function toScore(value) {
   if (!/^\d+$/.test(raw)) return NaN;
   const numero = Number(raw);
   return numero <= 2147483647 ? numero : NaN;
+}
+
+export function leerMarcadorTorneo(body) {
+  if (body?.borrar === true) return { juegos1: null, juegos2: null };
+  const juegos1 = toScore(body?.juegos1);
+  const juegos2 = toScore(body?.juegos2);
+  if (![juegos1, juegos2].every((n) => Number.isInteger(n) && n >= 0 && n <= 99)) {
+    return { problema: 'Los juegos son números enteros de 0 a 99.' };
+  }
+  if (juegos1 === juegos2) return { problema: 'Un empate no vale: jugad la bola de oro y apuntad cómo queda.' };
+  return { juegos1, juegos2 };
 }
 
 // Dos cosas distintas que la pagina decia igual: un 3-0 es un set **sin

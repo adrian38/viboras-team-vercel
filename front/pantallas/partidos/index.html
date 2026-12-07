@@ -59,16 +59,14 @@
     </button>
   </div>
 
-  <!-- Las dos pestanas, con su cuenta: partidos.js las vuelve a pintar al
-       cargar. Escritas aqui para que la barra no salga vacia mientras. -->
   <div class="vt-segmentos" id="filtros" role="tablist" aria-label="Filtrar mis partidos">
-    <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="true">Por jugar</button>
-    <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false">Jugados</button>
+    <button type="button" class="vt-segmentos__opcion" role="tab" data-filtro="por-jugar" aria-selected="true">Por jugar</button>
+    <button type="button" class="vt-segmentos__opcion" role="tab" data-filtro="jugados" aria-selected="false" tabindex="-1">Jugados</button>
   </div>
 
   <!-- Aqui pinta partidos.js una tarjeta por partido. Vacio hasta que
        responde el API: no hay maqueta de relleno que ensenar. -->
-  <div id="lista" class="vt-page"></div>
+  <div id="lista" class="vt-page" role="tabpanel"></div>
 
 </div>
 
@@ -77,6 +75,7 @@
 <script src="/front/comun/vt-combo.js"></script>
 <script src="/front/comun/vt-apuntar-a.js"></script>
 <script src="/front/comun/vt-estado-url.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
 <script src="/front/pantallas/partidos/partidos.js"></script>
 </body>
 </html>

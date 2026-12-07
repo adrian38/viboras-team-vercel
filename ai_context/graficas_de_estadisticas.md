@@ -64,6 +64,8 @@ al primero. Comprobado: eligiendo «grande, pequeña», la grande quedó arriba.
   que `tablon` ([[tamano_del_codigo_y_trinquete]]).
 - **`switchView()` no cambia `currentView` al ir a «Gráficas».** `sortState`
   se indexa con él; la pestaña de gráficas no es una vista de la tabla.
+- Si falla la lista, se puede pulsar «Reintentar» o volver a la pestaña. La lista
+  queda cargada solo tras recibir una respuesta válida, también si está vacía.
 - **`.event-type-filter[hidden]` necesita su regla**: la clase lleva
   `display:flex`, que gana al atributo `hidden`.
 

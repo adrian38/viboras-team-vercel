@@ -171,20 +171,26 @@ propósito: `matches` lo leen `/tournaments`, `/players`, `/statistics`,
 `api/perfil.js` y `api/avisos.js`, y veinte partidos fantasma ensuciarían a
 todos.
 
-`sincronizarRondas()` corre después de cada marcador y hace las dos cosas:
-encadena hacia delante lo que ya se puede formar y borra hacia atrás lo que ha
-dejado de poder formarse. Un partido cuyos cuatro jugadores no cambian
-conserva su marcador; el que cambia lo pierde, porque ya no es el mismo
-partido. La respuesta del API dice cuántos resultados se han perdido y la
-pantalla lo enseña.
+`planificarPozo()` encadena lo que ya se puede formar y localiza las rondas
+que han dejado de poder formarse. Conserva el marcador de una pista mientras
+sus cuatro puestos sigan iguales. Si el plan pierde marcadores, el API
+devuelve el número antes de escribir y la pantalla usa el mismo diálogo que
+Apocalipsis. Aceptar confirma la revisión `rev` del cuadro. Si otra persona
+guardó mientras estaba abierto el diálogo, un 409 obliga a revisar el cambio
+de nuevo. `guardarPozo()` cambia la revisión y las filas de `matches` en la
+misma sentencia. Los pozos anteriores arrancan con revisión cero.
+
+Pozo y Apocalipsis usan `leerMarcadorTorneo()` de `api/_score.js` y el mismo
+editor en el navegador. Los dos aplican el rango entero de 0 a 99 y la regla
+de la bola de oro.
 
 ## Quién puede qué
 
 - **Crear un pozo**: solo un administrador.
 - **Apuntar o corregir el marcador de una pista**: solo un administrador,
-  cualquier marcador, también el de una ronda cerrada. Corregir una ronda ya
-  cerrada vuelve a formar las posteriores y **pierde sus resultados**, porque
-  ya no son los mismos partidos.
+  cualquier marcador, también el de una ronda cerrada. Corregir una ronda
+  vuelve a formar las posteriores. Si cambian las parejas de una pista con
+  marcador, el diálogo muestra cuántos se perderían al confirmar.
 - **Cambiar los jugadores de un pozo ya creado**: solo un administrador, desde
   la sección plegada «Cambiar jugadores» de `/pozo`. Ver abajo.
 
@@ -218,16 +224,11 @@ jugadores»** de `/pozo`, que solo ve un administrador.
   jugador del torneo dado de baja después no sale en `getNames`, y sin añadirlo
   su desplegable no tendría su nombre: lo cambiaría por otro sin que nadie lo
   pidiera.
-- **Vale lo mismo que corregir una ronda cerrada.** `cambiarSiembra()` de
-  `api/_pozo.js` guarda la siembra nueva, vuelve a montar la ronda 1 con ella
-  por el mismo `ajustarRonda()` y deja que `sincronizarRondas()` encadene el
-  resto: la pista cuyos cuatro jugadores se quedan igual conserva su resultado,
-  la que cambia lo pierde, y las rondas posteriores se vuelven a formar. La
-  respuesta dice cuántos resultados se han perdido y la pantalla lo enseña.
+- **Vale lo mismo que corregir una ronda cerrada.** La nueva siembra sirve de
+  entrada al plan para volver a montar la ronda 1 y encadenar el resto.
   **Cambiar de lado a alguien con su pareja también pierde el resultado de esa
   pista**, aunque el marcador siga siendo el mismo: `mismosJugadores()` compara
-  puesto por puesto. Es el precio de tener un solo camino; la pantalla avisa
-  antes de guardar cuando el torneo ya tiene resultados.
+  puesto por puesto. El diálogo se muestra si el cambio elimina marcadores.
 - **La clasificación se recalcula sola**: sale de `matches` y de la siembra,
   no hay nada acumulado que arreglar. Quien sale del torneo desaparece de la
   tabla y quien entra hereda el puesto, con los resultados que ese puesto

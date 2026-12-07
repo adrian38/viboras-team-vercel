@@ -20,6 +20,7 @@
   ];
 
   let cargadas = false;
+  let cargando = false;
   let soyAdmin = false;
 
   // front/comun/vt-dom.js
@@ -87,6 +88,7 @@
     const lista = document.getElementById('graficasLista');
     try {
       const { graficas } = await vtApi.pedir('/api/tablon?action=graficas');
+      cargadas = true;
       lista.textContent = '';
       if (!graficas.length) {
         lista.appendChild(el('p', 'vt-vacio', 'Todavía no hay gráficas.'));
@@ -95,8 +97,11 @@
       graficas.forEach((g) => lista.appendChild(pintarGrafica(g)));
       lista.querySelectorAll('.grafica__img').forEach((img) => observador.observe(img));
     } catch (e) {
-      lista.textContent = '';
-      lista.appendChild(el('p', 'vt-estado', e.message));
+      cargadas = false;
+      const estado = vtDom.el('div', { class: 'vt-estado' },
+        vtDom.el('p', { class: 'vt-mt-0', role: 'status', texto: e.message }),
+        vtDom.el('button', { type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', texto: 'Reintentar', onclick: mostrar }));
+      lista.replaceChildren(estado);
     }
   }
 
@@ -172,17 +177,21 @@
   // La primera vez que se abre la pestana: quien no la abre no se descarga
   // nada.
   async function mostrar() {
-    if (cargadas) return;
-    cargadas = true;
+    if (cargadas || cargando) return;
+    cargando = true;
     // auth-client.js va con defer: window.vtMe no existe hasta
     // DOMContentLoaded, y con ?vista=graficas se llega aqui antes.
-    if (document.readyState === 'loading') {
-      await new Promise((listo) => document.addEventListener('DOMContentLoaded', listo, { once: true }));
+    try {
+      if (document.readyState === 'loading') {
+        await new Promise((listo) => document.addEventListener('DOMContentLoaded', listo, { once: true }));
+      }
+      const me = await window.vtMe;
+      soyAdmin = Boolean(me && me.role === 'admin');
+      document.getElementById('graficasAdmin').hidden = !soyAdmin;
+      await cargar();
+    } finally {
+      cargando = false;
     }
-    const me = await window.vtMe;
-    soyAdmin = Boolean(me && me.role === 'admin');
-    document.getElementById('graficasAdmin').hidden = !soyAdmin;
-    await cargar();
   }
 
   const fichero = document.getElementById('graficasFichero');

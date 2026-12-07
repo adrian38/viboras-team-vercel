@@ -69,97 +69,53 @@ async function cargarPozo(id) {
 
 // --- Marcador ------------------------------------------------------------
 
-function cajaDeEquipo(equipo, valor, marca) {
-  const campo = el('input', {
-    class: 'vt-input vt-input--numero juegos', type: 'number', inputmode: 'numeric',
-    min: '0', max: '99', value: valor === null ? '' : String(valor),
-    'aria-label': 'Juegos de ' + nombresDe(equipo)
-  });
-  const fila = el('div', { class: 'marcador__fila' },
-    el('span', { class: 'marcador__equipo' + (marca ? ' marcador__equipo--yo' : ''), texto: nombresDe(equipo) }),
-    campo);
-  return { fila, campo };
-}
-
-// Un empate no se guarda: se juega. La pantalla lo dice y deja el boton de
-// guardar apagado mientras los dos numeros sean iguales. Hasta el 2026-11-12
-// preguntaba que pareja se llevaba la pista; ahora el grupo juega la bola de
-// oro, que para eso la ronda a reloj deja tiempo de sobra.
-function avisoDelEmpate() {
-  return el('div', { class: 'empate' },
-    el('p', { class: 'empate__texto', texto: 'Vais empatados a juegos: jugad la bola de oro y apuntad cómo queda.' }));
-}
-
-// Las dos casillas se montan UNA vez y no se vuelven a crear: rehacerlas en
-// cada tecla le quitaba el foco a quien estaba escribiendo, y un marcador de
-// dos cifras se quedaba en la primera. Lo que se rehace es solo lo que depende
-// de los valores: el aviso del empate y los botones.
 function editorDeMarcador(partido) {
   const yo = estado.datos.yo.playerId;
-  const uno = cajaDeEquipo(partido.team1, partido.juegos1, partido.team1.some((j) => j.id === yo));
-  const dos = cajaDeEquipo(partido.team2, partido.juegos2, partido.team2.some((j) => j.id === yo));
-  const zonaEmpate = el('div');
-  const acciones = el('div', { class: 'vt-acciones' });
-
-  const refrescar = () => {
-    const a = uno.campo.value.trim();
-    const b = dos.campo.value.trim();
-    const empatan = a !== '' && a === b;
-    zonaEmpate.textContent = '';
-    if (empatan) zonaEmpate.append(avisoDelEmpate());
-    acciones.textContent = '';
-    for (const boton of botonesDelEditor(partido, uno.campo, dos.campo, empatan)) acciones.append(boton);
-  };
-
-  for (const campo of [uno.campo, dos.campo]) campo.addEventListener('input', refrescar);
-  refrescar();
-  return el('div', { class: 'marcador' }, uno.fila, dos.fila, zonaEmpate, acciones);
+  return vtMarcadorTorneo.crear({
+    equipos: [partido.team1, partido.team2].map((equipo, i) => ({
+      nombre: nombresDe(equipo), juegos: i === 0 ? partido.juegos1 : partido.juegos2,
+      propio: equipo.some((j) => j.id === yo)
+    })),
+    guardar: (datos) => enviar(partido, datos),
+    borrar: partido.juegos1 !== null && (() => enviar(partido, { borrar: true })),
+    cancelar: estado.editando === partido.id && (() => { estado.editando = null; pintar(); })
+  });
 }
 
-function botonesDelEditor(partido, campo1, campo2, empatan) {
-  const listo = campo1.value.trim() !== '' && campo2.value.trim() !== '' && !empatan;
-  const guardar = el('button', {
-    type: 'button', class: 'vt-btn', disabled: listo ? null : 'disabled',
-    onclick: () => enviar(partido, {
-      juegos1: Number(campo1.value), juegos2: Number(campo2.value)
-    })
-  }, icono('scoreboard', true), 'Guardar resultado');
-
-  const botones = [guardar];
-  if (partido.juegos1 !== null) {
-    botones.push(el('button', {
-      type: 'button', class: 'vt-btn vt-btn--danger vt-btn--sm',
-      onclick: async () => { if (await vtDialogo.confirmar({ titulo: '¿Borrar el resultado de esta pista?', aceptar: 'Borrar', peligro: true })) enviar(partido, { borrar: true }); }
-    }, 'Borrar'));
+async function escribir(accion, datos, aviso) {
+  aviso.textContent = '';
+  const eventId = estado.id;
+  const rev = estado.datos.evento.rev ?? 0;
+  const mandar = (extra) => pedir('/api/write?action=' + accion, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ eventId, rev, ...datos, ...extra })
+  }).catch(() => ({ ok: false }));
+  let r = await mandar();
+  if (estado.id !== eventId) return null;
+  if (r.status === 409 && r.cuerpo?.error === 'dependientes') {
+    if (!await vtMarcadorTorneo.confirmarPerdida(r.cuerpo) || estado.id !== eventId) return null;
+    r = await mandar({ confirmar: true });
   }
-  if (estado.editando === partido.id) {
-    botones.push(el('button', {
-      type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm',
-      texto: 'Cancelar', onclick: () => { estado.editando = null; pintar(); }
-    }));
+  if (estado.id !== eventId) return null;
+  if (r.status === 409 && r.cuerpo?.error === 'conflicto') {
+    estado.editando = null;
+    await cargarPozo(eventId);
+    pintar();
   }
-  return botones;
+  if (!r.ok) {
+    aviso.textContent = r.cuerpo?.message || 'No se ha podido guardar. Inténtalo otra vez.';
+    return null;
+  }
+  return r.cuerpo;
 }
 
 async function enviar(partido, datos) {
-  const aviso = document.getElementById('aviso');
-  aviso.textContent = '';
-  const cuerpo = Object.assign({ eventId: estado.id, matchId: partido.id }, datos);
-  const { ok, cuerpo: respuesta } = await pedir('/api/write?action=submitPozoResult', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(cuerpo)
-  });
-  if (!ok) {
-    aviso.textContent = (respuesta && respuesta.message) || 'No se ha podido guardar. Inténtalo otra vez.';
-    return;
-  }
+  const respuesta = await escribir('submitPozoResult', { matchId: partido.id, ...datos }, document.getElementById('aviso'));
+  if (!respuesta) return;
   estado.editando = null;
-  if (respuesta.perdidos) {
-    window.vtToast(`Guardado. Se han borrado ${respuesta.perdidos} resultado(s) de rondas posteriores.`, 6000);
-  } else {
-    window.vtToast('Resultado guardado');
-  }
+  const { perdidos } = respuesta;
+  window.vtToast(perdidos ? `Guardado. Se han borrado ${perdidos} resultado(s) de rondas posteriores.` : 'Resultado guardado',
+    perdidos ? 6000 : undefined);
   await cargarPozo(estado.id);
   pintar();
 }
@@ -209,8 +165,9 @@ function pintarTuPista() {
     el('div', { class: 'vt-sec-title' }, el('h3', { texto: `Tu pista · ronda ${ultima.numero}` })),
     el('p', { class: 'vt-muted', texto: `Pista ${mio.pista} · ganar vale ${mio.puntos[0]} puntos, perder ${mio.puntos[1]}` })
   );
-  if (puedoEditar()) caja.append(editorDeMarcador(mio));
-  else caja.append(el('p', { class: 'vt-muted', texto: 'Al acabar, apuntad parejas y resultado en la hoja. De subirlo se encarga un administrador.' }));
+  if (puedoEditar()) {
+    if (estado.editando !== mio.id) caja.append(editorDeMarcador(mio));
+  } else caja.append(el('p', { class: 'vt-muted', texto: 'Al acabar, apuntad parejas y resultado en la hoja. De subirlo se encarga un administrador.' }));
 }
 
 function marcadorDe(partido) {
@@ -258,8 +215,8 @@ function pintarRondas() {
         el('p', { class: 'vt-muted', texto: 'Se formará cuando la ronda anterior tenga todos los resultados.' })));
       continue;
     }
-    const detalle = el('details', { class: 'ronda vt-plegable' });
-    if (ultima && ronda.numero === ultima.numero) detalle.setAttribute('open', 'open');
+    const abierta = ronda.numero === ultima?.numero || ronda.partidos.some((p) => p.id === estado.editando);
+    const detalle = el('details', { class: 'ronda vt-plegable', open: abierta ? '' : null });
     detalle.append(el('summary', {}, el('h4', { texto: `Ronda ${ronda.numero}` })));
     for (const partido of ronda.partidos) detalle.append(filaDePartido(partido));
     caja.append(detalle);
@@ -397,28 +354,13 @@ function pintarJugadores() {
   pintarPuestos();
 }
 
-function hayResultados() {
-  return estado.datos.rondas.some((r) => r.partidos.some((p) => p.juegos1 !== null));
-}
-
 async function guardarJugadores() {
   const aviso = document.getElementById('avisoJugadores');
   const boton = document.getElementById('guardarJugadores');
-  aviso.textContent = '';
-  if (hayResultados() && !await vtDialogo.confirmar({
-    titulo: '¿Cambiar los jugadores?',
-    texto: 'Este torneo ya tiene resultados. Las pistas cuyos cuatro jugadores cambien los pierden y las rondas siguientes se vuelven a formar.',
-    aceptar: 'Cambiar jugadores', peligro: true
-  })) return;
   boton.disabled = true;
-  const { ok, cuerpo } = await pedir('/api/write?action=editPozoPlayers', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ eventId: estado.id, jugadores: estado.lista })
-  });
-  if (!ok) {
-    aviso.textContent = (cuerpo && cuerpo.message) || 'No se han podido cambiar los jugadores. Inténtalo otra vez.';
-    boton.disabled = false;
+  const cuerpo = await escribir('editPozoPlayers', { jugadores: estado.lista }, aviso);
+  if (!cuerpo) {
+    boton.disabled = !estado.lista || !haCambiado();
     return;
   }
   window.vtToast(cuerpo.perdidos
