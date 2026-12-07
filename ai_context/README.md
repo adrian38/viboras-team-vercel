@@ -203,7 +203,7 @@ que hay.
   de `beforeinstallprompt` ya dice que está instalada y por qué en iPhone no
   se ofrece nada —Safari no deja saberlo—, y por qué el manifiesto no recarga
   en caliente en Docker.
-- `prioridad_de_avisos.md`: prioridades, agrupación y plazos de caducidad por tipo de aviso.
+- `prioridad_de_avisos.md`: prioridades, agrupación, caducidad y cancelaciones de convocatorias sustituidas.
 - `avisos_push.md`: los avisos de la campanita como notificación del móvil, con títulos por tipo;
   qué manda push y desde dónde, por qué la pregunta sale una vez por cuenta y
   dispositivo y el permiso sólo desde un clic, el iPhone sin instalar, las

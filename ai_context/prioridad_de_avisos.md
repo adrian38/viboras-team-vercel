@@ -21,6 +21,15 @@ no se reabre, se crea otro a la misma hora, y entonces la cancelación pasa a
 «Otros avisos». La misma lista
 filtrada alimenta los contadores.
 
+Si el jugador está en una convocatoria creada después de la cancelación para
+la misma sede, hora y duración, la anterior sigue en «Otros avisos», marcada
+como «Convocatoria anterior», aunque también se cancele la nueva. El
+2026-12-07, Oti canceló la convocatoria #21 a
+las 14:53 y Adrián canceló la #23 a las 19:50. Las dos eran para el 9 de
+diciembre, de 17:00 a 19:00 en San Inazio. La segunda cancelación sí se
+avisó a los demás con el nombre de Adrián. En su propia bandeja reapareció en
+«Ahora» el aviso anterior de Oti porque ya no había otro partido vivo.
+
 Cada aviso tiene un máximo de 7 días desde su creación, incluidos resultados,
 comunicados, altas y mensajes del buzón. Los recordatorios de valoración toman
 como origen la medianoche peninsular de la fecha del partido, que es el dato
