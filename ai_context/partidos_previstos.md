@@ -176,9 +176,12 @@ resultado más: esa pantalla no sabe de tipos.
 ## La hora es en punto, y por eso es una lista
 
 Las pistas se reservan **por franja horaria**, así que las y veinte no son una
-hora rara: son una hora que no se puede reservar. El servidor lo exige
-(`/^([01]\d|2[0-3]):00$/`) y la página ofrece un `<select>` de 07:00 a 23:00,
-con 19:00 por defecto.
+hora rara: son una hora que no se puede reservar. El servidor exige la hora
+en punto y entre las 9:00 y las 21:00 (`horaPermitida` en `api/partidos.js`), y
+la página ofrece un `<select>` de 09:00 a 21:00, con 19:00 por defecto. Son
+las mismas horas que se marcan en `/day` (Adrián, 2026-12-07; hasta entonces
+los partidos iban de 7:00 a 23:00). Un partido guardado antes a otra hora la
+conserva al editarlo, en la página y en el servidor.
 
 Era un `<input type="time">` y dio dos problemas a la vez. El primero es que
 dejaba poner las 19:20. El segundo lo vio Adrián en su móvil: en Android ese

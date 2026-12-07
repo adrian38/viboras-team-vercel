@@ -77,11 +77,12 @@ function pintarCriterios() {
 
 // --- Horario -----------------------------------------------------------------
 
-// Las pistas se reservan por hora en punto, como en /partido-nuevo, y de 7:00
-// a 23:00. Una hora guardada antes que no este en la lista se conserva: abrir
-// la configuracion no puede cambiarla por la espalda.
-const PRIMERA_HORA = 7;
-const ULTIMA_HORA = 23;
+// Las pistas se reservan por hora en punto, como en /partido-nuevo, y de 9:00
+// a 21:00, las horas de /day (hasta el 2026-12-07, de 7:00 a 23:00). Una hora
+// guardada antes que no este en la lista se conserva: abrir la configuracion
+// no puede cambiarla por la espalda.
+const PRIMERA_HORA = 9;
+const ULTIMA_HORA = 21;
 
 function pintarHoras(select, actual) {
   const horas = [];

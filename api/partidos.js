@@ -30,7 +30,21 @@ const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 // Hora EN PUNTO. Las pistas se reservan por franja horaria, asi que las y
 // veinte no existen: no son una hora rara, son una hora que no se puede
 // reservar. Y los recordatorios de la reserva cuentan franjas enteras.
-const HORA = /^([01]\d|2[0-3]):00$/;
+// De 9:00 a 21:00, las mismas horas que se marcan en /day (Adrian,
+// 2026-12-07; hasta entonces de 7:00 a 23:00). La lista de la pagina es la
+// misma: front/pantallas/partido-nuevo/partido-nuevo.js.
+const HORA = /^\d{2}:00$/;
+const PRIMERA_HORA = 9;
+const ULTIMA_HORA = 21;
+const horaEnMadrid = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+// Un partido guardado antes a otra hora la conserva al editarlo: cambiarle el
+// nivel no puede obligar a moverle la hora. Es lo que hace la pagina.
+function horaPermitida(hora, guardada) {
+  if (!HORA.test(hora)) return false;
+  const h = Number(hora.slice(0, 2));
+  return (h >= PRIMERA_HORA && h <= ULTIMA_HORA) || hora === guardada;
+}
 
 function error(res, codigo, estado, mensaje) {
   res.status(estado).json({ ok: false, error: codigo, message: mensaje });
@@ -55,7 +69,7 @@ function exigirFicha(res, user) {
 // contestado ya el error. La sede libre es obligatoria con «otro» y tiene que
 // faltar con cualquier otra: la misma regla de caracteres que un nombre de
 // jugador, porque la sede se pinta con innerHTML y va en los avisos.
-async function leerFormulario(req, res) {
+async function leerFormulario(req, res, horaGuardada = null) {
   const data = await readBody(req);
   const fecha = String(data?.fecha || '').trim();
   const hora = String(data?.hora || '').trim();
@@ -63,8 +77,8 @@ async function leerFormulario(req, res) {
   const sede = String(data?.sede || '').trim();
   const sedeLibre = String(data?.sedeLibre || '').trim();
   const niveles = nivelesParaGuardar(data?.niveles);
-  if (!FECHA.test(fecha) || !HORA.test(hora)) {
-    return error(res, 'bad_date', 400, 'Pon una fecha y una hora en punto.');
+  if (!FECHA.test(fecha) || !horaPermitida(hora, horaGuardada)) {
+    return error(res, 'bad_date', 400, 'Pon una fecha y una hora en punto, de 9:00 a 21:00.');
   }
   if (!DURACIONES.includes(duracion)) {
     return error(res, 'bad_duration', 400, 'El partido dura una hora o dos.');
@@ -414,7 +428,7 @@ async function editar(req, res, user) {
   if (partido.creador_player_id !== user.player_id && user.role !== 'admin') {
     return error(res, 'forbidden', 403, 'Solo pueden cambiarlo quien lo creó y los administradores.');
   }
-  const datos = await leerFormulario(req, res);
+  const datos = await leerFormulario(req, res, horaEnMadrid.format(new Date(partido.empieza_at)));
   if (!datos) return;
   const empieza = await leerInstante(res, datos.fecha, datos.hora);
   if (!empieza) return;

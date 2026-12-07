@@ -15,14 +15,14 @@ const MARGEN_MINUTOS = 15;
 const AVISO_RESERVA_MINUTOS = 48 * 60 + 30;
 
 // Las pistas se reservan por hora en punto, asi que la hora de inicio es una
-// lista cerrada y no un reloj. De 7:00 a 23:00: no es una franja inventada
-// por horario de nadie, es sencillamente el dia, y lo que no cabe fuera de
-// ahi tampoco se juega.
+// lista cerrada y no un reloj. De 9:00 a 21:00, las mismas horas que se
+// marcan en /day (Adrian, 2026-12-07; hasta entonces de 7:00 a 23:00).
 //
-// El servidor exige lo mismo (`:00`), asi que esta lista no es una comodidad
-// de la pagina: es la regla, escrita dos veces porque la pagina es estatica.
-const PRIMERA_HORA = 7;
-const ULTIMA_HORA = 23;
+// El servidor exige lo mismo (en punto y de 9 a 21, api/partidos.js), asi que
+// esta lista no es una comodidad de la pagina: es la regla, escrita dos veces
+// porque la pagina es estatica.
+const PRIMERA_HORA = 9;
+const ULTIMA_HORA = 21;
 
 const comoHora = (n) => `${String(n).padStart(2, '0')}:00`;
 
