@@ -42,10 +42,10 @@ export const DURACIONES = [60, 120];
 // api/_inscripcion.js). No se inventa ninguna escala nueva.
 //
 // Ojo con lo que significa la coincidencia: son los mismos nombres, pero uno
-// sale del rating de hoy y el otro de lo que dijo al apuntarse. Aqui es una
-// declaracion del convocante («a este partido vienen intermedios y
-// avanzados»), no un filtro: nadie comprueba el nivel de quien se apunta.
-// Si algun dia filtra, hay que decidir cual de los dos manda.
+// sale del rating de hoy y el otro de lo que dijo al apuntarse. Manda el
+// rating de hoy: `nivelQueFalta` (mas abajo) filtra con `categoriaDe` al
+// crear, apuntarse, apuntar a otro, esperar plaza y editar los niveles, y
+// deja entrar a quien aun no tiene categoria calculada.
 //
 // `niveles` a NULL quiere decir «todos», y es lo normal.
 export const NIVELES = {
