@@ -110,41 +110,10 @@
 
 /* La normativa, al pie de las tarjetas. Bajo aqui de la barra de arriba el
    2026-11-02, con la maqueta de Stitch: arriba competia con la campana y el
-   chip de cuenta en 375 px —por eso el chip se quedaba en el icono por debajo
-   de 420—, y no es un modulo del grupo como los de arriba. Fila fina a
-   proposito: es el documento que se lee una vez, no algo de cada semana.
-   El fondo del icono va en rgba porque CSS no deja una var() dentro; es el
-   mismo valor que .block-icon. */
-.normativa{
-  display:flex;align-items:center;gap:var(--vt-sm);
-  background:var(--vt-surface);
-  border:1px solid var(--vt-border);
-  border-radius:var(--vt-r-lg);
-  padding:var(--vt-sm) var(--vt-md);
-  color:var(--vt-text);
-  text-decoration:none;
-  transition:border-color .2s ease,background .2s ease;
-}
-@media (hover:hover){.normativa:hover{border-color:var(--vt-border-gold);background:var(--vt-surface-2)}}
-.normativa:active{border-color:var(--vt-border-gold);background:var(--vt-surface-2);transition-duration:0s}
-.normativa:focus-visible{outline:2px solid var(--vt-gold-light);outline-offset:2px}
-.normativa__icono{
-  display:flex;align-items:center;justify-content:center;
-  width:32px;height:32px;flex:0 0 auto;
-  border-radius:var(--vt-r);
-  background:rgba(245,158,11,0.14);
-  color:var(--vt-gold);
-}
-.normativa__texto{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.normativa__titulo{
-  font-family:var(--vt-font-head);
-  font-size:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
-  color:var(--vt-text-strong);line-height:1;
-}
-.normativa__sub{font-size:12px;color:var(--vt-muted);line-height:1.3}
-.normativa__flecha{color:var(--vt-muted);transition:color .2s ease,transform .2s ease}
-@media (hover:hover){.normativa:hover .normativa__flecha{color:var(--vt-gold);transform:translateX(2px)}}
-.normativa:active .normativa__flecha{color:var(--vt-gold);transform:translateX(2px);transition-duration:0s}
+   chip de cuenta en 375 px, y no es un modulo del grupo como los de arriba.
+   Es una .vt-fila-enlace (theme.css), como los accesos de /cuenta y de
+   Administracion: hasta el 2026-12-07 tenia su propia copia aqui (.normativa,
+   con fondo, borde, icono y flecha pintados en la pagina). */
 
 /* Un <p> y no un <label>: describe la tarjeta, no nombra ningun campo. */
 p.small{
@@ -295,13 +264,13 @@ p.small{
     </div>
   </div>
 
-  <a class="normativa" href="/group-normativa">
-    <span class="normativa__icono"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">gavel</span></span>
-    <span class="normativa__texto">
-      <span class="normativa__titulo">Normativa del grupo</span>
-      <span class="normativa__sub">Convivencia, compromiso y nuevas incorporaciones</span>
+  <a class="vt-fila-enlace normativa" href="/group-normativa">
+    <span class="vt-fila-enlace__icono"><span class="ms notranslate" translate="no" aria-hidden="true">gavel</span></span>
+    <span class="vt-fila-enlace__cuerpo">
+      <span class="vt-fila-enlace__titulo">Normativa del grupo</span>
+      <span class="vt-small">Convivencia, compromiso y nuevas incorporaciones</span>
     </span>
-    <span class="ms notranslate normativa__flecha" translate="no" aria-hidden="true">chevron_right</span>
+    <span class="ms ms--sm notranslate vt-fila-enlace__flecha" translate="no" aria-hidden="true">chevron_right</span>
   </a>
 
 </div>

@@ -76,7 +76,7 @@ muestra con `.vt-estado` y la lista vacía con `.vt-vacio`.
 | Bloque de contenido | `.vt-card`, `.vt-card--accent` (filo dorado arriba), `.vt-card--glow` | todas; desde el 2026-11-30 también las tarjetas de la portada, `/players`, `/rating-test` y `/valorar`, que eran copias con otro nombre |
 | **Caja dentro de una tarjeta** (filtros de arriba de una lista, el equipo de un marcador, el resultado de un cálculo) | `.vt-panel`; para una barra de filtros baja, la página le pone `padding:var(--vt-sm) var(--vt-md)` | historial, torneos, ranking, rating, enviar resultado (una tarjeta por partido, con sus propios equipos y marcador), jugadores, rating-test |
 | **Estado con una acción al lado** | `.vt-panel.vt-panel--estado`. `.vt-panel--completo` marca el estado completado en dorado y `.vt-enlace-accion` pinta el enlace. | Inscripción en el alta de Cuenta |
-| **Abrir un destino desde una fila** | `.vt-fila-enlace` en un enlace o botón con `__cuerpo`, `__titulo` y `__flecha`. `__icono` es opcional. Se puede pulsar toda la fila | Accesos de Administración, importaciones y fichas del directorio; «Avisos push» y «Buzón de sugerencias» de `/cuenta` desde el 2026-12-07 (eran un `.ajuste` de la página con un icono en caja de botón que no hacía nada y, en el buzón, solo la flecha se podía tocar) |
+| **Abrir un destino desde una fila** | `.vt-fila-enlace` en un enlace o botón con `__cuerpo`, `__titulo` y `__flecha`. `__icono` es opcional. Se puede pulsar toda la fila | Accesos de Administración, importaciones y fichas del directorio; «Normativa del grupo» de la portada desde el 2026-12-07 (era `.normativa`, una copia entera en su `<style>`); «Avisos push» y «Buzón de sugerencias» de `/cuenta` desde el 2026-12-07 (eran un `.ajuste` de la página con un icono en caja de botón que no hacía nada y, en el buzón, solo la flecha se podía tocar) |
 | **Caja hundida de datos o gráficas** | `.vt-well` | cuenta, jugador, la gráfica de `/players`, los jugadores por elegir de `/pozo-nuevo` (la página le pone su altura y un padding menor) |
 | Etiqueta de categoría o estado | `.vt-badge` (con `.vt-badge__dot` si lleva punto). La categoría de nivel es siempre esta, en `/cuenta`, `/jugador`, `/comunidad` y `/valorar`; los niveles de fiabilidad de `/rating-info` son `.vt-badge` con el color de su nivel. La variante `.vt-badge--estado` toma su color de `--vt-badge-color` para los estados de Administración → Jugadores | tablón, buzón, cuenta, jugador, comunidad, valorar, ranking (periodo), rating-info |
 | Dato corto al lado de un título | `.vt-chip`, `.vt-chip--gold`: píldora sin relleno, porque **no se toca**. Hasta el 2026-12-07 llevaba el fondo, el borde y las esquinas de `.vt-btn--ghost` y parecía un botón («No cuenta para el rating» encima de «Configurar», en `/apocalipsis`). Lo que no se toca no lleva caja de botón; con el resultado como color, `.vt-chip--verde`, `--rojo` y `--apagado` (ganado, perdido, empate; «Miembro activo») | cuenta, jugador, comunidad, pozo, los nombres de historial y torneos; el evento de un partido en `/valorar` (`--apagado`) y el tipo de partido en la lista de `/players` (partido `--apagado`, liga normal, torneo `--gold`), que eran píldoras propias hasta el 2026-12-06 |
@@ -139,6 +139,14 @@ mostrar y esconder se usa `hidden`, nunca `style.display`.
 Estadísticas usa `.vt-casillas--compactas` en la fila de tipos. La variante
 compacta el grupo por debajo de 720 px y también está disponible para otras
 pantallas.
+
+Encontrado en la revisión del 2026-12-07, sin migrar todavía:
+
+- `/cuenta` y `/jugador` esconden con su propia clase `.oculto{display:none}`
+  (unas 50 veces entre marcado y JavaScript) en vez de con `hidden`. Es un
+  refactor sin cambio visible: va en su propio commit.
+- `/players` pinta cada partido del día en `.match-item`, una caja con filo
+  izquierdo que repite fondo, borde y radio de `.vt-panel`.
 
 Al encontrar una pieza nueva pintada en su página, se apunta aquí antes de
 migrarla.
