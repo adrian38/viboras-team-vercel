@@ -91,7 +91,7 @@ async function crear(body, res) {
     return;
   }
   if (!fechaValida(fecha)) { res.status(400).json({ ok: false, error: 'datos', message: 'La fecha no vale. Tiene que ser DD/MM/AAAA.' }); return; }
-  const campos = preparar.leerConfiguracion(body);
+  const campos = preparar.leerConfiguracion(body, { fecha });
   if (campos.error) { res.status(400).json({ ok: false, error: 'datos', message: campos.error }); return; }
   const config = { ...preparar.configuracionInicial(campos.participantes), ...campos };
   try {
@@ -249,7 +249,7 @@ async function iniciar(res, evento) {
 
 async function ejecutar(op, body, res, evento, partidos) {
   if (PREPARAR[op]) {
-    const r = await PREPARAR[op](body, evento.config);
+    const r = await PREPARAR[op](body, evento.config, evento);
     if (!r.config) { const { status, ...resto } = r; res.status(status).json({ ok: false, ...resto }); return; }
     await guardarConfig(evento, r.config);
     res.status(200).json({ ok: true, deshechas: Boolean(r.deshechas) });

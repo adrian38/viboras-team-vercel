@@ -16,6 +16,7 @@ import {
 } from './_apocalipsis-reglas.js';
 import { LADOS, METODOS_AUTOMATICOS_DE_PAREJAS, formarParejas, repartirGrupos, revisarParejas } from './_apocalipsis-parejas.js';
 import { fichasDe } from './_apocalipsis.js';
+import { horarioDelDia, horarioDice, minutosDe } from './_horario.js';
 
 const METODOS_DE_PAREJAS = [...METODOS_AUTOMATICOS_DE_PAREJAS, 'manual'];
 const METODOS_DE_GRUPOS = ['equilibrado', 'aleatorio', 'manual'];
@@ -70,7 +71,26 @@ function leerPrecio(valor) {
 
 // Los campos que se pueden tocar antes de empezar. Devuelve los campos
 // validados o { error }.
-export function leerConfiguracion(body) {
+// Las horas, dentro del horario de las pistas de ese dia (api/_horario.js):
+// se empieza hasta una hora antes de cerrar y se acaba desde una hora despues
+// de abrir, igual que las listas de /apocalipsis-nuevo. Una hora que ya estaba
+// guardada se acepta tal cual: abrir la configuracion no la puede invalidar.
+// Devuelve el texto del rechazo o null.
+function horaFueraDelHorario(fecha, horaInicio, horaFin, previa) {
+  const h = horarioDelDia(fecha);
+  if (!h) return null;
+  const fuera = (hora, desde, hasta, guardada) => hora && hora !== guardada
+    && !(minutosDe(hora) >= desde && minutosDe(hora) <= hasta);
+  if (fuera(horaInicio, h.abre, h.cierra - 60, previa?.horaInicio)
+    || fuera(horaFin, h.abre + 60, h.cierra, previa?.horaFin)) {
+    return `Esa hora está fuera del horario de las pistas: ${horarioDice(fecha)}.`;
+  }
+  return null;
+}
+
+// `contexto` es { fecha, previa }: la fecha del torneo (DD/MM/AAAA) para el
+// horario y la configuracion que habia, si la habia.
+export function leerConfiguracion(body, contexto = {}) {
   const participantes = toInt(body?.participantes);
   const formato = FORMATOS[participantes];
   if (!formato) return { error: 'El torneo se juega con 16 o 20 jugadores.' };
@@ -83,6 +103,8 @@ export function leerConfiguracion(body) {
   const horaInicio = String(body?.horaInicio || '').trim();
   const horaFin = String(body?.horaFin || '').trim();
   if ((horaInicio && !HORA.test(horaInicio)) || (horaFin && !HORA.test(horaFin))) return { error: 'Las horas van como HH:MM.' };
+  const fueraDeHorario = horaFueraDelHorario(contexto.fecha, horaInicio, horaFin, contexto.previa);
+  if (fueraDeHorario) return { error: fueraDeHorario };
   const metodoParejas = String(body?.metodoParejas || 'equilibrado');
   const metodoGrupos = String(body?.metodoGrupos || 'equilibrado');
   if (!METODOS_DE_PAREJAS.includes(metodoParejas) || !METODOS_DE_GRUPOS.includes(metodoGrupos)) return { error: 'Ese método no existe.' };
@@ -93,8 +115,8 @@ export function leerConfiguracion(body) {
 }
 
 // Cambiar el numero de jugadores deshace parejas y grupos: ya no caben.
-export function configurar(body, previa) {
-  const campos = leerConfiguracion(body);
+export function configurar(body, previa, evento) {
+  const campos = leerConfiguracion(body, { fecha: evento?.fecha, previa });
   if (campos.error) return mal(campos.error);
   const plazas = FORMATOS[campos.participantes].jugadores;
   if (previa.jugadores.length > plazas) return mal(`Hay ${previa.jugadores.length} jugadores apuntados y caben ${plazas}: quita antes a los que sobran.`);

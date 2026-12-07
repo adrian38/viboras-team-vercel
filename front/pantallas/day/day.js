@@ -67,8 +67,12 @@ slotsDiv.hidden = pasado
 // poder volver a marcar las horas propias cuando se sabe quien eres.
 let votos = {}
 
-for(let h=9; h<=21; h++){
-  const time = `${h}:00`
+// Una franja por hora de juego dentro del horario de las pistas de ese dia
+// (front/comun/vt-horario.js): de 8:00 a 20:00, y el domingo de 9:00 a 17:00,
+// porque la de las 20:00 es jugar de 20:00 a 21:00. Hasta el 2026-12-07 eran
+// de 9:00 a 21:00 todos los dias. El servidor acepta las mismas
+// (franjasDelDia en api/_horario.js).
+for(const time of window.vtHorario.horas(date, 0, 60, true)){
   const franja = document.createElement(readonly ? 'span' : 'label')
   franja.className = readonly ? 'vt-chip' : 'vt-casilla'
   if(!readonly){

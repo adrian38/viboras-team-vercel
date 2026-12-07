@@ -9,7 +9,8 @@ import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avis
 import { recalcularSinRuido } from './_rating.js';
 import { createPozo, editPozoPlayers, submitPozoResult } from './_pozo-api.js';
 import { escribirApocalipsis } from './_apocalipsis-api.js';
-import { guardarDisponibilidad, hoyEnMadrid, HORAS_DE_DISPONIBILIDAD } from './_disponibilidad.js';
+import { guardarDisponibilidad, hoyEnMadrid } from './_disponibilidad.js';
+import { franjasDelDia } from './_horario.js';
 
 // Dar de alta jugadores es de administradores desde el 2026-10-17: la pagina
 // solo lo ensenaba a ellos, pero el API lo dejaba a cualquiera con sesion.
@@ -407,7 +408,8 @@ async function submitVote(req, res, user) {
     const fecha = partes && new Date(Date.UTC(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3])));
     const fechaValida = fecha && fecha.getUTCFullYear() === Number(partes[1])
       && fecha.getUTCMonth() === Number(partes[2]) - 1 && fecha.getUTCDate() === Number(partes[3]);
-    const horasValidas = new Set(HORAS_DE_DISPONIBILIDAD);
+    // Las franjas del horario de las pistas de ese dia (api/_horario.js).
+    const horasValidas = new Set(franjasDelDia(date));
     if (!fechaValida || slots.some((hora) => !horasValidas.has(hora))) {
       res.status(400).send('invalid availability');
       return;
