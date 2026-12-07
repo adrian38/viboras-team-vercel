@@ -235,14 +235,15 @@ que hay.
   qué aquí no se puede crear en el pasado y en el resto de la app sí, de dónde
   salen las tres sedes de Bilbao Kirolak, y por qué la carrera de las plazas la
   arbitra el índice y no el código. Edición y bajas en una sola sentencia y
-  cierre desde el guardado por lotes.
+  cierre desde el guardado por lotes. La lista de espera y sus rechazos
+  comparten el mismo flujo en las tres vistas de partidos.
 
 ## Lo que lee el grupo
 
 - `tablon_de_avisos.md`: el tablón de `/tablon`; por qué publicar avisa al
   grupo y editar no, por qué la foto va como data URL dentro de la fila y se
-  pide aparte, los tres estados de la foto al editar, y qué traía la maqueta
-  que no tenía de dónde salir.
+  pide aparte, los tres estados de la foto al editar y cómo «Atrás»
+  recupera la categoría al volver desde un aviso personal.
 - `comunidad_de_jugadores.md`: el directorio de `/comunidad`; de dónde sale
   cada casilla de la tarjeta, qué tres datos de admin se abrieron al grupo y
   qué no (las horas de `/day`), y por qué no enseña rating ni estrellas.
