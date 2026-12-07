@@ -54,6 +54,12 @@ Regla de Adrián del 2026-11-27: las cifras de «Partidos y rendimiento» de
 derrota del pozo del 14/11 le dejaba la racha en 2 cuando en el histórico
 de partidos llevaba 7 victorias seguidas.
 
+La tarjeta de `/comunidad` («X ganados de Y») no se enteró de esa regla
+hasta el 2026-12-07 y seguía contando los torneos: un mismo jugador daba un
+número en la tarjeta y otro en el perfil que abre. Ahora `filasDeComunidad`
+(`api/read.js`) aplica el mismo filtro. Si una pantalla nueva cuenta
+partidos, este es el filtro que le toca.
+
 ## Qué hacer
 
 Antes de contar nada sobre `matches`:

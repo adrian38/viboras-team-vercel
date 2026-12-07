@@ -67,6 +67,12 @@ de contar: un partido organizado y sin jugar está en `matches` con 0-0 y no es
 un partido jugado. Para ganados y perdidos valen los cinco formatos
 ([[contar_partidos_de_un_jugador]]).
 
+**Y sin los de torneo, como el perfil** (`partidosDe` en `api/perfil.js`), desde
+el 2026-12-07. La tarjeta y el perfil que abre tienen que dar los mismos
+partidos: hasta ese día aquí contaban, y en local Adrián C salía con «25
+ganados de 47» en la tarjeta y 6 de 14 en su perfil. Comprobado después en
+los 42 jugadores activos: tarjeta y perfil coinciden en todos.
+
 ## Decisiones que parecen errores
 
 - **El filtro y el buscador se cruzan.** `aplicar()` mira los dos a la vez:
