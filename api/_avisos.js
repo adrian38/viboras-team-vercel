@@ -66,6 +66,10 @@ async function estadoNeutro() {
 // dia entre los mismos cuatro. Las filas siguen separadas por partido para
 // saber si cada uno esta valorado, pero toda lectura estadistica usa una sola
 // opinion logica. Si unas copias antiguas discrepan, manda la mas reciente.
+// `tipos_de_evento` (2026-12-07): los tipos de los partidos de esa opinion,
+// para que votosDeNivel (_lecturas.js) deje fuera los de solo torneo. Va al
+// final porque CREATE OR REPLACE VIEW solo deja añadir columnas detras, y
+// la lista de torneos no entra aqui: una vista no admite parametros.
 async function crearVistaOpiniones() {
   await sql`
     CREATE OR REPLACE VIEW match_feedback_por_dia AS
@@ -73,7 +77,8 @@ async function crearVistaOpiniones() {
       (array_agg(actitud ORDER BY updated_at DESC, id DESC)
         FILTER (WHERE actitud IS NOT NULL))[1] AS actitud,
       (array_agg(nivel ORDER BY updated_at DESC, id DESC)
-        FILTER (WHERE nivel IS NOT NULL))[1] AS nivel
+        FILTER (WHERE nivel IS NOT NULL))[1] AS nivel,
+      array_agg(DISTINCT tipo_de_evento) AS tipos_de_evento
     FROM (
       SELECT f.*, CASE
           WHEN m.date ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN m.date::date
@@ -81,7 +86,8 @@ async function crearVistaOpiniones() {
         END AS fecha,
         ARRAY(SELECT jugador FROM unnest(ARRAY[
           m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id
-        ]) AS jugador ORDER BY jugador) AS jugadores
+        ]) AS jugador ORDER BY jugador) AS jugadores,
+        COALESCE((SELECT e.type FROM events e WHERE e.id = m.event_id), '') AS tipo_de_evento
       FROM match_feedback f JOIN matches m ON m.id = f.match_id
       WHERE f.rater_player_id IN (m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id)
         AND f.rated_player_id IN (m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id)

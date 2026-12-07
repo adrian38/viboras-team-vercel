@@ -10,7 +10,7 @@
 // Aqui no hay `res` ni cabeceras: son consultas y ya. Quien las sirva por
 // HTTP les pone el envoltorio.
 import { sql } from '@vercel/postgres';
-import { ensureSchema, formatSet } from './_db.js';
+import { ensureSchema, formatSet, EVENTOS_DE_TORNEO } from './_db.js';
 import { ensureAvisosSchema } from './_avisos.js';
 
 // Los tipos de evento que /rating pide, que son todos los que puntuan y los
@@ -40,6 +40,10 @@ export async function votosDeNivel() {
     FROM match_feedback_por_dia f
     JOIN players p ON p.id = f.rated_player_id
     WHERE f.nivel IS NOT NULL
+      -- Los de un torneo no: no da rating y tampoco mueve el RD. Hasta el
+      -- 2026-12-07 contaban si ese dia el jugador tenia tambien un partido
+      -- suelto (ai_context/los_torneos_no_puntuan_para_el_rating.md).
+      AND NOT (f.tipos_de_evento <@ ${EVENTOS_DE_TORNEO}::text[])
     GROUP BY 1, 2
     HAVING SUM(CASE f.nivel WHEN 'en_su_nivel' THEN 1 ELSE -1 END) <> 0`;
   return rows.filter((r) => r.fecha);

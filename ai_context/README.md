@@ -82,8 +82,8 @@ que hay.
 - `los_torneos_no_puntuan_para_el_rating.md`: un partido de torneo no da rating
   ni mueve la fiabilidad; qué movía antes (24 de 42 jugadores, hasta 125
   puntos), por qué el filtro está en `calcularRatings` y no al pedir los
-  partidos, por qué `/players` tiene el suyo, y qué sigue sin estar arreglado
-  en los votos de nivel.
+  partidos, por qué `/players` tiene el suyo, y cómo se sacaron los votos de
+  nivel de los torneos.
 - `rating_en_el_servidor.md`: el rating, que sólo existía mientras una
   pantalla lo calculaba, ahora también se guarda; cómo el servidor corre el
   MISMO motor en un `vm` sin que haya un segundo motor, las tres cosas que
