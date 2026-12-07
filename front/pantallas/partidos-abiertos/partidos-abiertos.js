@@ -7,6 +7,7 @@
 // El servidor ya lo deja: `uno` devuelve cualquier partido a cualquiera.
 const lista = document.getElementById('lista');
 let miId = null;
+let soyAdmin = false;
 let partidos = [];
 
 // La accion de la tarjeta y, debajo, compartir: siempre los dos botones.
@@ -22,6 +23,14 @@ function accionesDe(partido) {
   }
   const nota = partido.enEspera ? window.vtPartido.notaEspera() : '';
   return `${nota}<div class="vt-partido__acciones">${window.vtPartido.botonEspera(partido)}${compartir}</div>`;
+}
+
+function enlaceEditar(partido) {
+  if (!soyAdmin || !partido.admiteCambios) return '';
+  const volver = encodeURIComponent(vtEstadoUrl.aqui());
+  return `<div class="vt-partido__menores">
+    <a class="vt-enlace-accion" href="/partido-nuevo?id=${partido.id}&amp;volver=${volver}">Editar</a>
+  </div>`;
 }
 
 // Las mismas pestanas que /partidos (`.vt-segmentos`), con la misma regla:
@@ -59,6 +68,7 @@ function pintar() {
     <article class="vt-card vt-partido" data-partido="${p.id}">
       ${window.vtPartido.cuerpo(p, { miId })}
       ${accionesDe(p)}
+      ${enlaceEditar(p)}
       ${window.vtPartido.cajaError(p.id)}
     </article>`).join('');
 }
@@ -72,6 +82,7 @@ async function cargar() {
     return;
   }
   miId = r.datos.yo;
+  soyAdmin = Boolean(r.datos.soyAdmin);
   partidos = r.datos.partidos;
   pintar();
 }
