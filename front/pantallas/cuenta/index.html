@@ -87,10 +87,11 @@
 }
 .ficha__fila:last-child{border-bottom:0}
 .ficha__et{color:var(--vt-muted)}
-.ficha__val{display:flex;align-items:center;gap:var(--vt-sm);text-align:right;font-weight:600}
+.ficha__val{display:flex;align-items:center;gap:var(--vt-sm);min-width:0;text-align:right;font-weight:600}
+.ficha__texto{min-width:0;overflow-wrap:anywhere}
 /* Lo que no cambia el jugador: apagado y con candado. */
 .ficha__fila--fija .ficha__val{color:var(--vt-muted);font-weight:500}
-.ficha__fila--fija .ms{color:var(--vt-faint)}
+.ficha__fila--fija .ms{color:var(--vt-faint);flex:none}
 .ficha__val{color:var(--vt-text-strong)}
 /* El lapiz es .vt-btn--quiet.vt-btn--icon (theme.css), como el ojo de la
    contrasena; aqui solo que no estire la fila. */

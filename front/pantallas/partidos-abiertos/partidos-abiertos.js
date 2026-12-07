@@ -29,38 +29,30 @@ function accionesDe(partido) {
 // la primera. «Con sitio» primero porque es la
 // pantalla de apuntarse; los completos siguen aqui para su lista de espera.
 // El dato es `libres`, el mismo que pinta «Completo» en la tarjeta.
-// El cuarto campo es lo que se dice cuando el filtro deja la lista vacia.
+// El último campo es lo que se dice cuando el filtro deja la lista vacía.
 const FILTROS = [
-  ['con-sitio', 'Con sitio', (p) => p.libres > 0, 'Ahora mismo no hay ninguno con sitio.'],
-  ['completos', 'Completos', (p) => p.libres <= 0, 'Ahora mismo no hay ninguno completo.']
+  ['con-sitio', (p) => p.libres > 0, 'Ahora mismo no hay ninguno con sitio.'],
+  ['completos', (p) => p.libres <= 0, 'Ahora mismo no hay ninguno completo.']
 ];
 // En la URL (?filtro=completos): «Atrás» desde /partido lo devuelve marcado.
 let filtro = FILTROS.some(([clave]) => clave === vtEstadoUrl.leer('filtro')) ? vtEstadoUrl.leer('filtro') : 'con-sitio';
 
-function pintarFiltros() {
-  document.getElementById('filtros').innerHTML = FILTROS.map(([clave, nombre, pasa]) => `
-    <button type="button" class="vt-segmentos__opcion" role="tab" data-filtro="${clave}" aria-selected="${clave === filtro}">
-      ${nombre} (${partidos.filter(pasa).length})</button>`).join('');
-}
-
-document.getElementById('filtros').addEventListener('click', (ev) => {
-  const boton = ev.target.closest('[data-filtro]');
-  if (!boton) return;
-  filtro = boton.dataset.filtro;
+const segmentos = vtSegmentos.montar(document.getElementById('filtros'), lista, filtro, (clave) => {
+  filtro = clave;
   vtEstadoUrl.poner({ filtro: filtro === FILTROS[0][0] ? null : filtro });
   pintar();
 });
 
 function pintar() {
-  pintarFiltros();
+  segmentos.contar(new Map(FILTROS.map(([clave, pasa]) => [clave, partidos.filter(pasa).length])));
   if (!partidos.length) {
     lista.innerHTML = '<p class="vt-vacio">Ahora mismo nadie del grupo tiene un partido abierto.</p>';
     return;
   }
-  const elegido = FILTROS.find(([clave]) => clave === filtro);
-  const visibles = partidos.filter(elegido[2]);
+  const [, pasa, vacio] = FILTROS.find(([clave]) => clave === filtro);
+  const visibles = partidos.filter(pasa);
   if (!visibles.length) {
-    lista.innerHTML = `<p class="vt-vacio">${elegido[3]}</p>`;
+    lista.innerHTML = `<p class="vt-vacio">${vacio}</p>`;
     return;
   }
   lista.innerHTML = visibles.map((p) => `

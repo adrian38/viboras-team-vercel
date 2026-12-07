@@ -138,7 +138,10 @@ function filaFicha(titulo, valor, fija){
   et.innerText = titulo
   const val = document.createElement('span')
   val.className = 'ficha__val'
-  val.innerText = valor === null || valor === undefined ? '—' : String(valor)
+  const texto = document.createElement('span')
+  texto.className = 'ficha__texto'
+  texto.textContent = valor === null || valor === undefined ? '—' : String(valor)
+  val.appendChild(texto)
   if(fija) val.appendChild(icono('lock'))
   fila.appendChild(et)
   fila.appendChild(val)

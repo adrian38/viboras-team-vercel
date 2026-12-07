@@ -262,7 +262,7 @@ que hay.
   imágenes que suben los administradores y se abren con el visor del tablón;
   por qué sus acciones viven en `api/tablon.js` (el cupo de 12 funciones),
   por qué un fichero que cabe se sube sin recodificar, el lote al revés para
-  que salga en orden y por qué subir no avisa al grupo.
+  que salga en orden, cómo se reintenta la carga y por qué subir no avisa al grupo.
 
 ---
 
