@@ -25,6 +25,7 @@ let partido = null;
 let yo = { id: null, nombre: '' };
 
 function nota(texto, esError) {
+  $('nota').firstElementChild.textContent = esError ? 'error' : 'info';
   $('notaTexto').textContent = texto || '';
   $('nota').hidden = !texto;
   $('nota').classList.toggle('vt-nota-aviso--error', Boolean(esError));
@@ -292,15 +293,8 @@ const ACCIONES = {
     const r = await soltar();
     if (r) { await recargar(); window.vtToast(hechoDeBaja(r)); }
   },
-  esperarme: async () => {
-    const r = await window.vtPartido.llamar('esperarme', { id: idPartido });
-    if (!r.ok) { nota(r.mensaje, true); return; }
-    await recargar();
-  },
-  'no-esperarme': async () => {
-    await window.vtPartido.llamar('no-esperarme', { id: idPartido });
-    await recargar();
-  },
+  esperarme: () => window.vtPartido.cambiarEspera('esperarme', idPartido, recargar, (texto) => nota(texto, true)),
+  'no-esperarme': () => window.vtPartido.cambiarEspera('no-esperarme', idPartido, recargar, (texto) => nota(texto, true)),
   // Cambiarme de hueco. No avisa al grupo ni abre WhatsApp: no cambia quien
   // juega. Si otro ha pillado ese sitio entre pintar y pulsar, el servidor
   // dice que no y la recarga enseña la tarjeta como esta de verdad.

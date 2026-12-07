@@ -182,22 +182,11 @@ function pintar() {
     <article class="vt-card vt-partido" data-partido="${p.id}">
       ${window.vtPartido.cuerpo(p, { miId })}
       ${accionesDe(p)}
-      <p class="vt-nota-aviso vt-nota-aviso--error" data-error="${p.id}" hidden>
-        <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
-      </p>
+      ${window.vtPartido.cajaError(p.id)}
     </article>`).join('');
 }
 
-// El rechazo va en la tarjeta que lo provoco, como en /partido y
-// /partidos-abiertos, y no en un toast que se va solo: «ya estás en otro
-// partido a esa hora» no se entiende sin ver de que partido habla. Hasta el
-// 2026-12-07 esta pantalla era la unica de las tres que lo mandaba al toast.
-function errorEn(id, texto) {
-  const caja = lista.querySelector(`[data-error="${id}"]`);
-  if (!caja) { window.vtDialogo.avisar(texto); return; }
-  caja.lastElementChild.textContent = texto;
-  caja.hidden = false;
-}
+const errorEn = (id, texto) => window.vtPartido.errorEn(lista, id, texto);
 
 const buscar = (id) => partidos.find((p) => p.id === Number(id));
 
@@ -293,10 +282,7 @@ const ACCIONES = {
   'incorporar-sin-compartir': (id) => confirmarApuntar(id, false),
   'cerrar-incorporar': cerrarApuntar,
   editar: (id) => { window.location = `/partido-nuevo?id=${id}`; },
-  'no-esperarme': async (id) => {
-    await window.vtPartido.llamar('no-esperarme', { id: Number(id) });
-    await cargar();
-  }
+  'no-esperarme': (id) => window.vtPartido.cambiarEspera('no-esperarme', id, cargar, (texto) => errorEn(id, texto))
 };
 
 lista.addEventListener('click', (ev) => {

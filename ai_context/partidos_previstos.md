@@ -576,3 +576,8 @@ llegaba, porque «ha quedado una plaza» solo sale al vaciarse una de un
 partido completo; y sin el filtro de nivel se avisaba de una plaza que
 luego `apuntarme` negaba. Ahora contesta `not_full` («apúntate») o
 `bad_level` con el mismo texto que al apuntarse.
+
+Entrar o salir de la espera comparte `vtPartido.cambiarEspera` en las tres
+pantallas. Después de recargar se muestra un rechazo en la nota de la
+tarjeta. Si la recarga la ha sacado de la lista, se muestra en el diálogo
+común para que el motivo siga visible.

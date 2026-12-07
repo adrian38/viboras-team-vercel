@@ -204,5 +204,24 @@
   const notaEspera = () => `<p class="vt-nota-aviso">
       <span class="ms notranslate" translate="no" aria-hidden="true">info</span><span>${ESPERA_NOTA}</span></p>`;
 
-  window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo, botonEspera, notaEspera, ESPERA_NOTA };
+  const cajaError = (id) => `<p class="vt-nota-aviso vt-nota-aviso--error" data-error="${Number(id)}" hidden>
+    <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span></p>`;
+
+  function errorEn(lista, id, mensaje) {
+    const caja = lista.querySelector(`[data-error="${Number(id)}"]`);
+    if (!caja) { window.vtDialogo.avisar(mensaje); return; }
+    caja.lastElementChild.textContent = mensaje;
+    caja.hidden = false;
+  }
+
+  // Recargar aunque el cambio falle: la plaza o el partido pueden haber
+  // cambiado mientras se veía la tarjeta. El rechazo se muestra al final.
+  async function cambiarEspera(accion, id, recargar, mostrarError) {
+    const r = await llamar(accion, { id: Number(id) });
+    await recargar();
+    if (!r.ok) mostrarError(r.mensaje);
+  }
+
+  window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo,
+    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera };
 })();

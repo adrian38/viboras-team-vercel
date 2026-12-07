@@ -129,6 +129,9 @@ común de 44 px y el formulario de inscripción usa el aspecto de
 columnas a 320 px y deja partir el texto. El marcador común usa
 `.vt-marcador--un-set` al editar un resultado histórico a un set.
 
+Las dos listas de partidos comparten la nota de error de la tarjeta y
+abren `vtDialogo.avisar` si la tarjeta desaparece durante la recarga.
+
 ## Pendiente de unificar
 
 El inventario del 2026-11-30 leyó el `<style>` de las 27 pantallas regla a
