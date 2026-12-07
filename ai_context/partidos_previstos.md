@@ -60,6 +60,21 @@ Un fallo al cerrar no tumba la petición: el resultado ya está guardado.
 Probado en local con los cuatro casos: lote sin convocatoria, individual,
 lote con `previsto` y dos revanchas.
 
+**Y lo subido antes también, en cada pasada del cron** (2026-12-07). El
+cierre al subir sólo vale desde que se despliega: la convocatoria 3 de
+producción (03/12, 17:00, San Inazio) tenía su resultado desde el día 3 (el
+partido 86, mismos cuatro) y seguía en «Jugados» con «Meter resultado».
+`cerrarConvocatoriasYaJugadas` (`api/_resultados-lote.js`) aplica la misma
+regla hacia atrás y la llama `api/cron-partidos.js` antes de los
+recordatorios, así que tampoco sale el aviso de `resultado`. Sólo toma
+partidos sueltos (evento 1) con marcador, ninguno que ya cierre otra
+convocatoria ni que venga de un lote con la suya; cada partido cierra una
+sola, la que antes empieza. Un fallo no para los recordatorios. La respuesta
+del cron dice cuántas cerró (`cerradas`). Probado en local: mismo día y
+cuatro en otro orden, fecha ISO, cerradas; segunda del día con un solo
+partido, amistoso, otros cuatro, 0-0 y revanchas de un lote, abiertas; la
+segunda pasada cierra 0.
+
 **Y con `previsto`, el resultado tiene que ser de esa convocatoria**
 (2026-12-07): el mismo día y los mismos cuatro, en cualquier pareja, la regla
 de `cerrarConvocatoriaDe` al revés. Hasta entonces sólo se miraba el estado de
