@@ -9,7 +9,7 @@ const FECHA = new Intl.DateTimeFormat('es-ES', {
   timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
 });
 
-function eventoDe(fila) {
+export function eventoDe(fila) {
   if (fila.contexto?.evento) return fila.contexto.evento;
   if (fila.recordatorio_partido_id || fila.convocatoria_enlazada) {
     return eventoDeRecordatorio(fila.texto) || eventoDeConvocatoria(fila.texto);
@@ -99,7 +99,7 @@ async function cancelacion(fila, inicio, playerId) {
   return otro ? { actualizarEn: inicio } : ahora(0, inicio);
 }
 
-async function estadoDe(fila, evento, hoy, playerId) {
+export async function estadoDe(fila, evento, hoy, playerId) {
   const id = fila.partido_id;
   const inicio = +new Date(fila.empieza_at);
   const abierto = id && !fila.cerrado_at && !fila.cancelado_at;
