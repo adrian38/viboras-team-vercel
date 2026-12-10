@@ -353,7 +353,7 @@ verificación está descrita aquí.
 
    Ejecuta `tools/ai-context-index.mjs`, `tools/rating-parity.mjs`,
    `tools/code-size.mjs`, `tools/palette.mjs`, `tools/barra-navegacion.mjs`,
-   `tools/iconos.mjs` y `tools/apocalipsis.mjs`.
+   `tools/iconos.mjs`, `tools/amistosos-paridad.mjs` y `tools/apocalipsis.mjs`.
 
 2. **Entorno local**, que replica Vercel con Postgres propio. **Se actualiza
    al terminar cada corrección, antes de comprobar nada**:

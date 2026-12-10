@@ -177,12 +177,15 @@ cuatro socios cierra la convocatoria amistosa abierta, como
 
 1. Tablas y flujo de socios: crear, ver, apuntarse, espera, avisos, y los
    amistosos en «Por jugar» y «Partidos abiertos».
-2. Cambio de tipo y mudanza de los amistosos que ya existían.
+2. Cambio de tipo de una convocatoria y mudanza de los amistosos que ya
+   existían. El cambio de tipo de un resultado, con las fases 4 y 5, que
+   crean donde guardarlo.
 3. Invitados por enlace, contacto y Administración.
 4. Después del partido: «Jugados», marcador, recordatorio.
 5. Historial y subida a mano.
 
-Estado: **fase 1 hecha** (2026-12-10). Las demás, pendientes.
+Estado: **fases 1 y 2 hechas** (2026-12-10), la 2 en lo que toca a las
+convocatorias. Las demás, pendientes.
 
 ## Cómo está hecha la fase 1
 
@@ -198,6 +201,10 @@ Estado: **fase 1 hecha** (2026-12-10). Las demás, pendientes.
 - **Copia, no parámetro**: `_amistosos.js`, `-lista`, `-editar`, `-cron` y
   `-api` repiten la lógica de `_partidos*.js` sobre sus tablas. Al cambiar
   una regla de las convocatorias, mirar si vale aquí también.
+  `node tools/amistosos-paridad.mjs` (en `npm run check`) exige que
+  `partidos.js` y `_amistosos-api.js` tengan las mismas acciones y los
+  mismos errores, con código, estado y texto; una diferencia a propósito se
+  anota en su `DIFERENCIAS`. No ve la lógica entre error y error.
 - **Lo que no toca tablas se importa**: sedes, niveles, lado, instante, todos
   los textos de `_partidos-avisos.js`, `cambios` y `avisarPlazaLibre` de
   `_partidos-editar.js`. Para no copiar textos se exportaron, sin cambiar
@@ -217,14 +224,14 @@ Estado: **fase 1 hecha** (2026-12-10). Las demás, pendientes.
   `partidos_previstos`) y sin `recordatorioPartidoId` en el push (`_push.js`
   lo comprobaría contra `partidos_previstos` y no lo mandaría): sale como un
   aviso normal, sin la etiqueta que deja al service worker reemplazarlo.
-- **Mientras no llegue la fase 2**: un amistoso nuevo no puede pasar a
-  ranking (409, «cancélalo y crea uno de ranking»), y uno de ranking que se
-  edite a amistoso sigue el camino viejo (columna `tipo` en
-  `partidos_previstos`). Mientras no llegue la fase 4, un amistoso deja de
-  salir en «Mis partidos» en cuanto termina, como antes.
-- **Lo que no ve**: el aviso de «queda una plaza» de un amistoso mira el
-  solape solo contra los de ranking (`estadoDe` usa `partidoQueSePisa`).
-  Apuntarse sí lo rechaza.
+  Por eso `_amistosos-cron.js` le pone a mano la caducidad de los de
+  ranking, cinco minutos: sin ella, un «En 2 horas» que no llegó a tiempo al
+  móvil podía llegar con el partido empezado.
+- **Plaza libre y cancelación miran los dos tipos**: `otroQueSePisa` en
+  `_avisos-prioridad.js` busca en las dos tablas. Un aviso de «queda una
+  plaza» no sale si a esa hora ya juegas en otro partido, de cualquier tipo.
+- **Mientras no llegue la fase 4**, un amistoso deja de salir en «Mis
+  partidos» en cuanto termina, como antes.
 
 Probado en local el 2026-12-10, con dos socios de prueba y cinco sesiones
 sembradas: crear (id 1000000, creador de revés en el puesto 2), solape con
@@ -235,3 +242,49 @@ cambio), pasar a ranking rechazado, quitar a alguien, cancelar; `mios` y
 con id 2 como siempre. La pasada del cron mandó el `2h` de un amistoso a sus
 dos apuntados y omitió el `dia`; la segunda pasada, nada. La campanita lo
 enseña en «ahora» y el número de la semana da 1. `matches` siguió en 64.
+
+## Cómo está hecho el cambio de tipo (fase 2)
+
+Sólo el de una convocatoria que no ha empezado, desde «Editar». El de un
+resultado espera a las fases 4 y 5, que crean donde guardar el marcador de
+un amistoso.
+
+- **Dos pasos** (`api/_mudanza.js`). Primero la edición normal en su tabla,
+  con el tipo de antes: horario, sede, niveles, bajas, espera y sus
+  comprobaciones, solape incluido. Después `mudar`, una sentencia que
+  cancela el origen **sin aviso de cancelación**, crea el destino con lo
+  que quedó, copia plazas (en su puesto), espera y marcas del cron, apunta
+  al destino los avisos ya mandados (`contexto.partidoId` y el enlace; los
+  que no tienen `contexto.evento` se quedan en el origen y dejan de salir) y
+  anota la mudanza en `amistoso_mudanzas`.
+- **Los avisos salen después, contra el destino**: la edición se da como
+  si hubiera sido allí, con el tipo viejo en `antes`. Los apuntados reciben
+  el «ha cambiado» de siempre con «ahora es amistoso…» o «ahora es de
+  ranking»; quitados, espera y nuevo organizador, igual que al editar.
+- **El origen se queda cancelado**, con sus plazas, y conserva su tipo.
+  Ninguna lista lo enseña (miran `cancelado_at`).
+- **El enlace viejo lleva al nuevo**: `uno` sobre un id que se mudó
+  contesta `{ movido }` (`movidoDe` en `_amistosos-reparto.js`, que sigue
+  la cadena: 4 → 1000003 → 5 → 1000004 → 7 se probó entero) y
+  `vtPartido.llamar` cambia el `id` de la URL y recarga. El editor va
+  directo al id nuevo, que `editar` devuelve en `id`.
+- **Volver a ranking crea fila nueva** en `partidos_previstos`; las
+  mudanzas quedan en cadena.
+- **Los amistosos viejos** de `partidos_previstos` (`tipo = 'amistoso'`) se
+  mudan a las tablas nuevas la primera vez que se editan. En producción
+  no hay ninguno por jugar (el 2026-12-10: uno, ya jugado), así que no hubo
+  que migrar nada.
+- **Si el origen deja de estar vivo entre los dos pasos** (lo cancelan o
+  empieza), la edición queda hecha en su tabla, sin cambio de tipo ni
+  avisos, y `editar` contesta «ya no se puede cambiar». Quitar a todos
+  mientras se cambia el tipo cancela, como siempre, y no muda.
+- **Hueco aceptado**: un `apuntarme` que llegue justo durante la mudanza
+  puede quedarse en el origen cancelado, igual que al cancelar.
+
+Probado en local el 2026-12-10 (`ranking → amistoso → ranking → amistoso →
+ranking`, la última desde la pantalla de editar): plazas, espera y marcas
+copiadas (la omitida y `reserva:2` al bajar a una hora, fuera), el aviso
+ya mandado sigue al partido, nadie recibe «ha cancelado», la quitada y la
+que esperaba reciben lo suyo, tipo inventado da 400, mudar a una hora en
+la que otro apuntado ya juega da 409 y deja el original vivo, y el aviso de
+plaza libre no sale a quien ya juega a esa hora un amistoso.
