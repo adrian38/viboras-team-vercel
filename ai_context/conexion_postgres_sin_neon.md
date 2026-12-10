@@ -43,7 +43,19 @@ const { rows } = await sql.query('SELECT ... WHERE id = $1', [id]);
   de la cadena pise la opción `ssl`, así que se quita de la URL. Host local de
   Docker: sin TLS. Fuera: cifrado siempre, y **con verificación del certificado
   sólo si `POSTGRES_CA_CERT` trae la CA del proveedor**. Sin ella cifra pero no
-  verifica, que es lo que hay mientras se prueba.
+  verifica.
+- La CA es «Supabase Root 2021 CA» (`prod-ca-2021.crt`, del panel: Database
+  Settings → SSL Configuration; la misma para los dos proyectos, caduca el
+  2031-04-26). Se guarda en Vercel **en una sola línea con `\n` escritos**:
+  `_sql.js` los convierte en saltos. Probado el 2026-12-10 desde el escritorio
+  con `_sql.js`: dev y prod conectan con ella y una CA falsa se rechaza con
+  `SELF_SIGNED_CERT_IN_CHAIN`.
+- Estado el 2026-12-10: puesta en Preview (`dev`) y redesplegado; `dev`
+  responde. **Production todavía no la tiene.** Sin la variable la app sigue
+  conectando, así que un 200 no prueba que se verifique: eso sólo lo prueba
+  una CA falsa que haga fallar el despliegue.
+- `pg_stat_ssl` dice `ssl = false` aunque el cliente vaya cifrado: mide el
+  tramo del pooler a Postgres, no el de la función al pooler.
 
 ## Lo que quedaba atado a Neon
 
