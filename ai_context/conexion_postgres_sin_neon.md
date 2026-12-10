@@ -45,11 +45,13 @@ const { rows } = await sql.query('SELECT ... WHERE id = $1', [id]);
   sólo si `POSTGRES_CA_CERT` trae la CA del proveedor**. Sin ella cifra pero no
   verifica, que es lo que hay mientras se prueba.
 
-## Lo que sigue atado a Neon
+## Lo que quedaba atado a Neon
 
-- `exportar-encuestas/neon.mjs` usa `@neondatabase/serverless` directamente;
-  por eso `@vercel/postgres` sigue en `package.json`, que es quien lo trae.
-- `tools/notificarme-dev.mjs` saca la cadena con el CLI de Neon.
+- `@vercel/postgres` salió de `package.json` el mismo día: no lo importaba
+  nadie. El exportador de encuestas nunca lo usó (hablaba HTTP con `fetch`) y
+  ahora habla el protocolo de Postgres a mano
+  ([[exportar_encuestas_desde_el_escritorio]]).
+- `tools/notificarme-dev.mjs` lee `SUPABASE_DEV_URL` de `.env.supabase`.
 - Prod y dev se migraron a Supabase el mismo 2026-12-10
   ([[entornos_en_supabase]]); las notas [[neon_en_produccion]] y
   [[entorno_dev_y_clon_neon]] quedan como histórico.
