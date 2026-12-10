@@ -1,5 +1,10 @@
 # `dev` usa un clon Neon y nunca la base de producción
 
+> **Histórico.** Desde el 2026-12-10 prod y dev están en Supabase y Neon ya no
+> está conectado al proyecto: [[entornos_en_supabase]]. Lo de abajo describe la
+> etapa Neon; sirve para entender lo que quedó de ella (variables de Preview,
+> `.env.local`, copias en `backups/`), no como instrucciones.
+
 Configurado y auditado el 2026-11-01. El objetivo no es sólo tener una URL de
 Preview: es poder crear, modificar y borrar registros desde `dev` sin tocar los
 datos del grupo.

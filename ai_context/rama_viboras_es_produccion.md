@@ -18,8 +18,9 @@ Confirmado por el usuario el 2026-10-08.
   `git push` cualquiera.
 - Los despliegues de previsualización salen de otras ramas; producción sale de
   ésta.
-- La rama Git `dev` tiene un Preview persistente que apunta al clon Neon
-  `viboras_dev`, nunca a `main`: [[entorno_dev_y_clon_neon]].
+- La rama Git `dev` tiene un Preview persistente que apunta a Supabase
+  `viboras-dev`, nunca a `viboras-prod`: [[entornos_en_supabase]]. Hasta el
+  2026-12-10 era el clon Neon `viboras_dev` ([[entorno_dev_y_clon_neon]]).
 - Nada de `--force` sobre `viboras`.
 
 ## Variables de entorno y despliegue

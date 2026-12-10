@@ -1,5 +1,10 @@
 # Neon en producción: variables, región y restauración
 
+> **Histórico.** Desde el 2026-12-10 prod y dev están en Supabase y Neon ya no
+> está conectado al proyecto: [[entornos_en_supabase]]. Lo de abajo describe la
+> etapa Neon; sirve para entender lo que quedó de ella (variables de Preview,
+> `.env.local`, copias en `backups/`), no como instrucciones.
+
 La base de producción es **Neon Postgres** creada desde el marketplace de Vercel
 (recurso `neon-rose-bridge`, región **Frankfurt / fra1**), conectada al proyecto
 `viboras-team-vercel`. Migrada desde el Postgres local el 2026-10-08.
