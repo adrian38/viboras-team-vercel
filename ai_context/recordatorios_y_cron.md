@@ -15,6 +15,10 @@ instante exacto que es fácil perder.
 | `2h` | 2 h antes de empezar |
 | `resultado` | 10:00 del día siguiente, si nadie lo ha cerrado y no es amistoso |
 
+Los amistosos nuevos (tablas propias desde el 2026-12-10) tienen los mismos
+seis instantes y textos, en una pasada aparte que llama el mismo cron
+(`api/_amistosos-cron.js`, [[amistosos]]).
+
 `reserva` se duplica en los partidos de dos horas porque son **dos franjas que
 reservar**: uno de 19:00 a 21:00 exige la franja de las 19:00 y la de las
 20:00, que se abren a las 19:00 y a las 20:00 de dos días antes.

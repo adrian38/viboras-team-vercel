@@ -182,6 +182,12 @@ cuanto termina, `misPartidos` deja de devolverlo (no queda nada que hacer con
 mandarlo. Si alguien lo sube a mano por `/submit-result`, entra como un
 resultado más: esa pantalla no sabe de tipos.
 
+**Desde el 2026-12-10 los amistosos nuevos ya no viven aquí**, sino en sus
+propias tablas, con ids desde 1.000.000, y la regla de arriba cambia: el
+marcador se podrá apuntar, fuera de todo lo que cuenta. Lo de esta sección
+vale para los amistosos que ya estaban en `partidos_previstos`. Ver
+[[amistosos]].
+
 ## La hora es en punto, y por eso es una lista
 
 Las pistas se reservan **por franja horaria**, así que las y veinte no son una

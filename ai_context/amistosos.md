@@ -1,0 +1,237 @@
+# Amistosos: aparte de todo lo que cuenta
+
+Diseño cerrado con Adrián el 2026-12-10. Se construye por fases; al final de
+la nota está qué fase está hecha. Lo que aún no esté hecho es el plan, no la
+aplicación.
+
+## La regla
+
+> Un amistoso no cuenta para nada del grupo: ni ranking, ni rating, ni
+> fiabilidad, ni estadísticas, ni perfil, ni comunidad, ni valoraciones. Sólo
+> los amistosos admiten invitados; un partido de ranking no los tiene nunca.
+> Su convocatoria, sus plazas, sus invitados, si se jugó y su marcador viven
+> en tablas de amistosos, y nada de lo que existía antes los lee.
+
+Sustituye a la del 2026-12-01 («de un amistoso no se sube el resultado»,
+[[partidos_previstos]]): ahora el marcador se puede apuntar, pero es opcional
+y no sale de sus tablas.
+
+## Por qué tablas propias, también antes del partido
+
+Primero se pensó separar sólo lo de después (el marcador) y dejar la
+convocatoria en `partidos_previstos`. Los invitados lo impidieron:
+
+- `partido_plazas.player_id` es `NOT NULL` y apunta a `players`, y unas 30
+  consultas en 7 ficheros cuentan plazas sobre esa tabla (libres, espera,
+  avisos, cron, puesto). Un invitado en otra tabla dejaría su puesto «libre»
+  para todas ellas; meterlo ahí obligaría a tocarlas todas.
+- Darle una ficha de `players`, como al invitado del Apocalipsis, no vale para
+  quien se apunta solo por un enlace: `players.name` es único (dos «Juan» en
+  partidos distintos chocan), el error diría qué nombres son del grupo, y un
+  desconocido estaría creando filas en la tabla central.
+
+Y el marcador no puede pasar por `matches` ni por `getResults`: esa respuesta
+la leen `/history`, `/players`, `/statistics` y `/tournaments`, y `/players`
+y `/statistics` **calculan el rating en el navegador con ella**. Un amistoso
+ahí acabaría en el cálculo aunque el servidor lo marcara.
+
+Así que el amistoso entero va aparte. El precio es repetir la lógica de
+servidor de las convocatorias (SQL y flujo). Se reutiliza lo que no es SQL:
+horario, sedes, niveles, la tarjeta, compartir, `vtMarcador`, push.
+
+## Tablas
+
+| Tabla | Qué guarda |
+| --- | --- |
+| `amistosos` | La convocatoria: fecha, duración, sede, niveles, creador, cancelación; más adelante su token de enlace, su estado tras jugarse y su mudanza |
+| `amistoso_plazas` | Cada puesto: un socio **o** un invitado (un `CHECK` exige uno de los dos desde la fase 3) |
+| `amistoso_espera` | La lista de espera, sólo de socios |
+| `amistoso_avisos` | Qué recordatorios ya salieron, para no repetirlos |
+| `amistoso_invitados` | Fase 3: nombre, nivel dicho por él, contacto con su consentimiento, hash de su token |
+| `amistoso_partidos` | Fases 4 y 5: resultados, con convocatoria o sin ella; sets que pueden quedar vacíos |
+| `amistoso_mudanzas` | Fase 2: de qué tabla e id viene un partido que cambió de tipo |
+
+Ninguna escribe en `partidos_previstos`, `partido_plazas`, `matches` ni
+`players`, salvo la mudanza de la fase 2, que es justo eso.
+
+## Cambio de tipo (fase 2)
+
+Para ser de ranking hace falta **los cuatro socios y el marcador completo**
+según `api/_score.js`. Con un invitado, a medias o sin marcador, sólo
+amistoso. Un partido de torneo no cambia nunca.
+
+| Cuándo | Cómo | Quién |
+| --- | --- | --- |
+| Convocatoria antes de empezar | Editar → tipo: el partido se muda de tabla | Quien lo creó y los administradores |
+| Terminada y sin resolver | Al meter el resultado se elige el tipo; si no es el suyo, se muda y se guarda en la misma sentencia | Quien hoy puede meter el resultado |
+| Resultado ya guardado | Historial → «Pasar a amistoso» / «Pasar a ranking», con `.vt-dialogo` | Los cuatro y los administradores, como borrar |
+| Subido a mano sin convocatoria | Se elige al subir; si estaba mal, la fila de arriba | Quien lo sube |
+
+Mientras se juega no se cambia, igual que no se edita.
+
+- **Mudanza**: convocatoria, plazas, espera y marcas de avisos pasan en una
+  sentencia. El origen no se borra: queda cancelado sin aviso de cancelación,
+  `amistoso_mudanzas` apunta al destino y el enlace viejo lleva allí. Los
+  apuntados reciben el «ha cambiado» de siempre. Amistoso → ranking sólo sin
+  invitados (si los hay, el servidor dice quiénes). Volver a ranking crea fila
+  nueva en `partidos_previstos`.
+- **Resultado de ranking → amistoso**: se bloquea la fila, se copia a
+  `amistoso_partidos`, se borra de `matches` con la función del borrado y se
+  recalcula el rating. Se borran sus valoraciones (votan el RD); el diálogo
+  dice cuántas. La convocatoria sigue al resultado: si no le quedan otros de
+  ranking, se muda a amistosos ya jugada, **sin reabrirse**. Los otros tres
+  reciben un aviso en la campanita. Decisiones de Adrián, 2026-12-10.
+- **Amistoso → ranking**: al revés, sólo si cumple la regla; si no, se dice
+  qué invitado o qué set falla.
+- Un `apuntarme` que llegue durante la mudanza podría quedar en el partido
+  cancelado, como ya pasa al cancelar: se comprueba el estado tras crear la
+  plaza.
+
+## Después del partido (fase 4)
+
+- Los terminados con los cuatro salen en «Jugados» de `/partidos`, mezclados
+  en la página (el servidor de «Jugados» no se toca), con «Meter resultado»,
+  «Se jugó sin marcador» y «No se jugó». La hora de fin sola no confirma que se
+  jugó. Sin los cuatro, como hoy: «Se quedó sin los cuatro».
+- Marcador **a medias permitido** (6-4 3-6 y se acabó la hora). Su validación
+  vive en el módulo de amistosos, no en `_score.js`.
+- **Hay recordatorio**, sólo para socios.
+- Una sola marca de resultado por partido en la primera versión.
+
+## Dónde se ven (fase 5)
+
+- **Historial**: segmentos «Ranking | Amistosos», Ranking primero y por
+  defecto, el elegido en la URL. Misma tabla y filtros; invitados como
+  «Nombre (invitado)», fuera del filtro de jugador; «Sin marcador»; sin
+  «Valorar» ni descarga; «Registro oficial» sólo en Ranking. Lo ve **todo el
+  grupo** (Adrián). Su código, en fichero aparte: `history.js` tiene 481 de
+  600 líneas.
+- **«Mis amistosos»**: botón junto a «Ver partidos abiertos del grupo», abre
+  el Historial en Amistosos filtrado por ti. No hay página propia.
+- **Fuera**: perfil, `/jugador`, comunidad, ranking, rating, estadísticas,
+  `/players`, valoraciones.
+
+## Subida a mano (fase 5)
+
+`/submit-result` con segmentos «Ranking | Amistoso», Ranking por defecto; con
+`?previsto=` de un amistoso queda fijo. Cada puesto, socio o invitado (nombre
+y nivel; **sin contacto**, que sólo lo da el propio invitado). Marcador a
+medias, obligatorio en la subida a mano. Lote como hoy. Mismo día y mismos
+cuatro socios cierra la convocatoria amistosa abierta, como
+`cerrarConvocatoriaDe` con las de ranking.
+
+## Invitados (fase 3)
+
+- Se apuntan por `/amistoso?t=<token>`: token aleatorio, porque los
+  `/partido?id=N` son correlativos y una puerta sin sesión con ids seguidos
+  dejaría recorrerlos todos. Es la única página nueva y la única excepción
+  nueva de `exigirEntrar` en `front/comun/auth-client.js`.
+- Ve sólo esa página: fecha, sede, quién juega, plazas libres y el marcador de
+  ese partido cuando lo metan. **No entra al Historial** ni a nada más.
+- Da nombre y nivel. **El nivel no filtra**: se guarda lo que dice y se
+  enseña a su lado.
+- Sin avisos (no tiene cuenta ni push), sin lista de espera, sin límite de
+  invitados hasta completar plazas.
+- **No borra nada**: ni salirse, ni su contacto. Lo quitan quien creó el
+  partido y los administradores. Su página dice «Si no puedes venir, avisa a
+  quien organiza».
+- **Token de invitado**: cookie `vt_invitado`, `httpOnly`, distinta de la de
+  sesión; en la base sólo su SHA-256. Le reconoce en el enlace de cualquier
+  amistoso mientras el invitado exista. Los navegadores la cortan a unos 400
+  días: se renueva al usarla. «No soy X» crea otro invitado sin tocar el
+  primero. Nombre, nivel y contacto los cambia un administrador; él sólo
+  puede **añadir** contacto si no lo dio.
+- **Contacto**: correo y/o teléfono opcionales con `.vt-casilla` de
+  consentimiento sin marcar; sin marcarla no se guarda. Texto: «Solo lo
+  verán los administradores, por si necesitan escribirte. No te llegarán
+  avisos automáticos. Si quieres que lo borren, pídeselo a un
+  administrador.» Sólo sale en el API de administración. **No caduca**: lo
+  borra un administrador (la cookie caduca en el móvil, el dato no).
+- **Mismo teléfono o correo al volver a apuntarse** sin cookie: se crea otro
+  invitado unido al anterior como «misma persona», **sin decirle nada a la
+  página** (si respondiera «eres Juan», con su número cualquiera se haría
+  pasar por él). Administración los junta; nombres distintos se marcan.
+- **Administración**: los invitados de amistoso entran en el filtro
+  «Invitado» que ya hay, con su origen en la ficha. Llegan por una consulta
+  propia de administradores, **no por `exportPlayers`**, que lee `/rating`.
+  Ficha: datos, contacto y fecha de consentimiento, amistosos, «Borrar
+  contacto», «Borrar invitado» (en los resultados queda «Invitado»).
+- **Asociar a un socio**: lo hace un administrador. Propuestas: socio con el
+  mismo correo o teléfono, o el alta hecha con la cookie del invitado. Cada
+  fila conserva su `invitado_id` y gana el `player_id`, así que se deshace y
+  junta duplicados. Al asociar caduca su token, se borra su contacto de
+  invitado y el socio recibe un aviso. Si en un mismo amistoso estuvieran el
+  invitado y el socio, se rechaza diciendo dónde. Un amistoso que ya tenga
+  cuatro socios puede entonces pasar a ranking, si alguien lo pide.
+
+## Huecos que se aceptan
+
+- Un amistoso subido como ranking por error entra en el rating hasta que
+  alguien lo pase a amistoso.
+- Un invitado que no vuelve a abrir el enlace no se entera de una
+  cancelación.
+- Un mismo invitado en dos móviles sin contacto sale dos veces hasta que un
+  administrador lo asocie.
+
+## Fases
+
+1. Tablas y flujo de socios: crear, ver, apuntarse, espera, avisos, y los
+   amistosos en «Por jugar» y «Partidos abiertos».
+2. Cambio de tipo y mudanza de los amistosos que ya existían.
+3. Invitados por enlace, contacto y Administración.
+4. Después del partido: «Jugados», marcador, recordatorio.
+5. Historial y subida a mano.
+
+Estado: **fase 1 hecha** (2026-12-10). Las demás, pendientes.
+
+## Cómo está hecha la fase 1
+
+- **Ids desde 1.000.000** (`GENERATED ... START WITH 1000000` y un `CHECK`).
+  No se cruzan con los de `partidos_previstos`, así que `/partido?id=N`, los
+  avisos, el service worker y las cuatro pantallas sirven para los dos sin
+  cambiar nada. `esAmistoso(id)` en `api/_amistosos.js`. Si
+  `partidos_previstos` llegara algún día a ese número, esto se rompe.
+- **`api/partidos.js` reparte**: `deAmistoso` (`api/_amistosos-reparto.js`)
+  manda la acción a `api/_amistosos-api.js` si el id es de amistoso o si se
+  crea con `tipo: 'amistoso'`. `mios` y `abiertos` juntan las dos listas por
+  hora. No hay función nueva de Vercel (ya hay 12).
+- **Copia, no parámetro**: `_amistosos.js`, `-lista`, `-editar`, `-cron` y
+  `-api` repiten la lógica de `_partidos*.js` sobre sus tablas. Al cambiar
+  una regla de las convocatorias, mirar si vale aquí también.
+- **Lo que no toca tablas se importa**: sedes, niveles, lado, instante, todos
+  los textos de `_partidos-avisos.js`, `cambios` y `avisarPlazaLibre` de
+  `_partidos-editar.js`. Para no copiar textos se exportaron, sin cambiar
+  nada más, `INSTANTES`, `VENTANA_HORAS`, `textoDe`, `pushDeRecordatorio` y
+  `enlaceDe` de `_partidos-cron.js`, y `eventoDe` y `estadoDe` de
+  `_avisos-prioridad.js`.
+- **Solape entre tipos**: nadie juega dos partidos a la vez. Desde un
+  amistoso se miran las dos tablas; desde uno de ranking, `seSolapa` y
+  `algunoConAmistoso` añaden los amistosos. El tope de 5 creados al día
+  cuenta los dos tipos.
+- **Avisos**: los guardados llevan `contexto.partidoId`. `_avisos-prioridad`
+  no encuentra su fila y los descarta solo; `_amistosos-avisos.js` los juzga
+  con las mismas reglas y `_avisos.js` junta las dos listas. El número de la
+  pestaña suma `amistososDeMiSemana`.
+- **Recordatorios**: `cron-partidos.js` llama a la pasada de amistosos
+  después de la de ranking. Sin `recordatorio_partido_id` (clave ajena a
+  `partidos_previstos`) y sin `recordatorioPartidoId` en el push (`_push.js`
+  lo comprobaría contra `partidos_previstos` y no lo mandaría): sale como un
+  aviso normal, sin la etiqueta que deja al service worker reemplazarlo.
+- **Mientras no llegue la fase 2**: un amistoso nuevo no puede pasar a
+  ranking (409, «cancélalo y crea uno de ranking»), y uno de ranking que se
+  edite a amistoso sigue el camino viejo (columna `tipo` en
+  `partidos_previstos`). Mientras no llegue la fase 4, un amistoso deja de
+  salir en «Mis partidos» en cuanto termina, como antes.
+- **Lo que no ve**: el aviso de «queda una plaza» de un amistoso mira el
+  solape solo contra los de ranking (`estadoDe` usa `partidoQueSePisa`).
+  Apuntarse sí lo rechaza.
+
+Probado en local el 2026-12-10, con dos socios de prueba y cinco sesiones
+sembradas: crear (id 1000000, creador de revés en el puesto 2), solape con
+ranking y con otro amistoso, apuntarse, apuntar a otro, completo, espera,
+borrarse con aviso de plaza libre a quien esperaba, moverse, editar (aviso de
+cambio), pasar a ranking rechazado, quitar a alguien, cancelar; `mios` y
+`abiertos` devuelven los mismos de ranking que antes; uno de ranking se crea
+con id 2 como siempre. La pasada del cron mandó el `2h` de un amistoso a sus
+dos apuntados y omitió el `dia`; la segunda pasada, nada. La campanita lo
+enseña en «ahora» y el número de la semana da 1. `matches` siguió en 64.

@@ -8,6 +8,7 @@ import { sql } from './_sql.js';
 import { ensurePartidosSchema } from './_partidos.js';
 import { pushAJugadores, pushAAdmins } from './_push.js';
 import { avisosGuardados } from './_avisos-prioridad.js';
+import { avisosDeAmistosos } from './_amistosos-avisos.js';
 
 let listo = null;
 
@@ -177,7 +178,10 @@ function agruparPorDiaYJugadores(pendientes) {
 export async function avisosDeJugador(playerId) {
   if (!playerId) return [];
   await ensureAvisosSchema();
-  const items = await avisosGuardados(playerId);
+  // Los de amistosos se juzgan aparte (ai_context/amistosos.md). Un fallo ahí
+  // no deja sin campanita.
+  const amistosos = await avisosDeAmistosos(playerId).catch((err) => { console.error('avisos: amistosos', err); return []; });
+  const items = [...await avisosGuardados(playerId), ...amistosos];
   // Se filtra antes de cortar: cinco partidos ya valorados no tapan uno viejo.
   const pendientes = (await partidosParaValorar(playerId)).filter((p) => p.faltanActitud > 0 || p.faltanNivel > 0);
   for (const grupo of agruparPorDiaYJugadores(pendientes).slice(0, 5)) {

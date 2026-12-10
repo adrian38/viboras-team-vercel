@@ -8,6 +8,7 @@ import { ensureAuthSchema } from './_auth.js';
 import { avisosDeJugador } from './_avisos.js';
 import { avisosDelBuzon } from './_buzon.js';
 import { partidosDeMiSemana } from './_partidos-lista.js';
+import { amistososDeMiSemana } from './_amistosos-lista.js';
 
 let listo = null;
 const MAXIMA_VIGENCIA_MS = 7 * 24 * 60 * 60 * 1000;
@@ -101,6 +102,7 @@ export async function resumenDeCampana(user) {
   const vencimientos = items.flatMap((it) => [it.actualizarEn, it.caducaEn]).filter(Number.isFinite);
   const partidosSemana = user.player_id
     ? await partidosDeMiSemana(user.player_id).catch((err) => { console.error('campana: partidos', err); return 0; })
+      + await amistososDeMiSemana(user.player_id).catch((err) => { console.error('campana: amistosos', err); return 0; })
     : 0;
   return { items: visibles(items), partidosSemana, actualizarEn: vencimientos.length ? Math.min(...vencimientos) : null };
 }
