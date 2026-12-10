@@ -7,9 +7,9 @@
 // juzgan con las mismas reglas (`eventoDe`, `estadoDe`, importadas de alli),
 // y `api/_avisos.js` junta las dos listas.
 //
-// `estadoDe` mira el solape con `partidoQueSePisa`, que solo ve los de
-// ranking: un aviso de «queda una plaza» puede salir aunque esa hora ya la
-// tengas en otro amistoso. Apuntarse lo sigue rechazando el servidor.
+// `estadoDe` mira el solape en las dos tablas (`otroQueSePisa`): un aviso de
+// «queda una plaza» no sale si esa hora ya la tienes en otro partido, sea del
+// tipo que sea.
 //
 // Detalle: ai_context/amistosos.md
 import { sql } from './_sql.js';

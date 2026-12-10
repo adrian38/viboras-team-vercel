@@ -1,6 +1,15 @@
 import { sql } from './_sql.js';
 import { nivelQueFalta, partidoQueSePisa } from './_partidos.js';
 import { partidoDice } from './_partidos-avisos.js';
+import { ensureAmistososSchema, amistosoQueSePisa } from './_amistosos.js';
+
+// Otro partido mío a esa hora, de cualquier tipo: un aviso de plaza libre que
+// apuntarse rechazaría no debe salir. Los ids no se cruzan (amistosos desde
+// 1.000.000), así que el mismo `exceptoId` sirve para las dos tablas.
+async function otroQueSePisa(playerId, empieza, duracion, exceptoId) {
+  return await partidoQueSePisa(playerId, empieza, duracion, exceptoId)
+    || ensureAmistososSchema().then(() => amistosoQueSePisa(playerId, empieza, duracion, exceptoId));
+}
 
 const MINUTO = 60_000;
 const HORA = 60 * MINUTO;
@@ -88,14 +97,14 @@ function reserva(fila, evento, inicio, vivo, hoy) {
 async function puedoOcupar(fila, playerId) {
   return fila.plazas < 4 && fila.espera && !fila.apuntado
     && !await nivelQueFalta(fila, playerId)
-    && !await partidoQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
+    && !await otroQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
 }
 
 // Si el jugador pasó a una convocatoria nueva para la misma franja y sede,
 // la cancelación anterior sigue en el historial incluso si la nueva se cancela.
 async function cancelacion(fila, inicio, playerId) {
   if (fila.tuvo_relevo) return { texto: `Convocatoria anterior. ${fila.texto}`, actualizarEn: inicio };
-  const otro = await partidoQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
+  const otro = await otroQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
   return otro ? { actualizarEn: inicio } : ahora(0, inicio);
 }
 
