@@ -18,6 +18,7 @@ import { randomBytes, createHash } from 'node:crypto';
 import { sql } from './_sql.js';
 import { leerCookies, esHttps, correoValido } from './_auth.js';
 import { NIVELES } from './_partidos.js';
+import { ensureAmistososSchema } from './_amistosos.js';
 
 export const COOKIE_INVITADO = 'vt_invitado';
 const CUATROCIENTOS_DIAS = 400 * 24 * 60 * 60;
@@ -70,6 +71,22 @@ export async function invitadoDeLaPeticion(req) {
     WHERE token_hash = ${sha256(token)} AND player_id IS NULL
     RETURNING id, nombre, nivel, (correo IS NOT NULL OR telefono IS NOT NULL) AS tiene_contacto`;
   return rows.length ? { ...rows[0], token } : null;
+}
+
+// Al pedir una cuenta desde un movil que se apunto como invitado, se anota
+// que esa cuenta salio de ahi: Administracion la propone al asociar. No
+// asocia nada (lo hace un administrador) y nunca tumba el alta.
+export async function anotarAltaDeInvitado(req, userId) {
+  const token = leerCookies(req)[COOKIE_INVITADO];
+  if (!token) return;
+  try {
+    await ensureAmistososSchema();
+    await sql`
+      UPDATE amistoso_invitados SET alta_user_id = ${userId}
+      WHERE token_hash = ${sha256(token)} AND player_id IS NULL AND borrado_at IS NULL`;
+  } catch (err) {
+    console.error('invitados: anotar alta', err);
+  }
 }
 
 // Nombre y nivel obligatorios; contacto solo con la casilla marcada.

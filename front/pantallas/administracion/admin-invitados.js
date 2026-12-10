@@ -92,18 +92,20 @@
     }, () => post('invitado-juntar', { invitadoId: o.id, conId: i.id }), ctx))));
   }
 
-  // Asociar a un socio: los propuestos (mismo correo o telefono en su cuenta)
-  // van primero en la lista; elegir sigue siendo del administrador.
+  // Asociar a un socio: los propuestos (mismo correo o telefono en su cuenta,
+  // o la cuenta que se pidio desde su movil) van primero en la lista, con el
+  // motivo; elegir sigue siendo del administrador.
+  const POR = { alta: 'pidió su cuenta desde este móvil', correo: 'mismo correo', telefono: 'mismo teléfono' };
   function asociar(i, socios, ctx) {
     if (i.player_id) return null;
     const propuestos = new Set(i.propuestas.map((p) => p.id));
-    const lista = [...i.propuestas.map((p) => [p.id, `${p.nombre} (mismo contacto)`]),
+    const lista = [...i.propuestas.map((p) => [p.id, `${p.nombre} (${POR[p.por] || 'mismo contacto'})`]),
       ...socios.filter((s) => !propuestos.has(s.playerId)).map((s) => [s.playerId, s.name])];
     const elegir = el('select', { class: 'vt-select', 'aria-label': 'Socio' },
       el('option', { value: '', texto: 'Elige un socio' }), lista.map(([id, nombre]) => el('option', { value: id, texto: nombre })));
     if (i.propuestas.length === 1) elegir.value = String(i.propuestas[0].id);
     const boton = accion('Asociar', 'vt-btn--ghost', {
-      titulo: '¿Asociarlo a este socio?', texto: `Sus amistosos pasan a la ficha del socio, que recibe un aviso. Se borran su contacto de invitado y su enlace. No se puede deshacer desde aquí.`,
+      titulo: '¿Asociarlo a este socio?', texto: `Sus amistosos pasan a la ficha del socio, que recibe un aviso. Se borran su contacto de invitado y su enlace. Se puede deshacer, pero eso no vuelve.`,
       aceptar: 'Asociar', hecho: 'Invitado asociado'
     }, () => {
       if (!elegir.value) throw new Error('Elige a qué socio.');
@@ -111,6 +113,18 @@
     }, ctx);
     return tarjeta('Es un socio', el('p', { class: 'vt-small vt-muted vt-mb-0', texto: 'Si se ha dado de alta en el grupo, sus amistosos de invitado pueden pasar a su ficha.' }),
       el('label', { class: 'vt-field' }, ['Socio', elegir]), el('div', { class: 'vt-acciones' }, boton));
+  }
+
+  // Deshacer una asociacion equivocada: sus amistosos vuelven al invitado.
+  function separar(i, ctx) {
+    if (!i.player_id) return null;
+    return tarjeta('Asociado a un socio', el('p', { class: 'vt-small vt-muted vt-mb-0',
+      texto: `Sus amistosos salen en la ficha de ${i.socio}. Si no era la misma persona, deshazlo.` }),
+    el('div', { class: 'vt-acciones' }, accion('Deshacer la asociación', 'vt-btn--ghost', {
+      titulo: `¿Separarlo de ${i.socio}?`,
+      texto: `Sus amistosos vuelven a ${i.nombre}, invitado, y ${i.socio} recibe un aviso. Su contacto y su enlace de invitado no vuelven: se borraron al asociarlo.`,
+      aceptar: 'Deshacer', hecho: 'Asociación deshecha'
+    }, () => post('invitado-separar', { invitadoId: i.id }), ctx)));
   }
 
   function borrar(i, ctx) {
@@ -129,7 +143,7 @@
     const ctx = { error, listo };
     const otros = todas.filter((o) => o.invitado).map((o) => o.invitado);
     const socios = todas.filter((o) => o.playerId && o.estado === 'Activo');
-    return [datos(i), contacto(i, ctx), amistosos(i), mismaPersona(i, otros, ctx), asociar(i, socios, ctx),
+    return [datos(i), contacto(i, ctx), amistosos(i), mismaPersona(i, otros, ctx), asociar(i, socios, ctx), separar(i, ctx),
       error, el('div', { class: 'vt-acciones' }, volver), i.player_id ? null : borrar(i, ctx)];
   }
 

@@ -113,6 +113,9 @@ async function crearInvitados() {
   // El enlace para invitados: aleatorio, porque los ids son correlativos y
   // una puerta sin sesion con ids seguidos dejaria recorrerlos todos.
   await sql`ALTER TABLE amistosos ADD COLUMN IF NOT EXISTS enlace_token TEXT UNIQUE`;
+  // La cuenta que se pidio desde el movil con su cookie: Administracion la
+  // propone para asociar (`anotarAltaDeInvitado` en api/_invitados.js).
+  await sql`ALTER TABLE amistoso_invitados ADD COLUMN IF NOT EXISTS alta_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL`;
 }
 
 // Fase 4: lo que paso en un amistoso jugado. Una fila por convocatoria, que

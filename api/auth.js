@@ -26,6 +26,7 @@ import { crearEnlace, correoDeVerificacion, correoDeAprobacion, correoDeRechazo,
 import { validarInscripcion, telefonoLibre, mensajeDeSolicitud, fijarRatingDePartida } from './_inscripcion.js';
 import { avisarAltaPendiente } from './_avisos.js';
 import { resumenDeCampana, limpiarCampana } from './_campana.js';
+import { anotarAltaDeInvitado } from './_invitados.js';
 
 const CREDENCIALES_MAL = {
   ok: false,
@@ -147,6 +148,7 @@ async function register(req, res) {
     INSERT INTO users (email, password_hash, player_id, requested_player_name, rules_accepted_at, signup_form)
     VALUES (${email}, ${hash}, ${alta.playerId}, ${alta.requestedName}, now(), ${JSON.stringify(alta.form)}::jsonb) RETURNING id
   `;
+  await anotarAltaDeInvitado(req, rows[0].id);
   await correoDeVerificacion(email, await crearEnlace(rows[0].id, 'verify', 60 * 24 * 7));
   await avisarAltaPendiente(rows[0].id);
   res.status(200).json({ ok: true, status: 'pending' });
@@ -536,6 +538,7 @@ async function crearCuentaDeGoogle(req, res, dato, alta) {
     RETURNING id
   `;
   const userId = rows[0].id;
+  await anotarAltaDeInvitado(req, userId);
   await sql`
     INSERT INTO identities (user_id, provider, subject)
     VALUES (${userId}, 'google', ${dato.sub})

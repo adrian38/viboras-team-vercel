@@ -8,6 +8,10 @@
 // - Asociar a un socio: sus plazas ganan el `player_id` (conservan el
 //   `invitado_id`), su cookie deja de valer, se borra su contacto de invitado
 //   y el socio recibe un aviso. Se rechaza si en algun amistoso estan los dos.
+// - Deshacer la asociacion: las plazas que gano el socio vuelven a ser del
+//   invitado, que vuelve a la lista sin contacto ni enlace (se borraron al
+//   asociar), y el socio recibe un aviso. Se rechaza si alguno de esos
+//   amistosos ya paso a ranking: alli juega el socio, no el invitado.
 // - Juntar dos invitados que son la misma persona: las plazas del segundo
 //   pasan al primero, que se queda con el contacto si no tenia, y el segundo
 //   se borra.
@@ -31,7 +35,8 @@ async function exigirAdministrador(req, res) {
 }
 
 // `grupo` junta a los que se unieron por el mismo contacto; `propuestas`,
-// los socios con ese correo o ese telefono en su cuenta.
+// los socios con ese correo o ese telefono en su cuenta, o cuya cuenta se
+// pidio desde el movil del invitado (`alta_user_id`), con el motivo en `por`.
 async function listar(req, res) {
   if (!await exigirAdministrador(req, res)) return;
   const { rows } = await sql`
@@ -40,11 +45,17 @@ async function listar(req, res) {
       COALESCE((SELECT json_agg(json_build_object('id', p.id, 'empieza_at', p.empieza_at, 'duracion_min', p.duracion_min,
           'sede', p.sede, 'sede_libre', p.sede_libre, 'cancelado', p.cancelado_at IS NOT NULL) ORDER BY p.empieza_at DESC)
         FROM amistoso_plazas pl JOIN amistosos p ON p.id = pl.partido_id WHERE pl.invitado_id = i.id), '[]'::json) AS amistosos,
-      COALESCE((SELECT json_agg(json_build_object('id', j.id, 'nombre', j.name) ORDER BY j.name)
-        FROM players j JOIN users u ON u.player_id = j.id AND u.status = 'active'
-        WHERE i.player_id IS NULL AND (
-          (i.correo IS NOT NULL AND lower(u.email) = i.correo)
-          OR (i.telefono IS NOT NULL AND regexp_replace(COALESCE(u.signup_form->>'phone', ''), '[\\s().-]', '', 'g') = i.telefono))
+      COALESCE((SELECT json_agg(json_build_object('id', x.id, 'nombre', x.name, 'por', x.por) ORDER BY x.name)
+        FROM (
+          SELECT j.id, j.name, CASE
+            WHEN u.id = i.alta_user_id THEN 'alta'
+            WHEN i.correo IS NOT NULL AND lower(u.email) = i.correo THEN 'correo'
+            ELSE 'telefono' END AS por
+          FROM players j JOIN users u ON u.player_id = j.id AND u.status = 'active'
+          WHERE i.player_id IS NULL AND (u.id = i.alta_user_id
+            OR (i.correo IS NOT NULL AND lower(u.email) = i.correo)
+            OR (i.telefono IS NOT NULL AND regexp_replace(COALESCE(u.signup_form->>'phone', ''), '[\\s().-]', '', 'g') = i.telefono))
+        ) x
       ), '[]'::json) AS propuestas
     FROM amistoso_invitados i LEFT JOIN players s ON s.id = i.player_id
     WHERE i.borrado_at IS NULL
@@ -127,6 +138,47 @@ async function asociar(req, res) {
   res.status(200).json({ ok: true, partidos });
 }
 
+// Un amistoso de ese invitado que ya se mudo a ranking (fase 2).
+async function mudadoCon(invitadoId) {
+  const { rows } = await sql`
+    SELECT p.empieza_at, p.duracion_min, p.sede, p.sede_libre
+    FROM amistoso_plazas pl JOIN amistosos p ON p.id = pl.partido_id
+    JOIN amistoso_mudanzas m ON m.origen_id = p.id
+    WHERE pl.invitado_id = ${invitadoId} AND pl.player_id IS NOT NULL
+    ORDER BY p.empieza_at LIMIT 1`;
+  return rows[0] || null;
+}
+
+async function separar(req, res) {
+  if (!await exigirAdministrador(req, res)) return;
+  const data = await readBody(req);
+  const invitadoId = toInt(data?.invitadoId);
+  const mudado = await mudadoCon(invitadoId);
+  if (mudado) return error(res, 'moved', 409, `El partido del ${cuandoDice(mudado)} ya es de ranking y allí juega como socio: no se puede deshacer.`);
+  const { rows } = await sql`
+    WITH antes AS (
+      SELECT id, nombre, player_id FROM amistoso_invitados
+      WHERE id = ${invitadoId} AND player_id IS NOT NULL AND borrado_at IS NULL FOR UPDATE
+    ), plazas AS (
+      UPDATE amistoso_plazas pl SET player_id = NULL
+      FROM antes a WHERE pl.invitado_id = a.id AND pl.player_id = a.player_id
+      RETURNING pl.partido_id
+    ), invitado AS (
+      UPDATE amistoso_invitados i SET player_id = NULL, asociado_at = NULL
+      FROM antes a WHERE i.id = a.id RETURNING i.id
+    )
+    SELECT a.nombre, a.player_id, (SELECT count(*)::int FROM plazas) AS partidos
+    FROM antes a WHERE EXISTS (SELECT 1 FROM invitado)`;
+  if (!rows.length) return error(res, 'not_found', 404, 'Ese invitado ya no existe o no está asociado.');
+  const { nombre, player_id: playerId, partidos } = rows[0];
+  if (partidos) {
+    const cuantos = partidos === 1 ? 'un amistoso' : `${partidos} amistosos`;
+    await crearAviso([playerId], `Un administrador ha deshecho la unión con el invitado ${nombre}: ${cuantos} ya no salen en tu ficha.`, '/partidos')
+      .catch((err) => console.error('Aviso de separar invitado', err));
+  }
+  res.status(200).json({ ok: true, partidos });
+}
+
 async function juntar(req, res) {
   if (!await exigirAdministrador(req, res)) return;
   const data = await readBody(req);
@@ -159,5 +211,6 @@ export const ACCIONES_DE_ADMIN = {
   'invitado-borrar-contacto': ['POST', borrarContacto],
   'invitado-borrar': ['POST', borrar],
   'invitado-asociar': ['POST', asociar],
+  'invitado-separar': ['POST', separar],
   'invitado-juntar': ['POST', juntar]
 };
