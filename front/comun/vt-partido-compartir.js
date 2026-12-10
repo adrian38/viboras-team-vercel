@@ -28,10 +28,11 @@
   const EMOJI = { fecha: '\u{1F4C5}', sitio: '\u{1F3DF}\u{FE0F}', hora: '\u{23F0}', nivel: '\u{1F4CA}', jugador: '\u{1F40D}', libre: '\u{26AA}', ranking: '\u{1F3C6}', amistoso: '\u{1F91D}' };
 
   // Si cuenta para el ranking o es amistoso. Lo echo en falta Dani al
-  // compartir uno (2026-12-01). Del amistoso se dice tambien lo que cambia,
-  // que es la regla de Adrian: no se sube el resultado.
+  // compartir uno (2026-12-01). Del amistoso se dice tambien lo que cambia:
+  // no cuenta para el ranking. Hasta la fase 4 de los amistosos decia «no se
+  // sube el resultado»; desde entonces se puede apuntar, aparte.
   const tipoTexto = (partido) => (partido.tipo === 'amistoso'
-    ? `${EMOJI.amistoso}Amistoso, no se sube el resultado`
+    ? `${EMOJI.amistoso}Amistoso, no cuenta para el ranking`
     : `${EMOJI.ranking}Partido de ranking`);
 
   function enHoraLocal(iso, opciones) {

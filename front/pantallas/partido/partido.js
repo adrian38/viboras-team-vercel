@@ -215,6 +215,7 @@ function pintar() {
   pintarTarjeta();
   pintarAcciones();
   if (partido.cancelado) nota('Este partido se canceló.');
+  else if (partido.resultado) nota(window.vtPartido.resultadoTexto(partido));
   else if (partido.cerrado) nota('La convocatoria está cerrada.');
   else if (partido.admiteCambios && partido.enEspera && !partido.estoyDentro) nota(window.vtPartido.ESPERA_NOTA);
   else nota('');
@@ -298,8 +299,45 @@ async function compartirLoQueHay(aviso) {
   await window.vtCompartirPartido.compartir(r.datos.partido, aviso);
 }
 
+// El de un amistoso se apunta aqui mismo (partido-resultado.js); el de
+// ranking, en /submit-result. Solo si la tarjeta lo ofrece: la misma regla
+// que `accionesTerminadas` y que el servidor.
+const puedoApuntarResultado = () => partido.jugado && !partido.cancelado && !partido.cerrado && partido.libres === 0
+  && (partido.soyElCreador || soyAdmin || partido.estoyDentro);
+
+function abrirResultado() {
+  previsualizar(null);
+  window.vtResultadoAmistoso.abrir($('incorporar'), partido, {
+    cerrar: cerrarPanel,
+    alGuardar: async (datos) => {
+      cerrarPanel();
+      await recargar();
+      window.vtToast(datos.terminado ? 'Resultado apuntado.' : 'Resultado apuntado, a medias.');
+    }
+  });
+}
+
+// Se llega con ?resultado=1 desde «Meter resultado» de /partidos: el panel
+// se abre una vez y el parametro se quita, para que recargar no lo reabra.
+function abrirResultadoDeLaUrl() {
+  if (parametros.get('resultado') !== '1') return;
+  const url = new URL(location.href);
+  url.searchParams.delete('resultado');
+  history.replaceState(history.state, '', url);
+  if (partido?.tipo === 'amistoso' && puedoApuntarResultado()) abrirResultado();
+}
+
 const ACCIONES = {
-  resultado: () => { window.location = window.vtPartido.urlResultado(partido, location.pathname + location.search); },
+  resultado: () => {
+    if (partido.tipo === 'amistoso') { abrirResultado(); return; }
+    window.location = window.vtPartido.urlResultado(partido, location.pathname + location.search);
+  },
+  'sin-marcador': async () => {
+    const r = await window.vtPartido.confirmarSinMarcador(partido);
+    if (!r) return;
+    await recargar();
+    if (!r.ok) nota(r.mensaje, true);
+  },
   cancelar: async () => {
     const r = await window.vtPartido.confirmarCancelacion(partido);
     if (!r) return;
@@ -355,4 +393,8 @@ document.body.addEventListener('click', (ev) => {
   if (fn) fn(b);
 });
 
-window.vtCargando.arranque(recargar, 'Cargando el partido');
+window.vtCargando.arranque(async () => {
+  const bien = await recargar();
+  if (bien) abrirResultadoDeLaUrl();
+  return bien;
+}, 'Cargando el partido');

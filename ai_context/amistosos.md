@@ -184,8 +184,8 @@ cuatro socios cierra la convocatoria amistosa abierta, como
 4. Después del partido: «Jugados», marcador, recordatorio.
 5. Historial y subida a mano.
 
-Estado: **fases 1, 2 y 3 hechas** (2026-12-10), la 2 en lo que toca a las
-convocatorias. Las 4 y 5, pendientes.
+Estado: **fases 1, 2, 3 y 4 hechas** (2026-12-10), la 2 en lo que toca a las
+convocatorias. La 5, pendiente.
 
 ## Cómo está hecha la fase 1
 
@@ -230,8 +230,8 @@ convocatorias. Las 4 y 5, pendientes.
 - **Plaza libre y cancelación miran los dos tipos**: `otroQueSePisa` en
   `_avisos-prioridad.js` busca en las dos tablas. Un aviso de «queda una
   plaza» no sale si a esa hora ya juegas en otro partido, de cualquier tipo.
-- **Mientras no llegue la fase 4**, un amistoso deja de salir en «Mis
-  partidos» en cuanto termina, como antes.
+- **Hasta la fase 4**, un amistoso dejaba de salir en «Mis partidos» en
+  cuanto terminaba. Ahora sigue en «Jugados» hasta que se cierra (fase 4).
 
 Probado en local el 2026-12-10, con dos socios de prueba y cinco sesiones
 sembradas: crear (id 1000000, creador de revés en el puesto 2), solape con
@@ -293,7 +293,8 @@ plaza libre no sale a quien ya juega a esa hora un amistoso.
 
 - **Sin función nueva**: Vercel Hobby tiene las doce. Las acciones van por
   `api/partidos.js`, que antes de pedir sesión pasa por
-  `atenderInvitados` (`api/_invitados-api.js`): `invitado-ver`,
+  `atenderSoloAmistosos` (`api/_amistosos-solo.js`, desde la fase 4; las
+  de invitado están en `api/_invitados-api.js`): `invitado-ver`,
   `invitado-apuntarme`, `invitado-contacto` e `invitado-no-soy` sin sesión;
   `quitar-invitado` de quien creó el partido o un administrador; las de
   Administración (`invitados`, `invitado-borrar-contacto`,
@@ -346,3 +347,58 @@ Administración: lista sólo de administradores, propuesta por teléfono,
 juntar, asociar rechazado y luego hecho con su aviso, cookie vieja sin
 efecto) y en el navegador a 375 px: apuntarse, contacto después, «No soy»,
 copiar enlace, quitar al invitado y juntar dos desde Administración.
+
+## Cómo está hecho el después del partido (fase 4)
+
+- **Esquema** (`crearResultados` en `api/_amistosos.js`):
+  `amistoso_partidos`, una fila por amistoso (`partido_id` UNIQUE), con
+  `pareja_de_1` (el puesto, 2 a 4, que jugó con el del puesto 1),
+  `sin_marcador`, `formato` y los seis juegos `s11..s23` en el orden de
+  `matches` (`s1x` son los de la pareja del puesto 1). Un CHECK ata
+  `sin_marcador` a que no haya juegos. Nada pasa a `matches`.
+- **Validar** (`api/_amistosos-marcador.js`, `leerMarcadorAmistoso`): usa
+  `toScore`, `setProblema` y `tiebreakProblema` de `_score.js`, que se
+  exportaron para esto sin cambiarles nada. Lo propio: sets en orden con
+  sus dos cifras, sólo el último puede estar a medias, nada de un 8-2 ni de
+  un 7-7, ni tercer set si la misma pareja ganó los dos primeros, y el super
+  tie-break sólo con tres sets. `resultadoDe` da a las pantallas
+  `{ sinMarcador, equipos, puestos, sets, terminado, dice }`.
+- **Apuntar** (`resultado-amistoso`, `api/_amistosos-resultado.js`): una
+  sola sentencia bloquea el amistoso si terminó, no está cancelado ni
+  cerrado, tiene las cuatro plazas ocupadas (con invitados o sin ellos) y
+  quien llama es administrador, quien lo creó o un socio que jugó; lo cierra
+  (`cerrado_at`) y mete la fila. Si no entra, `motivo()` dice por qué:
+  `not_found`, `closed`, `not_finished`, `incomplete` o `forbidden`. Va
+  por `atenderSoloAmistosos` y no por `_amistosos-api.js`, para no romper la
+  paridad de acciones con `partidos.js` (`tools/amistosos-paridad.mjs`).
+- **«Jugados»** (`misAmistosos` en `_amistosos-lista.js`): un amistoso
+  terminado sigue mientras no esté cerrado; el que no llegó a cuatro sale a
+  las 24 h del fin, como uno de ranking. Al apuntarse, se cierra y sale.
+- **Pantallas**: `vtPartido.accionesTerminadas` da a un amistoso «Meter
+  resultado», «Se jugó sin marcador» (con su diálogo) y «No se jugó» (el
+  `cancelar` de siempre). «Meter resultado» lleva a
+  `/partido?id=…&resultado=1`, que abre el panel
+  (`front/pantallas/partido/partido-resultado.js`): con quién jugó el del
+  puesto 1, en casillas de radio porque son nombres, y `vtMarcador`. Con el
+  resultado apuntado, la tarjeta dibuja las parejas como jugaron y sin
+  «Drive» ni «Revés», y la nota de `/partido` y de `/amistoso` lo dice.
+- **Recordatorio**: el cron de amistosos manda el de `resultado` sólo con
+  las cuatro plazas ocupadas, sólo a socios, y lleva a `/partido?id=`. En la
+  campanita, «Falta apuntar cómo quedó el amistoso del …» mientras siga
+  abierto (`estadoDe` en `_avisos-prioridad.js`; los amistosos viejos de
+  `partidos_previstos` siguen sin él).
+- **Lo que no está hecho**: corregir un resultado apuntado (llega con el
+  Historial, fase 5), cambiar su tipo a ranking (fase 5) y `/submit-result`
+  (fase 5). Apuntarlo no avisa a los demás.
+- **Textos**: el mensaje de WhatsApp y `/partido-nuevo` decían «no se sube el
+  resultado»; ahora dicen que no cuenta para el ranking.
+
+Probado en local el 2026-12-10: 24 comprobaciones del API (A con un
+invitado, B y C sin los cuatro a 3 y 30 horas, D sin marcador, F por jugar;
+403, 401, `bad_score` con un 8-2 y con un set tras otro a medias,
+`bad_pair`, `incomplete`, `not_finished`, a medias guardado y cerrado,
+`closed` la segunda vez, el invitado lo ve, `matches` sin tocar, el cron
+llamado a mano recuerda a los tres socios del de cuatro y no al de tres, la
+campanita lo pone y lo quita) y en el navegador a 375 px: «Meter resultado»
+abre el panel, el 8 se frena, 6-4 2-1 con otra pareja guardado y dibujado,
+«Se jugó sin marcador» con su diálogo.

@@ -61,6 +61,7 @@ function pintarMenores(yo) {
 
 function notaDe(partido, dentro) {
   if (partido.cancelado) return 'Este partido se canceló.';
+  if (partido.resultado) return window.vtPartido.resultadoTexto(partido);
   if (!partido.admiteCambios) return 'Este partido ya no admite gente.';
   if (dentro) return `Estás apuntado. Si no puedes venir, avisa a ${partido.creadorNombre}, que organiza.`;
   if (partido.libres <= 0) return 'Está completo.';

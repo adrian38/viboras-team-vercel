@@ -39,7 +39,7 @@
   // donde sin la rejilla delante no se entenderia como una posicion.
   const LADOS = { 1: 'Drive', 2: 'Revés', 3: 'Drive', 4: 'Revés' };
 
-  const ladoHtml = (plaza, o) => (o.rejilla
+  const ladoHtml = (plaza, o) => (o.rejilla && !o.sinLado
     ? `<span class="vt-plaza__lado">${LADOS[plaza.puesto] || ''}</span>` : '');
 
   // El nivel del apuntado: la categoria que guardo el ultimo recalculo. Si no
@@ -112,7 +112,7 @@
 
   function chipHtml(partido) {
     if (partido.cancelado) return '<span class="vt-chip">Cancelado</span>';
-    if (partido.cerrado) return '<span class="vt-chip">Cerrado</span>';
+    if (partido.cerrado) return partido.resultado ? '<span class="vt-chip">Ya se jugó</span>' : '<span class="vt-chip">Cerrado</span>';
     if (partido.jugado) return '<span class="vt-chip">Ya se jugó</span>';
     if (!partido.admiteCambios) return '<span class="vt-chip">Horario en curso</span>';
     if (partido.libres <= 0) return '<span class="vt-chip vt-chip--gold">Completo</span>';
@@ -122,21 +122,28 @@
   // En la rejilla las cuatro plazas se pintan como dos parejas, con su
   // rotulo. «Equipo 1» son los puestos 1 y 2 y «Equipo 2» los 3 y 4, que es
   // el orden en el que el servidor llena los huecos. Es la lectura del
-  // dibujo, no un emparejamiento decidido: el partido no guarda parejas y
-  // apuntarse no las elige. En la lista estrecha siguen siendo cuatro
-  // columnas seguidas, sin rotulos.
+  // dibujo, no un emparejamiento decidido: apuntarse no elige pareja. En la
+  // lista estrecha siguen siendo cuatro columnas seguidas, sin rotulos.
+  //
+  // La excepcion es un amistoso con su marcador apuntado (fase 4), que si
+  // dice quien jugo con quien: se dibuja asi, y sin «Drive» ni «Revés»,
+  // porque el lado de cada uno no se apunto.
   const EQUIPOS = [{ titulo: 'Equipo 1', puestos: [1, 2] }, { titulo: 'Equipo 2', puestos: [3, 4] }];
+  const equiposDe = (partido) => (partido.resultado?.puestos
+    ? partido.resultado.puestos.map((puestos, i) => ({ titulo: EQUIPOS[i].titulo, puestos }))
+    : EQUIPOS);
 
   function plazasHtml(partido, o) {
     if (!o.rejilla) {
       return `<div class="vt-partido__plazas">`
         + partido.plazas.map((p) => plazaHtml(p, partido, o)).join('') + '</div>';
     }
-    return '<div class="vt-partido__equipos">' + EQUIPOS.map((equipo) => {
+    const conLado = partido.resultado?.puestos ? { ...o, sinLado: true } : o;
+    return '<div class="vt-partido__equipos">' + equiposDe(partido).map((equipo) => {
       const dentro = equipo.puestos
         .map((n) => partido.plazas.find((p) => p.puesto === n))
         .filter(Boolean)
-        .map((p) => plazaHtml(p, partido, o)).join('');
+        .map((p) => plazaHtml(p, partido, conLado)).join('');
       return `<div class="vt-equipo">
         <p class="vt-equipo__titulo">${equipo.titulo}</p>
         <div class="vt-partido__plazas vt-partido__plazas--rejilla">${dentro}</div>
@@ -241,8 +248,10 @@
     if (!r.ok) mostrarError(r.mensaje);
   }
 
+  // Un amistoso, ademas, «Se jugó sin marcador» (fase 4): su marcador es
+  // opcional, pero que se jugo no se da por hecho solo porque paso la hora.
   function accionesTerminadas(partido, soyAdmin) {
-    if (!partido.jugado || partido.cancelado || partido.cerrado || partido.tipo !== 'ranking') return '';
+    if (!partido.jugado || partido.cancelado || partido.cerrado) return '';
     const puede = partido.soyElCreador || soyAdmin || partido.estoyDentro;
     const incompleto = partido.libres > 0;
     if (!puede && !incompleto) return '';
@@ -252,12 +261,32 @@
       </button></div>` : '';
     const quitar = puede ? `<button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">
       ${incompleto ? 'Quitarlo de aquí' : 'No se jugó'}</button>` : '';
+    const sinMarcador = puede && !incompleto && partido.tipo === 'amistoso'
+      ? `<button type="button" class="vt-enlace-accion" data-accion="sin-marcador" data-id="${partido.id}">Se jugó sin marcador</button>` : '';
     return `${marcador}<div class="vt-partido__menores">
-      ${incompleto ? '<span class="vt-small">Se quedó sin los cuatro.</span>' : ''}${quitar}</div>`;
+      ${incompleto ? '<span class="vt-small">Se quedó sin los cuatro.</span>' : ''}${sinMarcador}${quitar}</div>`;
   }
 
+  // El de un amistoso se apunta en su propia pantalla, que abre el marcador
+  // con `resultado=1`: no pasa por /submit-result, que escribe en `matches`.
   function urlResultado(partido, volver) {
+    if (partido.tipo === 'amistoso') return '/partido?' + new URLSearchParams({ id: String(partido.id), resultado: '1', volver });
     return '/submit-result?' + new URLSearchParams({ previsto: String(partido.id), volver });
+  }
+
+  // Lo que se apunto al cerrar un amistoso, en una frase (fase 4).
+  const resultadoTexto = (partido) => {
+    const r = partido.resultado;
+    if (!r) return '';
+    return r.sinMarcador ? r.dice : `Resultado: ${r.dice}`;
+  };
+
+  async function confirmarSinMarcador(partido) {
+    if (!await window.vtDialogo.confirmar({
+      titulo: '¿Se jugó sin marcador?', texto: 'Queda apuntado que se jugó, sin resultado, y sale de «Jugados» también para los demás.',
+      aceptar: 'Se jugó', cancelar: 'Volver'
+    })) return null;
+    return llamar('resultado-amistoso', { id: partido.id, sinMarcador: true });
   }
 
   async function confirmarCancelacion(partido) {
@@ -272,5 +301,5 @@
   }
 
   window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo,
-    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, accionesTerminadas, urlResultado, confirmarCancelacion };
+    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, resultadoTexto };
 })();

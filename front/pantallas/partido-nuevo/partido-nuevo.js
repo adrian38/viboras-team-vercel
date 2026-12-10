@@ -72,10 +72,11 @@ function marcarNiveles(niveles) {
 
 // Ranking o amistoso, con los tipos que manda el servidor. El primero va
 // marcado: es el de por defecto y el de todos los partidos de antes.
-// Debajo, lo que de verdad cambia: de un amistoso no se sube el resultado.
+// Debajo, lo que de verdad cambia: un amistoso no cuenta para el ranking, y
+// su resultado, si se apunta, se queda en los amistosos (fase 4).
 const NOTA_TIPO = {
   ranking: 'Al terminar se mete el resultado.',
-  amistoso: 'De un amistoso no se sube el resultado.'
+  amistoso: 'No cuenta para el ranking. Al terminar, si queréis, apuntáis cómo quedó.'
 };
 
 function pintarTipos(lista) {
