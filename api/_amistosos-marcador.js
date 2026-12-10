@@ -80,7 +80,7 @@ export function resultadoDe(fila, plazas) {
   const otros = [2, 3, 4].filter((p) => p !== fila.pareja_de_1);
   const puestos = [[1, fila.pareja_de_1], otros];
   const equipos = puestos.map((par) => par.map(nombre).join(' y '));
-  if (fila.sin_marcador) return { sinMarcador: true, equipos, dice: 'Se jugó sin marcador.' };
+  if (fila.sin_marcador) return { sinMarcador: true, equipos, puestos, dice: 'Se jugó sin marcador.' };
   const sets = CAMPOS.map(([x, y]) => [fila[x], fila[y]]).filter(([a]) => a !== null);
   const entero = acabado(sets, fila.formato === 'bo3_stb');
   const marcador = sets.map(([a, b]) => `${a}-${b}`).join(' ');

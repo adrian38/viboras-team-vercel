@@ -137,6 +137,14 @@ async function crearResultados() {
       CHECK (sin_marcador = (s11 IS NULL))
     )
   `;
+  // Fase 5. Un amistoso subido a mano no tuvo convocatoria: se guarda como
+  // una ya jugada y cerrada (`a_mano`), con la fecha y sin hora ni sitio
+  // de verdad, y ninguna pantalla los ensena. `lote` y `lote_indice`
+  // hacen que reenviar la misma subida no la repita, como `resultados_lote`.
+  await sql`ALTER TABLE amistosos ADD COLUMN IF NOT EXISTS a_mano BOOLEAN NOT NULL DEFAULT FALSE`;
+  await sql`ALTER TABLE amistoso_partidos ADD COLUMN IF NOT EXISTS lote TEXT`;
+  await sql`ALTER TABLE amistoso_partidos ADD COLUMN IF NOT EXISTS lote_indice SMALLINT`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS amistoso_partidos_lote_idx ON amistoso_partidos(lote, lote_indice)`;
 }
 
 // Un partido que cambio de tipo: de que id salio y a cual fue. Sin clave

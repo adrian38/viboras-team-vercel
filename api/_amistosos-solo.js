@@ -10,8 +10,9 @@ import { ensureAmistososSchema } from './_amistosos.js';
 import { ACCIONES_DE_INVITADO } from './_invitados-api.js';
 import { ACCIONES_DE_ADMIN } from './_invitados-admin.js';
 import { ACCIONES_DE_RESULTADO } from './_amistosos-resultado.js';
+import { ACCIONES_DE_HISTORIAL } from './_amistosos-historial.js';
 
-const ACCIONES = { ...ACCIONES_DE_INVITADO, ...ACCIONES_DE_ADMIN, ...ACCIONES_DE_RESULTADO };
+const ACCIONES = { ...ACCIONES_DE_INVITADO, ...ACCIONES_DE_ADMIN, ...ACCIONES_DE_RESULTADO, ...ACCIONES_DE_HISTORIAL };
 
 // True si la accion era de estas y ya se contesto.
 export async function atenderSoloAmistosos(req, res, action) {

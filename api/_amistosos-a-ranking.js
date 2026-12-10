@@ -23,16 +23,20 @@ export function problemaParaRanking(data) {
   return problema ? `Para que cuente en el ranking: ${problema}` : null;
 }
 
-async function mudarYGuardar(id, user, pareja, data) {
+// `yaCerrado`: el amistoso ya tenia su resultado apuntado y se pasa desde el
+// Historial (fase 5). Entonces lo piden sus jugadores y los administradores,
+// como borrar uno de ranking; antes de apuntarlo, tambien quien lo creo.
+async function mudarYGuardar(id, user, pareja, data, yaCerrado = false) {
   const s = ['s11', 's21', 's12', 's22', 's13', 's23'].map((k) => numero(data[k]));
   const formato = String(data.format || '').trim().toLowerCase() === 'bo3_stb' ? 'bo3_stb' : 'bo3_regular';
   const { rows } = await sql`
     WITH origen AS MATERIALIZED (
       UPDATE amistosos a SET cancelado_at = now()
-      WHERE a.id = ${id} AND a.cancelado_at IS NULL AND a.cerrado_at IS NULL
+      WHERE a.id = ${id} AND a.cancelado_at IS NULL AND NOT a.a_mano
+        AND (a.cerrado_at IS NOT NULL) = ${yaCerrado}
         AND a.empieza_at + a.duracion_min * interval '1 minute' <= now()
         AND 4 = (SELECT count(pl.player_id) FROM amistoso_plazas pl WHERE pl.partido_id = a.id)
-        AND (${user.role === 'admin'} OR a.creador_player_id = ${user.player_id}
+        AND (${user.role === 'admin'} OR (${!yaCerrado} AND a.creador_player_id = ${user.player_id})
           OR EXISTS (SELECT 1 FROM amistoso_plazas pl WHERE pl.partido_id = a.id AND pl.player_id = ${user.player_id}))
       RETURNING a.*
     ), jugadores AS MATERIALIZED (
@@ -73,14 +77,45 @@ async function mudarYGuardar(id, user, pareja, data) {
   return rows[0] || null;
 }
 
+// Uno subido a mano no tuvo convocatoria: no hay a donde mudarla. Se borra
+// (plazas y resultado se van con el) y su resultado entra en `matches`.
+async function borrarYGuardar(id, user, pareja, data) {
+  const s = ['s11', 's21', 's12', 's22', 's13', 's23'].map((k) => numero(data[k]));
+  const formato = String(data.format || '').trim().toLowerCase() === 'bo3_stb' ? 'bo3_stb' : 'bo3_regular';
+  const { rows } = await sql`
+    WITH origen AS MATERIALIZED (
+      DELETE FROM amistosos a
+      WHERE a.id = ${id} AND a.a_mano AND a.cancelado_at IS NULL
+        AND 4 = (SELECT count(pl.player_id) FROM amistoso_plazas pl WHERE pl.partido_id = a.id)
+        AND (${user.role === 'admin'}
+          OR EXISTS (SELECT 1 FROM amistoso_plazas pl WHERE pl.partido_id = a.id AND pl.player_id = ${user.player_id}))
+      RETURNING a.*
+    ), jugadores AS MATERIALIZED (
+      SELECT
+        max(pl.player_id) FILTER (WHERE pl.puesto = 1) AS p1a,
+        max(pl.player_id) FILTER (WHERE pl.puesto = ${pareja}) AS p1b,
+        (array_agg(pl.player_id ORDER BY pl.puesto) FILTER (WHERE pl.puesto NOT IN (1, ${pareja})))[1] AS p2a,
+        (array_agg(pl.player_id ORDER BY pl.puesto) FILTER (WHERE pl.puesto NOT IN (1, ${pareja})))[2] AS p2b
+      FROM amistoso_plazas pl JOIN origen o ON o.id = pl.partido_id
+    )
+    INSERT INTO matches (date, format, event_id, player1a_id, player1b_id, player2a_id, player2b_id,
+      set1_team1, set1_team2, set2_team1, set2_team2, set3_team1, set3_team2)
+    SELECT to_char(o.empieza_at AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY'), ${formato}, 1, j.p1a, j.p1b, j.p2a, j.p2b,
+      ${s[0]}, ${s[1]}, ${s[2]}, ${s[3]}, ${s[4]}, ${s[5]}
+    FROM origen o, jugadores j
+    RETURNING id AS match_id, date, player1a_id AS p1a, player1b_id AS p1b, player2a_id AS p2a, player2b_id AS p2b`;
+  return rows[0] || null;
+}
+
 // { id, matchId } del partido ya de ranking, o null si no se pudo (y el
-// motivo lo dice quien llama).
-export async function guardarComoRanking(id, user, pareja, data) {
-  const hecho = await mudarYGuardar(id, user, pareja, data);
+// motivo lo dice quien llama). `id` es el de su convocatoria nueva; null si
+// se subio a mano y no la tiene.
+export async function guardarComoRanking(id, user, pareja, data, { yaCerrado = false, aMano = false } = {}) {
+  const hecho = aMano ? await borrarYGuardar(id, user, pareja, data) : await mudarYGuardar(id, user, pareja, data, yaCerrado);
   if (!hecho) return null;
   const jugadores = [hecho.p1a, hecho.p1b, hecho.p2a, hecho.p2b];
   await avisarResultadoNuevo(user, jugadores, hecho.date, hecho.match_id).catch((err) => console.error('Aviso de resultado', err));
   await avisarPartidoNuevo(user, jugadores, hecho.date, hecho.match_id).catch((err) => console.error('Aviso de valoración', err));
   await recalcularSinRuido('amistoso pasado a ranking al meter su resultado');
-  return { id: hecho.nuevo_id, matchId: hecho.match_id };
+  return { id: hecho.nuevo_id || null, matchId: hecho.match_id };
 }

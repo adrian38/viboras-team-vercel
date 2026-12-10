@@ -299,7 +299,7 @@ async function compartirLoQueHay(aviso) {
   await window.vtCompartirPartido.compartir(r.datos.partido, aviso);
 }
 
-// El de un amistoso se apunta aqui mismo (partido-resultado.js); el de
+// El de un amistoso se apunta aqui mismo (front/comun/vt-resultado-amistoso.js); el de
 // ranking, en /submit-result. Solo si la tarjeta lo ofrece: la misma regla
 // que `accionesTerminadas` y que el servidor.
 const puedoApuntarResultado = () => partido.jugado && !partido.cancelado && !partido.cerrado && partido.libres === 0

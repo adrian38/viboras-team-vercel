@@ -17,9 +17,11 @@
 
   const hora = (iso) => new Date(iso).toLocaleTimeString('es-ES', { ...MESES_OPC, hour: '2-digit', minute: '2-digit' });
 
-  // «SÁB 5 DIC · 19:00 – 21:00»
+  // «SÁB 5 DIC · 19:00 – 21:00». Un amistoso subido a mano solo tiene su
+  // dia: la hora y el sitio no se apuntaron (`aMano`, fase 5).
   function cuando(partido) {
     const dia = new Date(partido.empieza).toLocaleDateString('es-ES', { ...MESES_OPC, weekday: 'short', day: 'numeric', month: 'short' });
+    if (partido.aMano) return `${dia.replace(',', '')} · subido a mano`;
     const fin = new Date(new Date(partido.empieza).getTime() + partido.duracion * 60000);
     return `${dia.replace(',', '')} · ${hora(partido.empieza)} – ${hora(fin)}`;
   }
@@ -167,12 +169,12 @@
     const nota = `<p class="vt-partido__nota">`
       + `<span class="vt-partido__condicion"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">${iconoDeTipo(partido.tipo)}</span>`
       + `${escapar(partido.tipoTexto)}</span>`
-      + `<span class="vt-partido__condicion"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>`
-      + `${escapar(partido.nivelesTexto)}</span></p>`;
+      + (partido.aMano ? '' : `<span class="vt-partido__condicion"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>`
+      + `${escapar(partido.nivelesTexto)}</span>`) + '</p>';
     return `<div class="vt-partido__cabeza">
         <div>
           <p class="vt-partido__cuando">${escapar(cuando(partido))}</p>
-          <p class="vt-partido__donde"><span class="ms notranslate" translate="no" aria-hidden="true">location_on</span><span>${donde}</span></p>
+          ${partido.aMano ? '' : `<p class="vt-partido__donde"><span class="ms notranslate" translate="no" aria-hidden="true">location_on</span><span>${donde}</span></p>`}
         </div>
         ${chipHtml(partido)}
       </div>

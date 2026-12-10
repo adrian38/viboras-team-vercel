@@ -119,6 +119,15 @@ const FILTROS = [
 // al volver de /submit-result o /partido-nuevo sigue marcado.
 let filtro = FILTROS.some(([clave]) => clave === vtEstadoUrl.leer('filtro')) ? vtEstadoUrl.leer('filtro') : 'por-jugar';
 
+// «Mis amistosos»: el Historial en Amistosos con tu nombre en el filtro de
+// jugador. Al pulsar, y no antes: vtMe llega con auth-client.js, en defer.
+document.getElementById('misAmistosos').addEventListener('click', async () => {
+  const me = await window.vtMe;
+  const url = new URLSearchParams({ tipo: 'amistosos', volver: '/partidos' });
+  if (me?.playerName) url.set('jugador', me.playerName);
+  window.location = `/history?${url}`;
+});
+
 const segmentos = vtSegmentos.montar(document.getElementById('filtros'), lista, filtro, (clave) => {
   filtro = clave;
   vtEstadoUrl.poner({ filtro: filtro === FILTROS[0][0] ? null : filtro });

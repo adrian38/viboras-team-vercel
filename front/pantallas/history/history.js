@@ -18,7 +18,7 @@ const altaResultado = document.getElementById('adminAddBtn')
 // quitar un partido subido dos veces (ai_context/borrado_de_partidos.md). El
 // API lo comprueba igual (write.js, updateExistingMatch y deleteResult).
 let miNombre = ''
-const juegaEn = (m) => !!miNombre && [m.p1a, m.p1b, m.p2a, m.p2b].includes(miNombre)
+const juegaEn = (m) => m.amistoso ? m.puedeTocar : !!miNombre && [m.p1a, m.p1b, m.p2a, m.p2b].includes(miNombre)
 // Partidos propios de los ultimos 14 dias que aun se pueden valorar, por su
 // id (getResults lo manda desde el 2026-10-17; antes era por fecha y
 // jugadores, y una revancha del mismo dia se confundia). Llevan un boton
@@ -62,8 +62,11 @@ async function loadData(){
   if(reintentar.disabled) return
   reintentar.disabled = true
   try{
+    // Amistosos: history-amistosos.js, con la misma forma.
     const url = `/api/read?action=getResults&eventType=ranked,legacy&ts=${Date.now()}`
-    const { ok, cuerpo } = await vtApi.respuesta(url)
+    const { ok, cuerpo } = vtHistorialAmistosos.activo()
+      ? { ok: true, cuerpo: { matches: await vtHistorialAmistosos.cargar() } }
+      : await vtApi.respuesta(url)
     if(!ok || !Array.isArray(cuerpo.matches)) throw new Error('Respuesta de resultados incompleta.')
     await vtResultados.cargarNombres(document.getElementById('player'))
     elegirDeLaUrl(document.getElementById('player'), 'jugador')
@@ -122,7 +125,7 @@ function applyFilter(){
 
   if(player){
     filtered = filtered.filter(x=>{
-      return [x.p1a,x.p1b,x.p2a,x.p2b].some(n=> (n||'').toLowerCase().includes(player))
+      return (x.socios || [x.p1a,x.p1b,x.p2a,x.p2b]).some(n=> (n||'').toLowerCase().includes(player))
     })
   }
 
@@ -175,9 +178,9 @@ function renderTable(matches){
       }
     }
 
-    let resultType = 'tie'
-    if(team1Sets>=2 && team1Sets>team2Sets) resultType = 'team1'
-    else if(team2Sets>=2 && team2Sets>team1Sets) resultType = 'team2'
+    let resultType = 'tie' // y asi se queda un amistoso a medias: no tiene ganador
+    if(!m.aMedias && team1Sets>=2 && team1Sets>team2Sets) resultType = 'team1'
+    else if(!m.aMedias && team2Sets>=2 && team2Sets>team1Sets) resultType = 'team2'
 
     // Desktop: individual tags and VS
     const p1aTag = vtResultados.crearChip(m.p1a || '', 1, resultType, 'desktop-only')
@@ -197,7 +200,7 @@ function renderTable(matches){
     tdPlayers.appendChild(mobileTeam1)
     tdPlayers.appendChild(mobileTeam2)
 
-    const sets = []
+    const sets = m.sinMarcador ? ['Sin marcador'] : []
     for(let i=1;i<=3;i++){
       const a = m['s1'+i] || ''
       const b = m['s2'+i] || ''
@@ -231,8 +234,11 @@ function renderTable(matches){
   container.appendChild(table)
 }
 
+// Un amistoso solo lleva lo suyo (history-amistosos.js); uno de ranking,
+// ademas, «Pasar a amistoso» si puede.
 function celdaAcciones(m){
   const tdAct = document.createElement('td')
+  if(m.amistoso){ vtHistorialAmistosos.acciones(tdAct, m); return tdAct }
   const editBtn = document.createElement('button')
   editBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
   editBtn.innerText = 'Editar'
@@ -245,6 +251,7 @@ function celdaAcciones(m){
 
   tdAct.appendChild(editBtn); anadirValorar(tdAct, m)
   tdAct.appendChild(delBtn)
+  vtHistorialAmistosos.acciones(tdAct, m)
   return tdAct
 }
 
@@ -275,7 +282,7 @@ function normalizeDateInput(value){
 // Al cargar y no antes: auth-client.js va con defer y window.vtMe no existe
 // todavia cuando se ejecuta este fichero.
 document.addEventListener('DOMContentLoaded', ()=>window.vtMe.then(me=>{
-  document.getElementById('adminBtn').hidden = !(me && me.role === 'admin')
+  document.getElementById('adminBtn').hidden = !(me && me.role === 'admin') || vtHistorialAmistosos.activo()
 }))
 document.getElementById('adminBtn').addEventListener('click', ()=>{
   if(isAdmin){

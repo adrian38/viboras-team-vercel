@@ -389,7 +389,7 @@ copiar enlace, quitar al invitado y juntar dos desde Administración.
   resultado», «Se jugó sin marcador» (con su diálogo) y «No se jugó» (el
   `cancelar` de siempre). «Meter resultado» lleva a
   `/partido?id=…&resultado=1`, que abre el panel
-  (`front/pantallas/partido/partido-resultado.js`): con quién jugó el del
+  (`front/comun/vt-resultado-amistoso.js`): con quién jugó el del
   puesto 1, en casillas de radio porque son nombres, y `vtMarcador`. Con el
   resultado apuntado, la tarjeta dibuja las parejas como jugaron y sin
   «Drive» ni «Revés», y la nota de `/partido` y de `/amistoso` lo dice.
@@ -437,3 +437,35 @@ amistoso cancelado apuntando al nuevo, el enlace viejo lleva allí, avisos y
 fuera de «Jugados») y en el navegador a 375 px: ranking desde el panel,
 `/amistoso` sin barra ni hueco al pie, deshacer desde la ficha y la
 propuesta con su motivo.
+
+## Cómo está hecho el Historial y el cambio de tipo (fase 5)
+
+- **Historial**: `front/pantallas/history/history-amistosos.js`, cargado
+  antes que `history.js` (que le pregunta `activo()` al arrancar). Pide
+  `historial-amistosos` (`api/_amistosos-historial.js`, todo el grupo con
+  sesión: los cerrados, no cancelados y con resultado) y los convierte en
+  filas con la forma de `matches`, así que la tabla, los filtros y el editor
+  son los de siempre. El filtro de jugador mira `socios`, y no los nombres
+  pintados, para que «Juan (invitado)» no salga al elegir a Juan. Uno a
+  medias sale sin ganador (`aMedias`).
+- **Corregir**: el mismo panel de `/partido`, movido a
+  `front/comun/vt-resultado-amistoso.js`, con `corregir: true` (relleno, sin
+  el tipo). En el API, `resultado-amistoso` con `corregir: true`: sus
+  jugadores y los administradores, sobre uno cerrado; no lo reabre.
+- **Amistoso → ranking** (`pasar-a-ranking`): `guardarComoRanking` con
+  `yaCerrado`, la misma sentencia que al meter el resultado pero sobre uno
+  ya cerrado y sin el permiso del creador. Uno subido a mano no tiene
+  convocatoria que mudar: se borra y su resultado entra en `matches`
+  (`borrarYGuardar`).
+- **Ranking → amistoso** (`pasar-a-amistoso`, `api/_amistosos-pasar.js`):
+  una sentencia con el cerrojo del borrado (`104372323`) copia el partido
+  con las parejas de `matches` (puestos 1-2 contra 3-4), muda su
+  convocatoria (cancelada, sus marcas y avisos, la mudanza anotada), deja
+  la de un lote apuntando al siguiente partido suyo, como
+  `vt_borrar_resultado_v1`, y borra la fila de `matches`, que se lleva sus
+  valoraciones. Sólo ranking suelto (evento 1) al mejor de tres; antes,
+  `antes-de-pasar` da las valoraciones para el diálogo.
+- **Subido a mano** (`amistosos.a_mano`): sin convocatoria, la fila guarda
+  el día a las 00:00 de Madrid, duración 0 y sede `otro`, y ninguna pantalla
+  lo enseña como dato: la tarjeta dice «subido a mano» y no pinta hora,
+  sitio ni nivel, y la ficha del invitado sólo el día.

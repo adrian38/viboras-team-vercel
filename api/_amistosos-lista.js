@@ -52,6 +52,9 @@ function aPartido(fila, plazas, playerId, resultado) {
     cerrado: Boolean(fila.cerrado_at),
     admiteCambios: !fila.cancelado_at && !fila.cerrado_at && new Date(fila.empieza_at).getTime() > Date.now(),
     jugado: new Date(fila.termina_at).getTime() < Date.now(),
+    // Fase 5: subido a mano, sin convocatoria: su hora y su sitio no son
+    // datos (`api/_amistosos-a-mano.js`).
+    aMano: Boolean(fila.a_mano),
     // Fase 4: lo que se apunto al cerrarlo, o null.
     resultado: resultadoDe(resultado, plazas)
   };
@@ -127,7 +130,7 @@ export async function unAmistoso(id, playerId) {
   await ensureAmistososSchema();
   const { rows } = await sql`
     SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles,
-      p.creador_player_id, p.cancelado_at, p.cerrado_at,
+      p.creador_player_id, p.cancelado_at, p.cerrado_at, p.a_mano,
       p.empieza_at + (p.duracion_min * interval '1 minute') AS termina_at,
       c.name AS creador_nombre,
       EXISTS (SELECT 1 FROM amistoso_espera e WHERE e.partido_id = p.id AND e.player_id = ${playerId}) AS en_espera
@@ -135,6 +138,22 @@ export async function unAmistoso(id, playerId) {
     WHERE p.id = ${id}`;
   if (!rows.length) return null;
   return (await conPlazas(rows, playerId))[0];
+}
+
+// Los jugados y apuntados, para el Historial (fase 5). Los de todo el grupo:
+// el Historial lo ve todo el grupo.
+export async function amistososJugados(playerId) {
+  await ensureAmistososSchema();
+  const { rows } = await sql`
+    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles,
+      p.creador_player_id, p.cancelado_at, p.cerrado_at, p.a_mano,
+      p.empieza_at + (p.duracion_min * interval '1 minute') AS termina_at,
+      c.name AS creador_nombre, false AS en_espera
+    FROM amistosos p JOIN players c ON c.id = p.creador_player_id
+    WHERE p.cancelado_at IS NULL AND p.cerrado_at IS NOT NULL
+      AND EXISTS (SELECT 1 FROM amistoso_partidos r WHERE r.partido_id = p.id)
+    ORDER BY p.empieza_at DESC`;
+  return conPlazas(rows, playerId);
 }
 
 // Los amistosos en los que tengo plaza de aqui al domingo: se suman a los de

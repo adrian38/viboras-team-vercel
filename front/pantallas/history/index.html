@@ -138,9 +138,16 @@ td:nth-child(4) button + button{margin-left:6px}
   <header class="vt-cabecera">
     <button class="vt-volver" type="button" data-volver="/" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
     <h1 class="vt-gold">Historial de partidos</h1>
-    <span class="vt-label">Registro oficial · Víboras Pádel</span>
+    <span class="vt-label" id="registroOficial">Registro oficial · Víboras Pádel</span>
   </header>
   <script src="/front/comun/vt-volver.js"></script>
+
+  <!-- Los amistosos (fase 5 de ai_context/amistosos.md), en
+       history-amistosos.js. Ranking primero y por defecto. -->
+  <div class="vt-segmentos" id="tipoHistorial" role="tablist" aria-label="Tipo de partido">
+    <button type="button" class="vt-segmentos__opcion" role="tab" data-filtro="ranking" aria-selected="true">Ranking</button>
+    <button type="button" class="vt-segmentos__opcion" role="tab" data-filtro="amistosos" aria-selected="false" tabindex="-1">Amistosos</button>
+  </div>
 
   <div class="vt-card vt-card--accent">
     <div class="vt-panel filter-box">
@@ -187,6 +194,9 @@ td:nth-child(4) button + button{margin-left:6px}
 </div>
 
 <script src="/front/comun/vt-estado-url.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
+<script src="/front/comun/vt-resultado-amistoso.js"></script>
+<script src="/front/pantallas/history/history-amistosos.js"></script>
 <script src="/front/pantallas/history/history.js"></script>
 <script src="/front/comun/excel-export.js" defer></script>
 

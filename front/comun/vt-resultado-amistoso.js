@@ -1,6 +1,7 @@
 // Apuntar cómo quedó un amistoso jugado (fase 4 de ai_context/amistosos.md),
-// en el panel de /partido. No pasa por /submit-result: aquello escribe en
-// `matches`, y un amistoso no sale nunca de sus tablas.
+// en el panel de /partido, o corregirlo ya apuntado desde el Historial (fase
+// 5, `corregir`). No pasa por /submit-result: aquello escribe en `matches`,
+// y un amistoso no sale nunca de sus tablas.
 //
 // - La pareja: el del primer puesto y con quién jugó, elegido entre los otros
 //   tres, marcada la del dibujo de la tarjeta, que es el orden en que se
@@ -14,16 +15,17 @@
 //   Amistoso por defecto, que es lo que se convocó). Entonces hace falta el
 //   marcador completo y el partido se muda a ranking al guardarlo
 //   (`api/_amistosos-a-ranking.js`). Con un invitado no sale: no puede ser.
+//   Al corregir tampoco: el cambio de tipo tiene su boton en el Historial.
 (function () {
   const el = vtDom.el;
 
   const nombreEn = (partido, puesto) => partido.plazas.find((p) => p.puesto === puesto)?.nombre || 'Invitado';
 
-  function parejas(partido, alCambiar) {
+  function parejas(partido, alCambiar, marcada) {
     const caja = el('div', { class: 'vt-casillas' });
     for (const puesto of [2, 3, 4]) {
       caja.append(el('label', { class: 'vt-casilla' },
-        el('input', { type: 'radio', name: 'pareja', value: puesto, checked: puesto === 2, onchange: alCambiar }),
+        el('input', { type: 'radio', name: 'pareja', value: puesto, checked: puesto === marcada, onchange: alCambiar }),
         ' ', el('span', {}, nombreEn(partido, puesto))));
     }
     return el('fieldset', { class: 'vt-field' }, el('legend', {}, `Pareja de ${nombreEn(partido, 1)}`), caja);
@@ -58,8 +60,18 @@
     caja.hidden = !texto;
   }
 
+  // Lo ya apuntado, para corregirlo: la pareja y los juegos como estaban.
+  function apuntado(partido) {
+    const r = partido.resultado || {};
+    const valores = {};
+    (r.sets || []).forEach(([a, b], i) => { valores[`s1${i + 1}`] = a; valores[`s2${i + 1}`] = b; });
+    return { pareja: r.puestos?.[0]?.[1] || 2, valores, stb: r.formato === 'bo3_stb' };
+  }
+
   // `alGuardar()` cuando el servidor lo acepta; `cerrar()` en «Cancelar».
-  function abrir(caja, partido, { alGuardar, cerrar }) {
+  // `llamar` es la del API de partidos (`vtPartido.llamar` en /partido).
+  function abrir(caja, partido, { alGuardar, cerrar, corregir = false, llamar = (...a) => window.vtPartido.llamar(...a) }) {
+    const antes = corregir ? apuntado(partido) : { pareja: 2, valores: {}, stb: false };
     const error = nota();
     const equipos = el('p', { class: 'vt-small vt-mb-0' });
     const ayuda = el('p', { class: 'vt-small vt-muted vt-mb-0' });
@@ -71,17 +83,18 @@
         ? 'Cuenta para el ranking: hace falta el marcador completo, y pasa a ser un partido de ranking.'
         : 'Si se quedó a medias, apunta hasta donde llegasteis.';
     };
-    const marcador = vtMarcador.crear({ stb: false, alAvisar: (texto) => decir(error, texto) });
+    const marcador = vtMarcador.crear({ valores: antes.valores, stb: antes.stb, alAvisar: (texto) => decir(error, texto) });
     const guardar = el('button', { type: 'button', class: 'vt-btn', onclick: async () => {
       guardar.disabled = true;
-      const r = await vtPartido.llamar('resultado-amistoso', { id: partido.id, parejaDe1: elegida(), tipo: tipo(), ...vtMarcador.leer(marcador) });
+      const cuerpo = { id: partido.id, parejaDe1: elegida(), ...vtMarcador.leer(marcador) };
+      const r = await llamar('resultado-amistoso', corregir ? { ...cuerpo, corregir: true } : { ...cuerpo, tipo: tipo() });
       guardar.disabled = false;
       if (!r.ok) { decir(error, r.mensaje); return; }
       await alGuardar(r.datos);
     } }, 'Guardar resultado');
     caja.replaceChildren(el('div', { class: 'vt-campos' },
-      el('h2', { class: 'vt-sec-title vt-mb-0' }, '¿Cómo quedó?'),
-      parejas(partido, repintar), equipos, puedeSerRanking(partido) ? tipos(repintar) : null, marcador, ayuda,
+      el('h2', { class: 'vt-sec-title vt-mb-0', tabindex: '-1' }, corregir ? 'Corregir el resultado' : '¿Cómo quedó?'),
+      parejas(partido, repintar, antes.pareja), equipos, !corregir && puedeSerRanking(partido) ? tipos(repintar) : null, marcador, ayuda,
       error,
       el('div', { class: 'vt-partido__acciones' }, guardar,
         el('button', { type: 'button', class: 'vt-btn vt-btn--ghost', onclick: cerrar }, 'Cancelar'))));

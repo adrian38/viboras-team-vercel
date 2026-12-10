@@ -37,13 +37,19 @@ async function exigirAdministrador(req, res) {
 // `grupo` junta a los que se unieron por el mismo contacto; `propuestas`,
 // los socios con ese correo o ese telefono en su cuenta, o cuya cuenta se
 // pidio desde el movil del invitado (`alta_user_id`), con el motivo en `por`.
+// Uno subido a mano solo tiene su dia: la hora y el sitio no se apuntaron.
+function subidoAMano(a) {
+  const dia = new Date(a.empieza_at).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', weekday: 'short', day: 'numeric', month: 'short' });
+  return `${dia}, subido a mano`;
+}
+
 async function listar(req, res) {
   if (!await exigirAdministrador(req, res)) return;
   const { rows } = await sql`
     SELECT i.id, i.nombre, i.nivel, i.correo, i.telefono, i.consentido_at, i.created_at, i.usado_at,
       i.player_id, s.name AS socio, i.asociado_at, COALESCE(i.misma_persona_de, i.id) AS grupo,
       COALESCE((SELECT json_agg(json_build_object('id', p.id, 'empieza_at', p.empieza_at, 'duracion_min', p.duracion_min,
-          'sede', p.sede, 'sede_libre', p.sede_libre, 'cancelado', p.cancelado_at IS NOT NULL) ORDER BY p.empieza_at DESC)
+          'sede', p.sede, 'sede_libre', p.sede_libre, 'cancelado', p.cancelado_at IS NOT NULL, 'a_mano', p.a_mano) ORDER BY p.empieza_at DESC)
         FROM amistoso_plazas pl JOIN amistosos p ON p.id = pl.partido_id WHERE pl.invitado_id = i.id), '[]'::json) AS amistosos,
       COALESCE((SELECT json_agg(json_build_object('id', x.id, 'nombre', x.name, 'por', x.por) ORDER BY x.name)
         FROM (
@@ -61,7 +67,7 @@ async function listar(req, res) {
     WHERE i.borrado_at IS NULL
     ORDER BY lower(i.nombre), i.id`;
   const invitados = rows.map((i) => ({
-    ...i, amistosos: i.amistosos.map((a) => ({ id: a.id, cancelado: a.cancelado, dice: partidoDice(a) }))
+    ...i, amistosos: i.amistosos.map((a) => ({ id: a.id, cancelado: a.cancelado, dice: a.a_mano ? subidoAMano(a) : partidoDice(a) }))
   }));
   res.status(200).json({ ok: true, invitados });
 }
