@@ -221,22 +221,7 @@ function renderTable(matches){
     tr.appendChild(tdPlayers)
     tr.appendChild(tdScore)
 
-    if(isAdmin || juegaEn(m)){
-      const tdAct = document.createElement('td')
-      const editBtn = document.createElement('button')
-      editBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
-      editBtn.innerText = 'Editar'
-      editBtn.addEventListener('click',()=> abrirEditor(m, editBtn))
-
-      const delBtn = document.createElement('button')
-      delBtn.className = 'vt-btn vt-btn--danger vt-btn--sm'
-      delBtn.innerText = 'Eliminar'
-      delBtn.addEventListener('click',()=> deleteMatch(m))
-
-      tdAct.appendChild(editBtn); anadirValorar(tdAct, m)
-      tdAct.appendChild(delBtn)
-      tr.appendChild(tdAct)
-    }
+    if(isAdmin || juegaEn(m)) tr.appendChild(celdaAcciones(m))
 
     tbody.appendChild(tr)
   })
@@ -244,6 +229,23 @@ function renderTable(matches){
   table.appendChild(tbody)
   container.innerHTML = ''
   container.appendChild(table)
+}
+
+function celdaAcciones(m){
+  const tdAct = document.createElement('td')
+  const editBtn = document.createElement('button')
+  editBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
+  editBtn.innerText = 'Editar'
+  editBtn.addEventListener('click',()=> abrirEditor(m, editBtn))
+
+  const delBtn = document.createElement('button')
+  delBtn.className = 'vt-btn vt-btn--danger vt-btn--sm'
+  delBtn.innerText = 'Eliminar'
+  delBtn.addEventListener('click',()=> deleteMatch(m))
+
+  tdAct.appendChild(editBtn); anadirValorar(tdAct, m)
+  tdAct.appendChild(delBtn)
+  return tdAct
 }
 
 // also apply filter when selectors change or player selection changes
