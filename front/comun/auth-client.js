@@ -66,6 +66,8 @@
     if (donde === '/group-normativa' || donde === '/group-normativa.html') return;
     // El formulario de inscripcion tambien: se rellena antes de tener cuenta.
     if (donde === '/inscripcion' || donde === '/inscripcion.html') return;
+    // El enlace para invitados de un amistoso: se apunta quien no tiene cuenta.
+    if (donde === '/amistoso') return;
     location.replace('/cuenta?volver=' + encodeURIComponent(donde + location.search));
   }
 

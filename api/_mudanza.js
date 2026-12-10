@@ -67,6 +67,7 @@ async function aRanking(id) {
     WITH origen AS MATERIALIZED (
       UPDATE amistosos SET cancelado_at = now()
       WHERE id = ${id} AND cancelado_at IS NULL AND cerrado_at IS NULL AND empieza_at > now()
+        AND NOT EXISTS (SELECT 1 FROM amistoso_plazas g WHERE g.partido_id = ${id} AND g.player_id IS NULL)
       RETURNING *
     ), nuevo AS MATERIALIZED (
       INSERT INTO partidos_previstos (empieza_at, duracion_min, sede, sede_libre, niveles, tipo, creador_player_id, created_at)

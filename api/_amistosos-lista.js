@@ -13,17 +13,22 @@ import { nombreDeSede, pistasDeSede, nivelesDice, tipoDice } from './_partidos.j
 import { ensureRatingSchema } from './_rating.js';
 import { ensureAmistososSchema } from './_amistosos.js';
 
+// Una plaza de invitado lleva `invitadoId` y su nivel tal como lo dijo el
+// (`nivelDicho`); `categoria` es solo la del rating de un socio. Un invitado
+// asociado a un socio sale como el socio.
 function plazasDe(filas, partidoId) {
   return [1, 2, 3, 4].map((puesto) => {
     const f = filas.find((p) => p.partido_id === partidoId && p.puesto === puesto);
-    return f
-      ? { puesto, playerId: f.player_id, nombre: f.nombre, categoria: f.categoria || null }
-      : { puesto, playerId: null, nombre: null, categoria: null };
+    if (!f) return { puesto, playerId: null, nombre: null, categoria: null };
+    if (!f.player_id) {
+      return { puesto, playerId: null, invitadoId: f.invitado_id, nombre: f.invitado_nombre, categoria: null, nivelDicho: f.nivel_dicho };
+    }
+    return { puesto, playerId: f.player_id, nombre: f.nombre, categoria: f.categoria || null };
   });
 }
 
 function aPartido(fila, plazas, playerId) {
-  const ocupadas = plazas.filter((p) => p.playerId);
+  const ocupadas = plazas.filter((p) => p.playerId || p.invitadoId);
   return {
     id: fila.id,
     empieza: fila.empieza_at,
@@ -55,8 +60,11 @@ async function conPlazas(filas, playerId) {
   const ids = filas.map((f) => f.id);
   const { rows } = await sql`
     SELECT pl.partido_id, pl.puesto, pl.player_id, j.name AS nombre,
-      CASE WHEN j.rating_at IS NULL THEN NULL ELSE j.categoria END AS categoria
-    FROM amistoso_plazas pl JOIN players j ON j.id = pl.player_id
+      CASE WHEN j.rating_at IS NULL THEN NULL ELSE j.categoria END AS categoria,
+      pl.invitado_id, i.nombre AS invitado_nombre, i.nivel AS nivel_dicho
+    FROM amistoso_plazas pl
+    LEFT JOIN players j ON j.id = pl.player_id
+    LEFT JOIN amistoso_invitados i ON i.id = pl.invitado_id
     WHERE pl.partido_id = ANY(${ids}::int[])
     ORDER BY pl.puesto`;
   return filas.map((f) => aPartido(f, plazasDe(rows, f.id), playerId));

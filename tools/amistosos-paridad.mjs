@@ -26,6 +26,7 @@ const SOLO_RANKING = new Set(['mios', 'abiertos']);
 
 // Errores que solo uno de los dos lanza, con su porque.
 const DIFERENCIAS = new Map([
+  ['guests 409', 'Solo un amistoso tiene invitados, y con ellos no puede pasar a ranking.']
 ]);
 
 function leer(fichero) {

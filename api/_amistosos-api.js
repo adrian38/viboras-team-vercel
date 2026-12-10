@@ -16,7 +16,7 @@ import {
 } from './_partidos.js';
 import {
   ensureAmistososSchema, partidoQueSePisa, amistososCreadosHoy, crearPartido, tomarPlaza, soltarPlaza,
-  partidoVivo, partidoPasado, cancelarPartido, jugadoresDe, enEsperaDe, entrarEnEspera, salirDeEspera,
+  partidoVivo, partidoPasado, cancelarPartido, jugadoresDe, ocupadasDe, ocupantesDe, invitadosSueltosEn, enEsperaDe, entrarEnEspera, salirDeEspera,
   incorporables, cambiarDePlaza, apuntadoEn, pasarOrganizacion
 } from './_amistosos.js';
 import { unAmistoso } from './_amistosos-lista.js';
@@ -27,6 +27,7 @@ import {
 import { cambios, avisarPlazaLibre } from './_partidos-editar.js';
 import { editarPartido, avisarEdicion } from './_amistosos-editar.js';
 import { mudar, respuestaDeMudanza } from './_mudanza.js';
+import { enlaceParaInvitados } from './_invitados.js';
 import { sellarVencidos } from './_amistosos-cron.js';
 import { cabe, horarioDice } from './_horario.js';
 
@@ -101,7 +102,8 @@ async function uno(req, res, user) {
     ? null : puestoQueTomaria(partido.plazas, await ladoDe(user.player_id));
   const puedoQuitar = partido.admiteCambios && (partido.soyElCreador || user.role === 'admin');
   const puedoApuntar = partido.admiteCambios && (partido.soyElCreador || partido.estoyDentro);
-  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
+  const enlaceInvitados = await enlaceParaInvitados(partido);
+  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, enlaceInvitados, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
 // El tope diario cuenta los de ranking y los amistosos juntos: es el mismo
@@ -136,7 +138,7 @@ async function apuntarme(req, res, user) {
   const puesto = await tomarPlaza(partido.id, user.player_id);
   if (puesto === 'full') return error(res, 'full', 409, 'Se ha ocupado la última plaza.');
   if (puesto === 'already_in') return error(res, 'already_in', 409, 'Ya estabas apuntado.');
-  await avisarApuntado(partido, quienEs(user), await jugadoresDe(partido.id));
+  await avisarApuntado(partido, quienEs(user), await ocupantesDe(partido.id));
   res.status(200).json({ ok: true, puesto });
 }
 
@@ -157,7 +159,7 @@ async function cancelarSiVacio(partido, quedan) {
 }
 
 async function darmeDeBaja(res, partido, user) {
-  const estaba = await jugadoresDe(partido.id);
+  const estaba = await ocupadasDe(partido.id);
   if (!await soltarPlaza(partido.id, user.player_id)) {
     return error(res, 'not_joined', 409, 'No estabas apuntado a ese partido.');
   }
@@ -169,7 +171,7 @@ async function darmeDeBaja(res, partido, user) {
     ? await pasarOrganizacion(partido.id, user.player_id, quedan) : null;
   await avisarBaja(partido, quienEs(user), quedan, nuevo);
   if (nuevo) await avisarNuevoOrganizador(partido, nuevo, `${quienEs(user).nombre} se ha borrado`);
-  if (estaba.length === 4) await avisarPlazaLibre(partido, await enEsperaDe(partido.id));
+  if (estaba === 4) await avisarPlazaLibre(partido, await enEsperaDe(partido.id));
   const organiza = nuevo ? await apuntadoEn(partido.id, nuevo) : null;
   res.status(200).json({ ok: true, nuevoOrganizador: organiza ? organiza.name : null });
 }
@@ -188,7 +190,7 @@ async function sacar(req, res, user) {
   }
   const jugador = await apuntadoEn(partido.id, playerId);
   if (!jugador) return error(res, 'not_joined', 409, 'Esa persona ya no está en el partido.');
-  const estaba = await jugadoresDe(partido.id);
+  const estaba = await ocupadasDe(partido.id);
   if (!await soltarPlaza(partido.id, jugador.id)) {
     return error(res, 'not_joined', 409, `${jugador.name} ya no está en el partido.`);
   }
@@ -201,7 +203,7 @@ async function sacar(req, res, user) {
     ? await pasarOrganizacion(partido.id, jugador.id, quedan) : null;
   await avisarQuitado(partido, quienEs(user), { id: jugador.id, nombre: jugador.name }, quedan, nuevo);
   if (nuevo) await avisarNuevoOrganizador(partido, nuevo, `${quienEs(user).nombre} ha quitado a ${jugador.name}`);
-  if (estaba.length === 4) await avisarPlazaLibre(partido, await enEsperaDe(partido.id));
+  if (estaba === 4) await avisarPlazaLibre(partido, await enEsperaDe(partido.id));
   res.status(200).json({ ok: true });
 }
 
@@ -260,7 +262,7 @@ async function apuntarA(req, res, user) {
     else apuntados.push({ id: r.jugador.id, nombre: r.jugador.name, puesto: r.puesto });
   }
   if (!apuntados.length) return error(res, fallos[0][0], fallos[0][1], fallos.map((f) => f[2]).join(' '));
-  await avisarIncorporados(partido, quienEs(user), apuntados, await jugadoresDe(partido.id));
+  await avisarIncorporados(partido, quienEs(user), apuntados, await ocupantesDe(partido.id));
   res.status(200).json({ ok: true, apuntados, fallos: fallos.map((f) => f[2]) });
 }
 
@@ -276,7 +278,7 @@ function huecosEnCadena(plazasDeAhora, ya, candidatos) {
   }
   const jugadores = candidatos.filter((j) => !elegidos.some((e) => e.id === j.id))
     .map((j) => ({ id: j.id, nombre: j.nombre, puesto: puestoQueTomaria(plazas, ladoNormal(j.lado)) }));
-  return { elegidos, jugadores, quedan: plazas.filter((p) => !p.playerId).length };
+  return { elegidos, jugadores, quedan: plazas.filter((p) => !p.playerId && !p.invitadoId).length };
 }
 
 async function aQuienApuntar(req, res, user) {
@@ -335,6 +337,8 @@ async function editar(req, res, user) {
   if (!aQuitarValido(aQuitar, user)) return error(res, 'bad_players', 400, 'Revisa a quién quieres quitar del partido.');
   const fuera = await quienNoEntra(partido, datos.niveles, aQuitar);
   if (fuera) return error(res, 'bad_level', 400, fuera);
+  const invitados = datos.tipo === 'ranking' ? await invitadosSueltosEn(partido.id) : [];
+  if (invitados.length) return error(res, 'guests', 409, `Con invitados no puede ser de ranking: ${invitados.join(', ')}. Quítalos antes, o déjalo en amistoso.`);
   const edicion = await editarPartido(partido.id, { ...datos, empieza }, user, aQuitar);
   if (!edicion) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
   if (edicion.faltan) return error(res, 'not_joined', 409, 'Algún jugador ya no está apuntado. Recarga el partido antes de editarlo.');
@@ -363,7 +367,7 @@ async function esperarme(req, res, user) {
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');
   const jugadores = await jugadoresDe(partido.id);
   if (jugadores.includes(user.player_id)) return error(res, 'already_in', 409, 'Ya tienes plaza en ese partido.');
-  if (jugadores.length < 4) return error(res, 'not_full', 409, 'Ya ha quedado una plaza libre: apúntate.');
+  if (await ocupadasDe(partido.id) < 4) return error(res, 'not_full', 409, 'Ya ha quedado una plaza libre: apúntate.');
   const falta = await nivelQueFalta(partido, user.player_id);
   if (falta) return error(res, 'bad_level', 403, falta);
   await entrarEnEspera(partido.id, user.player_id);

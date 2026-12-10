@@ -74,6 +74,44 @@ async function crearTablas() {
     )
   `;
   await crearMudanzas();
+  await crearInvitados();
+}
+
+// Fase 3: quien se apunta por el enlace sin cuenta. Detalle en
+// `api/_invitados.js`. Una plaza es de un socio o de un invitado; las dos a
+// la vez solo cuando un administrador asocia el invitado a un socio, que
+// conserva el `invitado_id` para poder deshacerlo.
+async function crearInvitados() {
+  await sql`
+    CREATE TABLE IF NOT EXISTS amistoso_invitados (
+      id SERIAL PRIMARY KEY,
+      nombre TEXT NOT NULL,
+      nivel TEXT NOT NULL,
+      correo TEXT,
+      telefono TEXT,
+      consentido_at TIMESTAMPTZ,
+      token_hash TEXT UNIQUE,
+      misma_persona_de INTEGER REFERENCES amistoso_invitados(id) ON DELETE SET NULL,
+      player_id INTEGER REFERENCES players(id) ON DELETE SET NULL,
+      asociado_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      usado_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      borrado_at TIMESTAMPTZ
+    )
+  `;
+  await sql`ALTER TABLE amistoso_plazas ALTER COLUMN player_id DROP NOT NULL`;
+  await sql`ALTER TABLE amistoso_plazas ADD COLUMN IF NOT EXISTS invitado_id INTEGER REFERENCES amistoso_invitados(id) ON DELETE CASCADE`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS amistoso_plazas_invitado_idx ON amistoso_plazas(partido_id, invitado_id)`;
+  await sql`
+    DO $$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'amistoso_plazas_alguien') THEN
+        ALTER TABLE amistoso_plazas ADD CONSTRAINT amistoso_plazas_alguien
+          CHECK (player_id IS NOT NULL OR invitado_id IS NOT NULL);
+      END IF;
+    END $$`;
+  // El enlace para invitados: aleatorio, porque los ids son correlativos y
+  // una puerta sin sesion con ids seguidos dejaria recorrerlos todos.
+  await sql`ALTER TABLE amistosos ADD COLUMN IF NOT EXISTS enlace_token TEXT UNIQUE`;
 }
 
 // Un partido que cambio de tipo: de que id salio y a cual fue. Sin clave
@@ -249,10 +287,37 @@ export async function partidoPasado(id) {
   return rows.length ? rows[0] : null;
 }
 
+// Los socios apuntados: a quien se avisa, quien puede organizar. Un invitado
+// ocupa plaza pero no esta aqui (no tiene cuenta ni avisos).
 export async function jugadoresDe(partidoId) {
+  const { rows } = await sql`
+    SELECT player_id FROM amistoso_plazas
+    WHERE partido_id = ${partidoId} AND player_id IS NOT NULL ORDER BY puesto`;
+  return rows.map((r) => r.player_id);
+}
+
+// Los invitados sin socio detras: con ellos no puede pasar a ranking, cuyas
+// plazas son solo de socios.
+export async function invitadosSueltosEn(partidoId) {
+  const { rows } = await sql`
+    SELECT i.nombre FROM amistoso_plazas pl JOIN amistoso_invitados i ON i.id = pl.invitado_id
+    WHERE pl.partido_id = ${partidoId} AND pl.player_id IS NULL ORDER BY pl.puesto`;
+  return rows.map((r) => r.nombre);
+}
+
+// Una entrada por plaza ocupada, null la de un invitado: para los avisos que
+// cuentan cuantas quedan (`avisarApuntado`) y se mandan solo a los socios.
+export async function ocupantesDe(partidoId) {
   const { rows } = await sql`
     SELECT player_id FROM amistoso_plazas WHERE partido_id = ${partidoId} ORDER BY puesto`;
   return rows.map((r) => r.player_id);
+}
+
+// Plazas ocupadas, socios e invitados: lo que dice si estaba completo.
+export async function ocupadasDe(partidoId) {
+  const { rows } = await sql`
+    SELECT count(*)::int AS n FROM amistoso_plazas WHERE partido_id = ${partidoId}`;
+  return rows[0].n;
 }
 
 export async function enEsperaDe(partidoId) {

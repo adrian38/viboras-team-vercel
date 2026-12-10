@@ -258,7 +258,7 @@ export function leerCookies(req) {
 // Vercel siempre pone x-forwarded-proto; el express de docker/ no. Mirar el
 // host buscando "localhost" fallaria con 127.0.0.1 y con 192.168.x.x:3000, que
 // es justo como se prueba desde el movil.
-function esHttps(req) {
+export function esHttps(req) {
   const xfp = String(req.headers?.['x-forwarded-proto'] || '').split(',')[0];
   return xfp.trim() === 'https';
 }

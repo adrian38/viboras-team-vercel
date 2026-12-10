@@ -43,15 +43,23 @@
     ? `<span class="vt-plaza__lado">${LADOS[plaza.puesto] || ''}</span>` : '');
 
   // El nivel del apuntado: la categoria que guardo el ultimo recalculo. Si no
-  // viene, no se pinta nada; no hay valor de relleno para «no se sabe».
-  const nivelHtml = (plaza, o) => (o.rejilla && plaza.categoria
-    ? `<span class="vt-plaza__nivel">${escapar(plaza.categoria)}</span>` : '');
+  // viene, no se pinta nada; no hay valor de relleno para «no se sabe». El de
+  // un invitado es el que dijo el al apuntarse (`nivelDicho`, o `nivel` en la
+  // pagina /amistoso).
+  const nivelDe = (plaza) => plaza.categoria || plaza.nivelDicho || plaza.nivel || '';
+  const nivelHtml = (plaza, o) => (o.rejilla && nivelDe(plaza)
+    ? `<span class="vt-plaza__nivel">${escapar(nivelDe(plaza))}</span>` : '');
+
+  // Una plaza la ocupa un socio o un invitado de amistoso (`invitadoId` en
+  // las pantallas de socio, `invitado` y `ocupada` en /amistoso).
+  const ocupada = (plaza) => Boolean(plaza.playerId || plaza.invitadoId || plaza.ocupada);
+  const esInvitado = (plaza) => Boolean(plaza.invitadoId || plaza.invitado);
 
   // Quien va «sin guardar» en este hueco: yo al apuntarme (`propuestaEn`,
   // con mi nombre), o los elegidos en «Apuntar a alguien» (`propuestas`,
   // [{ puesto, nombre }]). Null si nadie.
   function propuestoEn(plaza, o) {
-    if (plaza.playerId) return null;
+    if (ocupada(plaza)) return null;
     if (o.propuestas) {
       const p = o.propuestas.find((x) => x.puesto === plaza.puesto);
       return p ? p.nombre : null;
@@ -75,7 +83,7 @@
     // el teclado tambien. Solo lo pide /partido y solo cuando ya estoy
     // dentro —moverse es cambiar de sitio, no entrar—, asi que las otras
     // pantallas siguen pintando el hueco quieto de siempre.
-    if (!plaza.playerId) {
+    if (!ocupada(plaza)) {
       if (opciones.puedoMoverme) {
         return `<button type="button" class="vt-plaza vt-plaza--libre vt-plaza--mover"
           data-accion="moverme" data-puesto="${plaza.puesto}">${lado}
@@ -88,10 +96,10 @@
         <span class="vt-plaza__nombre">Libre</span>
         <span class="vt-plaza__pie">&nbsp;</span></div>`;
     }
-    const organiza = plaza.playerId === partido.creadorId;
-    const yo = opciones.miId && plaza.playerId === opciones.miId;
+    const organiza = plaza.organiza || (Boolean(plaza.playerId) && plaza.playerId === partido.creadorId);
+    const yo = plaza.soyYo || (opciones.miId && plaza.playerId === opciones.miId);
     const clases = ['vt-plaza', organiza ? 'vt-plaza--organiza' : '', yo ? 'vt-plaza--yo' : ''].filter(Boolean).join(' ');
-    const pie = organiza ? 'Organiza' : (yo ? 'Tú' : '&nbsp;');
+    const pie = organiza ? 'Organiza' : (yo ? 'Tú' : (esInvitado(plaza) ? 'Invitado' : '&nbsp;'));
     return `<div class="${clases}">${lado}
       <span class="vt-plaza__ficha">${escapar(iniciales(plaza.nombre))}</span>
       <span class="vt-plaza__nombre">${escapar(plaza.nombre)}</span>

@@ -99,18 +99,29 @@ async function confirmarIncorporar(compartir) {
 // las plazas que ya estan pintadas; si entre tanto se ha ido, el servidor lo
 // dice y la recarga lo ensena. Va en el mismo panel que «Apuntar a
 // alguien»: nunca estan abiertos los dos a la vez.
+//
+// Un invitado de amistoso va con su id en negativo, para que el selector,
+// que solo lleva un numero, no lo confunda con un socio, y con «(invitado)»
+// detras del nombre, que es lo que el selector compara.
 function aQuienQuitar() {
   if (!puedoQuitar || !partido.admiteCambios) return [];
-  return partido.plazas.filter((p) => p.playerId);
+  return partido.plazas.filter((p) => p.playerId || p.invitadoId);
 }
+
+const comoPersona = (p) => (p.invitadoId && !p.playerId
+  ? { id: -p.invitadoId, nombre: `${p.nombre} (invitado)` }
+  : { id: p.playerId, nombre: p.playerId === yo.id ? `${p.nombre} (tú)` : p.nombre });
 
 function abrirQuitar() {
   previsualizar(null);
-  const personas = aQuienQuitar().map((p) => ({
-    id: p.playerId, nombre: p.playerId === yo.id ? `${p.nombre} (tú)` : p.nombre
-  }));
+  const personas = aQuienQuitar().map(comoPersona);
   window.vtApuntarA.panel($('incorporar'), {
     pregunta: '¿A quién quitas del partido?', idSelect: 'aQuitar', personas,
+    // A un invitado no le llega ningun aviso: el boton no lo promete.
+    alElegir: (p) => {
+      const b = $('incorporar').querySelector('[data-accion="confirmar-quitar"]');
+      if (b) b.textContent = p && p.id < 0 ? 'Quitar' : 'Quitar y avisarle';
+    },
     botones: `<div class="vt-partido__acciones">
       <button type="button" class="vt-btn vt-btn--danger" data-accion="confirmar-quitar">Quitar y avisarle</button>
       <button type="button" class="vt-btn vt-btn--ghost" data-accion="cerrar-incorporar">Cancelar</button>
@@ -123,20 +134,39 @@ async function confirmarQuitar() {
   if (!quien) return;
   const soyYo = quien.id === yo.id;
   if (soyYo && !await antesDeIrme()) return;
-  const r = await window.vtPartido.llamar('sacar', { id: idPartido, playerId: quien.id });
+  const r = quien.id < 0
+    ? await window.vtPartido.llamar('quitar-invitado', { id: idPartido, invitadoId: -quien.id })
+    : await window.vtPartido.llamar('sacar', { id: idPartido, playerId: quien.id });
   cerrarPanel();
   await recargar();
   if (!r.ok) { nota(r.mensaje, true); return; }
   if (soyYo) { window.vtToast(hechoDeBaja(r.datos)); return; }
+  if (quien.id < 0) { window.vtToast(`${quien.nombre} ya no está en el partido.`); return; }
   const fin = r.datos.cancelado ? ' No queda nadie, así que el partido se ha cancelado.' : ' Se lo decimos.';
   window.vtToast(`${quien.nombre} ya no está en el partido.${fin}`);
 }
 
 const enlaceQuitar = () => (aQuienQuitar().length ? menor('quitar', 'Quitar a alguien') : '');
 
+// El enlace de /amistoso: entra quien no tiene cuenta, como invitado. Lo da
+// el servidor solo para un amistoso que admite cambios; aqui, ademas, solo
+// mientras quede sitio.
+let enlaceInvitados = null;
+const enlaceParaInvitados = () => (enlaceInvitados && partido.libres > 0
+  ? menor('enlace-invitados', 'Copiar enlace para invitados') : '');
+
+async function copiarEnlaceInvitados() {
+  const url = `${location.origin}${enlaceInvitados}`;
+  if (await window.vtCompartirPartido.copiar(url)) {
+    window.vtToast('Enlace copiado. Quien entre con él se apunta como invitado, sin cuenta.', 5000);
+  } else {
+    await window.vtDialogo.avisar(`Copia este enlace: ${url}`);
+  }
+}
+
 function pintarAcciones() {
   pintarBotones();
-  $('menores').insertAdjacentHTML('beforeend', enlaceQuitar());
+  $('menores').insertAdjacentHTML('beforeend', enlaceParaInvitados() + enlaceQuitar());
 }
 
 function pintarBotones() {
@@ -203,6 +233,7 @@ async function recargar() {
   puedoQuitar = Boolean(r.datos.puedoQuitar);
   puedoApuntar = Boolean(r.datos.puedoApuntar);
   soyAdmin = Boolean(r.datos.soyAdmin);
+  enlaceInvitados = r.datos.enlaceInvitados || null;
   yo = { id: r.datos.yo, nombre: r.datos.yoSoy || 'Tú' };
   pintar();
   return true;
@@ -226,9 +257,10 @@ async function apuntar() {
 async function antesDeIrme() {
   if (!partido.soyElCreador) return true;
   const otros = partido.plazas.filter((p) => p.playerId && p.playerId !== yo.id).length;
-  const texto = otros
-    ? 'Organizas tú: organizará otro de los apuntados, elegido al azar. Se lo diremos.'
-    : 'No queda nadie más apuntado, así que el partido se cancelará.';
+  const invitados = partido.plazas.some((p) => p.invitadoId && !p.playerId);
+  let texto = 'No queda nadie más apuntado, así que el partido se cancelará.';
+  if (otros) texto = 'Organizas tú: organizará otro de los apuntados, elegido al azar. Se lo diremos.';
+  else if (invitados) texto = 'Solo quedan invitados, y un invitado no puede organizar: el partido se cancelará.';
   return window.vtDialogo.confirmar({
     titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true
   });
@@ -281,6 +313,7 @@ const ACCIONES = {
   'cerrar-incorporar': cerrarPanel,
   quitar: abrirQuitar,
   'confirmar-quitar': confirmarQuitar,
+  'enlace-invitados': copiarEnlaceInvitados,
   'guardar-compartir': async () => {
     if (!await apuntar()) return;
     await recargar();

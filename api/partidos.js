@@ -31,6 +31,7 @@ import {
   movidoDe
 } from './_amistosos-reparto.js';
 import { mudar, respuestaDeMudanza } from './_mudanza.js';
+import { atenderInvitados } from './_invitados-api.js';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 // Hora EN PUNTO. Las pistas se reservan por franja horaria, asi que las y
@@ -560,9 +561,11 @@ const ACCIONES = {
 };
 
 export default async function handler(req, res) {
+  const action = String(req.query?.action || '').trim();
+  // Las de invitado: la pagina /amistoso no tiene sesion (api/_invitados-api.js).
+  if (await atenderInvitados(req, res, action)) return;
   const user = await exigirSesion(req, res);
   if (!user) return;
-  const action = String(req.query?.action || '').trim();
   const entrada = Object.prototype.hasOwnProperty.call(ACCIONES, action) ? ACCIONES[action] : null;
   if (!entrada) {
     res.status(404).json({ ok: false, error: 'unknown_action' });

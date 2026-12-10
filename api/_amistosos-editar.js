@@ -26,7 +26,7 @@ export async function editarPartido(id, datos, user, aQuitar) {
       SELECT pl.player_id, pl.puesto FROM amistoso_plazas pl JOIN antes a ON a.id = pl.partido_id
       FOR UPDATE OF pl
     ), quedan AS (
-      SELECT player_id FROM plazas WHERE NOT (player_id = ANY(${aQuitar}::int[]))
+      SELECT player_id FROM plazas WHERE player_id IS NOT NULL AND NOT (player_id = ANY(${aQuitar}::int[]))
     ), revision AS (
       SELECT a.*,
         (SELECT count(*) FROM plazas WHERE player_id = ANY(${aQuitar}::int[]))

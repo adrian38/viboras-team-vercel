@@ -32,7 +32,7 @@ const BASE = 'front/pantallas';
 const SECCIONES = {
   '/': ['portada'],
   '/tablon': ['tablon'],
-  '/partidos': ['partidos', 'partido', 'partido-nuevo', 'partidos-abiertos'],
+  '/partidos': ['partidos', 'partido', 'partido-nuevo', 'partidos-abiertos', 'amistoso'],
   '/comunidad': ['comunidad', 'valorar', 'jugador'],
   '/cuenta': ['cuenta']
 };

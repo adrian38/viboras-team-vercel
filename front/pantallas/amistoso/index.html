@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Amistoso</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/front/comun/theme.css">
+<link rel="icon" href="/image.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials">
+<script src="/front/comun/splash.js"></script>
+<script src="/front/comun/pwa.js" defer></script>
+<script src="/front/comun/auth-client.js" defer></script>
+<script src="/front/comun/vt-cargando.js"></script>
+<meta name="apple-mobile-web-app-title" content="Viboras">
+<meta name="theme-color" content="#121316">
+
+<style>
+#tarjeta .vt-partido__cuando{font-size:28px;line-height:32px}
+.menores{display:flex;justify-content:center;gap:var(--vt-md);flex-wrap:wrap}
+</style>
+</head>
+
+<body>
+<nav class="vt-nav" aria-label="Navegación principal">
+<div class="vt-nav__lista">
+<a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
+<a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
+<a class="vt-nav__item vt-nav__item--destacado" href="/partidos" aria-current="page"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
+<a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
+<a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
+</div>
+</nav>
+
+<div class="vt-page vt-page--narrow">
+
+  <header class="vt-cabecera">
+    <button class="vt-volver" type="button" data-volver="/partidos" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
+    <h1 class="vt-gold">Amistoso</h1>
+    <p class="vt-label">Te han invitado a jugar</p>
+  </header>
+  <script src="/front/comun/vt-volver.js"></script>
+
+  <!-- El enlace para invitados: se entra sin cuenta. Lo rellena amistoso.js
+       con lo que da `invitado-ver` (api/_invitados-api.js). -->
+  <article class="vt-card vt-partido" id="tarjeta"></article>
+
+  <p class="vt-nota-aviso" id="nota" hidden>
+    <span class="ms notranslate" translate="no" aria-hidden="true">info</span>
+    <span id="notaTexto"></span>
+  </p>
+
+  <form class="vt-card vt-campos" id="apuntarse" data-vt-validar hidden>
+    <h2 class="vt-sec-title vt-mb-0">Apúntate</h2>
+    <p class="vt-mb-0" id="comoYo" hidden></p>
+    <div class="vt-campos" id="datosNuevos">
+      <div class="vt-field"><label for="nombre">Tu nombre</label><input class="vt-input" id="nombre" name="nombre" required minlength="2" maxlength="40" autocomplete="name"></div>
+      <fieldset class="vt-field">
+        <legend>Tu nivel</legend>
+        <div class="vt-casillas" id="niveles"></div>
+      </fieldset>
+      <details class="vt-plegable">
+        <summary>Dejar un correo o un teléfono (opcional)</summary>
+        <div class="vt-campos">
+      <div class="vt-field"><label for="altaCorreo">Correo</label><input class="vt-input" type="email" id="altaCorreo" name="correo" autocomplete="email" maxlength="120"></div>
+      <div class="vt-field"><label for="altaTelefono">Teléfono</label><input class="vt-input" type="tel" id="altaTelefono" name="telefono" autocomplete="tel" inputmode="tel" maxlength="20"></div>
+      <label class="vt-casilla"><input type="checkbox" name="consiento"> <span>Guardar mi contacto. Solo lo verán los administradores, por si necesitan escribirte. No te llegarán avisos automáticos. Si quieres que lo borren, pídeselo a un administrador.</span></label>
+        </div>
+      </details>
+    </div>
+    <p class="vt-nota-aviso vt-nota-aviso--error vt-mb-0" id="errorApuntarse" hidden>
+      <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
+    </p>
+    <button class="vt-btn vt-btn--ancho" type="submit">Apuntarme</button>
+  </form>
+
+  <!-- Quien ya esta y no dejo contacto puede dejarlo despues. Cambiarlo o
+       borrarlo, no: eso se pide a un administrador. -->
+  <form class="vt-card vt-campos" id="contacto" data-vt-validar hidden>
+    <h2 class="vt-sec-title vt-mb-0">¿Nos dejas un contacto?</h2>
+    <p class="vt-mb-0 vt-muted">Es opcional. Sirve para que un administrador pueda escribirte.</p>
+      <div class="vt-field"><label for="luegoCorreo">Correo</label><input class="vt-input" type="email" id="luegoCorreo" name="correo" autocomplete="email" maxlength="120"></div>
+      <div class="vt-field"><label for="luegoTelefono">Teléfono</label><input class="vt-input" type="tel" id="luegoTelefono" name="telefono" autocomplete="tel" inputmode="tel" maxlength="20"></div>
+      <label class="vt-casilla"><input type="checkbox" name="consiento"> <span>Guardar mi contacto. Solo lo verán los administradores, por si necesitan escribirte. No te llegarán avisos automáticos. Si quieres que lo borren, pídeselo a un administrador.</span></label>
+    <p class="vt-nota-aviso vt-nota-aviso--error vt-mb-0" id="errorContacto" hidden>
+      <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
+    </p>
+    <button class="vt-btn vt-btn--ghost vt-btn--ancho" type="submit">Guardar contacto</button>
+  </form>
+
+  <div class="menores" id="menores"></div>
+
+</div>
+
+<script src="/front/comun/vt-dom.js"></script>
+<script src="/front/comun/vt-partido-tarjeta.js"></script>
+<script type="module" src="/front/comun/vt-controles.js"></script>
+<script src="/front/pantallas/amistoso/amistoso.js"></script>
+</body>
+</html>

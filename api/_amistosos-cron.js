@@ -66,7 +66,7 @@ async function crearRecordatorio(partidoId, texto, enlace, evento, push) {
     )
     INSERT INTO avisos (player_id, texto, enlace, contexto)
     SELECT DISTINCT pl.player_id, ${texto}, ${enlace}, ${JSON.stringify({ evento, partidoId })}::jsonb
-    FROM vigente v JOIN amistoso_plazas pl ON pl.partido_id = v.id
+    FROM vigente v JOIN amistoso_plazas pl ON pl.partido_id = v.id AND pl.player_id IS NOT NULL
     RETURNING player_id`;
   if (!rows.length) return false;
   await pushAJugadores(rows.map((r) => r.player_id), { texto, enlace, evento, ...push });

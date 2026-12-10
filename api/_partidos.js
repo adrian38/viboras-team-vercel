@@ -294,7 +294,7 @@ export async function ladoDe(playerId) {
 // ORDER BY de abajo, escrita dos veces porque una es SQL y la otra no: si se
 // cambia una, se cambia la otra. Null si no queda hueco.
 export function puestoQueTomaria(plazas, lado) {
-  const libres = plazas.filter((p) => !p.playerId).map((p) => p.puesto).sort((a, b) => a - b);
+  const libres = plazas.filter((p) => !p.playerId && !p.invitadoId).map((p) => p.puesto).sort((a, b) => a - b);
   const suyo = (n) => (lado === 'drive' && n % 2 === 1) || (lado === 'reves' && n % 2 === 0);
   return libres.find(suyo) || libres[0] || null;
 }

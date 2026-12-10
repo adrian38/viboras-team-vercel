@@ -1,0 +1,163 @@
+// Administracion de los invitados de amistoso. Solo administradores: es lo
+// unico que ve su contacto.
+//
+// - Borrar contacto: correo, telefono y consentimiento.
+// - Borrar invitado: sale de los amistosos que no han empezado; en los demas
+//   queda como «Invitado», sin nombre ni contacto. Su enlace deja de
+//   reconocerle.
+// - Asociar a un socio: sus plazas ganan el `player_id` (conservan el
+//   `invitado_id`), su cookie deja de valer, se borra su contacto de invitado
+//   y el socio recibe un aviso. Se rechaza si en algun amistoso estan los dos.
+// - Juntar dos invitados que son la misma persona: las plazas del segundo
+//   pasan al primero, que se queda con el contacto si no tenia, y el segundo
+//   se borra.
+//
+// Detalle: ai_context/amistosos.md
+import { readBody, toInt } from './_db.js';
+import { sql } from './_sql.js';
+import { usuarioDeLaPeticion } from './_auth.js';
+import { crearAviso } from './_avisos.js';
+import { cuandoDice, partidoDice } from './_partidos-avisos.js';
+
+function error(res, codigo, estado, mensaje) {
+  res.status(estado).json({ ok: false, error: codigo, message: mensaje });
+}
+
+async function exigirAdministrador(req, res) {
+  const user = await usuarioDeLaPeticion(req);
+  if (user?.role === 'admin') return user;
+  error(res, user ? 'forbidden' : 'unauthorized', user ? 403 : 401, 'Solo para administradores.');
+  return null;
+}
+
+// `grupo` junta a los que se unieron por el mismo contacto; `propuestas`,
+// los socios con ese correo o ese telefono en su cuenta.
+async function listar(req, res) {
+  if (!await exigirAdministrador(req, res)) return;
+  const { rows } = await sql`
+    SELECT i.id, i.nombre, i.nivel, i.correo, i.telefono, i.consentido_at, i.created_at, i.usado_at,
+      i.player_id, s.name AS socio, i.asociado_at, COALESCE(i.misma_persona_de, i.id) AS grupo,
+      COALESCE((SELECT json_agg(json_build_object('id', p.id, 'empieza_at', p.empieza_at, 'duracion_min', p.duracion_min,
+          'sede', p.sede, 'sede_libre', p.sede_libre, 'cancelado', p.cancelado_at IS NOT NULL) ORDER BY p.empieza_at DESC)
+        FROM amistoso_plazas pl JOIN amistosos p ON p.id = pl.partido_id WHERE pl.invitado_id = i.id), '[]'::json) AS amistosos,
+      COALESCE((SELECT json_agg(json_build_object('id', j.id, 'nombre', j.name) ORDER BY j.name)
+        FROM players j JOIN users u ON u.player_id = j.id AND u.status = 'active'
+        WHERE i.player_id IS NULL AND (
+          (i.correo IS NOT NULL AND lower(u.email) = i.correo)
+          OR (i.telefono IS NOT NULL AND regexp_replace(COALESCE(u.signup_form->>'phone', ''), '[\\s().-]', '', 'g') = i.telefono))
+      ), '[]'::json) AS propuestas
+    FROM amistoso_invitados i LEFT JOIN players s ON s.id = i.player_id
+    WHERE i.borrado_at IS NULL
+    ORDER BY lower(i.nombre), i.id`;
+  const invitados = rows.map((i) => ({
+    ...i, amistosos: i.amistosos.map((a) => ({ id: a.id, cancelado: a.cancelado, dice: partidoDice(a) }))
+  }));
+  res.status(200).json({ ok: true, invitados });
+}
+
+async function borrarContacto(req, res) {
+  if (!await exigirAdministrador(req, res)) return;
+  const data = await readBody(req);
+  const { rowCount } = await sql`
+    UPDATE amistoso_invitados SET correo = NULL, telefono = NULL, consentido_at = NULL
+    WHERE id = ${toInt(data?.invitadoId)} AND borrado_at IS NULL`;
+  if (!rowCount) return error(res, 'not_found', 404, 'Ese invitado ya no existe.');
+  res.status(200).json({ ok: true });
+}
+
+async function borrarInvitado(id) {
+  const { rows } = await sql`
+    WITH fuera AS (
+      DELETE FROM amistoso_plazas pl USING amistosos p
+      WHERE pl.invitado_id = ${id} AND pl.player_id IS NULL AND p.id = pl.partido_id AND p.empieza_at > now()
+    )
+    UPDATE amistoso_invitados SET nombre = 'Invitado', correo = NULL, telefono = NULL, consentido_at = NULL,
+      token_hash = NULL, borrado_at = now()
+    WHERE id = ${id} AND borrado_at IS NULL RETURNING id`;
+  return rows.length > 0;
+}
+
+async function borrar(req, res) {
+  if (!await exigirAdministrador(req, res)) return;
+  const data = await readBody(req);
+  if (!await borrarInvitado(toInt(data?.invitadoId))) return error(res, 'not_found', 404, 'Ese invitado ya no existe.');
+  res.status(200).json({ ok: true });
+}
+
+// Un amistoso en el que estan los dos: invitado y socio, o dos invitados.
+async function chocanEn(invitadoId, condicion) {
+  const { rows } = await sql`
+    SELECT p.empieza_at, p.duracion_min, p.sede, p.sede_libre
+    FROM amistoso_plazas a JOIN amistoso_plazas b ON b.partido_id = a.partido_id AND b.puesto <> a.puesto
+    JOIN amistosos p ON p.id = a.partido_id
+    WHERE a.invitado_id = ${invitadoId}
+      AND ((${condicion.playerId}::int IS NOT NULL AND b.player_id = ${condicion.playerId})
+        OR (${condicion.invitadoId}::int IS NOT NULL AND b.invitado_id = ${condicion.invitadoId}))
+    ORDER BY p.empieza_at LIMIT 1`;
+  return rows[0] || null;
+}
+
+async function asociar(req, res) {
+  if (!await exigirAdministrador(req, res)) return;
+  const data = await readBody(req);
+  const invitadoId = toInt(data?.invitadoId);
+  const playerId = toInt(data?.playerId);
+  const choque = await chocanEn(invitadoId, { playerId, invitadoId: null });
+  if (choque) return error(res, 'both_in', 409, `En el partido del ${cuandoDice(choque)} están los dos: quita a uno antes.`);
+  const { rows } = await sql`
+    WITH invitado AS (
+      UPDATE amistoso_invitados SET player_id = ${playerId}, asociado_at = now(),
+        token_hash = NULL, correo = NULL, telefono = NULL, consentido_at = NULL
+      WHERE id = ${invitadoId} AND player_id IS NULL AND borrado_at IS NULL
+        AND EXISTS (SELECT 1 FROM players j WHERE j.id = ${playerId})
+      RETURNING id, nombre
+    ), plazas AS (
+      UPDATE amistoso_plazas pl SET player_id = ${playerId}
+      FROM invitado i WHERE pl.invitado_id = i.id AND pl.player_id IS NULL
+      RETURNING pl.partido_id
+    )
+    SELECT (SELECT nombre FROM invitado) AS nombre, (SELECT count(*)::int FROM plazas) AS partidos`;
+  if (!rows[0]?.nombre) return error(res, 'not_found', 404, 'Ese invitado o ese socio ya no existen.');
+  const { nombre, partidos } = rows[0];
+  if (partidos) {
+    const cuantos = partidos === 1 ? 'un amistoso' : `${partidos} amistosos`;
+    await crearAviso([playerId], `Un administrador ha unido a tu ficha ${cuantos} que jugaste como invitado (${nombre}).`, '/partidos')
+      .catch((err) => console.error('Aviso de asociar invitado', err));
+  }
+  res.status(200).json({ ok: true, partidos });
+}
+
+async function juntar(req, res) {
+  if (!await exigirAdministrador(req, res)) return;
+  const data = await readBody(req);
+  const quedaId = toInt(data?.conId);
+  const seVaId = toInt(data?.invitadoId);
+  if (!quedaId || quedaId === seVaId) return error(res, 'bad_request', 400, 'Elige con qué invitado juntarlo.');
+  const choque = await chocanEn(seVaId, { playerId: null, invitadoId: quedaId });
+  if (choque) return error(res, 'both_in', 409, `En el partido del ${cuandoDice(choque)} están los dos: quita a uno antes.`);
+  const { rows } = await sql`
+    WITH dos AS (
+      SELECT q.id AS queda, v.id AS seva, v.correo, v.telefono, v.consentido_at
+      FROM amistoso_invitados q, amistoso_invitados v
+      WHERE q.id = ${quedaId} AND v.id = ${seVaId} AND q.borrado_at IS NULL AND v.borrado_at IS NULL
+        AND q.player_id IS NULL AND v.player_id IS NULL
+    ), plazas AS (
+      UPDATE amistoso_plazas pl SET invitado_id = d.queda FROM dos d WHERE pl.invitado_id = d.seva
+    ), contacto AS (
+      UPDATE amistoso_invitados q SET correo = d.correo, telefono = d.telefono, consentido_at = d.consentido_at
+      FROM dos d WHERE q.id = d.queda AND q.correo IS NULL AND q.telefono IS NULL
+    )
+    UPDATE amistoso_invitados v SET nombre = 'Invitado', correo = NULL, telefono = NULL, consentido_at = NULL,
+      token_hash = NULL, borrado_at = now(), misma_persona_de = d.queda
+    FROM dos d WHERE v.id = d.seva RETURNING v.id`;
+  if (!rows.length) return error(res, 'not_found', 404, 'Alguno de los dos ya no existe o ya es socio.');
+  res.status(200).json({ ok: true });
+}
+
+export const ACCIONES_DE_ADMIN = {
+  invitados: ['GET', listar],
+  'invitado-borrar-contacto': ['POST', borrarContacto],
+  'invitado-borrar': ['POST', borrar],
+  'invitado-asociar': ['POST', asociar],
+  'invitado-juntar': ['POST', juntar]
+};

@@ -162,15 +162,19 @@
     return bien;
   }
 
-  async function enEscritorio(mensaje) {
-    let copiado = false;
+  // Al portapapeles. True si se copio. Tambien para el enlace de invitados
+  // de /partido.
+  async function copiar(mensaje) {
     try {
       await navigator.clipboard.writeText(mensaje);
-      copiado = true;
+      return true;
     } catch (err) {
-      copiado = copiarALaVieja(mensaje);
+      return copiarALaVieja(mensaje);
     }
-    if (copiado) {
+  }
+
+  async function enEscritorio(mensaje) {
+    if (await copiar(mensaje)) {
       if (window.vtToast) window.vtToast('Mensaje copiado. Pégalo en el grupo de WhatsApp.', 5000);
       return true;
     }
@@ -229,5 +233,5 @@
   const boton = (id) => `<button type="button" class="vt-btn vt-btn--whatsapp vt-btn--ancho" data-accion="compartir" data-id="${id}">
       <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">share</span>${etiqueta()}</button>`;
 
-  window.vtCompartirPartido = { texto, compartir, esMovil, etiqueta, boton };
+  window.vtCompartirPartido = { texto, compartir, esMovil, etiqueta, boton, copiar };
 })();
