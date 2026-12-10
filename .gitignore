@@ -48,3 +48,6 @@ exportar-encuestas/salida/
 
 # Codigos de recuperacion de cuentas (Vercel los descarga con este nombre).
 /vercel-recovery-codes-*.txt
+
+# Certificado de la CA de Supabase para psql con SSL (viboras-prod).
+/prod-ca-2021.crt
