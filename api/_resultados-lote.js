@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { readBody } from './_db.js';
 import { ensurePartidosSchema } from './_partidos.js';
 import { partidoDelCuerpo, problemaDelPartido, noJuegaEn } from './_resultado.js';

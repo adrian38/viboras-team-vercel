@@ -2,7 +2,7 @@
 // Requires POSTGRES_URL (or the standard vars) to be set.
 // Run:  node scripts/apply-schema.js
 
-import { sql } from '@vercel/postgres';
+import { sql } from '../api/_sql.js';
 
 async function main() {
   await sql`CREATE TABLE IF NOT EXISTS players (

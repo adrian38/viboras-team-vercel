@@ -12,7 +12,7 @@
 // entradas pueden usarse sin cookie (`players`, la lista de nombres para el
 // alta, se quito el 2026-10-17 con la casilla «Soy antiguo pirata»).
 // Detalle: ai_context/cuentas_y_sesiones.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureSchema, getOrCreatePlayerId, readBody, toInt } from './_db.js';
 import {
   ensureAuthSchema, hashPassword, verifyPassword, gastarTiempoDeHash,

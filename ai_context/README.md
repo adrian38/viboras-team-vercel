@@ -178,8 +178,11 @@ que hay.
   `vercel.json` que lo sostienen; por qué `/index.html` tiene regla propia y
   `sw.js` no se puede mover; los cuatro botones que esto rompió; y qué guardas
   miraban a la raíz y habrían pasado verde vigilando la nada.
-- `entorno_local_docker_y_proxies_neon.md`: los dos proxies que imitan a Neon en
-  local, la trampa del `-pooler.` en la cadena de conexión y por qué un fichero
+- `conexion_postgres_sin_neon.md`: `api/_sql.js` sustituye a `@vercel/postgres`
+  desde el 2026-12-10; por qué (Neon cortó por cuota: el cron no dejaba dormir
+  la base), qué forma ofrece, la cadena del pooler de Supabase y el TLS.
+- `entorno_local_docker_y_proxies_neon.md`: los tres contenedores locales, por
+  qué ya no hay proxies de Neon, por qué un fichero
   estático nuevo da 404 hasta reconstruir la imagen; y cómo probar en local los
   flujos destructivos de administración con `tools/admin-flujos-local.mjs`.
 - `rama_viboras_es_produccion.md`: qué publica Vercel (todo lo versionado,

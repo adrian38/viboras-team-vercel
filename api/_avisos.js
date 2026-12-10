@@ -4,7 +4,7 @@
 // esta en el techo de tamano y el trinquete solo deja encoger
 // (tools/code-size-baseline.json). Es el mismo arreglo que ensureAuthSchema.
 // Detalle: ai_context/valoraciones_y_avisos.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensurePartidosSchema } from './_partidos.js';
 import { pushAJugadores, pushAAdmins } from './_push.js';
 import { avisosGuardados } from './_avisos-prioridad.js';

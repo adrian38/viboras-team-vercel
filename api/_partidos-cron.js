@@ -26,7 +26,7 @@
 // cuando se mira.
 //
 // Detalle: ai_context/recordatorios_y_cron.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { crearRecordatorio } from './_avisos.js';
 import { partidoDice, cuandoDice } from './_partidos-avisos.js';
 

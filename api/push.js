@@ -1,7 +1,7 @@
 // Alta y baja de un dispositivo en los avisos push (avisos-push.js). Basta la
 // sesion, sin ficha de jugador: los administradores sin ficha reciben las
 // altas pendientes. Detalle: ai_context/avisos_push.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { readBody } from './_db.js';
 import { exigirSesion, sinCache } from './_auth.js';
 import {

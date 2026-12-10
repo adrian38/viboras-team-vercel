@@ -6,7 +6,7 @@
 // devuelve { config } con la nueva o { status, error, ... } sin tocar nada.
 //
 // Detalle: ai_context/torneo_apocalipsis.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { getPlayerId, nombreDeJugadorValido, toInt } from './_db.js';
 import { RATING_DE_PARTIDA } from './_inscripcion.js';
 import { recalcularSinRuido } from './_rating.js';

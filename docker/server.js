@@ -7,8 +7,6 @@
 //
 // Los ficheros de api/ NO se modifican: se importan tal cual.
 
-import './neon-local.js'; // <- primero: configura el driver antes de cualquier query
-
 import express from 'express';
 import path from 'node:path';
 import { readdirSync } from 'node:fs';
@@ -67,7 +65,7 @@ for (const [route, load] of Object.entries(FUNCTIONS)) {
 // Comprobacion de conectividad con la base de datos.
 app.get('/health', async (_req, res) => {
   try {
-    const { sql } = await import('@vercel/postgres');
+    const { sql } = await import('../api/_sql.js');
     const { rows } = await sql`
       SELECT current_database() AS db,
              current_user       AS usuario,

@@ -1,4 +1,4 @@
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { nivelQueFalta, partidoQueSePisa } from './_partidos.js';
 import { partidoDice } from './_partidos-avisos.js';
 

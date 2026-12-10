@@ -1,4 +1,4 @@
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureSchema, formatSet, EVENTOS_DE_TORNEO } from './_db.js';
 import { exigirSesion, exigirAdmin, ensureAuthSchema } from './_auth.js';
 import { describirInscripcion } from './_inscripcion.js';

@@ -13,7 +13,7 @@
 // la clave ajena falla si players no existe todavia.
 //
 // Detalle: ai_context/cuentas_y_sesiones.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { ensureSchema } from './_db.js';
 

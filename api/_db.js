@@ -1,4 +1,4 @@
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 
 // Los tipos de `events` que son un torneo: tienen pantalla propia y reglas
 // propias. Vive aqui porque lo leen tres ficheros y tener tres copias es

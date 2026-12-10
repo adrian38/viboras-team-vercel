@@ -5,7 +5,7 @@
 // Va como data URL en la base, igual que las fotos del tablon: el proyecto no
 // tiene almacenamiento de ficheros ([[tablon_de_avisos]]). En tabla propia y
 // no en `players`, para que ningun SELECT de jugadores arrastre el base64.
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 
 // La pagina recorta a cuadrado y reduce a 384 px antes de subir; una foto
 // normal sale por unos 40 000 caracteres. Este tope es la red, no el limite

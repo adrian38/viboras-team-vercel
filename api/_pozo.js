@@ -13,7 +13,7 @@
 // no un fallo.
 //
 // Detalle: ai_context/pozo_americano.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { sincronizarSecuencias } from './_db.js';
 import {
   JUGADORES_POR_PISTA, PISTAS_MIN, PISTAS_MAX, RONDAS_MIN, RONDAS_MAX,

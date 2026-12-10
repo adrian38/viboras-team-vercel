@@ -5,7 +5,7 @@
 //
 // Viven en api/tablon.js como acciones propias y no en un endpoint nuevo: el
 // proyecto esta en las 12 funciones del plan Hobby ([[recordatorios_y_cron]]).
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureAuthSchema } from './_auth.js';
 import { imagenValida } from './_tablon.js';
 

@@ -10,7 +10,7 @@
 //   - cambiar los jugadores de un pozo ya creado: solo un administrador.
 //
 // Detalle: ai_context/pozo_americano.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureSchema, getPlayerId, readBody, toInt } from './_db.js';
 import { leerMarcadorTorneo } from './_score.js';
 import {

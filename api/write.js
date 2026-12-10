@@ -1,4 +1,4 @@
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureSchema, getPlayerId, nombreDeJugadorValido, readBody, toInt, EVENTOS_DE_TORNEO } from './_db.js';
 import { validateBo1Score, validateBo3Score } from './_score.js';
 import { partidoDelCuerpo, problemaDelPartido, noJuegaEn } from './_resultado.js';

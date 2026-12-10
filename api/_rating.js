@@ -10,7 +10,7 @@
 // vez no coinciden, es que esta tabla está vieja, no que haya dos cuentas.
 //
 // Detalle: ai_context/rating_en_el_servidor.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureSchema } from './_db.js';
 import { calcularRatings } from './_motor.js';
 import {

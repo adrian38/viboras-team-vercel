@@ -8,7 +8,7 @@
 // registra lo que ya paso; esto convoca lo que va a pasar.
 //
 // Detalle: ai_context/partidos_previstos.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureSchema } from './_db.js';
 import { categoriaDe } from './_rating.js';
 

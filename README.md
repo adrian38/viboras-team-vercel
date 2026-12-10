@@ -91,31 +91,19 @@ Servicios que arranca:
 | servicio     | puerto | para que sirve                                        |
 |--------------|--------|-------------------------------------------------------|
 | `postgres`   | 5433   | la base de datos (volumen `pgdata`, persiste)          |
-| `neon-http`  | 4444   | traduce el API HTTP de Neon -> Postgres normal         |
-| `wsproxy`    | —      | lo mismo para el camino WebSocket (hoy sin uso)        |
 | `app`        | 3001   | servidor Express que emula las funciones de Vercel     |
 | `mailpit`    | 8025   | recoge los correos de la app sin mandarlos fuera       |
 
 App en http://localhost:3001 y comprobacion de la conexion en
 http://localhost:3001/health
 
-### Por que hacen falta los proxies
+### Conexion a la base
 
-`@vercel/postgres` **no habla el protocolo TCP de Postgres**. Internamente el tag
-`sql` llama a `neon()`, que hace un `fetch` contra `https://<host>/sql`. Por eso
-no se le puede apuntar a un Postgres normal sin un traductor delante.
+La app habla Postgres normal por `api/_sql.js` (node-postgres) desde el
+2026-12-10; antes usaba `@vercel/postgres`, que solo habla con Neon y en local
+necesitaba dos proxies. Detalle en `ai_context/conexion_postgres_sin_neon.md`.
 
-`docker/neon-local.js` reconfigura el driver (`neonConfig.fetchEndpoint`) para que
-apunte al proxy local. **Los ficheros de `api/` no se modifican**: son los mismos
-que corren en produccion.
-
-Dos detalles que hacen perder el tiempo si no se saben:
-
-- La cadena de conexion debe contener `-pooler.` o el driver la rechaza con
-  `invalid_connection_string`. La comprobacion es literalmente
-  `connectionString.includes("-pooler.")`.
-- Vercel/Neon exponen la variable como `DATABASE_URL`, pero este codigo solo lee
-  `POSTGRES_URL`. Si se copia tal cual, todo devuelve 500.
+El codigo solo lee `POSTGRES_URL` (o `DATABASE_URL`). Si falta, todo devuelve 500.
 
 ### Cargar datos
 
