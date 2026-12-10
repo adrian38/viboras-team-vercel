@@ -316,8 +316,10 @@ plaza libre no sale a quien ya juega a esa hora un amistoso.
   organiza).
 - **El enlace** lo da `uno` como `enlaceInvitados` en un amistoso que admite
   cambios; `/partido` lo copia con «Copiar enlace para invitados» mientras
-  quede sitio. **No va en el mensaje de WhatsApp**: el mensaje sigue
-  llevando `/partido?id=`, y quien no tiene cuenta acaba en `/cuenta`.
+  quede sitio. **También va en el mensaje de WhatsApp** mientras quede
+  sitio, debajo del `/partido?id=` de los socios: quien no tiene cuenta y
+  pulsa ese acaba en `/cuenta` (`partido.enlaceInvitados`, que lee
+  `vt-partido-compartir.js`; desde el 2026-12-10).
 - **Un socio con sesión** que abre `/amistoso` va a `/partido?id=`. Un
   amistoso que pasó a ranking dice que ya sólo es para socios (la cadena de
   mudanzas se sigue con `destinoDe`). **Pasar a ranking con invitados se

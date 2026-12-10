@@ -102,7 +102,9 @@ async function uno(req, res, user) {
     ? null : puestoQueTomaria(partido.plazas, await ladoDe(user.player_id));
   const puedoQuitar = partido.admiteCambios && (partido.soyElCreador || user.role === 'admin');
   const puedoApuntar = partido.admiteCambios && (partido.soyElCreador || partido.estoyDentro);
+  // Tambien dentro del partido: el mensaje de WhatsApp se compone con el.
   const enlaceInvitados = await enlaceParaInvitados(partido);
+  partido.enlaceInvitados = enlaceInvitados;
   res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, enlaceInvitados, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 

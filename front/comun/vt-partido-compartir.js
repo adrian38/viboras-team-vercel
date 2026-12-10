@@ -118,6 +118,11 @@
       lineas.push(plaza.nombre ? `${EMOJI.jugador}${plaza.nombre}` : `${EMOJI.libre}Libre`);
     }
     lineas.push('', `${location.origin}/partido?id=${partido.id}`);
+    // Un amistoso con sitio lleva tambien el enlace para invitados: quien no
+    // tiene cuenta y pulsa el de arriba acaba en /cuenta (ai_context/amistosos.md).
+    if (partido.enlaceInvitados && partido.libres > 0) {
+      lineas.push('', 'Sin cuenta en la app, apúntate como invitado aquí:', `${location.origin}${partido.enlaceInvitados}`);
+    }
     const cabecera = avisoTexto(partido, aviso);
     return (cabecera ? [cabecera, ''] : []).concat(lineas).join('\n');
   }
