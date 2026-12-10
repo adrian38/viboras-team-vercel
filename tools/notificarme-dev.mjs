@@ -1,13 +1,13 @@
 // Envía avisos sólo al administrador indicado y sólo en Preview dev.
-// No lee .env.local: obtiene una conexión efímera directamente de viboras_dev.
+// Lee la cadena SUPABASE_DEV_URL de .env.supabase y comprueba que es el
+// proyecto viboras-dev antes de escribir nada: el de prod se parece mucho.
 import { createHash, randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
 import process from 'node:process';
 
-const PROJECT = 'empty-poetry-42127048';
-const BRANCH = 'viboras_dev';
-const BRANCH_ID = 'br-soft-dawn-b213926z';
+const REF_DEV = 'qlqnezckszhyjkhaiopi';
 const URL = 'https://viboras-team-vercel-git-dev-adrian38s-projects.vercel.app';
 const TIPOS = ['partido_terminado', 'opinion_partido', 'resultados_torneo'];
 
@@ -20,9 +20,6 @@ function ejecutar(programa, argumentos) {
 function comprobarEntorno() {
   const rama = ejecutar('git', ['branch', '--show-current']);
   if (rama !== 'dev') throw new Error(`Esta herramienta sólo funciona desde dev; rama actual: ${rama || '(ninguna)'}`);
-  const ramas = JSON.parse(ejecutar('npx', ['neon@latest', 'branches', 'list', '--project-id', PROJECT, '--output', 'json']));
-  const clon = ramas.find((r) => r.name === BRANCH);
-  if (!clon || clon.id !== BRANCH_ID) throw new Error('No se pudo confirmar la rama Neon viboras_dev.');
   const vercel = JSON.parse(ejecutar('npx', ['vercel@latest', 'env', 'ls', '--environment', 'preview', '--git-branch', 'dev', '--json']));
   const claves = new Set((vercel.envs || []).map((v) => v.key));
   for (const clave of ['POSTGRES_URL', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY']) {
@@ -39,9 +36,16 @@ async function pedirCorreo() {
   return correo;
 }
 
+function conexionDev() {
+  const linea = readFileSync(new globalThis.URL('../.env.supabase', import.meta.url), 'utf8')
+    .split(/\r?\n/).find((l) => l.startsWith('SUPABASE_DEV_URL='));
+  const conexion = linea ? linea.slice('SUPABASE_DEV_URL='.length).trim().replace(/^["']|["']$/g, '') : '';
+  if (!conexion.includes(`//postgres.${REF_DEV}:`)) throw new Error(`SUPABASE_DEV_URL de .env.supabase no es viboras-dev (${REF_DEV}).`);
+  return conexion;
+}
+
 async function crearSesionTemporal(correo) {
-  const conexion = ejecutar('npx', ['neon@latest', 'connection-string', BRANCH, '--project-id', PROJECT, '--database-name', 'neondb', '--pooled']);
-  process.env.POSTGRES_URL = conexion;
+  process.env.POSTGRES_URL = conexionDev();
   const { sql } = await import('../api/_sql.js');
   const { rows } = await sql`SELECT id FROM users WHERE lower(email) = ${correo} AND role = 'admin' AND status = 'active'`;
   if (rows.length !== 1) throw new Error('No existe un administrador activo con ese correo en dev.');

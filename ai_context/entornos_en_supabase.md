@@ -78,9 +78,8 @@ que hace `case` en los comandos de `CLAUDE.md`.
 
 ## Lo que sigue apuntando a Neon
 
-- `exportar-encuestas/neon.mjs` habla el HTTP de Neon con la cadena de
-  `.env.local`: exporta los datos de Neon, que se quedaron en las 12:53 del
-  2026-12-10 ([[exportar_encuestas_desde_el_escritorio]]).
-- `tools/notificarme-dev.mjs` saca la cadena de `viboras_dev` con el CLI de
-  Neon: ya no es la base de dev ([[avisos_push]]).
-- `.env.local` sigue teniendo las URLs de Neon `main`.
+- `.env.local` sigue teniendo las URLs de Neon `main`. Nada del código lo lee
+  ya para hablar con la base.
+- `exportar-encuestas` y `tools/notificarme-dev.mjs` se pasaron a Supabase el
+  mismo día: leen `SUPABASE_PROD_URL` y `SUPABASE_DEV_URL` de `.env.supabase`
+  ([[exportar_encuestas_desde_el_escritorio]], [[avisos_push]]).
