@@ -54,8 +54,12 @@ const { rows } = await sql.query('SELECT ... WHERE id = $1', [id]);
   redesplegados y respondiendo con la base. Sin la variable la app sigue
   conectando, así que un 200 no prueba que se verifique: eso sólo lo prueba
   una CA falsa que haga fallar el despliegue.
-- `pg_stat_ssl` dice `ssl = false` aunque el cliente vaya cifrado: mide el
-  tramo del pooler a Postgres, no el de la función al pooler.
+- `pg_stat_ssl` mide el tramo del pooler a Postgres, no el de la función al
+  pooler: sin «Enforce SSL» dice `ssl = false` aunque el cliente vaya cifrado.
+- «Enforce SSL on incoming connections» (mismo panel) activo en `viboras-dev`
+  desde el 2026-12-10: una conexión sin TLS se rechaza en 6543 y en 5432 con
+  `ESSLREQUIRED`, y la app, el `psql` y el `pg_dump` del contenedor siguen
+  funcionando (`sslmode=prefer` negocia TLS). En `viboras-prod` todavía no.
 
 ## Lo que quedaba atado a Neon
 
