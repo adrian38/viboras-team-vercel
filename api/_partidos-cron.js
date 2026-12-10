@@ -33,7 +33,7 @@ import { partidoDice, cuandoDice } from './_partidos-avisos.js';
 // Mas alla de esto no se manda nada, solo se marca. Un cron parado medio dia,
 // un despliegue tras una caida o una base restaurada de un volcado no pueden
 // vomitar avisos viejos.
-const VENTANA_HORAS = 6;
+export const VENTANA_HORAS = 6;
 
 // Los seis instantes de un partido, calculados en SQL. `reserva:2` sale NULL
 // en los de una hora: una sola franja que reservar, un solo aviso.
@@ -41,7 +41,7 @@ const VENTANA_HORAS = 6;
 // El `dia` de un partido a las 10:00 en punto va al dia antes: con `<` caia
 // justo en la hora de empezar, y `vencidos` lo descarta porque exige
 // `empieza_at > now()`. No salia nunca.
-const INSTANTES = `
+export const INSTANTES = `
   CROSS JOIN LATERAL (VALUES
     ('48h', CASE WHEN (p.empieza_at AT TIME ZONE 'Europe/Madrid')::time <= time '10:00'
         THEN ((date_trunc('day', (p.empieza_at - interval '48 hours') AT TIME ZONE 'Europe/Madrid') - interval '1 day' + time '18:00') AT TIME ZONE 'Europe/Madrid')
@@ -112,7 +112,7 @@ const esHoy = (instante) => new Date(instante).toLocaleDateString('en-CA', { tim
   === new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
 
 // Cada aviso dice lo suyo y se sostiene aunque llegue fuera de orden.
-function textoDe(clave, fila) {
+export function textoDe(clave, fila) {
   if (clave === '48h') {
     const apertura = new Date(fila.empieza_at).getTime() - DOS_DIAS;
     return `${esHoy(apertura) ? 'Hoy' : 'Mañana'} a las ${horaDe(fila, -DOS_DIAS)} se abre la reserva de pista para vuestro partido del ${partidoDice(fila)}.`;
@@ -128,7 +128,7 @@ function textoDe(clave, fila) {
   return `¿Qué tal ayer? Meted el resultado del partido del ${partidoDice(fila)}.`;
 }
 
-function pushDeRecordatorio(fila) {
+export function pushDeRecordatorio(fila) {
   const { clave } = fila;
   const empieza = +new Date(fila.empieza_at);
   if (clave === 'dia' || clave === '2h') return { texto: `Partido del ${partidoDice(fila)}.`, venceEn: empieza };
@@ -148,7 +148,7 @@ async function apuntadosDe(partidoId) {
   return rows.map((r) => r.player_id);
 }
 
-const enlaceDe = (clave, id) => (clave === 'resultado' ? '/partidos' : `/partido?id=${id}`);
+export const enlaceDe = (clave, id) => (clave === 'resultado' ? '/partidos' : `/partido?id=${id}`);
 
 // Manda uno. Si no queda nadie apuntado se marca consumido y no se manda
 // nada: el aviso existia para ellos. El de `resultado` ademas exige los
