@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "regions": ["dub1"],
   "functions": {
     "api/*.js": {
       "includeFiles": "front/comun/{vt-glicko,vt-categorias,rating-inicial,nivel-votos}.js"
