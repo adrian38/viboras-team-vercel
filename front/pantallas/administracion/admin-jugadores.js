@@ -113,16 +113,16 @@
   async function cargar() {
     var yo = await window.vtMe;
     estado.yo = yo && yo.email;
-    var [datos] = await Promise.all([
-      pedir('/api/read?action=exportPlayers', undefined, 'Inténtalo otra vez.'), cargarAmbiente()
+    var [datos, invitados] = await Promise.all([
+      pedir('/api/read?action=exportPlayers', undefined, 'Inténtalo otra vez.'), window.vtAdminInvitados.filas(), cargarAmbiente()
     ]);
     estado.inscripcion = datos.inscripcion || [];
-    estado.filas = (datos.players || []).sort(function (a, b) {
+    estado.filas = (datos.players || []).concat(invitados).sort(function (a, b) {
       return String(a.name).localeCompare(String(b.name), 'es', { sensitivity: 'base' });
     });
   }
 
-  const clave = (f) => f.userId ? 'u' + f.userId : 'p' + f.playerId;
+  const clave = (f) => (f.invitadoId ? 'i' + f.invitadoId : f.userId ? 'u' + f.userId : 'p' + f.playerId);
 
   function mostrarLista() {
     document.getElementById('adminFicha').hidden = true;
@@ -263,6 +263,13 @@
     const campos = {};
     const guardar = el('button', { type: 'button', class: 'vt-btn', texto: 'Guardar cambios' });
     const volver = el('button', { type: 'button', class: 'vt-btn vt-btn--ghost', texto: 'Volver a la lista', onclick: () => history.back() });
+    if (f.invitadoId) {
+      caja.replaceChildren(el('div', { class: 'vt-campos' }, el('div', {}, distintivo(f)),
+        ...window.vtAdminInvitados.ficha(f, estado.filas, hechoEnInvitado, volver)));
+      titulo.focus();
+      window.scrollTo(0, 0);
+      return;
+    }
     const error = el('p', { class: 'vt-nota-aviso vt-nota-aviso--error', role: 'alert', hidden: true });
     guardar.onclick = () => enviar(f, campos, guardar, error);
     caja.replaceChildren(el('div', { class: 'vt-campos' },
@@ -274,6 +281,12 @@
       error, el('div', { class: 'vt-acciones' }, volver, guardar)));
     titulo.focus();
     window.scrollTo(0, 0);
+  }
+
+  async function hechoEnInvitado(texto) {
+    if (history.state?.fichaAdministracion) history.back();
+    await abrir(false);
+    window.vtToast(texto);
   }
 
   // La inscripción sólo se manda si tiene algo: las cuentas anteriores al

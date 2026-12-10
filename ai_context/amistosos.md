@@ -152,7 +152,7 @@ cuatro socios cierra la convocatoria amistosa abierta, como
   página** (si respondiera «eres Juan», con su número cualquiera se haría
   pasar por él). Administración los junta; nombres distintos se marcan.
 - **Administración**: los invitados de amistoso entran en el filtro
-  «Invitado» que ya hay, con su origen en la ficha. Llegan por una consulta
+  «Invitado» que ya hay, con su origen en la ficha («Invitado de amistoso»). Llegan por una consulta
   propia de administradores, **no por `exportPlayers`**, que lee `/rating`.
   Ficha: datos, contacto y fecha de consentimiento, amistosos, «Borrar
   contacto», «Borrar invitado» (en los resultados queda «Invitado»).
@@ -184,8 +184,8 @@ cuatro socios cierra la convocatoria amistosa abierta, como
 4. Después del partido: «Jugados», marcador, recordatorio.
 5. Historial y subida a mano.
 
-Estado: **fases 1 y 2 hechas** (2026-12-10), la 2 en lo que toca a las
-convocatorias. Las demás, pendientes.
+Estado: **fases 1, 2 y 3 hechas** (2026-12-10), la 2 en lo que toca a las
+convocatorias. Las 4 y 5, pendientes.
 
 ## Cómo está hecha la fase 1
 
@@ -288,3 +288,59 @@ ya mandado sigue al partido, nadie recibe «ha cancelado», la quitada y la
 que esperaba reciben lo suyo, tipo inventado da 400, mudar a una hora en
 la que otro apuntado ya juega da 409 y deja el original vivo, y el aviso de
 plaza libre no sale a quien ya juega a esa hora un amistoso.
+
+## Cómo están hechos los invitados (fase 3)
+
+- **Sin función nueva**: Vercel Hobby tiene las doce. Las acciones van por
+  `api/partidos.js`, que antes de pedir sesión pasa por
+  `atenderInvitados` (`api/_invitados-api.js`): `invitado-ver`,
+  `invitado-apuntarme`, `invitado-contacto` e `invitado-no-soy` sin sesión;
+  `quitar-invitado` de quien creó el partido o un administrador; las de
+  Administración (`invitados`, `invitado-borrar-contacto`,
+  `invitado-borrar`, `invitado-asociar`, `invitado-juntar`) en
+  `api/_invitados-admin.js`. El núcleo (cookie, token del enlace, validar,
+  apuntar, quitar) está en `api/_invitados.js`.
+- **Esquema** (`crearInvitados` en `api/_amistosos.js`):
+  `amistoso_invitados` con `borrado_at` (borrar es dejar «Invitado» sin
+  datos, para que los partidos jugados no pierdan el puesto),
+  `amistoso_plazas.player_id` pasa a admitir NULL con `invitado_id` al lado
+  y un `CHECK` de que haya uno, y `amistosos.enlace_token`, que se crea la
+  primera vez que alguien pide el enlace.
+- **Una plaza ocupada ya no es `playerId`**: es `playerId || invitadoId`.
+  Lo miran `jugadoresDe` (sólo socios: avisos, cron, nuevo organizador),
+  `ocupadasDe` (las cuatro: completo, espera, plaza libre) y
+  `ocupantesDe` (para la cuenta de «quedan N plazas» en los avisos). En el
+  cliente, `vt-partido-tarjeta.js` (`ocupada`, pie «Invitado», el nivel
+  que dijo) y `/partido` (quitar a un invitado; si al irse el último socio
+  sólo quedan invitados, el diálogo dice que se cancela: un invitado no
+  organiza).
+- **El enlace** lo da `uno` como `enlaceInvitados` en un amistoso que admite
+  cambios; `/partido` lo copia con «Copiar enlace para invitados» mientras
+  quede sitio. **No va en el mensaje de WhatsApp**: el mensaje sigue
+  llevando `/partido?id=`, y quien no tiene cuenta acaba en `/cuenta`.
+- **Un socio con sesión** que abre `/amistoso` va a `/partido?id=`. Un
+  amistoso que pasó a ranking dice que ya sólo es para socios (la cadena de
+  mudanzas se sigue con `destinoDe`). **Pasar a ranking con invitados se
+  rechaza** con sus nombres (`guests`, la única diferencia anotada en
+  `tools/amistosos-paridad.mjs`), y `aRanking` lo vuelve a mirar dentro de
+  su sentencia.
+- **Asociar** pone el `player_id` en las plazas y conserva el
+  `invitado_id`; **juntar** pasa las plazas de un invitado a otro, le deja
+  el contacto si no tenía y borra el segundo. Los dos rechazan
+  (`both_in`, diciendo qué partido) si en un mismo amistoso están los dos.
+- **Lo que no está hecho**: proponer la asociación desde la cookie del
+  invitado al darse de alta (las propuestas son sólo por correo o teléfono
+  de la cuenta) y deshacer una asociación desde la pantalla (los datos lo
+  permiten: la plaza guarda los dos ids).
+- **La página `/amistoso` lleva la barra de pestañas** como las demás; sin
+  sesión, cada pestaña acaba en `/cuenta`.
+
+Probado en local el 2026-12-10: 46 comprobaciones del API (enlace estable,
+vista sin ids de socios, nombre, nivel y contacto sin casilla rechazados, el
+nivel no filtra, cookie `httpOnly` de 400 días con sólo su hash en la base,
+mismo teléfono unido sin decírselo, ranking con invitados rechazado,
+completo con invitados, espera y plaza libre, el cron sin aviso al invitado,
+Administración: lista sólo de administradores, propuesta por teléfono,
+juntar, asociar rechazado y luego hecho con su aviso, cookie vieja sin
+efecto) y en el navegador a 375 px: apuntarse, contacto después, «No soy»,
+copiar enlace, quitar al invitado y juntar dos desde Administración.
