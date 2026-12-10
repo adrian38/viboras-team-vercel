@@ -50,8 +50,8 @@ const { rows } = await sql.query('SELECT ... WHERE id = $1', [id]);
   `_sql.js` los convierte en saltos. Probado el 2026-12-10 desde el escritorio
   con `_sql.js`: dev y prod conectan con ella y una CA falsa se rechaza con
   `SELF_SIGNED_CERT_IN_CHAIN`.
-- Estado el 2026-12-10: puesta en Preview (`dev`) y redesplegado; `dev`
-  responde. **Production todavía no la tiene.** Sin la variable la app sigue
+- Estado el 2026-12-10: puesta en Preview (`dev`) y en Production, los dos
+  redesplegados y respondiendo con la base. Sin la variable la app sigue
   conectando, así que un 200 no prueba que se verifique: eso sólo lo prueba
   una CA falsa que haga fallar el despliegue.
 - `pg_stat_ssl` dice `ssl = false` aunque el cliente vaya cifrado: mide el
