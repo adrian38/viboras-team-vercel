@@ -1,7 +1,7 @@
 import { sql } from './_sql.js';
 import { nivelQueFalta, partidoQueSePisa } from './_partidos.js';
 import { partidoDice } from './_partidos-avisos.js';
-import { ensureAmistososSchema, amistosoQueSePisa } from './_amistosos.js';
+import { ensureAmistososSchema, amistosoQueSePisa, PRIMER_ID } from './_amistosos.js';
 
 // Otro partido mío a esa hora, de cualquier tipo: un aviso de plaza libre que
 // apuntarse rechazaría no debe salir. Los ids no se cruzan (amistosos desde
@@ -119,9 +119,13 @@ export async function estadoDe(fila, evento, hoy, playerId) {
   if (evento === 'completo') return vivo && fila.apuntado && fila.plazas === 4 ? { actualizarEn: inicio } : null;
   if (evento === 'convocatoria') return vivo ? { actualizarEn: inicio } : null;
   if (evento === 'resultado') {
-    if (!abierto || !fila.apuntado || fila.plazas !== 4 || fila.tipo === 'amistoso') return null;
+    // Un amistoso de sus tablas (fase 4) tiene resultado que apuntar; uno
+    // viejo de `partidos_previstos`, no.
+    const deSusTablas = id >= PRIMER_ID;
+    if (!abierto || !fila.apuntado || fila.plazas !== 4 || (fila.tipo === 'amistoso' && !deSusTablas)) return null;
     if (hoy < inicio + fila.duracion_min * MINUTO) return null;
-    return { seccion: 'pendientes', orden: 0, texto: `Falta el resultado del partido del ${partidoDice(fila)}.`, grupo: `resultado:${id}` };
+    const texto = deSusTablas ? `Falta apuntar cómo quedó el amistoso del ${partidoDice(fila)}.` : `Falta el resultado del partido del ${partidoDice(fila)}.`;
+    return { seccion: 'pendientes', orden: 0, texto, grupo: `resultado:${id}` };
   }
   if (['48h', 'reserva:1', 'reserva:2'].includes(evento)) return reserva(fila, evento, inicio, vivo, hoy);
   if (['dia', '2h'].includes(evento)) {

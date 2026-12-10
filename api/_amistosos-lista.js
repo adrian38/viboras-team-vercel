@@ -12,6 +12,7 @@ import { sql } from './_sql.js';
 import { nombreDeSede, pistasDeSede, nivelesDice, tipoDice } from './_partidos.js';
 import { ensureRatingSchema } from './_rating.js';
 import { ensureAmistososSchema } from './_amistosos.js';
+import { resultadoDe } from './_amistosos-marcador.js';
 
 // Una plaza de invitado lleva `invitadoId` y su nivel tal como lo dijo el
 // (`nivelDicho`); `categoria` es solo la del rating de un socio. Un invitado
@@ -27,7 +28,7 @@ function plazasDe(filas, partidoId) {
   });
 }
 
-function aPartido(fila, plazas, playerId) {
+function aPartido(fila, plazas, playerId, resultado) {
   const ocupadas = plazas.filter((p) => p.playerId || p.invitadoId);
   return {
     id: fila.id,
@@ -50,7 +51,9 @@ function aPartido(fila, plazas, playerId) {
     cancelado: Boolean(fila.cancelado_at),
     cerrado: Boolean(fila.cerrado_at),
     admiteCambios: !fila.cancelado_at && !fila.cerrado_at && new Date(fila.empieza_at).getTime() > Date.now(),
-    jugado: new Date(fila.termina_at).getTime() < Date.now()
+    jugado: new Date(fila.termina_at).getTime() < Date.now(),
+    // Fase 4: lo que se apunto al cerrarlo, o null.
+    resultado: resultadoDe(resultado, plazas)
   };
 }
 
@@ -67,13 +70,18 @@ async function conPlazas(filas, playerId) {
     LEFT JOIN amistoso_invitados i ON i.id = pl.invitado_id
     WHERE pl.partido_id = ANY(${ids}::int[])
     ORDER BY pl.puesto`;
-  return filas.map((f) => aPartido(f, plazasDe(rows, f.id), playerId));
+  const { rows: resultados } = await sql`
+    SELECT r.*, r.id AS resultado_id FROM amistoso_partidos r WHERE r.partido_id = ANY(${ids}::int[])`;
+  return filas.map((f) => {
+    const plazas = plazasDe(rows, f.id);
+    return aPartido(f, plazas, playerId, resultados.find((r) => r.partido_id === f.id));
+  });
 }
 
 // Mis amistosos pendientes: creados por mi, con plaza mia o en cuya espera
-// estoy. Mientras no exista el cierre de un amistoso jugado (fase 4 de
-// ai_context/amistosos.md), dejan de salir en cuanto terminan, como hasta
-// ahora los amistosos de `partidos_previstos`.
+// estoy. Uno jugado sigue en «Jugados» hasta que se apunta lo que paso o se
+// quita (fase 4); uno que se quedo sin los cuatro, solo 24 horas, como los de
+// ranking (`misPartidos`).
 export async function misAmistosos(playerId) {
   await ensureAmistososSchema();
   const { rows } = await sql`
@@ -87,7 +95,8 @@ export async function misAmistosos(playerId) {
       AND (p.creador_player_id = ${playerId}
         OR EXISTS (SELECT 1 FROM amistoso_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = ${playerId})
         OR EXISTS (SELECT 1 FROM amistoso_espera e2 WHERE e2.partido_id = p.id AND e2.player_id = ${playerId}))
-      AND p.empieza_at + (p.duracion_min * interval '1 minute') >= now()
+      AND NOT (p.empieza_at + (p.duracion_min * interval '1 minute') < now() - interval '24 hours'
+        AND (SELECT count(*) FROM amistoso_plazas pl3 WHERE pl3.partido_id = p.id) < 4)
     ORDER BY p.empieza_at ASC
     LIMIT 50`;
   return conPlazas(rows, playerId);

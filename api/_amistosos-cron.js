@@ -11,14 +11,17 @@
 //   contra `partidos_previstos` y no lo mandaria. Sale como un aviso normal,
 //   y por eso se le pone aqui la misma caducidad que alli: cinco minutos
 //   (`venceEn`), para que un «En 2 horas» no llegue con el partido empezado.
-// - `resultado` se marca sin mandar mientras no exista el cierre de un
-//   amistoso jugado (fase 4 de ai_context/amistosos.md).
+// - `resultado` dice «apuntad cómo quedó», que en un amistoso puede ser a
+//   medias o sin marcador (fase 4), lleva al partido y no a /partidos, y
+//   exige las cuatro plazas ocupadas, cuente o no un invitado.
 //
 // Detalle: ai_context/amistosos.md y ai_context/recordatorios_y_cron.md
 import { sql } from './_sql.js';
 import { ensureAvisosSchema } from './_avisos.js';
 import { pushAJugadores } from './_push.js';
 import { INSTANTES, VENTANA_HORAS, textoDe, pushDeRecordatorio, enlaceDe } from './_partidos-cron.js';
+import { partidoDice } from './_partidos-avisos.js';
+import { ocupadasDe } from './_amistosos.js';
 
 // Al crear o mover un amistoso, los avisos cuyo instante ya paso nacen
 // omitidos, como los de ranking.
@@ -75,9 +78,16 @@ async function crearRecordatorio(partidoId, texto, enlace, evento, push) {
 
 const CINCO_MINUTOS = 5 * 60 * 1000;
 
+async function recordarResultado(fila) {
+  if (await ocupadasDe(fila.id) < 4) return false;
+  const dice = partidoDice(fila);
+  return crearRecordatorio(fila.id, `¿Qué tal ayer? Apuntad cómo quedó el amistoso del ${dice}: el marcador, aunque quedara a medias, o que se jugó sin él.`,
+    `/partido?id=${fila.id}`, 'resultado', { texto: `Amistoso del ${dice}.` });
+}
+
 async function mandar(fila) {
   if (!await marcar(fila.id, fila.clave, false)) return false;
-  if (fila.clave === 'resultado') return false;
+  if (fila.clave === 'resultado') return recordarResultado(fila);
   const push = pushDeRecordatorio(fila);
   push.venceEn = Math.min(push.venceEn ?? Infinity, Date.now() + CINCO_MINUTOS);
   return crearRecordatorio(fila.id, textoDe(fila.clave, fila), enlaceDe(fila.clave, fila.id), fila.clave, push);

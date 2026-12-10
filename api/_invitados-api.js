@@ -6,10 +6,9 @@
 //
 // Detalle: ai_context/amistosos.md
 import { readBody, toInt } from './_db.js';
-import { usuarioDeLaPeticion, sinCache } from './_auth.js';
-import { ensurePartidosSchema } from './_partidos.js';
+import { usuarioDeLaPeticion } from './_auth.js';
 import {
-  ensureAmistososSchema, esAmistoso, partidoVivo, ocupantesDe, ocupadasDe, jugadoresDe, enEsperaDe
+  esAmistoso, partidoVivo, ocupantesDe, ocupadasDe, jugadoresDe, enEsperaDe
 } from './_amistosos.js';
 import { unAmistoso } from './_amistosos-lista.js';
 import { avisarApuntado, partidoDice } from './_partidos-avisos.js';
@@ -20,7 +19,6 @@ import {
   amistosoDelEnlace, invitadoDeLaPeticion, leerInvitado, leerContacto, crearInvitado,
   anadirContacto, apuntarInvitado, quitarInvitado, ponerCookie, quitarCookie, nivelesDeInvitado
 } from './_invitados.js';
-import { ACCIONES_DE_ADMIN } from './_invitados-admin.js';
 
 function error(res, codigo, estado, mensaje) {
   res.status(estado).json({ ok: false, error: codigo, message: mensaje });
@@ -38,7 +36,7 @@ function vistaDe(partido, yo) {
     organiza: Boolean(p.playerId) && p.playerId === partido.creadorId
   }));
   const campos = ['empieza', 'duracion', 'sedeNombre', 'sedePistas', 'nivelesTexto', 'tipo', 'tipoTexto',
-    'creadorNombre', 'libres', 'cancelado', 'cerrado', 'admiteCambios', 'jugado'];
+    'creadorNombre', 'libres', 'cancelado', 'cerrado', 'admiteCambios', 'jugado', 'resultado'];
   return { ...Object.fromEntries(campos.map((c) => [c, partido[c]])), plazas };
 }
 
@@ -130,32 +128,11 @@ async function quitar(req, res) {
   res.status(200).json({ ok: true });
 }
 
-const ACCIONES = {
+// Las de invitado. Las despacha `api/_amistosos-solo.js`.
+export const ACCIONES_DE_INVITADO = {
   'invitado-ver': ['GET', ver],
   'invitado-apuntarme': ['POST', apuntarme],
   'invitado-contacto': ['POST', contacto],
   'invitado-no-soy': ['POST', noSoy],
-  'quitar-invitado': ['POST', quitar],
-  ...ACCIONES_DE_ADMIN
+  'quitar-invitado': ['POST', quitar]
 };
-
-// True si la accion era de invitado y ya se contesto.
-export async function atenderInvitados(req, res, action) {
-  if (!Object.prototype.hasOwnProperty.call(ACCIONES, action)) return false;
-  const [metodo, manejador] = ACCIONES[action];
-  if (req.method !== metodo) {
-    res.setHeader('allow', metodo);
-    res.status(405).json({ ok: false, error: 'method_not_allowed' });
-    return true;
-  }
-  sinCache(res);
-  try {
-    await ensurePartidosSchema();
-    await ensureAmistososSchema();
-    await manejador(req, res);
-  } catch (err) {
-    console.error(`partidos:${action} error`, err);
-    if (!res.headersSent) res.status(500).json({ ok: false, error: 'server_error' });
-  }
-  return true;
-}

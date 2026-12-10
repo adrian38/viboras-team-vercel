@@ -16,7 +16,9 @@
 
 const NOMBRE_SET = ['set 1', 'set 2', 'set 3'];
 
-function toScore(value) {
+// Exportadas tambien para el marcador de un amistoso, que admite partidos a
+// medias (api/_amistosos-marcador.js) pero no inventa otras reglas.
+export function toScore(value) {
   const raw = String(value === undefined || value === null ? '' : value).trim();
   if (raw === '') return null;
   if (!/^\d+$/.test(raw)) return NaN;
@@ -39,7 +41,7 @@ export function leerMarcadorTorneo(body) {
 // terminar** y un 8-2 **no puede ser**, porque aqui siempre se juega el
 // tie-break y de 7 juegos no se pasa. Devuelve null si el set esta terminado,
 // o la frase que sigue a "El set 1 (8-2) ".
-function setProblema(a, b) {
+export function setProblema(a, b) {
   const w = Math.max(a, b);
   const l = Math.min(a, b);
   if (a === b) {
@@ -54,7 +56,7 @@ function setProblema(a, b) {
 }
 
 // El super tie-break es otra cosa: 10 puntos y dos de diferencia, sin techo.
-function tiebreakProblema(a, b) {
+export function tiebreakProblema(a, b) {
   if (a === b) return 'no puede ser: un super tie-break no acaba en empate';
   const w = Math.max(a, b);
   const l = Math.min(a, b);

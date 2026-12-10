@@ -75,6 +75,7 @@ async function crearTablas() {
   `;
   await crearMudanzas();
   await crearInvitados();
+  await crearResultados();
 }
 
 // Fase 3: quien se apunta por el enlace sin cuenta. Detalle en
@@ -112,6 +113,27 @@ async function crearInvitados() {
   // El enlace para invitados: aleatorio, porque los ids son correlativos y
   // una puerta sin sesion con ids seguidos dejaria recorrerlos todos.
   await sql`ALTER TABLE amistosos ADD COLUMN IF NOT EXISTS enlace_token TEXT UNIQUE`;
+}
+
+// Fase 4: lo que paso en un amistoso jugado. Una fila por convocatoria, que
+// queda cerrada en la misma sentencia (api/_amistosos-resultado.js). Los
+// juegos son del equipo 1 (`s1x`, el puesto 1 y su pareja, `pareja_de_1`) y
+// del equipo 2 (`s2x`); a medias, los sets que no se jugaron quedan vacios, y
+// sin marcador, todos.
+async function crearResultados() {
+  await sql`
+    CREATE TABLE IF NOT EXISTS amistoso_partidos (
+      id SERIAL PRIMARY KEY,
+      partido_id INTEGER NOT NULL UNIQUE REFERENCES amistosos(id) ON DELETE CASCADE,
+      pareja_de_1 SMALLINT NOT NULL DEFAULT 2 CHECK (pareja_de_1 BETWEEN 2 AND 4),
+      sin_marcador BOOLEAN NOT NULL DEFAULT FALSE,
+      formato TEXT NOT NULL DEFAULT 'bo3' CHECK (formato IN ('bo3', 'bo3_stb')),
+      s11 SMALLINT, s21 SMALLINT, s12 SMALLINT, s22 SMALLINT, s13 SMALLINT, s23 SMALLINT,
+      apuntado_por INTEGER REFERENCES players(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      CHECK (sin_marcador = (s11 IS NULL))
+    )
+  `;
 }
 
 // Un partido que cambio de tipo: de que id salio y a cual fue. Sin clave
