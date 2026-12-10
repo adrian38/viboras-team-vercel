@@ -177,11 +177,22 @@
     try {
       const r = await fetch(`/api/partidos?action=${accion}`, opciones);
       datos = await r.json();
+      if (r.ok && datos && datos.movido) return irAlMovido(datos.movido);
       if (r.ok && datos && datos.ok) return { ok: true, datos };
     } catch {
       return { ok: false, mensaje: 'No hay conexión. Inténtalo otra vez.' };
     }
     return { ok: false, mensaje: (datos && datos.message) || 'No se ha podido.', error: datos && datos.error };
+  }
+
+  // El partido cambio de tipo y vive en otro id (`api/_mudanza.js`): la
+  // pantalla se recarga en el nuevo. La promesa no se resuelve nunca, para
+  // que quien llamo siga en «cargando» mientras el navegador se va.
+  function irAlMovido(id) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('id', String(id));
+    window.location.replace(url);
+    return new Promise(() => {});
   }
 
   // Completo y sin plaza mia: esperar a que quede una, o dejar de esperarla.

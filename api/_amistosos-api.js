@@ -10,7 +10,7 @@
 // No estan `mios` ni `abiertos`: esas dos listas las junta `api/partidos.js`.
 import { readBody, toInt } from './_db.js';
 import {
-  sedeValida, nivelesParaGuardar, nivelQueFalta, sedesParaLaPagina, nivelesParaLaPagina, tiposParaLaPagina,
+  sedeValida, nivelesParaGuardar, nivelQueFalta, sedesParaLaPagina, nivelesParaLaPagina, tiposParaLaPagina, tipoValido,
   DURACIONES, SEDE_LIBRE_MAXIMA, MARGEN_MINUTOS, DIAS_MAXIMOS, POR_DIA,
   instanteDe, creadosHoy, jugadorIncorporable, ladoDe, ladoNormal, puestoQueTomaria
 } from './_partidos.js';
@@ -26,6 +26,7 @@ import {
 } from './_partidos-avisos.js';
 import { cambios, avisarPlazaLibre } from './_partidos-editar.js';
 import { editarPartido, avisarEdicion } from './_amistosos-editar.js';
+import { mudar, respuestaDeMudanza } from './_mudanza.js';
 import { sellarVencidos } from './_amistosos-cron.js';
 import { cabe, horarioDice } from './_horario.js';
 
@@ -73,10 +74,9 @@ async function leerFormulario(req, res, guardado = null) {
     return error(res, 'bad_venue', 400, `Escribe dónde se juega, entre 2 y ${SEDE_LIBRE_MAXIMA} caracteres y sin signos raros.`);
   }
   if (niveles === false) return error(res, 'bad_level', 400, 'Ese nivel no existe.');
-  if (data?.tipo != null && data.tipo !== '' && data.tipo !== 'amistoso') {
-    return error(res, 'bad_type', 409, 'Un amistoso todavía no puede pasar a ranking: cancélalo y crea uno de ranking.');
-  }
-  return { fecha, hora, duracion, sede, sedeLibre: sede === 'otro' ? sedeLibre : null, niveles };
+  const tipo = data?.tipo == null || data.tipo === '' ? null : String(data.tipo);
+  if (tipo !== null && !tipoValido(tipo)) return error(res, 'bad_type', 400, 'Elige si es de ranking o amistoso.');
+  return { fecha, hora, duracion, sede, sedeLibre: sede === 'otro' ? sedeLibre : null, niveles, tipo };
 }
 
 async function leerInstante(res, fecha, hora) {
@@ -341,6 +341,12 @@ async function editar(req, res, user) {
   if (edicion.solape) return error(res, 'overlap', 409, 'A esa hora alguno de vosotros ya tiene otro partido.');
   if (!edicion.ahora) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
   if (!edicion.ahora.cancelado_at && !mismosNiveles(partido.niveles, datos.niveles)) await limpiarEspera(partido.id, datos.niveles);
+  // A ranking: editado aqui, se muda de tabla (`api/_mudanza.js`).
+  if (datos.tipo === 'ranking' && !edicion.ahora.cancelado_at) {
+    const movida = await mudar(edicion, quienEs(user));
+    if (!movida) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
+    return res.status(200).json(respuestaDeMudanza(movida));
+  }
   await avisarEdicion(edicion, quienEs(user)).catch((err) => console.error('Avisos de edición', err));
   res.status(200).json({
     ok: true,

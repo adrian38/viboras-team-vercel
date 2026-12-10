@@ -227,8 +227,9 @@ async function apartar(id) {
 // Al editar, lo normal es contarselo al grupo: «Guardar cambios y compartir»
 // manda el partido como ha quedado (pedido al servidor DESPUES de guardar),
 // encabezado por lo que cambio y a quien se quito.
-async function compartirEditado({ cambios, quitados }) {
-  const u = await window.vtPartido.llamar(`uno&id=${editando}`);
+// Al cambiar de tipo el partido se muda y su id cambia: `id` es el nuevo.
+async function compartirEditado({ id, cambios, quitados }) {
+  const u = await window.vtPartido.llamar(`uno&id=${id || editando}`);
   if (!u.ok) return;
   await window.vtCompartirPartido.compartir(u.datos.partido,
     { tipo: 'editado', por: u.datos.yoSoy, cambios, quitados });
@@ -253,7 +254,7 @@ async function guardar(compartir) {
     return;
   }
   if (editando && compartir) await compartirEditado(r.datos);
-  window.location = `/partido?id=${editando || r.datos.id}`;
+  window.location = `/partido?id=${r.datos.id || editando}`;
 }
 
 // Al editar, los campos llegan con lo que hay guardado. La fecha y la hora

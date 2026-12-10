@@ -27,8 +27,10 @@ import {
 import { sellarVencidos } from './_partidos-cron.js';
 import { cabe, horarioDice } from './_horario.js';
 import {
-  ensureAmistososSchema, misAmistosos, amistososAbiertos, juntos, seSolapa, creadosHoyDeLosDos, algunoConAmistoso, deAmistoso
+  ensureAmistososSchema, misAmistosos, amistososAbiertos, juntos, seSolapa, creadosHoyDeLosDos, algunoConAmistoso, deAmistoso,
+  movidoDe
 } from './_amistosos-reparto.js';
+import { mudar, respuestaDeMudanza } from './_mudanza.js';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 // Hora EN PUNTO. Las pistas se reservan por franja horaria, asi que las y
@@ -454,12 +456,20 @@ async function editar(req, res, user) {
   if (await algunoConAmistoso(partido.id, aQuitar, empieza, datos.duracion)) {
     return error(res, 'overlap', 409, 'A esa hora alguno de vosotros ya tiene otro partido.');
   }
-  const edicion = await editarPartido(partido.id, { ...datos, empieza }, user, aQuitar);
+  // A amistoso no se cambia aqui: se edita con el tipo de antes y luego se
+  // muda de tabla (`api/_mudanza.js`).
+  const aAmistoso = datos.tipo === 'amistoso';
+  const edicion = await editarPartido(partido.id, { ...datos, empieza, tipo: aAmistoso ? null : datos.tipo }, user, aQuitar);
   if (!edicion) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
   if (edicion.faltan) return error(res, 'not_joined', 409, 'Algún jugador ya no está apuntado. Recarga el partido antes de editarlo.');
   if (edicion.solape) return error(res, 'overlap', 409, 'A esa hora alguno de vosotros ya tiene otro partido.');
   if (!edicion.ahora) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
   if (!edicion.ahora.cancelado_at && !mismosNiveles(partido.niveles, datos.niveles)) await limpiarEspera(partido.id, datos.niveles);
+  if (aAmistoso && !edicion.ahora.cancelado_at) {
+    const movida = await mudar(edicion, quienEs(user));
+    if (!movida) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
+    return res.status(200).json(respuestaDeMudanza(movida));
+  }
   await avisarEdicion(edicion, quienEs(user)).catch((err) => console.error('Avisos de edición', err));
   res.status(200).json({
     ok: true,
@@ -567,6 +577,8 @@ export default async function handler(req, res) {
   try {
     await ensurePartidosSchema();
     await ensureAmistososSchema();
+    const movido = action === 'uno' ? await movidoDe(req) : null;
+    if (movido) return void res.status(200).json({ ok: true, movido });
     const amistoso = await deAmistoso(req, action);
     await (amistoso || entrada[1])(req, res, user);
   } catch (err) {

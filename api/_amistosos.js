@@ -73,6 +73,21 @@ async function crearTablas() {
       PRIMARY KEY (partido_id, player_id)
     )
   `;
+  await crearMudanzas();
+}
+
+// Un partido que cambio de tipo: de que id salio y a cual fue. Sin clave
+// ajena, porque cada lado vive en una tabla; el CHECK obliga a que sean de
+// tablas distintas. Detalle: `api/_mudanza.js`.
+async function crearMudanzas() {
+  await sql`
+    CREATE TABLE IF NOT EXISTS amistoso_mudanzas (
+      origen_id INTEGER PRIMARY KEY,
+      destino_id INTEGER NOT NULL UNIQUE,
+      movido_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      CHECK ((origen_id >= 1000000) <> (destino_id >= 1000000))
+    )
+  `;
 }
 
 export function ensureAmistososSchema() {

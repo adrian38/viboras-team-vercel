@@ -8,6 +8,7 @@ import { partidoQueSePisa, jugadoresDe, creadosHoy } from './_partidos.js';
 import { esAmistoso, amistosoQueSePisa, amistososCreadosHoy, ensureAmistososSchema } from './_amistosos.js';
 import { misAmistosos, amistososAbiertos } from './_amistosos-lista.js';
 import { ACCIONES_DE_AMISTOSO } from './_amistosos-api.js';
+import { destinoDe } from './_mudanza.js';
 
 export { ensureAmistososSchema, misAmistosos, amistososAbiertos };
 
@@ -46,4 +47,11 @@ export async function deAmistoso(req, action) {
   const data = await readBody(req);
   const va = action === 'crear' ? data?.tipo === 'amistoso' : esAmistoso(toInt(data?.id));
   return va ? ACCIONES_DE_AMISTOSO[action] : null;
+}
+
+// El partido que se pide cambio de tipo y vive en otro id: `uno` contesta
+// `movido` y la pantalla se va alli (`irAlMovido` en vt-partido-tarjeta.js).
+export async function movidoDe(req) {
+  const id = toInt(req.query?.id);
+  return id ? destinoDe(id) : null;
 }
