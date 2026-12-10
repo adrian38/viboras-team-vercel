@@ -22,6 +22,9 @@ dice qué filas se usaron. Es regla siempre, no sólo al maquetar. Detalle en
   Avisos, Partidos, Comunidad y Perfil, que tienen enlace directo en la
   barra inferior. Compruébalo con `node tools/barra-navegacion.mjs` y al
   probar la pantalla por URL y desde sus enlaces.
+- Única excepción a las dos reglas, barra y «Atrás»: `/amistoso`, la página
+  del invitado sin sesión, que no lleva ninguna de las dos (Adrián,
+  2026-12-10; `SUELTAS` en la guarda).
 
 ## Nombre del índice en este equipo
 

@@ -21,6 +21,10 @@
 //   3. El aria-current de cada una es el que le toca por su ruta.
 //   4. Solo las páginas que son pestañas directas prescinden de «Atrás».
 //
+// Salvo las SUELTAS, que no llevan ni barra ni «Atrás»: /amistoso, que solo
+// ve un invitado sin sesion y donde cualquier pestaña lleva a entrar
+// (Adrián, 2026-12-10). Una suelta con barra o con «Atrás» tambien falla.
+//
 // Detalle: ai_context/barra_de_navegacion.md
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,10 +36,12 @@ const BASE = 'front/pantallas';
 const SECCIONES = {
   '/': ['portada'],
   '/tablon': ['tablon'],
-  '/partidos': ['partidos', 'partido', 'partido-nuevo', 'partidos-abiertos', 'amistoso'],
+  '/partidos': ['partidos', 'partido', 'partido-nuevo', 'partidos-abiertos'],
   '/comunidad': ['comunidad', 'valorar', 'jugador'],
   '/cuenta': ['cuenta']
 };
+
+const SUELTAS = ['amistoso'];
 
 const pestanaDe = (pagina) => {
   for (const [ruta, paginas] of Object.entries(SECCIONES)) {
@@ -57,6 +63,10 @@ const marcados = new Map();
 for (const pagina of paginas) {
   const texto = readFileSync(join(BASE, pagina, 'index.html'), 'utf8');
   const trozo = texto.match(/<nav class="vt-nav"[\s\S]*?<\/nav>/);
+  if (SUELTAS.includes(pagina)) {
+    if (trozo || /<button class="vt-volver"/.test(texto)) problemas.push(`${pagina}: es suelta y no lleva barra ni Atrás`);
+    continue;
+  }
   if (!trozo) { problemas.push(`${pagina}: no tiene la barra`); continue; }
 
   const marcado = trozo[0];
@@ -106,7 +116,7 @@ if (copias.size > 1) {
 }
 
 if (problemas.length === 0) {
-  console.log(`barra: la misma en ${marcados.size} paginas, y cada una enciende la suya.`);
+  console.log(`barra: la misma en ${marcados.size} paginas, y cada una enciende la suya; ${SUELTAS.length} suelta sin barra (${SUELTAS.join(', ')}).`);
   process.exit(0);
 }
 

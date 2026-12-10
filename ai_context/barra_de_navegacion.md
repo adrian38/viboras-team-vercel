@@ -240,6 +240,23 @@ mover eso habría dejado el push sin interfaz y sin dar ningún error.
 Con el chip se fue `pintarChip` de `auth-client.js`, que no tenía ya ningún
 `#vtSession` que pintar.
 
+## La página suelta: `/amistoso`
+
+Desde el 2026-12-10 hay una página sin barra, a propósito: `/amistoso`, la
+del invitado que se apunta a un amistoso por enlace. Sólo la ve quien no
+tiene sesión (a un socio `amistoso.js` lo manda a `/partido`), y para él
+cada pestaña acababa en `/cuenta`. El diseño de los amistosos dice que el
+invitado «ve sólo esa página» (`ai_context/amistosos.md`). Tampoco lleva
+«Atrás», por lo mismo; su salida es «¿Eres del grupo o juegas a menudo?
+Entra o crea tu cuenta», que pasa `?volver=` para volver al partido tras
+entrar. Lo decidió Adrián.
+
+- La guarda la tiene en `SUELTAS` y falla si vuelve a tener barra o «Atrás».
+- Sin barra, `body:not(:has(> .vt-nav))` en `theme.css` pone a cero
+  `--vt-nav-alto` y `--vt-nav-saliente`, así que no queda el hueco del pie
+  ni el velo de carga o los avisos flotantes por encima de una barra que no
+  está.
+
 ## El hueco al pie
 
 Lo pone `body::after` en `theme.css`, con `--vt-nav-alto` más el

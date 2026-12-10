@@ -26,24 +26,18 @@
 </head>
 
 <body>
-<nav class="vt-nav" aria-label="Navegación principal">
-<div class="vt-nav__lista">
-<a class="vt-nav__item" href="/"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">home</span></span><span class="vt-nav__texto">Inicio</span></a>
-<a class="vt-nav__item" href="/tablon"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">notifications</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Avisos</span></a>
-<a class="vt-nav__item vt-nav__item--destacado" href="/partidos" aria-current="page"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">sports_tennis</span><span class="vt-nav__num" hidden></span></span><span class="vt-nav__texto">Partidos</span></a>
-<a class="vt-nav__item" href="/comunidad"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">group</span></span><span class="vt-nav__texto">Comunidad</span></a>
-<a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
-</div>
-</nav>
+<!-- Sin barra de pestañas ni «Atrás», a propósito (Adrián, 2026-12-10): esta
+     página solo la ve quien no tiene sesión (a un socio, amistoso.js lo manda a
+     /partido), y cualquier pestaña le llevaría a entrar. El diseño dice que el
+     invitado ve sólo esta página. Excepción escrita en
+     tools/barra-navegacion.mjs y ai_context/barra_de_navegacion.md. -->
 
 <div class="vt-page vt-page--narrow">
 
   <header class="vt-cabecera">
-    <button class="vt-volver" type="button" data-volver="/partidos" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
     <h1 class="vt-gold">Amistoso</h1>
     <p class="vt-label">Te han invitado a jugar</p>
   </header>
-  <script src="/front/comun/vt-volver.js"></script>
 
   <!-- El enlace para invitados: se entra sin cuenta. Lo rellena amistoso.js
        con lo que da `invitado-ver` (api/_invitados-api.js). -->

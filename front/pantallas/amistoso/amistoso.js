@@ -54,9 +54,12 @@ function pintarMenores(yo) {
   const menores = $('menores');
   menores.replaceChildren();
   if (yo) {
-    menores.append(window.vtDom.el('button', { type: 'button', className: 'vt-enlace-accion', onclick: noSoy }, `No soy ${yo.nombre}`));
+    menores.append(window.vtDom.el('button', { type: 'button', class: 'vt-enlace-accion', onclick: noSoy }, `No soy ${yo.nombre}`));
   }
-  menores.append(window.vtDom.el('a', { class: 'vt-enlace-accion', href: '/cuenta' }, '¿Juegas a menudo? Crea tu cuenta'));
+  // Sin barra de pestañas, la unica salida: entrar (y volver aqui, que a un
+  // socio le lleva al partido) o pedir cuenta.
+  const volver = encodeURIComponent(location.pathname + location.search);
+  menores.append(window.vtDom.el('a', { class: 'vt-enlace-accion', href: `/cuenta?volver=${volver}` }, '¿Eres del grupo o juegas a menudo? Entra o crea tu cuenta'));
 }
 
 function notaDe(partido, dentro) {

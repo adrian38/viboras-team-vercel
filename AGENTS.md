@@ -246,6 +246,7 @@ página**. Y uno nuevo nace en `theme.css`, no en la página que lo estrena.
 - Solo las cinco pantallas enlazadas directamente desde la barra inferior prescinden de «Atrás»: Inicio, Avisos, Partidos, Comunidad y Perfil.
 - Toda pantalla secundaria lleva el botón común `.vt-volver` en la cabecera, incluso si vuelve a una pestaña inferior o tiene una pestaña marcada por pertenecer a su sección. Darle un destino por defecto con `data-volver` y cargar `front/comun/vt-volver.js`. Los enlaces de otros orígenes pasan `?volver=` cuando el destino de regreso difiere.
 - Probar la entrada directa y la entrada desde otra pantalla. `node tools/barra-navegacion.mjs` comprueba la presencia del control. Detalle en `ai_context/boton_atras_y_parametro_volver.md`.
+- Excepción: `/amistoso`, la página del invitado sin sesión, no lleva «Atrás» ni barra (abajo).
 
 ## Invariante: el icono tiene que estar en la lista de glifos
 
@@ -269,6 +270,11 @@ fundido del navegador la desvanece porque toma la instantánea antes.
 - Detalle y qué hacer: `ai_context/barra_de_navegacion.md`.
 - Cambiar una pestaña son veintitrés ediciones, y además la tabla `SECCIONES` de
   la guarda. Hacerlo en diecinueve no da error; la guarda sí.
+- **Excepción: `/amistoso`**, que no lleva barra ni «Atrás». Sólo la ve un
+  invitado sin sesión (a un socio lo manda a `/partido`) y cualquier pestaña
+  le llevaría a entrar; abajo tiene «Entra o crea tu cuenta». Decisión de
+  Adrián, 2026-12-10. Está en `SUELTAS` de la guarda, que también falla si
+  vuelve a tenerlas.
 
 ## Invariante: el `<head>` se cambia en las 23 páginas
 

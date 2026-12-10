@@ -9,6 +9,11 @@ aunque la barra marque su sección o el destino del botón sea una pestaña.
 La regla anterior ocultaba el botón según el destino y dejaba pantallas como
 Jugadores sin regreso al entrar desde Inicio.
 
+**La única excepción es `/amistoso`** (Adrián, 2026-12-10): la ve sólo un
+invitado sin sesión, para quien «Atrás» sin historial lleva a entrar. No
+lleva «Atrás» ni barra; está en `SUELTAS` de la guarda. Detalle en
+[[barra_de_navegacion]].
+
 La cabecera lleva `.vt-volver` con `aria-label="Atrás"`, `data-volver` y la
 flecha de la app. El área táctil mide 44 × 44 px y comparte fila con el título. La flecha va siempre arriba (16 px del borde en el móvil) y el título se centra en esa fila de 44 px; el subtítulo, si lo hay, va debajo y no la mueve (2026-12-07).
 Cada página carga `front/comun/vt-volver.js`. La guarda

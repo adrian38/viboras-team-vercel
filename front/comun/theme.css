@@ -177,6 +177,9 @@ body::selection,::selection{background:var(--vt-gold);color:var(--vt-bg)}
  * Va aqui y no en vt-nav.js porque el script corre con la pagina ya pintada:
  * el hueco llegaria despues y daria un salto. */
 body::after{content:'';display:block;height:calc(var(--vt-nav-alto) + env(safe-area-inset-bottom,0px))}
+/* La pagina sin barra (hoy solo /amistoso, la del invitado sin sesion) no
+ * reserva su hueco: ni el pie, ni el velo de carga, ni los avisos flotantes. */
+body:not(:has(> .vt-nav)){--vt-nav-alto:0px;--vt-nav-saliente:0px}
 
 /* El hueco de la barra de estado arriba, por el `viewport-fit=cover` de las
  * veinte cabeceras: con el recorte la pagina llega al borde de la pantalla y
