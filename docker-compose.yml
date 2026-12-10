@@ -25,33 +25,6 @@ services:
       timeout: 3s
       retries: 20
 
-  # Traduce WebSocket (protocolo Neon) -> TCP (Postgres normal).
-  # Sin esto, @vercel/postgres no puede hablar con un Postgres local.
-  wsproxy:
-    image: ghcr.io/neondatabase/wsproxy:latest
-    container_name: padel-wsproxy
-    environment:
-      APPEND_PORT: "postgres:5432"   # destino real de todas las conexiones
-      ALLOW_ADDR_REGEX: ".*"         # solo local: acepta cualquier destino
-      LOG_TRAFFIC: "false"
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  # Implementa el API HTTP de Neon (POST /sql) sobre un Postgres normal.
-  # Es el que de verdad usa la app: el tag `sql` de @vercel/postgres va por
-  # HTTP, no por WebSocket.
-  neon-http:
-    image: ghcr.io/timowilhelm/local-neon-http-proxy:main
-    container_name: padel-neon-http
-    environment:
-      PG_CONNECTION_STRING: "postgres://postgres:padel_local@postgres:5432/padel"
-    ports:
-      - "4444:4444"
-    depends_on:
-      postgres:
-        condition: service_healthy
-
   # Buzon de pruebas: recoge todo lo que la app envia por SMTP y no lo manda
   # fuera. Se lee en http://localhost:8025. En produccion es Gmail.
   mailpit:
@@ -66,14 +39,10 @@ services:
       dockerfile: docker/Dockerfile
     container_name: padel-app
     environment:
-      # El host de esta URL lo ignora el driver (va todo por wsproxy), pero
-      # usuario, contrasena y nombre de base de datos si se usan.
-      #
-      # El "-pooler." del host NO es decorativo: @vercel/postgres valida la
-      # cadena con `connectionString.includes("-pooler.")` y rechaza la
-      # conexion si no aparece ("invalid_connection_string"). Es el mismo
-      # motivo por el que en produccion hay que usar la URL pooled de Neon.
-      POSTGRES_URL: "postgres://postgres:padel_local@padel-pooler.local:5432/padel"
+      # Conexion directa al Postgres de arriba, por la red de Docker y sin TLS.
+      # api/_sql.js habla Postgres normal: ya no hacen falta los traductores
+      # del protocolo de Neon (wsproxy y neon-http) que hubo hasta 2026-12-10.
+      POSTGRES_URL: "postgres://postgres:padel_local@postgres:5432/padel"
       # Vacias por defecto. Sin GOOGLE_CLIENT_ID la pagina de cuenta funciona
       # igual con correo y contrasena, solo que no dibuja el boton de Google.
       # En produccion se ponen en el panel de Vercel.
@@ -102,9 +71,6 @@ services:
       # ICONOS=dev sirve en local los iconos de pruebas (fondo violeta), que
       # es lo que se ve en el despliegue de la rama dev.
       ICONOS: "${ICONOS:-}"
-      USE_LOCAL_PG: "1"
-      WS_PROXY: "wsproxy:80"
-      HTTP_PROXY_NEON: "neon-http:4444"
       PORT: "3000"
     ports:
       - "3001:3000"
@@ -124,10 +90,6 @@ services:
       # propia ruta, y desde /front solo controlaria /front.
       - ./sw.js:/app/sw.js
     depends_on:
-      wsproxy:
-        condition: service_started
-      neon-http:
-        condition: service_started
       postgres:
         condition: service_healthy
 

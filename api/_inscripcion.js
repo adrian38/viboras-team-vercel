@@ -7,7 +7,7 @@
 //
 // Detalle: ai_context/cuentas_y_sesiones.md
 
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { OPCIONES } from '../front/comun/vt-inscripcion.js';
 export { validarInscripcion } from '../front/comun/vt-inscripcion.js';
 

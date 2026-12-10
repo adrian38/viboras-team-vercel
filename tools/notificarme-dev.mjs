@@ -42,7 +42,7 @@ async function pedirCorreo() {
 async function crearSesionTemporal(correo) {
   const conexion = ejecutar('npx', ['neon@latest', 'connection-string', BRANCH, '--project-id', PROJECT, '--database-name', 'neondb', '--pooled']);
   process.env.POSTGRES_URL = conexion;
-  const { sql } = await import('@vercel/postgres');
+  const { sql } = await import('../api/_sql.js');
   const { rows } = await sql`SELECT id FROM users WHERE lower(email) = ${correo} AND role = 'admin' AND status = 'active'`;
   if (rows.length !== 1) throw new Error('No existe un administrador activo con ese correo en dev.');
   const token = randomBytes(32).toString('hex');

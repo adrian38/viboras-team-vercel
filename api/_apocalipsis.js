@@ -11,7 +11,7 @@
 // ensureSchema(): se cuelga de `events` y de `matches`.
 //
 // Detalle: ai_context/torneo_apocalipsis.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { sincronizarSecuencias } from './_db.js';
 import { FORMATOS } from './_apocalipsis-reglas.js';
 import { aPartido, calendarioClasificatorio } from './_apocalipsis-motor.js';

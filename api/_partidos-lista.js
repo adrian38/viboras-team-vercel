@@ -11,7 +11,7 @@
 // cadena como valor y romperia la consulta.
 //
 // Detalle: ai_context/partidos_previstos.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensurePartidosSchema, nombreDeSede, pistasDeSede, nivelesDice, tipoDice } from './_partidos.js';
 import { ensureRatingSchema } from './_rating.js';
 

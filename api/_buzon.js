@@ -1,7 +1,7 @@
 // Buzon de sugerencias y quejas (/buzon): cualquier miembro escribe, solo los
 // administradores leen. Cada mensaje nuevo avisa a los administradores en la
 // campanita y por push. Detalle: ai_context/buzon_de_quejas.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureAuthSchema } from './_auth.js';
 import { pushAAdmins } from './_push.js';
 import { crearAviso } from './_avisos.js';

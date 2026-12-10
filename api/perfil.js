@@ -18,7 +18,7 @@
 // `matches.date` es texto en dos formatos (DD/MM/AAAA y AAAA-MM-DD), como en
 // api/_avisos.js: lo que no encaja en ninguno queda en NULL y fuera, en vez
 // de romper la consulta.
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { exigirSesion, sinCache } from './_auth.js';
 import { ensureSchema, readBody, EVENTOS_DE_TORNEO } from './_db.js';
 import { hoyEnMadrid } from './_disponibilidad.js';

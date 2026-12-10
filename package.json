@@ -23,6 +23,7 @@
     "@vercel/postgres": "^0.10.0",
     "jose": "^6.2.12",
     "nodemailer": "10.0.13",
+    "pg": "^8.23.1",
     "web-push": "^3.6.7"
   }
 }

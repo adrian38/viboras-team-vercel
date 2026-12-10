@@ -3,7 +3,7 @@
 // Editar guarda los datos y las bajas de la convocatoria en la misma sentencia.
 //
 // Detalle: ai_context/partidos_previstos.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { crearAviso } from './_avisos.js';
 import { enEsperaDe, nombreDeSede } from './_partidos.js';
 import { avisarCanceladoVacio, avisarNuevoOrganizador, avisarQuitado, cuandoDice, partidoDice } from './_partidos-avisos.js';

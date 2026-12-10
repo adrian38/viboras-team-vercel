@@ -1,0 +1,55 @@
+# La conexión a Postgres: `api/_sql.js`, no `@vercel/postgres`
+
+Desde el 2026-12-10 todo `api/` importa `sql` de `api/_sql.js`, que usa
+node-postgres (`pg`). Antes era `@vercel/postgres`, que sólo habla el protocolo
+de Neon (HTTP y WebSocket) y no puede conectarse a otro Postgres.
+
+## Por qué se cambió
+
+El 2026-12-10 prod y dev cayeron a la vez: Neon (plan gratuito, 100 CU-h al
+mes por proyecto) cortó el proyecto con `HTTP 402 exceeded the quota`. El reloj
+de cron-job.org llama cada cinco minutos ([[recordatorios_y_cron]]) y Neon sólo
+suspende la base tras cinco minutos sin uso, así que **ninguna rama se dormía**:
+cada una sumaba 0,25 CU las 24 horas, unas 186 CU-h al mes. El plan gratuito no
+aguanta esa cadencia. En la pantalla parecía un fallo de login: `me` y `config`
+fallan en `ensureSchema()`, la cuenta sale vacía y sin botón de Google. Las
+sesiones no se pierden: el cliente no borra la cookie ante un 500.
+
+Cambiar el driver permite mover la base a cualquier Postgres (Supabase era el
+candidato) sin tocar ni una consulta.
+
+## Qué ofrece
+
+La misma forma que usaban los ficheros:
+
+```js
+const { rows, rowCount } = await sql`SELECT ... WHERE id = ${id}`;
+const { rows } = await sql.query('SELECT ... WHERE id = $1', [id]);
+```
+
+- Cada `${}` es un parámetro (`$1`, `$2`…), nunca texto pegado. Como antes, el
+  tag **no compone fragmentos**: un `${sql`...`}` dentro de otro no funciona.
+- Los tipos son los mismos: los dos drivers usan `pg-types`, así que un
+  `count(*)` sigue llegando como texto (`"47"`). Comprobado contra `/health`.
+- Un pool por instancia de función, de **3** conexiones como mucho.
+
+## La cadena y el TLS
+
+- Sale de `POSTGRES_URL` (o `DATABASE_URL`).
+- **Supabase**: la del *Transaction pooler*, puerto 6543. La conexión directa
+  (`db.<ref>.supabase.co:5432`) sólo va por IPv6 en el plan gratuito, y las
+  funciones de Vercel no salen por IPv6.
+- El TLS lo decide `_sql.js`, no la URL: node-postgres deja que un `sslmode`
+  de la cadena pise la opción `ssl`, así que se quita de la URL. Host local de
+  Docker: sin TLS. Fuera: cifrado siempre, y **con verificación del certificado
+  sólo si `POSTGRES_CA_CERT` trae la CA del proveedor**. Sin ella cifra pero no
+  verifica, que es lo que hay mientras se prueba.
+
+## Lo que sigue atado a Neon
+
+- `exportar-encuestas/neon.mjs` usa `@neondatabase/serverless` directamente;
+  por eso `@vercel/postgres` sigue en `package.json`, que es quien lo trae.
+- `tools/notificarme-dev.mjs` saca la cadena con el CLI de Neon.
+- Las notas [[neon_en_produccion]] y [[entorno_dev_y_clon_neon]] describen la
+  infraestructura de Neon, que sigue siendo la de prod y dev mientras no se
+  migre.

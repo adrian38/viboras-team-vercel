@@ -2,7 +2,7 @@
 // Cada publicacion nace con su aviso en la campanita y su push, porque pasa
 // por crearAviso, que es la unica puerta ([[avisos_push]]).
 // Detalle: ai_context/tablon_de_avisos.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureAuthSchema } from './_auth.js';
 import { crearAviso } from './_avisos.js';
 

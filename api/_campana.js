@@ -3,7 +3,7 @@
 // valorar, resultados editados) y, para administradores, las altas
 // pendientes y el buzon. Vivia en `notifications` de api/auth.js, que llego al
 // techo de 600 lineas. Detalle: ai_context/valoraciones_y_avisos.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureAuthSchema } from './_auth.js';
 import { avisosDeJugador } from './_avisos.js';
 import { avisosDelBuzon } from './_buzon.js';

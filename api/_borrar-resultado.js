@@ -1,4 +1,4 @@
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 
 // Las bajas se serializan para que dos borrados del mismo lote no dejen una
 // convocatoria apuntando a un resultado que la otra petición acaba de borrar.

@@ -1,13 +1,10 @@
-# El entorno local necesita dos proxies para imitar a Neon
+# El entorno local de Docker
 
-`docker compose up -d --build` levanta cinco contenedores, y dos de ellos
-existen sólo porque `@vercel/postgres` **no habla con un Postgres normal**:
+`docker compose up -d --build` levanta tres contenedores:
 
 | Servicio | Para qué |
 | --- | --- |
 | `postgres` | Postgres 17 de verdad. Puerto **5433** en el host, para no chocar con uno instalado. |
-| `wsproxy` | Traduce WebSocket (protocolo Neon) a TCP. |
-| `neon-http` | Implementa el API HTTP de Neon (`POST /sql`) sobre ese Postgres. **Es el que de verdad usa la app**: el tag `sql` de `@vercel/postgres` va por HTTP, no por WebSocket. |
 | `app` | Express que imita a Vercel: sirve los `.html` y enruta `api/*.js` como si fueran funciones. Cada endpoint nuevo necesita su línea en `FUNCTIONS` de `docker/server.js`. |
 | `mailpit` | Buzón de pruebas: recoge los correos de la app y no los manda fuera. Se leen en `http://localhost:8025`, y por API en `/api/v1/search?query=to:…` ([[cuentas_y_sesiones]]). |
 
@@ -22,19 +19,17 @@ El servidor local está en `docker/server.js` y **no modifica** los ficheros de
 `express.static` reproduce el `cleanUrls` de `vercel.json`, que es lo que hace
 que `/day` resuelva a `day.html`.
 
-## La trampa del `-pooler.`
+## Ya no hay proxies de Neon
 
-En `docker-compose.yml` la URL es:
+Hasta el 2026-12-10 la app usaba `@vercel/postgres`, que sólo habla el
+protocolo de Neon, y el entorno local necesitaba dos contenedores más para
+imitarlo (`wsproxy` y `neon-http`) y una URL con un `-pooler.` falso que el
+driver exigía. Desde entonces la app habla Postgres normal por
+`api/_sql.js` ([[conexion_postgres_sin_neon]]) y `POSTGRES_URL` apunta
+directamente a `postgres:5432`, sin TLS, por la red de Docker.
 
-```
-postgres://postgres:padel_local@padel-pooler.local:5432/padel
-```
-
-Ese host no existe y el driver lo ignora —todo va por el proxy—, pero el
-`-pooler.` **no es decorativo**: `@vercel/postgres` valida la cadena con
-`connectionString.includes("-pooler.")` y si no aparece rechaza la conexión con
-`invalid_connection_string`. Es el mismo motivo por el que en producción hay que
-usar la URL *pooled* de Neon.
+Si un contenedor `padel-wsproxy` o `padel-neon-http` sigue vivo de antes,
+`docker compose up -d --remove-orphans` lo quita.
 
 ## Los ficheros se montan uno a uno
 

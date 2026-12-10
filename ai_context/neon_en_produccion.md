@@ -4,12 +4,11 @@ La base de producción es **Neon Postgres** creada desde el marketplace de Verce
 (recurso `neon-rose-bridge`, región **Frankfurt / fra1**), conectada al proyecto
 `viboras-team-vercel`. Migrada desde el Postgres local el 2026-10-08.
 
-## Tiene que ser Neon, no cualquier Postgres
+## Ya no tiene que ser Neon
 
-`@vercel/postgres` usa el API HTTP de Neon y valida que el host lleve
-`-pooler.`. Un Supabase o un Postgres gestionado cualquiera **no conecta**. Es
-la misma razón por la que el entorno local necesita dos proxies
-([[entorno_local_docker_y_proxies_neon]]).
+Hasta el 2026-12-10 la app usaba `@vercel/postgres`, que sólo habla con Neon.
+Desde entonces habla Postgres normal por `api/_sql.js`, así que vale cualquier
+Postgres gestionado ([[conexion_postgres_sin_neon]]).
 
 ## El prefijo de las variables tiene que ir vacío
 
@@ -54,8 +53,9 @@ Dos cosas que hacen fallar la restauración:
 
 - El volcado trae `CREATE SCHEMA public;` y en Neon ya existe: hay que
   comentarlo o `ON_ERROR_STOP` aborta en la línea 26.
-- El proxy `local-neon-http-proxy` crea un esquema `neon_control_plane` en el
-  Postgres local. Volcar con `-n public` para no arrastrarlo.
+- El proxy `local-neon-http-proxy`, que hubo en local hasta el 2026-12-10,
+  creó un esquema `neon_control_plane` en el Postgres local, y un volumen
+  `pgdata` de entonces lo conserva. Volcar con `-n public` para no arrastrarlo.
 
 Verificación que de verdad prueba algo: comparar md5 de los datos, no sólo
 contar filas.

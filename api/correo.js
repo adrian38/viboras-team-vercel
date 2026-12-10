@@ -7,7 +7,7 @@
 // query string acabaria en los logs) y el `action` solo sale de req.query.
 //
 // Detalle: ai_context/cuentas_y_sesiones.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureSchema, readBody } from './_db.js';
 import {
   ensureAuthSchema, sinCache, normalizarCorreo, passwordValida, hashPassword,

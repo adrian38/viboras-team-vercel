@@ -9,7 +9,7 @@
 //
 // Aqui no hay `res` ni cabeceras: son consultas y ya. Quien las sirva por
 // HTTP les pone el envoltorio.
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureSchema, formatSet, EVENTOS_DE_TORNEO } from './_db.js';
 import { ensureAvisosSchema } from './_avisos.js';
 

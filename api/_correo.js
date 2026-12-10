@@ -10,7 +10,7 @@
 // conteste.
 //
 // Detalle: ai_context/cuentas_y_sesiones.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { randomBytes, createHash } from 'node:crypto';
 import dns from 'node:dns/promises';
 import nodemailer from 'nodemailer';

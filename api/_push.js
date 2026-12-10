@@ -5,7 +5,7 @@
 //
 // Sin VAPID_PUBLIC_KEY y VAPID_PRIVATE_KEY no falla: no manda nada y el
 // navegador no ofrece activarlos. Detalle: ai_context/avisos_push.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import webpush from 'web-push';
 import { randomUUID } from 'node:crypto';
 import { ensureAuthSchema } from './_auth.js';

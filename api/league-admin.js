@@ -1,4 +1,4 @@
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { ensureSchema, readBody, EVENTOS_DE_TORNEO } from './_db.js';
 import { exigirSesion } from './_auth.js';
 import { avisarTorneo } from './_avisos.js';

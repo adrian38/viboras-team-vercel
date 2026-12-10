@@ -2,7 +2,7 @@
 // campanita como vistos. Solo jugadores con sesion y ficha: quien vota y a
 // quien se vota salen de la cuenta, nunca del cuerpo de la peticion.
 // Detalle: ai_context/valoraciones_y_avisos.md
-import { sql } from '@vercel/postgres';
+import { sql } from './_sql.js';
 import { readBody, toInt, formatSet } from './_db.js';
 import { exigirSesion, sinCache } from './_auth.js';
 import { ensureAvisosSchema, partidosParaValorar, marcarAvisoVisto } from './_avisos.js';
