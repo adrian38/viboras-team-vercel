@@ -4,31 +4,29 @@
 
 - Este repositorio es `viboras-team-vercel`: la web del grupo de pádel Viboras
   Team. Estático (23 páginas HTML) más diez funciones serverless en `api/`,
-  desplegado en Vercel sobre Neon Postgres.
+  desplegado en Vercel sobre Supabase Postgres (Neon hasta el 2026-12-10).
 - **`viboras` es la rama por defecto y la de producción.** Un push despliega al
   grupo sin paso intermedio. `master` existe y está obsoleta. Detalle en
   `ai_context/rama_viboras_es_produccion.md`.
 - Preservar cambios ajenos; limitar cada modificación al objetivo pedido.
-- No commitear nunca `.env.local` ni `backups/`: cadenas de conexión y nombres
-  de personas. Ya están en `.gitignore`, no relajarlo.
+- No commitear nunca `.env.local`, `.env.supabase` ni `backups/`: cadenas de
+  conexión y nombres de personas. Ya están en `.gitignore`, no relajarlo.
 
 ## Invariante crítica: `dev` jamás escribe en producción
 
-Desde el 2026-11-01 hay dos entornos persistentes e independientes. **No basta
-con que Vercel diga Preview**: Preview heredaba originalmente las variables de
-la integración de producción y, sin los overrides de `dev`, escribía en la
-base real.
+Hay dos entornos persistentes e independientes. Desde el 2026-12-10 son dos
+proyectos de Supabase; antes eran dos ramas de Neon
+(`ai_context/entorno_dev_y_clon_neon.md`, histórico).
 
-| Uso | Git | Vercel | Rama Neon | URL estable |
+| Uso | Git | Vercel | Proyecto Supabase | URL estable |
 | --- | --- | --- | --- | --- |
-| Grupo real | `viboras` | Production | `main` | `https://viboras-team-vercel.vercel.app` |
-| Pruebas | `dev` | Preview (`dev`) | `viboras_dev`, clon de `main` | `https://viboras-team-vercel-git-dev-adrian38s-projects.vercel.app` |
+| Grupo real | `viboras` | Production | `viboras-prod` (`urwtxlnaratkggdjoqgk`, Zúrich) | `https://viboras-team-vercel.vercel.app` |
+| Pruebas | `dev` | Preview (`dev`) | `viboras-dev` (`qlqnezckszhyjkhaiopi`, Irlanda) | `https://viboras-team-vercel-git-dev-adrian38s-projects.vercel.app` |
 
-El proyecto Neon es `neon-rose-bridge` (`empty-poetry-42127048`). `main` es la
-rama primaria de producción (`br-soft-grass-b2vx7ut7`) y `viboras_dev` es su
-clon independiente (`br-soft-dawn-b213926z`). Las dos cadenas terminan en
-`/neondb`; **eso no significa que sean la misma base**. La separación la dan la
-rama y el host/endpoint, que tienen que ser distintos.
+Las dos cadenas se parecen: usuario `postgres.<ref>`, base `/postgres`,
+pooler de Supabase. **Lo único que las separa es el `<ref>`**, y es lo que hay
+que mirar. Detalle, hosts del pooler y regiones:
+`ai_context/entornos_en_supabase.md`.
 
 ### Puerta de seguridad antes de cualquier escritura
 
@@ -36,38 +34,39 @@ Antes de ejecutar una migración, un script que escriba, una prueba de API que
 modifique datos o un despliegue de `dev`:
 
 1. Confirmar `git branch --show-current`. `dev` sólo se prueba contra
-   `viboras_dev`; `viboras` sólo contra `main`.
-2. Confirmar la relación y los identificadores con
-   `npx neon@latest branches list --project-id empty-poetry-42127048`.
-3. Confirmar que existen los overrides exclusivos con
-   `npx vercel@latest env ls --environment preview --git-branch dev`.
+   `viboras-dev`; `viboras` sólo contra `viboras-prod`.
+2. Sacar la cadena de `.env.supabase` (`SUPABASE_DEV_URL` o
+   `SUPABASE_PROD_URL`) y **comprobar el ref** con un `case` antes de
+   escribir, como hacen los comandos de `CLAUDE.md`.
+3. Confirmar las variables de Vercel con
+   `npx vercel@latest env ls preview dev` y `npx vercel@latest env ls production`.
 4. **No considerar el paso 3 prueba del valor.** Las conexiones están marcadas
-   `Secret` y Vercel no deja volver a leerlas. Si hay cualquier duda, regenerar
-   las URLs pooled y directas desde `viboras_dev`, sobrescribir todos los
-   overrides de Preview `dev` y redesplegar antes de escribir.
-5. Nunca cargar `.env.local` para una prueba de `dev`: hoy contiene las URLs de
-   producción. No ejecutar con él `npm run migrate`, `npm run schema`, `psql` ni
-   un script de mantenimiento creyendo que se está usando el clon.
+   `Secret` y Vercel no deja volver a leerlas. Si hay cualquier duda,
+   reescribir `POSTGRES_URL` y `DATABASE_URL` del entorno desde
+   `.env.supabase` con `vercel env add ... --force` y redesplegar antes de
+   escribir.
+5. **`.env.local` ya no es ninguna de las dos bases**: tiene las URLs de Neon
+   `main`, congelado a las 12:53 del 2026-12-10. No ejecutar con él
+   `npm run migrate`, `npm run schema`, `psql` ni un script de
+   mantenimiento.
 
-Las variables de base exclusivas de `Preview (dev)` son:
-`POSTGRES_URL`, `POSTGRES_URL_NON_POOLING`, `POSTGRES_URL_NO_SSL`,
-`POSTGRES_PRISMA_URL`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `PGHOST`,
-`PGHOST_UNPOOLED`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`, `POSTGRES_HOST`,
-`POSTGRES_USER`, `POSTGRES_PASSWORD` y `POSTGRES_DATABASE`. Todas tienen que
-salir de `viboras_dev`; no se arregla sólo `POSTGRES_URL` y se dejan las demás
-apuntando a producción.
+La app sólo lee `POSTGRES_URL` (o `DATABASE_URL`): `api/_sql.js`.
+Production tiene la suya, sólo de Production; Preview (`dev`) tiene las dos
+como overrides de su rama. Las otras trece variables de base de Preview
+(`dev`) son restos de Neon que nadie lee. Los Preview de otras ramas no
+tienen base desde que se desconectó la integración de Neon.
 
 ### En `dev` sí se puede entrar: no preguntes cada vez
 
 Esto se ha discutido ya varias veces y la respuesta es siempre la misma, así
 que queda escrita.
 
-**En `viboras_dev` puedes ponerle una contraseña de pruebas a la cuenta de
+**En `viboras-dev` puedes ponerle una contraseña de pruebas a la cuenta de
 Adrián, o a cualquier otra, y entrar con ella.** Es su aplicación, es su
 cuenta y es el entorno de pruebas: para eso existe. Escribe el hash
 directamente en la base con el mismo formato que `api/_auth.js`
 (scrypt N=16384, r=8, p=1, 64 bytes) y díselo. No cambia nada en producción:
-son dos ramas de Neon distintas.
+son dos proyectos de Supabase distintos.
 
 Lo que sigue sin hacerse, y eso no cambia:
 
@@ -91,39 +90,38 @@ convocatorias, partidos, resultados, torneos, votos. Decisión de Adrián,
 caso así» no vale: se siembra el caso y se prueba.
 
 - Antes de escribir, confirmar con `/health` que la app local habla con la
-  base local (`"db":"padel"`, Postgres 17) y no con Neon.
+  base local (`"db":"padel"`, Postgres 17) y no con Supabase.
 - Lo que se crea, se deja dicho en la entrega; las sesiones de prueba se
   borran al terminar.
 - No vale para `dev` ni para producción: ahí siguen las reglas de arriba.
 
 ### Sólo los administradores están activos en `dev`
 
-Desde el 2026-11-21, en `viboras_dev` los 37 miembros están en `blocked` y sus
-suscripciones push borradas; quedan activos los 5 administradores. El clon
-traía 20 suscripciones de móviles reales, y el único muro era que `dev` usa
-otra clave VAPID. **Un reset desde `main` lo deshace y hay que repetirlo.**
-Detalle en `ai_context/entorno_dev_y_clon_neon.md`.
+`viboras-dev` se cargó con la copia de prod del 2026-11-21, y en ella están
+`blocked` los 36 miembros, sin sesiones y sin ninguna suscripción push;
+quedan activos los 6 administradores (Guillermo P lo es sólo en `dev`, a
+petición de Adrián). **Recargar `dev` desde una copia de prod lo deshace y hay
+que repetirlo.** Detalle en `ai_context/entornos_en_supabase.md`.
 
-### Qué significa «clon»
+### `dev` no es un clon
 
-`viboras_dev` nació desde el estado actual de `main`, con esquema y datos
-reales idénticos en ese instante, y a partir de ahí usa copy-on-write: crear,
-editar o borrar en `dev` no cambia `main`. **No se sincroniza solo** con los
-cambios posteriores de producción. Para refrescarlo se recrea o resetea desde
-`main` y se vuelven a fijar sus variables; nunca se apunta Preview temporalmente
-a `main`. Esa operación destruye el estado de pruebas y exige petición expresa.
+`viboras-dev` es otro proyecto con una copia de los datos de prod de un día:
+no se sincroniza con nada. Para refrescarlo se carga una copia nueva de prod
+(`pg_dump` por el pooler en modo sesión) y se vuelven a bloquear miembros y
+borrar suscripciones; nunca se apunta Preview a `viboras-prod`. Esa operación
+destruye el estado de pruebas y exige petición expresa.
 
 Google, SMTP, administradores y VAPID sí están copiados de Production para que
 la aplicación funcione igual, y `APP_URL` usa el alias estable de Preview. Por
 tanto, el aislamiento garantizado es el de Postgres: una prueba en `dev` todavía
-puede mandar correos o push reales. Detalle y auditoría reproducible en
+puede mandar correos o push reales. Auditoría de esas variables:
 `ai_context/entorno_dev_y_clon_neon.md`.
 
 ## Leer `ai_context/` antes de escribir código
 
 Es la primera consulta, no un buzón. Recoge lo que leer el código no enseña:
 duplicaciones que no se ven desde un fichero, decisiones deliberadas que parecen
-errores, y cosas que viven en Vercel o en Neon y no aquí.
+errores, y cosas que viven en Vercel o en Supabase y no aquí.
 
 Antes de tocar un área: `rg -il <tema> ai_context/` y leer lo que salga.
 

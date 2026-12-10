@@ -328,6 +328,11 @@ La acción `notificarme` de `api/push.js` también exige administrador y
 `VERCEL_ENV=preview` con `VERCEL_GIT_COMMIT_REF=dev`, así que no existe en
 producción aunque alguien conserve el script.
 
+**Desde el 2026-12-10 el script apunta a una base que ya no es dev**: saca la
+conexión de `viboras_dev` con el CLI de Neon, y dev está en Supabase
+([[entornos_en_supabase]]). Hasta cambiarlo, crea la sesión en Neon, y dev
+no la reconocería (no probado).
+
 Los comandos interactivos (piden el correo) son `npm run push:dev:partido`,
 `npm run push:dev:opinion`, `npm run push:dev:torneo` y
 `npm run push:dev:todas`. También aceptan `-- --email=correo`. La respuesta no

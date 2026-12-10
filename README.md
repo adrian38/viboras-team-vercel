@@ -2,7 +2,7 @@
 
 La web del grupo de pádel Viboras Team: resultados, rating, estadísticas,
 torneos y disponibilidad. Páginas estáticas más funciones serverless en
-`api/`, desplegadas en Vercel sobre Neon Postgres.
+`api/`, desplegadas en Vercel sobre Supabase Postgres (Neon hasta el 2026-12-10).
 
 **`viboras` es la rama de producción: un push despliega al grupo sin paso
 intermedio.** Las reglas de trabajo y de verificación están en `AGENTS.md`, y
@@ -58,8 +58,8 @@ El esquema que corre es el de `ensureSchema()` en `api/_db.js`, que crea y
 migra las tablas en cada arranque en frío; las de cuentas, valoraciones y
 avisos las crean `ensureAuthSchema()` y `ensureAvisosSchema()`.
 `scripts/schema.sql` es una copia a mano **desfasada**: no usarla para crear
-una base. Detalle en `ai_context/esquema_duplicado_y_desfasado.md` y, para
-Neon, en `ai_context/neon_en_produccion.md`.
+una base. Detalle en `ai_context/esquema_duplicado_y_desfasado.md`; los entornos, en
+`ai_context/entornos_en_supabase.md`.
 
 ## Comprobar antes de commitear
 
@@ -80,7 +80,7 @@ El resto (medir en el navegador, contrastar con un `SELECT`) está en
 
 ## Entorno local con Docker
 
-Levanta la app completa contra un Postgres local, sin tocar Neon ni produccion.
+Levanta la app completa contra un Postgres local, sin tocar Supabase ni produccion.
 
 ```bash
 docker compose up -d --build
@@ -113,11 +113,12 @@ Los dumps de `backups/` estan montados en `/backups` dentro del contenedor:
 docker compose exec postgres psql -U postgres -d padel -f /backups/<fichero>.sql
 ```
 
-Para sacar un backup de produccion (usar la URL **UNPOOLED** de Neon, la
-pooled no sirve para `pg_dump`):
+Para sacar un backup de produccion (Supabase, por el pooler en modo sesion,
+puerto 5432; el plan gratuito no hace copias por su cuenta):
 
 ```bash
-docker compose exec postgres pg_dump "$NEON_UNPOOLED_URL" --no-owner --no-privileges -f /backups/neon-$(date +%Y%m%d-%H%M).sql
+PROD=$(grep '^SUPABASE_PROD_URL=' .env.supabase | cut -d= -f2- | sed 's#:6543/#:5432/#')
+docker compose exec -T -e PROD="$PROD" postgres sh -c 'pg_dump "$PROD" --no-owner --no-privileges -n public' > backups/prod-$(date +%Y%m%d-%H%M).sql
 ```
 
 `backups/` esta en `.gitignore`: contiene nombres reales de jugadores.

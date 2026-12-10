@@ -50,6 +50,6 @@ const { rows } = await sql.query('SELECT ... WHERE id = $1', [id]);
 - `exportar-encuestas/neon.mjs` usa `@neondatabase/serverless` directamente;
   por eso `@vercel/postgres` sigue en `package.json`, que es quien lo trae.
 - `tools/notificarme-dev.mjs` saca la cadena con el CLI de Neon.
-- Las notas [[neon_en_produccion]] y [[entorno_dev_y_clon_neon]] describen la
-  infraestructura de Neon, que sigue siendo la de prod y dev mientras no se
-  migre.
+- Prod y dev se migraron a Supabase el mismo 2026-12-10
+  ([[entornos_en_supabase]]); las notas [[neon_en_produccion]] y
+  [[entorno_dev_y_clon_neon]] quedan como histórico.

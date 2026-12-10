@@ -43,71 +43,83 @@ npm run check                       # las seis guardas y las pruebas del Apocali
 `/health` del entorno local dice contra qué base está hablando y cuántos
 jugadores y partidos ve.
 
-Para hablar con la base de producción no hay `psql` en el host; se usa el del
-contenedor, con la URL directa de `.env.local`:
+Las bases son dos proyectos de Supabase desde el 2026-12-10
+(`ai_context/entornos_en_supabase.md`). Sus cadenas están en `.env.supabase`,
+las dos del pooler en modo transacción (puerto 6543); para `psql` y `pg_dump`
+se cambia al 5432, que es el mismo pooler en modo sesión. En el host no hay
+`psql`: se usa el del contenedor, que es 17 como Supabase.
+
+Producción, **sólo para leer** salvo petición expresa:
 
 ```bash
-NEON=$(grep '^POSTGRES_URL_NON_POOLING=' .env.local | cut -d= -f2-)
-docker compose exec -T -e NEON="$NEON" postgres sh -c 'psql "$NEON" -c "SELECT count(*) FROM matches;"'
+PROD=$(grep '^SUPABASE_PROD_URL=' .env.supabase | cut -d= -f2- | sed 's#:6543/#:5432/#')
+case "$PROD" in *//postgres.urwtxlnaratkggdjoqgk:*) : ;; *) echo 'REF INESPERADO'; exit 1;; esac
+docker compose exec -T -e PROD="$PROD" postgres sh -c 'psql "$PROD" -c "SELECT count(*) FROM matches;"'
 ```
+
+`.env.local` ya no sirve para esto: tiene las URLs de Neon, que dejó de ser
+producción el 2026-12-10.
 
 ## Probar en `dev` sin preguntar por la contraseña
 
-La cuenta de Adrián en `viboras_dev` tiene contraseña de pruebas, puesta a
-propósito para esto. Si hace falta cambiarla o poner otra, se hace y ya: es su
-aplicación, su cuenta y el entorno de pruebas, y no toca producción porque son
-dos ramas de Neon distintas. La regla completa, con lo que sí sigue sin
-hacerse, está en `AGENTS.md`.
+En `viboras-dev` se puede poner una contraseña de pruebas a la cuenta de
+Adrián, o a otra, y entrar con ella: es su aplicación, su cuenta y el entorno
+de pruebas, y no toca producción porque son dos proyectos de Supabase
+distintos. La regla completa, con lo que sí sigue sin hacerse, está en
+`AGENTS.md`. Ojo: `viboras-dev` se cargó con una copia de prod, así que hoy
+**no tiene** contraseña de pruebas puesta; hay que ponerla antes.
 
-El clon se alcanza con la cadena de **`viboras_dev`**, nunca con la de
-`.env.local`, que es producción:
+`dev` se alcanza con **`SUPABASE_DEV_URL`**, nunca con la de prod:
 
 ```bash
-DEV=$(npx -y neon@latest connection-string viboras_dev --project-id empty-poetry-42127048 --pooled false | grep -oE 'postgresql://[^ ]+')
-case "$DEV" in *ep-snowy-bird-b22ap65c*) : ;; *) echo 'HOST INESPERADO'; exit 1;; esac
+DEV=$(grep '^SUPABASE_DEV_URL=' .env.supabase | cut -d= -f2- | sed 's#:6543/#:5432/#')
+case "$DEV" in *//postgres.qlqnezckszhyjkhaiopi:*) : ;; *) echo 'REF INESPERADO'; exit 1;; esac
 docker compose exec -T -e DEV="$DEV" postgres sh -c 'psql "$DEV" -c "SELECT count(*) FROM matches;"'
 ```
 
-Ese `case` no es adorno: `main` es `ep-divine-river-b2sgrlig` y `viboras_dev`
-es `ep-snowy-bird-b22ap65c`. Comprobar el host antes de escribir es lo único
-que separa una prueba de un estropicio en producción.
+Ese `case` no es adorno: prod es `urwtxlnaratkggdjoqgk` y dev es
+`qlqnezckszhyjkhaiopi`, y el resto de las dos cadenas se parece mucho.
+Comprobar el ref antes de escribir es lo único que separa una prueba de un
+estropicio en producción. Entre el ref y la `@` va la contraseña: el patrón
+termina en `:*`, no en `@`.
 
-## Clonar `viboras_dev` en la base local
+## Clonar `viboras-dev` en la base local
 
 La base local es un volcado y envejece: el 2026-11-22 tenía 25 partidos
 cuando `dev` ya iba por 52, y una cuenta sin nivel BK que no existía en
 ninguno de los dos entornos reales. Mirar ahí y hablar del grupo da datos
 falsos.
 
-Para refrescarla con `viboras_dev`. **`pg_dump` no sirve**: el del contenedor
-es 17 y Neon va en Postgres 18, y se niega. `psql` sí habla con él, así que se
-copian los datos tabla a tabla y el esquema lo crea la app al arrancar.
+Con Supabase en Postgres 17, el `pg_dump` del contenedor sirve. Probado el
+2026-12-10:
 
 ```bash
-DEV=$(npx -y neon@latest connection-string viboras_dev --project-id empty-poetry-42127048 --pooled false | grep -oE 'postgresql://[^ ]+')
-case "$DEV" in *ep-snowy-bird-b22ap65c*) : ;; *) echo 'HOST INESPERADO'; exit 1;; esac
-for t in availability avisos buzon buzon_leidos campana_descartes email_tokens events identities leagues match_feedback matches player_photos players push_delivery_tests push_subscriptions sessions tablon users; do
-  docker compose exec -T -e DEV="$DEV" postgres sh -c "psql \"\$DEV\" -q -c \"\copy $t TO '/tmp/vt_$t.csv' WITH CSV\""
-done
+DEV=$(grep '^SUPABASE_DEV_URL=' .env.supabase | cut -d= -f2- | sed 's#:6543/#:5432/#')
+case "$DEV" in *//postgres.qlqnezckszhyjkhaiopi:*) : ;; *) echo 'REF INESPERADO'; exit 1;; esac
+docker compose exec -T -e DEV="$DEV" postgres sh -c 'pg_dump "$DEV" --no-owner --no-privileges -n public' \
+  | grep -vE '^(CREATE SCHEMA public;|COMMENT ON SCHEMA public IS)|SET \(pg_attver=' > "$TEMP/vt_dev.sql"
+{ echo 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'; cat "$TEMP/vt_dev.sql"; } \
+  | docker compose exec -T postgres psql -U postgres -d padel -q -v ON_ERROR_STOP=1 -1
+docker compose exec -T postgres psql -U postgres -d padel -c 'DELETE FROM push_subscriptions;'
+docker compose restart app
 ```
 
-Y al cargar, tres cosas que hay que hacer o la copia sale mal:
+- **`-1` y `ON_ERROR_STOP`**: todo o nada. Si algo falla, la base local queda
+  como estaba.
+- **`pg_attver`**: las tablas que vinieron de Neon arrastran un
+  `ALTER COLUMN ... SET (pg_attver=...)` que Supabase acepta y un Postgres
+  normal no. Sin el filtro, la carga entera se deshace.
+- **El esquema `public` se borra entero**: arrastra lo que la base local
+  tuviera de más (como `matches.tie_winner`) y las secuencias vienen con el
+  volcado, así que no hay que nombrar columnas ni resincronizar nada.
+- **Vaciar `push_subscriptions`**: dev puede tener suscripciones de móviles
+  reales, y con ellas el entorno local mandaría push a esos móviles
+  (`ai_context/avisos_push.md`).
+- **`restart app`**: el `ensureSchema` del proceso ya corrió contra la base
+  vieja.
 
-1. **Nombrar las columnas** en cada `\copy ... (col,col,...) FROM`. Los dos
-   esquemas no son idénticos: la base local arrastra `matches.tie_winner`, que
-   el código de hoy ya no crea, y sin la lista el COPY falla.
-2. **`SET session_replication_role = replica`** y un `TRUNCATE ... CASCADE` de
-   todas, en la misma sesión de `psql`, para que el orden de las claves ajenas
-   dé igual.
-3. **Resincronizar las secuencias** al terminar (`setval` sobre
-   `pg_get_serial_sequence`): no viajan con los datos, y sin eso el primer
-   INSERT nuevo choca con una clave que ya existe.
-
-Y después, **vaciar `push_subscriptions`**: con filas restauradas, el entorno
-local manda push a móviles reales (`ai_context/avisos_push.md`).
-
-Ojo: el clon trae de `dev` que sólo los administradores están activos, así que
-en local tampoco se podrá entrar con una cuenta de miembro.
+Ojo: dev sólo tiene activos a los administradores, así que en local tampoco se
+podrá entrar con una cuenta de miembro.
 
 ## `codebase-memory-mcp` en este equipo
 

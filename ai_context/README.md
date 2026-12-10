@@ -115,7 +115,8 @@ que hay.
 - `esquema_duplicado_y_desfasado.md`: el esquema está escrito en `api/_db.js` y
   en `scripts/schema.sql`, sólo el primero se ejecuta, y el segundo rechaza
   datos que ya existen en producción.
-- `neon_en_produccion.md`: por qué tiene que ser Neon y no otro Postgres, el
+- `neon_en_produccion.md` (histórico, hasta 2026-12-10): por qué tenía que ser
+  Neon y no otro Postgres, el
   prefijo de variables que no se rellena, la región de las funciones y cómo se
   restaura un volcado sin que aborte.
 - `cuentas_y_sesiones.md`: la app entera va detrás de la sesión desde el
@@ -167,7 +168,12 @@ que hay.
 
 ## Entorno y despliegue
 
-- `entorno_dev_y_clon_neon.md`: la separación obligatoria entre `viboras` +
+- `entornos_en_supabase.md`: prod y dev desde el 2026-12-10, dos proyectos de
+  Supabase; sus refs, regiones y hosts del pooler (cambian por proyecto), qué
+  variables tiene cada entorno en Vercel, qué hay en cada base, en qué se nota
+  el cambio respecto a Neon y qué sigue apuntando a Neon.
+- `entorno_dev_y_clon_neon.md` (histórico, hasta 2026-12-10): la separación
+  obligatoria entre `viboras` +
   Production + Neon `main` y `dev` + Preview + el clon `viboras_dev`; por qué
   `/neondb` no identifica la rama, la trampa de las variables Preview
   heredadas de producción, el incidente donde los overrides listados no se

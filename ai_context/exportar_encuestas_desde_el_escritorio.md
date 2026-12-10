@@ -28,6 +28,11 @@ con Node a secas**, sin `npm install` y sin `node_modules`.
 | `exportar.bat` | Doble clic en Windows; avisa si no hay Node. |
 | `LEEME.md` | Las instrucciones para quien reciba la carpeta. |
 
+**Desde el 2026-12-10 exporta datos viejos.** `neon.mjs` habla el HTTP de Neon
+y el `.env.local` tiene la cadena de Neon `main`, que dejó de ser producción
+ese día a las 12:53 ([[entornos_en_supabase]]). Hasta pasarlo a `pg`, lo que
+sale es el estado de esa hora, sin error que lo avise.
+
 La conexión se busca en cuatro sitios, en este orden: el argumento de la línea
 de órdenes, `conexion.txt` al lado del script, la variable
 `POSTGRES_URL_NON_POOLING`, y el `.env.local` del proyecto (que es lo que usa
