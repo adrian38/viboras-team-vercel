@@ -127,7 +127,9 @@ cuatro socios cierra la convocatoria amistosa abierta, como
   dejaría recorrerlos todos. Es la única página nueva y la única excepción
   nueva de `exigirEntrar` en `front/comun/auth-client.js`.
 - Ve sólo esa página: fecha, sede, quién juega, plazas libres y el marcador de
-  ese partido cuando lo metan. **No entra al Historial** ni a nada más.
+  ese partido cuando lo metan. **No entra al Historial** ni a nada más. Por
+  eso no lleva barra de pestañas ni «Atrás» (Adrián, 2026-12-10): para él
+  todas llevaban a entrar ([[barra_de_navegacion]]).
 - Da nombre y nivel. **El nivel no filtra**: se guarda lo que dice y se
   enseña a su lado.
 - Sin avisos (no tiene cuenta ni push), sin lista de espera, sin límite de
@@ -331,12 +333,21 @@ plaza libre no sale a quien ya juega a esa hora un amistoso.
   `invitado_id`; **juntar** pasa las plazas de un invitado a otro, le deja
   el contacto si no tenía y borra el segundo. Los dos rechazan
   (`both_in`, diciendo qué partido) si en un mismo amistoso están los dos.
-- **Lo que no está hecho**: proponer la asociación desde la cookie del
-  invitado al darse de alta (las propuestas son sólo por correo o teléfono
-  de la cuenta) y deshacer una asociación desde la pantalla (los datos lo
-  permiten: la plaza guarda los dos ids).
-- **La página `/amistoso` lleva la barra de pestañas** como las demás; sin
-  sesión, cada pestaña acaba en `/cuenta`.
+- **Propuesta por la cookie**: al pedir cuenta (`register` y el alta con
+  Google, en `api/auth.js`), `anotarAltaDeInvitado` guarda en
+  `amistoso_invitados.alta_user_id` la cuenta que se pidió desde el móvil
+  del invitado. No asocia nada ni puede tumbar el alta. Cuando esa cuenta
+  está activa, Administración la propone, con el motivo en `por` («pidió su
+  cuenta desde este móvil», «mismo correo», «mismo teléfono»).
+- **Deshacer una asociación** (`invitado-separar`): las plazas que ganó el
+  socio vuelven al invitado, que pierde el socio y su fecha; el socio recibe
+  un aviso. Su contacto y su enlace no vuelven, porque se borraron al
+  asociar, y el diálogo lo dice. Se rechaza (`moved`) si alguno de sus
+  amistosos ya se mudó a ranking: allí juega el socio.
+- **`/amistoso` no lleva barra ni «Atrás»**: es la única página `SUELTAS`
+  de `tools/barra-navegacion.mjs`. Abajo, «¿Eres del grupo o juegas a
+  menudo? Entra o crea tu cuenta», con `?volver=` para que un socio acabe
+  en `/partido`.
 
 Probado en local el 2026-12-10: 46 comprobaciones del API (enlace estable,
 vista sin ids de socios, nombre, nivel y contacto sin casilla rechazados, el
@@ -387,9 +398,21 @@ copiar enlace, quitar al invitado y juntar dos desde Administración.
   campanita, «Falta apuntar cómo quedó el amistoso del …» mientras siga
   abierto (`estadoDe` en `_avisos-prioridad.js`; los amistosos viejos de
   `partidos_previstos` siguen sin él).
-- **Lo que no está hecho**: corregir un resultado apuntado (llega con el
-  Historial, fase 5), cambiar su tipo a ranking (fase 5) y `/submit-result`
-  (fase 5). Apuntarlo no avisa a los demás.
+- **Ranking al meter el resultado** (la fila «Terminada y sin resolver» del
+  cambio de tipo, en la dirección amistoso → ranking): con los cuatro socios
+  el panel ofrece «Tipo de partido: Amistoso | Ranking». Ranking exige el
+  marcador completo de `validateBo3Score`; `api/_amistosos-a-ranking.js`
+  cancela el amistoso sin aviso, crea su convocatoria de ranking ya
+  cerrada, mete el partido en `matches` con la fecha de Madrid, pasa plazas,
+  marcas y avisos al id nuevo y anota la mudanza, todo en una sentencia.
+  Luego, lo de un resultado de ranking: avisos de resultado y de valorar, y
+  recálculo del rating. Con un invitado se rechaza (`guests`), pero después
+  del permiso: a quien no puede apuntarlo no se le cuenta quién juega.
+- **Lo que es de la fase 5, por diseño**: corregir un resultado apuntado y
+  pasarlo de tipo una vez guardado (los dos desde el Historial), y
+  `/submit-result` con «Ranking | Amistoso», que es donde una convocatoria
+  de ranking terminada se apunta como amistoso. Apuntar el resultado de un
+  amistoso no avisa a los demás: el diseño no lo pide.
 - **Textos**: el mensaje de WhatsApp y `/partido-nuevo` decían «no se sube el
   resultado»; ahora dicen que no cuenta para el ranking.
 
@@ -402,3 +425,15 @@ llamado a mano recuerda a los tres socios del de cuatro y no al de tres, la
 campanita lo pone y lo quita) y en el navegador a 375 px: «Meter resultado»
 abre el panel, el 8 se frena, 6-4 2-1 con otra pareja guardado y dibujado,
 «Se jugó sin marcador» con su diálogo.
+
+Los pendientes, probados en local el mismo día: 29 comprobaciones del API
+(la cookie de un invitado que pide cuenta queda anotada y sin cookie no se
+toca nada; la propuesta sale «por alta» y sólo a administradores; asociar,
+deshacer con su aviso, deshacer dos veces 404, deshacer con el amistoso ya en
+ranking 409; ranking con tipo inventado, a medias, sin marcador, con un
+invitado y sin permiso rechazados; guardado con super tie-break: `matches`
++1 con parejas, sets y fecha, convocatoria cerrada con sus cuatro plazas, el
+amistoso cancelado apuntando al nuevo, el enlace viejo lleva allí, avisos y
+fuera de «Jugados») y en el navegador a 375 px: ranking desde el panel,
+`/amistoso` sin barra ni hueco al pie, deshacer desde la ficha y la
+propuesta con su motivo.

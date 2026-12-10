@@ -312,7 +312,8 @@ function abrirResultado() {
     alGuardar: async (datos) => {
       cerrarPanel();
       await recargar();
-      window.vtToast(datos.terminado ? 'Resultado apuntado.' : 'Resultado apuntado, a medias.');
+      window.vtToast(datos.tipo === 'ranking' ? 'Resultado apuntado: cuenta para el ranking.'
+        : (datos.terminado ? 'Resultado apuntado.' : 'Resultado apuntado, a medias.'));
     }
   });
 }

@@ -6,11 +6,14 @@
 //
 // «No se jugo» no esta aqui: es `cancelar`, como en los de ranking.
 //
-// Nada de esto toca `matches` ni el rating: ai_context/amistosos.md.
+// Nada de esto toca `matches` ni el rating, salvo que se apunte como de
+// ranking (`tipo: 'ranking'`): eso lo hace api/_amistosos-a-ranking.js.
+// Detalle: ai_context/amistosos.md.
 import { readBody, toInt } from './_db.js';
 import { sql } from './_sql.js';
 import { usuarioDeLaPeticion } from './_auth.js';
 import { leerMarcadorAmistoso } from './_amistosos-marcador.js';
+import { problemaParaRanking, guardarComoRanking } from './_amistosos-a-ranking.js';
 
 function error(res, codigo, estado, mensaje) {
   res.status(estado).json({ ok: false, error: codigo, message: mensaje });
@@ -37,18 +40,25 @@ async function guardar(id, user, pareja, leido) {
   return rows.length > 0;
 }
 
-// Por que no se guardo: se mira despues, solo para decirlo bien.
-async function motivo(res, id) {
+// Por que no se guardo: se mira despues, solo para decirlo bien. El permiso
+// va antes que lo que hay dentro: a quien no puede apuntarlo no se le cuenta
+// si hay invitados.
+async function motivo(res, id, user, aRanking = false) {
   const { rows } = await sql`
     SELECT a.cancelado_at, a.cerrado_at, a.empieza_at + a.duracion_min * interval '1 minute' <= now() AS terminado,
-      (SELECT count(*)::int FROM amistoso_plazas pl WHERE pl.partido_id = a.id) AS ocupadas
+      (SELECT count(*)::int FROM amistoso_plazas pl WHERE pl.partido_id = a.id) AS ocupadas,
+      (SELECT count(*)::int FROM amistoso_plazas pl WHERE pl.partido_id = a.id AND pl.player_id IS NULL) AS invitados,
+      (${user.role === 'admin'} OR a.creador_player_id = ${user.player_id}
+        OR EXISTS (SELECT 1 FROM amistoso_plazas pl WHERE pl.partido_id = a.id AND pl.player_id = ${user.player_id})) AS puede
     FROM amistosos a WHERE a.id = ${id}`;
   const a = rows[0];
   if (!a) return error(res, 'not_found', 404, 'Ese partido ya no existe.');
   if (a.cancelado_at || a.cerrado_at) return error(res, 'closed', 409, 'Ese partido ya tiene apuntado lo que pasó, o se quitó.');
   if (!a.terminado) return error(res, 'not_finished', 409, 'Ese partido todavía no ha terminado.');
   if (a.ocupadas < 4) return error(res, 'incomplete', 409, 'Se quedó sin los cuatro: no hay resultado que apuntar.');
-  return error(res, 'forbidden', 403, 'Lo apuntan quien lo creó, los que jugaron y los administradores.');
+  if (!a.puede) return error(res, 'forbidden', 403, 'Lo apuntan quien lo creó, los que jugaron y los administradores.');
+  if (aRanking && a.invitados) return error(res, 'guests', 409, 'Con un invitado solo puede ser amistoso.');
+  return error(res, 'closed', 409, 'Ese partido ya tiene apuntado lo que pasó, o se quitó.');
 }
 
 async function apuntarResultado(req, res) {
@@ -59,10 +69,21 @@ async function apuntarResultado(req, res) {
   const id = toInt(data?.id);
   const pareja = data?.parejaDe1 === undefined ? 2 : toInt(data.parejaDe1);
   if (![2, 3, 4].includes(pareja)) return error(res, 'bad_pair', 400, 'Elige con quién jugó el del primer puesto.');
+  if (data?.tipo !== undefined && !['amistoso', 'ranking'].includes(data.tipo)) return error(res, 'bad_type', 400, 'El tipo es amistoso o ranking.');
   const leido = data?.sinMarcador === true ? { sets: [], formato: 'bo3' } : leerMarcadorAmistoso(data);
-  if (leido.problema) return error(res, 'bad_score', 400, leido.problema);
-  if (!await guardar(id, user, pareja, leido)) return motivo(res, id);
+  if (leido.problema && data?.tipo !== 'ranking') return error(res, 'bad_score', 400, leido.problema);
+  if (data?.tipo === 'ranking') return apuntarComoRanking(res, id, user, pareja, data);
+  if (!await guardar(id, user, pareja, leido)) return motivo(res, id, user);
   res.status(200).json({ ok: true, terminado: Boolean(leido.terminado) });
+}
+
+async function apuntarComoRanking(res, id, user, pareja, data) {
+  if (data.sinMarcador === true) return error(res, 'bad_score', 400, 'Para que cuente en el ranking hace falta el marcador.');
+  const problema = problemaParaRanking(data);
+  if (problema) return error(res, 'bad_score', 400, problema);
+  const hecho = await guardarComoRanking(id, user, pareja, data);
+  if (!hecho) return motivo(res, id, user, true);
+  res.status(200).json({ ok: true, terminado: true, tipo: 'ranking', id: hecho.id, matchId: hecho.matchId });
 }
 
 export const ACCIONES_DE_RESULTADO = {

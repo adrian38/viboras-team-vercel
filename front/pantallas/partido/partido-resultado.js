@@ -10,6 +10,10 @@
 // - El marcador, con `vtMarcador`, el de /submit-result. Puede quedarse a
 //   medias; lo que no puede ser lo rechaza el servidor
 //   (`api/_amistosos-marcador.js`) y su mensaje sale en la nota del panel.
+// - Con los cuatro socios, si cuenta para el ranking (`.vt-segmentos`,
+//   Amistoso por defecto, que es lo que se convocó). Entonces hace falta el
+//   marcador completo y el partido se muda a ranking al guardarlo
+//   (`api/_amistosos-a-ranking.js`). Con un invitado no sale: no puede ser.
 (function () {
   const el = vtDom.el;
 
@@ -23,6 +27,19 @@
         ' ', el('span', {}, nombreEn(partido, puesto))));
     }
     return el('fieldset', { class: 'vt-field' }, el('legend', {}, `Pareja de ${nombreEn(partido, 1)}`), caja);
+  }
+
+  // Solo con los cuatro socios: una plaza de invitado no tiene `playerId`.
+  const puedeSerRanking = (partido) => partido.plazas.every((p) => p.playerId);
+
+  function tipos(alCambiar) {
+    const caja = el('div', { class: 'vt-segmentos' });
+    for (const [valor, texto] of [['amistoso', 'Amistoso'], ['ranking', 'Ranking']]) {
+      caja.append(
+        el('input', { type: 'radio', name: 'tipoResultado', id: `tipo-${valor}`, value: valor, checked: valor === 'amistoso', onchange: alCambiar }),
+        el('label', { class: 'vt-segmentos__opcion', for: `tipo-${valor}` }, texto));
+    }
+    return el('fieldset', { class: 'vt-field' }, el('legend', {}, 'Tipo de partido'), caja);
   }
 
   function equiposDice(partido, pareja) {
@@ -45,20 +62,26 @@
   function abrir(caja, partido, { alGuardar, cerrar }) {
     const error = nota();
     const equipos = el('p', { class: 'vt-small vt-mb-0' });
+    const ayuda = el('p', { class: 'vt-small vt-muted vt-mb-0' });
     const elegida = () => Number(caja.querySelector('input[name=pareja]:checked')?.value) || 2;
-    const repintar = () => { equipos.textContent = equiposDice(partido, elegida()); };
+    const tipo = () => caja.querySelector('input[name=tipoResultado]:checked')?.value || 'amistoso';
+    const repintar = () => {
+      equipos.textContent = equiposDice(partido, elegida());
+      ayuda.textContent = tipo() === 'ranking'
+        ? 'Cuenta para el ranking: hace falta el marcador completo, y pasa a ser un partido de ranking.'
+        : 'Si se quedó a medias, apunta hasta donde llegasteis.';
+    };
     const marcador = vtMarcador.crear({ stb: false, alAvisar: (texto) => decir(error, texto) });
     const guardar = el('button', { type: 'button', class: 'vt-btn', onclick: async () => {
       guardar.disabled = true;
-      const r = await vtPartido.llamar('resultado-amistoso', { id: partido.id, parejaDe1: elegida(), ...vtMarcador.leer(marcador) });
+      const r = await vtPartido.llamar('resultado-amistoso', { id: partido.id, parejaDe1: elegida(), tipo: tipo(), ...vtMarcador.leer(marcador) });
       guardar.disabled = false;
       if (!r.ok) { decir(error, r.mensaje); return; }
       await alGuardar(r.datos);
     } }, 'Guardar resultado');
     caja.replaceChildren(el('div', { class: 'vt-campos' },
       el('h2', { class: 'vt-sec-title vt-mb-0' }, '¿Cómo quedó?'),
-      parejas(partido, repintar), equipos, marcador,
-      el('p', { class: 'vt-small vt-muted vt-mb-0' }, 'Si se quedó a medias, apunta hasta donde llegasteis.'),
+      parejas(partido, repintar), equipos, puedeSerRanking(partido) ? tipos(repintar) : null, marcador, ayuda,
       error,
       el('div', { class: 'vt-partido__acciones' }, guardar,
         el('button', { type: 'button', class: 'vt-btn vt-btn--ghost', onclick: cerrar }, 'Cancelar'))));
