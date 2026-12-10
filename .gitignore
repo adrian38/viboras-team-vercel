@@ -45,3 +45,6 @@ exportar-encuestas/salida/
 /fondo.jpeg
 /google_auth.png
 /google_email.png
+
+# Codigos de recuperacion de cuentas (Vercel los descarga con este nombre).
+/vercel-recovery-codes-*.txt
