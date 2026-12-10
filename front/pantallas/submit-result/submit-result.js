@@ -4,6 +4,12 @@
   const parametros = new URLSearchParams(location.search)
   const previsto = Number(parametros.get('previsto')) || null
   const regreso = window.vtVolver.poner(document.querySelector('.vt-volver'))
+  // Un amistoso convocado se apunta en el panel de su /partido (fase 4 de
+  // ai_context/amistosos.md): alli estan sus plazas, invitados incluidos.
+  if (previsto >= 1000000) {
+    location.replace(`/partido?id=${previsto}&resultado=1&volver=${encodeURIComponent(regreso)}`)
+    return
+  }
   const jugadores = ['p1a', 'p1b', 'p2a', 'p2b']
   const lista = $('resultados')
   const guardar = $('guardarResultado')
@@ -12,6 +18,7 @@
   let nombres = []
   let enviando = false
   const guardarLote = vtResultados.prepararLote()
+  const guardarAmistosos = vtResultados.prepararLote('/api/partidos?action=amistosos-a-mano')
 
   function aviso(texto, tarjeta) {
     const caja = $('aviso')
@@ -50,6 +57,7 @@
     jugadores.forEach((clave, i) => {
       vtResultados.montarJugador(campo(tarjeta, clave), nombres, valores[i])
     })
+    vtSubirAmistoso.prepararTarjeta(tarjeta, !previsto)
     tarjeta.querySelector('[data-quitar]').addEventListener('click', () => {
       aviso('')
       const siguiente = tarjeta.nextElementSibling || tarjeta.previousElementSibling
@@ -66,7 +74,19 @@
     return jugadores.map((clave) => campo(tarjeta, clave).vtCombo.valorFirme())
   }
 
+  // En Amistoso un puesto puede ser un invitado (submit-amistoso.js).
+  function leerAmistoso(tarjeta, date) {
+    const puestos = jugadores.map((clave) => vtSubirAmistoso.leerPuesto(campo(tarjeta, clave)))
+    if (puestos.some((p) => !p)) throw new Error('Elige los cuatro jugadores.')
+    const socios = puestos.filter((p) => typeof p === 'string')
+    if (new Set(socios).size !== socios.length) throw new Error('Cada jugador solo puede estar en una pareja del partido.')
+    const datos = { date }
+    jugadores.forEach((clave, i) => { datos[clave] = puestos[i] })
+    return Object.assign(datos, window.vtMarcador.leer(tarjeta.querySelector('.vt-marcador')))
+  }
+
   function leerTarjeta(tarjeta, date) {
+    if (vtSubirAmistoso.activo()) return leerAmistoso(tarjeta, date)
     const nombres = nombresDe(tarjeta)
     if (nombres.some((nombre) => !nombre)) throw new Error('Elige los cuatro jugadores.')
     if (new Set(nombres).size !== 4) throw new Error('Cada jugador solo puede estar en una pareja del partido.')
@@ -105,13 +125,16 @@
     let guardado = false
     let fallo
     try {
-      const { ok, cuerpo } = await guardarLote(resultados, previsto)
+      const amistoso = vtSubirAmistoso.activo()
+      const { ok, cuerpo } = await (amistoso ? guardarAmistosos : guardarLote)(resultados, previsto)
       if (!ok || !cuerpo?.ok) {
         fallo = { texto: cuerpo?.message || 'No se pudo guardar. Inténtalo otra vez.', tarjeta: tarjetas[cuerpo?.indice] }
         return
       }
       guardado = true
-      window.vtToast(resultados.length === 1 ? 'Resultado guardado' : 'Resultados guardados')
+      window.vtToast(amistoso
+        ? (resultados.length === 1 ? 'Amistoso guardado' : 'Amistosos guardados')
+        : (resultados.length === 1 ? 'Resultado guardado' : 'Resultados guardados'))
       setTimeout(() => { location.href = regreso }, 1200)
     } catch (err) {
       fallo = { texto: 'No se pudo confirmar el envío. Pulsa Guardar otra vez para comprobarlo.' }
@@ -158,6 +181,10 @@
   otro.addEventListener('click', () => {
     const tarjeta = crearTarjeta(nombresDe(lista.lastElementChild))
     tarjeta.querySelector('[data-titulo]').focus()
+  })
+  vtSubirAmistoso.montarTipo($('tipoSubida'), $('tipoNota'), () => {
+    aviso('')
+    for (const tarjeta of lista.children) vtSubirAmistoso.mostrarEn(tarjeta)
   })
   $('formResultados').addEventListener('submit', enviar)
   document.addEventListener('DOMContentLoaded', () => window.vtCargando.arranque(arrancar, 'Cargando los jugadores'))

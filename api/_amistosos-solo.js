@@ -11,8 +11,9 @@ import { ACCIONES_DE_INVITADO } from './_invitados-api.js';
 import { ACCIONES_DE_ADMIN } from './_invitados-admin.js';
 import { ACCIONES_DE_RESULTADO } from './_amistosos-resultado.js';
 import { ACCIONES_DE_HISTORIAL } from './_amistosos-historial.js';
+import { ACCIONES_A_MANO } from './_amistosos-a-mano.js';
 
-const ACCIONES = { ...ACCIONES_DE_INVITADO, ...ACCIONES_DE_ADMIN, ...ACCIONES_DE_RESULTADO, ...ACCIONES_DE_HISTORIAL };
+const ACCIONES = { ...ACCIONES_DE_INVITADO, ...ACCIONES_DE_ADMIN, ...ACCIONES_DE_RESULTADO, ...ACCIONES_DE_HISTORIAL, ...ACCIONES_A_MANO };
 
 // True si la accion era de estas y ya se contesto.
 export async function atenderSoloAmistosos(req, res, action) {

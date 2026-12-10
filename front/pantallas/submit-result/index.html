@@ -75,6 +75,13 @@
         <label for="date">Fecha</label>
         <input id="date" class="vt-input vt-fecha-campo" type="date">
       </div>
+      <!-- Ranking o amistoso (fase 5 de ai_context/amistosos.md); los pone
+           submit-amistoso.js, Ranking el primero y marcado. -->
+      <fieldset class="vt-field vt-mb-0">
+        <legend>Tipo de partido</legend>
+        <div class="vt-segmentos" id="tipoSubida"></div>
+        <p class="vt-small vt-muted vt-mt-sm vt-mb-0" id="tipoNota" hidden></p>
+      </fieldset>
     </div>
     <div class="vt-campos" id="resultados"></div>
     <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert" hidden></div>
@@ -121,6 +128,9 @@
 
 <script src="/front/comun/vt-api.js"></script>
 <script src="/front/comun/vt-marcador.js"></script>
+<script src="/front/comun/vt-dom.js"></script>
+<script src="/front/comun/vt-categorias.js"></script>
+<script src="/front/pantallas/submit-result/submit-amistoso.js"></script>
 <script src="/front/pantallas/submit-result/submit-result.js"></script>
 
 <script type="module" src="/front/comun/vt-controles.js"></script>

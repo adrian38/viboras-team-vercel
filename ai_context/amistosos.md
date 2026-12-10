@@ -186,8 +186,7 @@ cuatro socios cierra la convocatoria amistosa abierta, como
 4. Después del partido: «Jugados», marcador, recordatorio.
 5. Historial y subida a mano.
 
-Estado: **fases 1, 2, 3 y 4 hechas** (2026-12-10), la 2 en lo que toca a las
-convocatorias. La 5, pendiente.
+Estado: **fases 1 a 5 hechas** (2026-12-10). No hay fase 6.
 
 ## Cómo está hecha la fase 1
 
@@ -469,3 +468,35 @@ propuesta con su motivo.
   el día a las 00:00 de Madrid, duración 0 y sede `otro`, y ninguna pantalla
   lo enseña como dato: la tarjeta dice «subido a mano» y no pinta hora,
   sitio ni nivel, y la ficha del invitado sólo el día.
+
+## Cómo está hecha la subida a mano (fase 5)
+
+- **Pantalla**: `front/pantallas/submit-result/submit-amistoso.js`, cargado
+  antes que `submit-result.js`. Pone «Ranking | Amistoso» (radios, Ranking
+  primero y marcado) y, en Amistoso, una casilla «Es un invitado» bajo cada
+  puesto que cambia el buscador por nombre y nivel (casillas sin ninguno
+  marcado; la lista sale de `TIER_DEFINITIONS`). Al volver a Ranking los
+  puestos vuelven a ser socios. Con `?previsto=` no hay invitados: los
+  cuatro son los de la convocatoria.
+- **Un amistoso convocado** (`?previsto=` ≥ 1000000) no se sube aquí: la
+  pantalla lleva a su `/partido` con el panel, que ya sabe sus plazas e
+  invitados. Es lo que el diseño llamaba «queda fijo».
+- **API**: `amistosos-a-mano` (`api/_amistosos-a-mano.js`), con el mismo
+  `prepararLote` de `vt-resultados.js` (lote, `previsto`). Comprueba todo
+  el lote antes de guardar nada y el rechazo dice qué partido (`indice`).
+  Permiso como en ranking: uno de los socios del partido o un administrador.
+  El marcador puede ir a medias pero no vacío.
+- **Dónde cae cada partido**, por este orden: ya guardado con ese lote e
+  índice (reenviar no repite); con `previsto` de ranking, el primero muda
+  esa convocatoria terminada a amistoso ya cerrado (sus cuatro y su día; de
+  ellos, su creador o un administrador), como la mudanza de la fase 2; con
+  cuatro socios, cierra la convocatoria amistosa terminada y abierta de ese
+  día con esos cuatro; si no, nace uno `a_mano` con sus invitados (sin
+  contacto ni enlace). Lo que guarda una convocatoria va visto desde la
+  pareja de su puesto 1 (`orientar`).
+- **No avisa ni toca el rating**: un amistoso no cuenta para nada.
+
+Probado en local el 2026-12-10: 25 comprobaciones del API (rechazos sin
+guardar nada, lote de dos que cierra una convocatoria y crea uno a mano con
+invitado, reenvío, Historial, convocatoria de ranking mudada con su
+mudanza) y la pantalla a 375 px con un invitado y el marcador a medias.

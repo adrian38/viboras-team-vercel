@@ -3,7 +3,9 @@
   const fechaEnMadrid = (instante) => fechaMadrid.format(new Date(instante));
   const hoy = () => fechaEnMadrid(Date.now());
 
-  function prepararLote() {
+  // El de los amistosos subidos a mano va a otra direccion
+  // (submit-amistoso.js); la regla del lote es la misma.
+  function prepararLote(url = '/api/write?action=submitResults') {
     let instantanea;
     let lote;
     return (resultados, previsto = null) => {
@@ -12,7 +14,7 @@
         lote = crypto.randomUUID();
         instantanea = datos;
       }
-      return global.vtApi.respuesta('/api/write?action=submitResults', {
+      return global.vtApi.respuesta(url, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ lote, previsto, resultados })
       });
