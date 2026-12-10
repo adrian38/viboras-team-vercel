@@ -9,7 +9,8 @@
 //   `partidos_previstos`.
 // - El push no lleva `recordatorioPartidoId`: `api/_push.js` lo comprueba
 //   contra `partidos_previstos` y no lo mandaria. Sale como un aviso normal,
-//   con su caducidad.
+//   y por eso se le pone aqui la misma caducidad que alli: cinco minutos
+//   (`venceEn`), para que un «En 2 horas» no llegue con el partido empezado.
 // - `resultado` se marca sin mandar mientras no exista el cierre de un
 //   amistoso jugado (fase 4 de ai_context/amistosos.md).
 //
@@ -72,10 +73,14 @@ async function crearRecordatorio(partidoId, texto, enlace, evento, push) {
   return true;
 }
 
+const CINCO_MINUTOS = 5 * 60 * 1000;
+
 async function mandar(fila) {
   if (!await marcar(fila.id, fila.clave, false)) return false;
   if (fila.clave === 'resultado') return false;
-  return crearRecordatorio(fila.id, textoDe(fila.clave, fila), enlaceDe(fila.clave, fila.id), fila.clave, pushDeRecordatorio(fila));
+  const push = pushDeRecordatorio(fila);
+  push.venceEn = Math.min(push.venceEn ?? Infinity, Date.now() + CINCO_MINUTOS);
+  return crearRecordatorio(fila.id, textoDe(fila.clave, fila), enlaceDe(fila.clave, fila.id), fila.clave, push);
 }
 
 // Una pasada: si a un amistoso le vencen dos a la vez, sale solo el mas
