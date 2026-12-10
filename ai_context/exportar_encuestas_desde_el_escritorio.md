@@ -22,37 +22,40 @@ con Node a secas**, sin `npm install` y sin `node_modules`.
 | Fichero | Qué hace |
 | --- | --- |
 | `exportar.mjs` | Busca la conexión, pide los datos y escribe la salida. |
-| `neon.mjs` | Habla con la base por HTTP. |
+| `postgres.mjs` | Habla con la base: el protocolo de Postgres a mano, con TLS. |
 | `consultas.mjs` | El SQL, una consulta por hoja. Lo único que se toca para cambiar lo que sale. |
 | `xlsx.mjs` | El `.xlsx`, sin librerías. |
 | `exportar.bat` | Doble clic en Windows; avisa si no hay Node. |
 | `LEEME.md` | Las instrucciones para quien reciba la carpeta. |
 
-**Desde el 2026-12-10 exporta datos viejos.** `neon.mjs` habla el HTTP de Neon
-y el `.env.local` tiene la cadena de Neon `main`, que dejó de ser producción
-ese día a las 12:53 ([[entornos_en_supabase]]). Hasta pasarlo a `pg`, lo que
-sale es el estado de esa hora, sin error que lo avise.
-
 La conexión se busca en cuatro sitios, en este orden: el argumento de la línea
 de órdenes, `conexion.txt` al lado del script, la variable
-`POSTGRES_URL_NON_POOLING`, y el `.env.local` del proyecto (que es lo que usa
-`npm run export:encuestas`). La salida va a `salida/` dentro de la propia
-carpeta. `conexion.txt` y `salida/` están en `.gitignore`.
+`SUPABASE_PROD_URL`, y el `.env.supabase` del proyecto (que es lo que usa
+`npm run export:encuestas` si no hay `conexion.txt`). La salida va a `salida/`
+dentro de la propia carpeta. `conexion.txt` y `salida/` están en `.gitignore`.
 
-## SQL por HTTP, que es lo que quita las dependencias
+## El protocolo a mano, que es lo que quita las dependencias
 
-`neon.mjs` hace un `POST https://<host>/sql` con la cadena de conexión en la
-cabecera `Neon-Connection-String`. Es el mismo endpoint que usa por dentro
-`@neondatabase/serverless`, y con `fetch`, que Node trae de serie desde la 18,
-no hace falta nada más. El host sale de la propia cadena.
+Hasta el 2026-12-10 hablaba el HTTP de Neon con `fetch`. Supabase no tiene ese
+endpoint, así que `postgres.mjs` habla el protocolo normal de Postgres con los
+módulos `net`, `tls` y `crypto` de Node: pide TLS (si la base no lo ofrece, no
+sigue), se autentica con SCRAM-SHA-256 comprobando también la firma del
+servidor, y manda las consultas con el protocolo simple. Sirve con el pooler en
+modo transacción (puerto 6543), que es la cadena de `.env.supabase`. El
+certificado no se verifica, igual que en `api/_sql.js` sin `POSTGRES_CA_CERT`.
 
-Las consultas van en un lote (`queries`) con la cabecera
-`Neon-Batch-Read-Only: true`: **Postgres abre la transacción en sólo lectura**.
-Antes de la primera consulta el script pregunta `SHOW transaction_read_only` y
-para si no contesta `on`. La garantía la da Postgres, no el cuidado de quien
-escriba el SQL.
+Todas las consultas van en un solo mensaje, entre `BEGIN READ ONLY` y
+`COMMIT`: **Postgres abre la transacción en sólo lectura**. Antes de la
+primera consulta el script pregunta `SHOW transaction_read_only` y para si no
+contesta `on`. La garantía la da Postgres, no el cuidado de quien escriba el
+SQL.
 
-Neon devuelve **todos los valores como texto**. `exportar.mjs` mira el
+Comprobado el 2026-12-10: contra Supabase prod sale lo mismo que contra Neon
+`main` a la misma hora (580 opiniones, 49 jugadores, 113 partidos, 47
+cuentas), fila por fila. Sólo cambia el orden de los nombres: Supabase ordena
+con `en_US.UTF-8` y Neon con `C.UTF-8`, así que «Íñigo» va ahora con la I.
+
+El protocolo devuelve **todos los valores como texto**. `exportar.mjs` mira el
 `dataTypeID` de cada columna y convierte a número las que la base declara
 numéricas (`int2/4/8`, `float4/8`, `numeric`), para que en Excel se puedan
 sumar y ordenar. Sin eso, los ids y los votos serían texto.
@@ -62,13 +65,13 @@ sumar y ordenar. Sin eso, los ids y los votos serían texto.
 La cadena de conexión no es de sólo lectura: lo de sólo lectura es esta
 herramienta. Con la cadena y cualquier otro programa se escribe en producción.
 Para dársela a alguien de fuera, lo suyo es un usuario de sólo lectura en el
-panel de Neon ([[neon_en_produccion]]). Está dicho en el `LEEME.md`, que es lo
+panel de Supabase ([[entornos_en_supabase]]). Está dicho en el `LEEME.md`, que es lo
 que esa persona va a leer.
 
 Lo que sale lleva nombres, correos y teléfonos: `salida/` no se commitea.
 
-Para leer el clon de pruebas se le pasa su cadena como argumento; nunca se
-apunta la de producción a otra base ([[entorno_dev_y_clon_neon]]).
+Para leer dev se le pasa `SUPABASE_DEV_URL` como argumento; nunca se apunta
+la de producción a otra base ([[entornos_en_supabase]]).
 
 ## La trampa: 210 filas son 171 opiniones
 

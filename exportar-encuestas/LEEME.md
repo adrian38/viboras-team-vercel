@@ -21,7 +21,7 @@ Desde una consola es lo mismo: `node exportar.mjs`. También se le puede pasar
 la cadena a mano, sin crear el fichero:
 
 ```
-node exportar.mjs "postgres://usuario:clave@host/neondb"
+node exportar.mjs "postgres://usuario:clave@host:6543/postgres"
 ```
 
 ## Qué deja
@@ -56,7 +56,7 @@ página. Para eso está el botón «Exportar jugadores» de `/rating`.
 
 ## Sólo lee
 
-Las consultas van en un lote marcado como de sólo lectura, y antes de empezar
+Las consultas van en una transacción abierta en sólo lectura, y antes de empezar
 el script le pregunta a la base si de verdad lo está: si no, para sin leer
 nada. Cualquier intento de escribir lo rechazaría Postgres, no el script.
 
@@ -64,6 +64,6 @@ nada. Cualquier intento de escribir lo rechazaría Postgres, no el script.
 `conexion.txt` puede, con otro programa cualquiera, cambiar o borrar datos. No
 es un fichero que se mande por WhatsApp: si hay que dárselo a alguien de
 fuera, lo suyo es pedir una cadena de sólo lectura (un usuario aparte en el
-panel de Neon).
+panel de Supabase).
 
 Los ficheros que salen llevan **nombres, correos y teléfonos** del grupo.

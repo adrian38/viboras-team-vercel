@@ -9,29 +9,29 @@
 //   node exportar.mjs <cadena>    con la cadena de conexion a mano
 //
 // Sin argumento busca la cadena en `conexion.txt` (al lado de este fichero),
-// luego en la variable POSTGRES_URL_NON_POOLING, y luego en el `.env.local`
-// del proyecto, si la carpeta sigue dentro de el.
+// luego en la variable SUPABASE_PROD_URL, y luego en el `.env.supabase` del
+// proyecto, si la carpeta sigue dentro de el.
 //
-// SOLO LEE: ver neon.mjs. Deja los ficheros en `salida/`.
+// SOLO LEE: ver postgres.mjs. Deja los ficheros en `salida/`.
 //
 // Detalle: ai_context/exportar_encuestas_desde_el_escritorio.md
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { consultarSoloLectura, comprobarSoloLectura } from './neon.mjs';
+import { consultarSoloLectura, comprobarSoloLectura } from './postgres.mjs';
 import { CONSULTAS } from './consultas.mjs';
 import { escribirLibro } from './xlsx.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
-const CLAVE = 'POSTGRES_URL_NON_POOLING';
+const CLAVE = 'SUPABASE_PROD_URL';
 
 const AYUDA = `
 No encuentro la cadena de conexion a la base. Tres maneras de darsela:
 
   1. Crear un fichero "conexion.txt" en esta misma carpeta, con la cadena
      dentro y nada mas. Empieza por postgres:// y la da quien lleva la base.
-  2. Ejecutar:  node exportar.mjs "postgres://usuario:clave@host/neondb"
-  3. Dejar la carpeta dentro del proyecto, que tiene su .env.local.
+  2. Ejecutar:  node exportar.mjs "postgres://usuario:clave@host:6543/postgres"
+  3. Dejar la carpeta dentro del proyecto, que tiene su .env.supabase.
 `;
 
 function deFichero(ruta, clave) {
@@ -46,7 +46,7 @@ function buscarConexion() {
   const conexion = (process.argv[2] || '').trim()
     || deFichero(join(AQUI, 'conexion.txt'), '')
     || (process.env[CLAVE] || '').trim()
-    || deFichero(join(AQUI, '..', '.env.local'), CLAVE);
+    || deFichero(join(AQUI, '..', '.env.supabase'), CLAVE);
   if (!conexion) throw new Error(AYUDA);
   if (!/^postgres(ql)?:\/\//.test(conexion)) {
     throw new Error('La cadena de conexion tiene que empezar por postgres://');

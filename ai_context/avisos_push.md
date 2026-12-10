@@ -320,18 +320,15 @@ anterior para que tampoco quede una fila huérfana.
 
 `tools/notificarme-dev.mjs` crea plantillas marcadas `[Prueba]` solamente para
 el jugador del administrador indicado, mediante la puerta canónica
-`crearAviso`: aparecen en la pestaña y el badge y a la vez salen por push. No
-usa `.env.local`: exige estar en la rama Git `dev`,
-confirma el ID de `viboras_dev` y los overrides de Vercel, obtiene de Neon una
-conexión a esa rama, crea una sesión de cinco minutos y la borra en `finally`.
+`crearAviso`: aparecen en la pestaña y el badge y a la vez salen por push.
+Exige estar en la rama Git `dev` y confirma los overrides de Vercel; toma la
+cadena `SUPABASE_DEV_URL` de `.env.supabase` y se niega si no trae el ref de
+`viboras-dev` ([[entornos_en_supabase]]). Crea una sesión de cinco minutos y
+la borra en `finally`. Hasta el 2026-12-10 sacaba la conexión de Neon con su
+CLI.
 La acción `notificarme` de `api/push.js` también exige administrador y
 `VERCEL_ENV=preview` con `VERCEL_GIT_COMMIT_REF=dev`, así que no existe en
 producción aunque alguien conserve el script.
-
-**Desde el 2026-12-10 el script apunta a una base que ya no es dev**: saca la
-conexión de `viboras_dev` con el CLI de Neon, y dev está en Supabase
-([[entornos_en_supabase]]). Hasta cambiarlo, crea la sesión en Neon, y dev
-no la reconocería (no probado).
 
 Los comandos interactivos (piden el correo) son `npm run push:dev:partido`,
 `npm run push:dev:opinion`, `npm run push:dev:torneo` y
