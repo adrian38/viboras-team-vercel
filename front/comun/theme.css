@@ -553,6 +553,13 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
 .vt-dialogo p{margin:0;color:var(--vt-muted);font-size:14px;line-height:21px}
 .vt-dialogo .vt-input{margin-top:var(--vt-md)}
 .vt-dialogo .vt-textarea{margin-top:var(--vt-md);min-height:96px}
+/* En escritorio, el cuadro en el que se escribe es mas ancho y alto: a 380 px
+   cabian cuatro lineas y habia que desplazarse para releer lo escrito. Con
+   estas medidas entran los 500 caracteres de la respuesta del buzon. */
+@media(min-width:721px){
+  .vt-dialogo:has(.vt-textarea){width:min(600px, calc(100vw - 32px))}
+  .vt-dialogo .vt-textarea{min-height:240px}
+}
 .vt-dialogo__botones{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--vt-sm);margin-top:var(--vt-lg)}
 /* Con mas de dos salidas (vtDialogo.elegir) los botones van uno debajo de
    otro y a lo ancho, la principal arriba y «Cancelar» abajo: la misma regla
