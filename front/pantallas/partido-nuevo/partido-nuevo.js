@@ -16,7 +16,7 @@ const AVISO_RESERVA_MINUTOS = 48 * 60 + 30;
 
 // Las pistas se reservan por hora en punto, asi que la hora de inicio es una
 // lista cerrada y no un reloj. Y la lista es la del horario de las pistas de
-// ese dia (front/comun/vt-horario.js: de lunes a sabado de 8:00 a 21:00, el
+// ese dia (front/comun/vt-horario.js: de lunes a sabado de 8:00 a 22:00, el
 // domingo de 9:00 a 19:00), hasta la ultima hora en la que cabe un partido de
 // una hora; uno de dos que no quepa lo para problemaDeCliente. Hasta el
 // 2026-12-07 era de 7:00 a 23:00 todos los dias.

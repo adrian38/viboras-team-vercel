@@ -1,17 +1,17 @@
 // El horario de las pistas: cuando se puede jugar.
 //
-// De lunes a sabado de 8:00 a 21:00 y el domingo de 9:00 a 19:00 (Adrian,
-// 2026-12-07; el domingo, corregido el 2026-12-12: la ultima reserva es la de
-// las 18:00, que se juega hasta las 19:00). Es la hora de USO: un partido tiene
-// que caber entero dentro, asi que uno de dos horas un martes empieza como muy
-// tarde a las 19:00. Hasta el 2026-12-07 cada pantalla tenia su rango (/day
+// De lunes a sabado de 8:00 a 22:00 y el domingo de 9:00 a 19:00 (Adrian,
+// 2026-12-07, corregido el 2026-12-12: las 21:00 y las 18:00 que habia eran la
+// ultima reserva, no el cierre). Es la hora de USO: un partido tiene que caber
+// entero dentro, asi que uno de dos horas un martes empieza como muy tarde a
+// las 20:00. Hasta el 2026-12-07 cada pantalla tenia su rango (/day
 // de 9:00 a 21:00, crear partido y Apocalipsis de 7:00 a 23:00) y ninguno
 // miraba el domingo.
 //
 // La misma regla esta en front/comun/vt-horario.js para las paginas, que son
 // estaticas: si cambia aqui, cambia alli. Detalle: ai_context/horario_de_pistas.md
 
-const HORARIO = { diario: [8, 21], domingo: [9, 19] };
+const HORARIO = { diario: [8, 22], domingo: [9, 19] };
 
 // Acepta AAAA-MM-DD (partidos, /day) y DD/MM/AAAA (Apocalipsis).
 function diaDeLaSemana(fecha) {
@@ -45,8 +45,8 @@ export function cabe(fecha, inicio, duracion) {
 }
 
 // Las franjas de una hora que se pueden marcar en /day, como se guardan en
-// `availability.hour` («8:00», sin cero delante): la de las 20:00 es la ultima
-// de un martes, porque se juega de 20:00 a 21:00.
+// `availability.hour` («8:00», sin cero delante): la de las 21:00 es la ultima
+// de un martes, porque se juega de 21:00 a 22:00.
 export function franjasDelDia(fecha) {
   const h = horarioDelDia(fecha);
   if (!h) return [];
@@ -55,7 +55,7 @@ export function franjasDelDia(fecha) {
   return franjas;
 }
 
-// «el domingo, de 9:00 a 19:00» o «de lunes a sábado, de 8:00 a 21:00», para
+// «el domingo, de 9:00 a 19:00» o «de lunes a sábado, de 8:00 a 22:00», para
 // los mensajes.
 export function horarioDice(fecha) {
   const h = horarioDelDia(fecha);

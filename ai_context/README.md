@@ -232,7 +232,7 @@ que hay.
   veinte pushes de golpe, por qué `vercel.json` no tiene `crons`, y por qué
   el reloj es cron-job.org y no el `schedule` de GitHub, que corrió cada
   ocho horas en vez de cada cinco minutos.
-- `horario_de_pistas.md`: de lunes a sábado de 8:00 a 21:00 y el domingo de
+- `horario_de_pistas.md`: de lunes a sábado de 8:00 a 22:00 y el domingo de
   9:00 a 19:00, con el partido entero dentro; sus dos copias
   (`api/_horario.js` y `front/comun/vt-horario.js`), dónde se aplica, por qué
   una hora guardada antes se conserva al editar y que no conoce festivos.
