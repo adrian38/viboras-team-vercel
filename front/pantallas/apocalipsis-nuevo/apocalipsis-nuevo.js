@@ -79,7 +79,7 @@ function pintarCriterios() {
 
 // Las pistas se reservan por hora en punto, como en /partido-nuevo, y dentro
 // del horario de ese dia (front/comun/vt-horario.js: de lunes a sabado de 8:00
-// a 21:00, el domingo de 9:00 a 18:00). «Empieza» llega hasta una hora antes
+// a 21:00, el domingo de 9:00 a 19:00). «Empieza» llega hasta una hora antes
 // de cerrar y «Acaba» arranca una hora despues de abrir. El servidor exige lo
 // mismo (leerConfiguracion en api/_apocalipsis-preparar.js). Hasta el
 // 2026-12-07 era de 7:00 a 23:00 todos los dias.

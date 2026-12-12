@@ -55,7 +55,7 @@ slotsDiv.hidden = pasado
 let votos = {}
 
 // Una franja por hora de juego dentro del horario de las pistas de ese dia
-// (front/comun/vt-horario.js): de 8:00 a 20:00, y el domingo de 9:00 a 17:00,
+// (front/comun/vt-horario.js): de 8:00 a 20:00, y el domingo de 9:00 a 18:00,
 // porque la de las 20:00 es jugar de 20:00 a 21:00. Hasta el 2026-12-07 eran
 // de 9:00 a 21:00 todos los dias. El servidor acepta las mismas
 // (franjasDelDia en api/_horario.js).
