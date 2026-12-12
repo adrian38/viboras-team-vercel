@@ -172,6 +172,10 @@ que hay.
   Supabase; sus refs, regiones y hosts del pooler (cambian por proyecto), qué
   variables tiene cada entorno en Vercel, qué hay en cada base, en qué se nota
   el cambio respecto a Neon y qué sigue apuntando a Neon.
+- `copia_diaria_de_produccion.md`: el servicio `backup` de Docker que copia prod
+  al cierre del día en `backups/diarias`; por qué una copia sólo vale si se
+  restaura entera, cuáles borra y cuáles no toca, y qué no cubre (equipo
+  apagado, avisar, otro disco).
 - `entorno_dev_y_clon_neon.md` (histórico, hasta 2026-12-10): la separación
   obligatoria entre `viboras` +
   Production + Neon `main` y `dev` + Preview + el clon `viboras_dev`; por qué

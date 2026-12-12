@@ -113,8 +113,13 @@ Los dumps de `backups/` estan montados en `/backups` dentro del contenedor:
 docker compose exec postgres psql -U postgres -d padel -f /backups/<fichero>.sql
 ```
 
-Para sacar un backup de produccion (Supabase, por el pooler en modo sesion,
-puerto 5432; el plan gratuito no hace copias por su cuenta):
+El servicio `backup` copia produccion cada dia a las 23:59 en
+`backups/diarias/`, comprueba que la copia se restaura y deja las dos ultimas.
+Si el equipo estaba apagado, la saca al encenderlo. Detalle en
+`ai_context/copia_diaria_de_produccion.md`.
+
+Para sacar una a mano, que no se borra sola (por el pooler en modo sesion,
+puerto 5432):
 
 ```bash
 PROD=$(grep '^SUPABASE_PROD_URL=' .env.supabase | cut -d= -f2- | sed 's#:6543/#:5432/#')

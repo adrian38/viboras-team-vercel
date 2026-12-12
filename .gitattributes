@@ -1,0 +1,2 @@
+# Se ejecuta dentro de un contenedor Linux: con CRLF, bash no lo entiende.
+*.sh text eol=lf

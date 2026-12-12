@@ -64,7 +64,8 @@ que hace `case` en los comandos de `CLAUDE.md`.
 ## Diferencias con Neon que se notan
 
 - **Sin copias de seguridad.** El plan gratuito no las hace. Supabase recomienda
-  `supabase db dump` (o `pg_dump`) y guardarlas fuera. Queda por montar.
+  `supabase db dump` (o `pg_dump`) y guardarlas fuera. Las hace el servicio
+  `backup` del Docker local ([[copia_diaria_de_produccion]]).
 - **No cobra por horas encendida**, que es lo que tumbó Neon: el cron cada cinco
   minutos ya no cuesta nada. A cambio, un proyecto sin actividad en una semana
   se pausa; el cron lo evita en los dos.
