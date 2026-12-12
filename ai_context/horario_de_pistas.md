@@ -1,9 +1,9 @@
 # Horario de las pistas
 
-**De lunes a sábado de 8:00 a 21:00; el domingo de 9:00 a 19:00.** Decisión de
-Adrián, 2026-12-07, con el domingo corregido el 2026-12-12. Es la hora de
+**De lunes a sábado de 8:00 a 22:00; el domingo de 9:00 a 19:00.** Decisión de
+Adrián, 2026-12-07, con los dos cierres corregidos el 2026-12-12. Es la hora de
 **uso**: el partido tiene que caber entero dentro. Uno de dos horas un martes
-empieza como muy tarde a las 19:00; uno de una hora el domingo, a las 18:00, y
+empieza como muy tarde a las 20:00; uno de una hora el domingo, a las 18:00, y
 uno de dos, a las 17:00.
 
 ## Dónde está la regla: dos copias
@@ -26,7 +26,7 @@ mismo. Ninguna guarda lo comprueba.
   da el error al enviar, no desaparece de la lista.
 - **Disponibilidad** (`submitVote` en `api/write.js`, `/day`): una franja es
   una hora de juego, guardada como `"8:00"` sin cero delante. Se marcan de
-  `abre` a `cierra - 1h`: la última de un martes es la de las 20:00.
+  `abre` a `cierra - 1h`: la última de un martes es la de las 21:00.
 - **Apocalipsis** (`api/_apocalipsis-preparar.js`, `/apocalipsis-nuevo`):
   «Empieza» va de `abre` a `cierra - 1h` y «Acaba» de `abre + 1h` a `cierra`.
   La fecha del evento va en DD/MM/AAAA; `_horario.js` acepta los dos formatos.
@@ -53,9 +53,12 @@ Los votos de disponibilidad guardados fuera del horario (un domingo a las
 
 Hasta el 2026-12-07 cada pantalla tenía su rango y ninguno miraba el domingo:
 `/day` de 9:00 a 21:00, crear partido y Apocalipsis de 7:00 a 23:00. Ese día
-pasó por 7–23 en todas (revertido), 9–21 en todas, y quedó en 8–21 y 9–18 el domingo.
+pasó por 7–23 en todas (revertido), 9–21 en todas, y quedó en 8–21 y
+9–18 el domingo.
 
-El 2026-12-12 el domingo pasó a cerrar a las 19:00. Fue un malentendido: «la
-última reserva del domingo es a las 18:00» quería decir la franja de 18:00 a
-19:00, no que a las 18:00 se cerrara. Lo avisó Jorge S por el buzón. Ante una
+El 2026-12-12 el cierre pasó a las 22:00 de lunes a sábado y a las 19:00 el
+domingo. Fue un malentendido: «la última reserva del domingo es a las 18:00»
+quería decir la franja de 18:00 a 19:00, no que a las 18:00 se cerrara, y con
+las 21:00 de diario pasaba lo mismo. Lo del domingo lo avisó Jorge S por el
+buzón; lo de diario, Adrián al revisar el arreglo. Ante una
 hora límite, preguntar si es la de empezar o la de acabar.
