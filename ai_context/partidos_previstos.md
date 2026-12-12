@@ -187,7 +187,7 @@ resultado más: esa pantalla no sabe de tipos.
 Las pistas se reservan **por franja horaria**, así que las y veinte no son una
 hora rara: son una hora que no se puede reservar. El servidor exige la hora
 en punto y que el partido quepa entero en el horario de las pistas: de lunes
-a sábado de 8:00 a 21:00, el domingo de 9:00 a 18:00 (`horaPermitida` en
+a sábado de 8:00 a 21:00, el domingo de 9:00 a 19:00 (`horaPermitida` en
 `api/partidos.js`, que usa `api/_horario.js`). La página ofrece un `<select>`
 con las horas de esa fecha, con 19:00 por defecto si está. Son las mismas que
 se marcan en `/day` (Adrián, 2026-12-07; hasta entonces los partidos iban de

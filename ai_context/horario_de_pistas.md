@@ -1,9 +1,10 @@
 # Horario de las pistas
 
-**De lunes a sábado de 8:00 a 21:00; el domingo de 9:00 a 18:00.** Decisión de
-Adrián, 2026-12-07. Es la hora de **uso**: el partido tiene que caber entero
-dentro. Uno de dos horas un martes empieza como muy tarde a las 19:00; uno de
-una hora el domingo, a las 17:00.
+**De lunes a sábado de 8:00 a 21:00; el domingo de 9:00 a 19:00.** Decisión de
+Adrián, 2026-12-07, con el domingo corregido el 2026-12-12. Es la hora de
+**uso**: el partido tiene que caber entero dentro. Uno de dos horas un martes
+empieza como muy tarde a las 19:00; uno de una hora el domingo, a las 18:00, y
+uno de dos, a las 17:00.
 
 ## Dónde está la regla: dos copias
 
@@ -52,4 +53,9 @@ Los votos de disponibilidad guardados fuera del horario (un domingo a las
 
 Hasta el 2026-12-07 cada pantalla tenía su rango y ninguno miraba el domingo:
 `/day` de 9:00 a 21:00, crear partido y Apocalipsis de 7:00 a 23:00. Ese día
-pasó por 7–23 en todas (revertido), 9–21 en todas, y quedó en el de arriba.
+pasó por 7–23 en todas (revertido), 9–21 en todas, y quedó en 8–21 y 9–18 el domingo.
+
+El 2026-12-12 el domingo pasó a cerrar a las 19:00. Fue un malentendido: «la
+última reserva del domingo es a las 18:00» quería decir la franja de 18:00 a
+19:00, no que a las 18:00 se cerrara. Lo avisó Jorge S por el buzón. Ante una
+hora límite, preguntar si es la de empezar o la de acabar.

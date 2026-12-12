@@ -1,6 +1,6 @@
 // El horario de las pistas, para las paginas: de lunes a sabado de 8:00 a
-// 21:00 y el domingo de 9:00 a 18:00 (Adrian, 2026-12-07). Es la hora de uso:
-// el partido entero tiene que caber dentro.
+// 21:00 y el domingo de 9:00 a 19:00 (Adrian, 2026-12-07 y 2026-12-12). Es
+// la hora de uso: el partido entero tiene que caber dentro.
 //
 // Es la misma regla que api/_horario.js, que es quien la exige; esta copia
 // existe porque las paginas son estaticas. Si cambia una, cambia la otra.
@@ -9,7 +9,7 @@
 // La usan /partido-nuevo (horas de empezar), /apocalipsis-nuevo (empieza y
 // acaba) y /day (las franjas de una hora).
 (function () {
-  const HORARIO = { diario: [8, 21], domingo: [9, 18] };
+  const HORARIO = { diario: [8, 21], domingo: [9, 19] };
   const fechaMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
   const hoy = () => fechaMadrid.format(new Date());
 
