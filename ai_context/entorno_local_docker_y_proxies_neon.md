@@ -1,12 +1,13 @@
 # El entorno local de Docker
 
-`docker compose up -d --build` levanta tres contenedores:
+`docker compose up -d --build` levanta cuatro contenedores:
 
 | Servicio | Para qué |
 | --- | --- |
 | `postgres` | Postgres 17 de verdad. Puerto **5433** en el host, para no chocar con uno instalado. |
 | `app` | Express que imita a Vercel: sirve los `.html` y enruta `api/*.js` como si fueran funciones. Cada endpoint nuevo necesita su línea en `FUNCTIONS` de `docker/server.js`. |
 | `mailpit` | Buzón de pruebas: recoge los correos de la app y no los manda fuera. Se leen en `http://localhost:8025`, y por API en `/api/v1/search?query=to:…` ([[cuentas_y_sesiones]]). |
+| `backup` | Copia diaria de **producción** a `backups/diarias`. Sólo lee de prod ([[copia_diaria_de_produccion]]). |
 
 La app se publica en **`http://localhost:3001`** (el proceso sigue escuchando
 en el 3000 dentro del contenedor). Se cambió el 2026-11-04 porque otro proyecto
