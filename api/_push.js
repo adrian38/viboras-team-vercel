@@ -21,9 +21,6 @@ const TITULOS = {
   tablon: 'Nuevo anuncio del tablón', alta: 'Solicitud de alta', buzon: 'Nuevo mensaje en el buzón',
   'buzon-respuesta': 'Respuesta del buzón'
 };
-// `alta` es urgente porque quien se registra espera la aprobacion: con
-// prioridad normal el servicio puede guardarlo hasta que el movil despierte.
-const URGENTES = new Set(['cancelacion', 'cambio', 'plaza', 'reserva:1', 'reserva:2', '2h', 'alta']);
 
 // Igual que avisos y match_feedback: fuera de ensureSchema, que esta en el
 // techo de tamano (ai_context/tamano_del_codigo_y_trinquete.md).
@@ -122,14 +119,15 @@ async function registrarEntrega(userId, batchId, s) {
 
 async function enviarUno(userId, batchId, s, aviso, opciones) {
   const receiptToken = await registrarEntrega(userId, batchId, s);
-  const envio = { TTL: opciones.ttl, timeout: 5000, urgency: aviso.urgente === false ? 'normal' : 'high' };
+  // Siempre alta, sea el aviso que sea (Adrian, 2026-12-15): con `normal` Android
+  // los guardaba hasta que el movil despertaba, y llegaban horas tarde.
+  const envio = { TTL: opciones.ttl, timeout: 5000, urgency: 'high' };
   if (opciones.topic) envio.topic = opciones.topic;
   const datos = {
     title: aviso.title || 'Víboras Team', body: aviso.body || '',
     url: aviso.url || '/', tag: aviso.tag, receiptToken
   };
   if (Number.isInteger(aviso.unread)) datos.unread = aviso.unread;
-  if (typeof aviso.urgente === 'boolean') datos.urgente = aviso.urgente;
   if (aviso.recordatorioPartidoId) datos.recordatorioPartidoId = aviso.recordatorioPartidoId;
   if (aviso.partidoCanceladoId) datos.partidoCanceladoId = aviso.partidoCanceladoId;
   const cuerpo = JSON.stringify(datos);
@@ -251,7 +249,6 @@ async function mandar(consulta, aviso) {
     const topic = partidoId ? `partido-${partidoId}` : aviso.matchId ? `marcador-${aviso.matchId}` : undefined;
     const cuerpo = {
       title: aviso.titulo || TITULOS[aviso.evento] || 'Víboras Team', body: aviso.texto, url: aviso.enlace || '/',
-      urgente: URGENTES.has(aviso.evento),
       tag: topic, recordatorioPartidoId: aviso.recordatorioPartidoId, partidoCanceladoId: aviso.partidoCanceladoId
     };
     const cantidades = await contarAvisos(rows);
