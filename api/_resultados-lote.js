@@ -25,7 +25,7 @@ async function crearTabla() {
   await instalarBorradoDeResultados();
 }
 
-function ensureLotes() {
+export function ensureLotes() {
   if (!esquema) esquema = crearTabla().catch((err) => { esquema = null; throw err; });
   return esquema;
 }

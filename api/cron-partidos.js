@@ -13,6 +13,7 @@ import { ensurePartidosSchema } from './_partidos.js';
 import { pasada } from './_partidos-cron.js';
 import { cerrarConvocatoriasYaJugadas } from './_resultados-lote.js';
 import { recalcularSinRuido } from './_rating.js';
+import { ensurePendientesSchema } from './_pendientes.js';
 
 // Comparacion en tiempo constante, como las contrasenas: un `===` filtra el
 // secreto por el tiempo que tarda en fallar.
@@ -49,6 +50,10 @@ export default async function handler(req, res) {
     // meter o editar un resultado, pero si una de esas veces fallo, la tabla
     // se queda vieja y callada. Aqui se vuelve a intentar.
     const rating = await recalcularSinRuido('pasada del cron');
+    // La vista que mira el lanzador antes de llamar aqui. Va la ultima y sin
+    // tirar la pasada: los recordatorios ya han salido. Si falta, lo dice el
+    // lanzador.
+    await ensurePendientesSchema().catch((err) => console.error('Vista cron_pendientes', err));
     res.status(200).json({ ok: true, ...hecho, cerradas, rating });
   } catch (err) {
     console.error('cron-partidos error', err);
