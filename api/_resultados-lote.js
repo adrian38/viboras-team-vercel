@@ -117,20 +117,12 @@ export async function cerrarConvocatoriaDe(m, matchId, vinculados = [matchId]) {
   }
 }
 
-// La misma regla que `cerrarConvocatoriaDe`, pero mirando hacia atras: cierra
-// la convocatoria abierta que ya tiene su resultado en `matches` sin enlazar.
-// Existe porque el cierre al subir solo llego a produccion el 2026-12-07, y la
-// convocatoria del 03/12 de las 17:00 se quedo en «Jugados» pidiendo un
-// resultado que ya contaba en el rating (el partido 86). Corre en cada pasada
-// del cron, asi que tambien arregla un resultado corregido despues en el
-// Historial. Solo partidos sueltos (evento 1) con marcador, y ninguno que ya
-// cierre otra convocatoria o venga de un lote con la suya. Cada convocatoria
-// toma el primer partido; cada partido cierra como mucho una, la que antes
-// empieza. Devuelve cuantas cerro.
-export async function cerrarConvocatoriasYaJugadas() {
-  await ensureLotes();
-  const { rows } = await sql`
-    WITH abiertas AS (
+// Que convocatorias abiertas tienen ya su resultado sin enlazar: la busqueda
+// de `cerrarConvocatoriasYaJugadas`, aparte como INSTANTES porque la usa tambien
+// la vista `cron_pendientes` (_pendientes.js). Lo que hay que cerrar sale en
+// `parejas` (id de la convocatoria, match_id).
+export const CONVOCATORIAS_YA_JUGADAS = `
+    abiertas AS (
       SELECT c.id, c.empieza_at,
         to_char(c.empieza_at AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY') AS dia,
         to_char(c.empieza_at AT TIME ZONE 'Europe/Madrid', 'YYYY-MM-DD') AS dia_iso,
@@ -153,11 +145,26 @@ export async function cerrarConvocatoriasYaJugadas() {
       ORDER BY a.id, l.id
     ), parejas AS (
       SELECT DISTINCT ON (match_id) id, match_id FROM por_convocatoria ORDER BY match_id, empieza_at, id
-    )
+    )`;
+
+// La misma regla que `cerrarConvocatoriaDe`, pero mirando hacia atras: cierra
+// la convocatoria abierta que ya tiene su resultado en `matches` sin enlazar.
+// Existe porque el cierre al subir solo llego a produccion el 2026-12-07, y la
+// convocatoria del 03/12 de las 17:00 se quedo en «Jugados» pidiendo un
+// resultado que ya contaba en el rating (el partido 86). Corre en cada pasada
+// del cron, asi que tambien arregla un resultado corregido despues en el
+// Historial. Solo partidos sueltos (evento 1) con marcador, y ninguno que ya
+// cierre otra convocatoria o venga de un lote con la suya. Cada convocatoria
+// toma el primer partido; cada partido cierra como mucho una, la que antes
+// empieza. Devuelve cuantas cerro.
+export async function cerrarConvocatoriasYaJugadas() {
+  await ensureLotes();
+  const { rows } = await sql.query(`
+    WITH ${CONVOCATORIAS_YA_JUGADAS}
     UPDATE partidos_previstos p SET cerrado_at = now(), match_id = parejas.match_id
     FROM parejas
     WHERE p.id = parejas.id AND p.cerrado_at IS NULL AND p.cancelado_at IS NULL
-    RETURNING p.id`;
+    RETURNING p.id`);
   return rows.length;
 }
 
