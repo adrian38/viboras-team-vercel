@@ -204,7 +204,14 @@ infrecuentes, así que el 2026-11-02 se pasó a `urgency: 'high'` para todos.
 Ahora los títulos distinguen las cancelaciones, cambios, plazas, reservas y
 partidos próximos, las acciones pendientes y los avisos informativos. Sólo
 los avisos con poco margen, los cambios y las cancelaciones usan urgencia
-alta, además del aviso de prueba. Ésa es una indicación al servicio de entrega.
+alta, además del aviso de prueba y del «pide entrar» a los administradores.
+Ésa es una indicación al servicio de entrega.
+
+El «pide entrar» se quedó fuera de `URGENTES` el 2026-12-05 sin motivo
+escrito, y las altas empezaron a llegar al administrador con mucho retraso:
+`normal` deja al servicio guardar el aviso hasta que el móvil despierta.
+Quien se registra está esperando la aprobación, así que el 2026-12-15 volvió
+a urgencia alta (también vibra, por `sw.js`).
 El teléfono decide el sonido y la vibración.
 
 El recordatorio usa fecha y hora peninsular en el móvil. Una reserva o un
