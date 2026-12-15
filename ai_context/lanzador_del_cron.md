@@ -29,8 +29,10 @@ crea `ensurePendientesSchema` (`api/_pendientes.js`), que llama el propio
 | `convocatorias` | `CONVOCATORIAS_YA_JUGADAS`, en `api/_resultados-lote.js` |
 | `rating` | `RATING_VIEJO`, en `api/_rating.js` |
 
-**Cambiar una de esas reglas cambia la vista al primer cron tras desplegar**,
-que es como mucho la llamada de la hora siguiente. Y una vista sujeta a sus
+**Cambiar una de esas reglas cambia la vista al primer cron tras desplegar.**
+En prod es como mucho la llamada de la hora siguiente de cron-job.org. En
+`dev` no hay ninguna fija: tras desplegar un cambio de reglas, o si la vista no
+existe, un «Test run» del trabajo «Viboras dev». Y una vista está sujeta a sus
 tablas: cambiar el tipo de una columna que use, o borrarla, falla hasta hacer
 antes `DROP VIEW cron_pendientes` (se vuelve a crear sola).
 
@@ -47,7 +49,8 @@ los jugadores a la vez. Ve:
 De propina, cambiar el nombre o el lado de pista de un jugador provoca una
 llamada que no hacía falta. Es una, no una cada cinco minutos.
 
-**No ve**, y lo cubre la llamada de cada hora:
+**No ve**, y lo cubre la llamada de cada hora de cron-job.org, que es sólo de
+prod (en `dev` se pone al día en la siguiente llamada, la que sea):
 
 - **Un resultado borrado**: no deja fila que mirar. Quien borra ya recalcula;
   esto sólo importa si ese recálculo falló.
@@ -66,18 +69,20 @@ leerla; con el bloque de la app, `permission denied`.
 
 - Una vuelta cada cinco minutos, a los :00, :05… más 5 segundos, para que un
   aviso de las 10:00 ya haya vencido al mirar.
-- La primera vuelta de cada hora, y la del arranque, **llama sin mirar la
-  vista**. Si esa llamada falla, se repite en la vuelta siguiente.
+- **Nunca llama sin mirar**, ni cada hora ni al arrancar (Adrián, 2026-12-15):
+  existe para llamar sólo cuando hace falta. La llamada fija de prod es la de
+  cron-job.org, y en `dev` no hay. Por eso un secreto equivocado no se nota al
+  arrancar, sino la primera vez que hay trabajo: 401 y `unhealthy`.
 - Un entorno que falla no para al otro.
-- El registro sólo habla cuando llama o cuando algo falla. Una hora sin
-  ninguna línea de un entorno es que está parado.
+- El registro sólo habla cuando llama o cuando algo falla: puede pasar días
+  callado. Si está vivo lo dice `docker compose ps`, no el registro.
 - `unhealthy` si la última vuelta no terminó bien, si el bucle lleva parado
   más de diez minutos o si no queda ningún entorno con secreto. **No avisa**:
   hay que mirarlo.
 - Un 200 con un `null` o un `"ok":false` dentro cuenta como fallo: el endpoint
   responde así cuando le falla una de sus partes.
-- Si no puede leer la vista, **no llama** en esa vuelta (salvo la de cada
-  hora). Llamar a ciegas devolvería sin avisar el consumo que esto quita.
+- Si no puede leer la vista, **no llama** en esa vuelta: llamar a ciegas
+  devolvería sin avisar el consumo que esto quita.
 
 ## En producción la vista se creó a mano
 
@@ -151,4 +156,8 @@ LANZADOR_ENTORNOS=local CRON_SECRET=loquesea docker compose up -d app lanzador
 docker compose exec postgres psql -U postgres -d padel -c 'SELECT * FROM cron_pendientes'
 ```
 
-La primera llamada es la del arranque y lo resuelve todo: sembrar **después**.
+En una base sin la vista hay que llamar una vez a mano para que se cree:
+
+```bash
+curl -H 'Authorization: Bearer loquesea' http://localhost:3001/api/cron-partidos
+```
