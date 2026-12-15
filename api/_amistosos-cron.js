@@ -19,7 +19,7 @@
 import { sql } from './_sql.js';
 import { ensureAvisosSchema } from './_avisos.js';
 import { pushAJugadores } from './_push.js';
-import { INSTANTES, VENTANA_HORAS, textoDe, pushDeRecordatorio, enlaceDe } from './_partidos-cron.js';
+import { INSTANTES, vencidosDe, textoDe, pushDeRecordatorio, enlaceDe } from './_partidos-cron.js';
 import { partidoDice } from './_partidos-avisos.js';
 import { ocupadasDe } from './_amistosos.js';
 
@@ -37,12 +37,7 @@ export async function sellarVencidos(partidoId) {
 async function vencidos() {
   const { rows } = await sql.query(`
     SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, x.clave, x.cuando
-    FROM amistosos p ${INSTANTES}
-    WHERE p.cancelado_at IS NULL AND p.cerrado_at IS NULL
-      AND x.cuando IS NOT NULL
-      AND x.cuando <= now() AND x.cuando > now() - interval '${VENTANA_HORAS} hours'
-      AND (CASE WHEN x.clave = 'resultado' THEN p.empieza_at < now() ELSE p.empieza_at > now() END)
-      AND NOT EXISTS (SELECT 1 FROM amistoso_avisos a WHERE a.partido_id = p.id AND a.clave = x.clave)
+    ${vencidosDe('amistosos', 'amistoso_avisos')}
     ORDER BY p.id, x.cuando`);
   return rows;
 }

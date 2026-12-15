@@ -73,15 +73,22 @@ export async function sellarVencidos(partidoId) {
 // Lo que vence en esta pasada: sin resolver, dentro de la ventana, y del lado
 // correcto del partido —`resultado` mira a los ya jugados y los otros cinco a
 // los que aun no han empezado—.
-async function vencidos() {
-  const { rows } = await sql.query(`
-    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.tipo, x.clave, x.cuando
-    FROM partidos_previstos p ${INSTANTES}
+//
+// Es el FROM y el WHERE de las dos `vencidos()`, la de aqui y la de
+// _amistosos-cron.js, y de la vista `cron_pendientes` (_pendientes.js): las
+// tres tienen que ver lo mismo. Los nombres de tabla son literales del codigo.
+export const vencidosDe = (tabla, avisos) => `
+    FROM ${tabla} p ${INSTANTES}
     WHERE p.cancelado_at IS NULL AND p.cerrado_at IS NULL
       AND x.cuando IS NOT NULL
       AND x.cuando <= now() AND x.cuando > now() - interval '${VENTANA_HORAS} hours'
       AND (CASE WHEN x.clave = 'resultado' THEN p.empieza_at < now() ELSE p.empieza_at > now() END)
-      AND NOT EXISTS (SELECT 1 FROM partido_avisos a WHERE a.partido_id = p.id AND a.clave = x.clave)
+      AND NOT EXISTS (SELECT 1 FROM ${avisos} a WHERE a.partido_id = p.id AND a.clave = x.clave)`;
+
+async function vencidos() {
+  const { rows } = await sql.query(`
+    SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.tipo, x.clave, x.cuando
+    ${vencidosDe('partidos_previstos', 'partido_avisos')}
     ORDER BY p.id, x.cuando`);
   return rows;
 }
