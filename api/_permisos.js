@@ -1,9 +1,9 @@
 // Le quita a la Data API de Supabase todo lo que hay en `public`.
 //
-// Supabase publica ese esquema por HTTP y da por defecto TODOS los permisos
-// (leer, escribir, borrar) a los roles `anon` y `authenticated` sobre cada
-// tabla que se crea. Sin RLS, que aqui no hay, la clave `anon` bastaba para
-// leer `users` o borrar `matches`. La app no pasa por ahi: entra como
+// Supabase da por defecto TODOS los permisos (leer, escribir, borrar) a los
+// roles `anon` y `authenticated` sobre cada tabla que se crea. En prod la Data
+// API esta apagada en el panel; si alguien la encendiera, sin RLS, que aqui no
+// hay, la clave `anon` bastaria para leer `users` o borrar `matches`. La app no pasa por ahi: entra como
 // `postgres`, el dueno de las tablas, asi que no pierde nada.
 //
 // Lo llama el cron, no las pantallas: no hace falta en cada arranque, porque
