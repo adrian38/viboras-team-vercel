@@ -21,7 +21,9 @@ const TITULOS = {
   tablon: 'Nuevo anuncio del tablón', alta: 'Solicitud de alta', buzon: 'Nuevo mensaje en el buzón',
   'buzon-respuesta': 'Respuesta del buzón'
 };
-const URGENTES = new Set(['cancelacion', 'cambio', 'plaza', 'reserva:1', 'reserva:2', '2h']);
+// `alta` es urgente porque quien se registra espera la aprobacion: con
+// prioridad normal el servicio puede guardarlo hasta que el movil despierte.
+const URGENTES = new Set(['cancelacion', 'cambio', 'plaza', 'reserva:1', 'reserva:2', '2h', 'alta']);
 
 // Igual que avisos y match_feedback: fuera de ensureSchema, que esta en el
 // techo de tamano (ai_context/tamano_del_codigo_y_trinquete.md).
