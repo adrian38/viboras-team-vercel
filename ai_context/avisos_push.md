@@ -197,21 +197,26 @@ avisos de la app instalada) y queda sin resolver.
 
 ## Prioridad y diagnóstico por etapas
 
-El envío usaba la prioridad Web Push predeterminada: `web-push` genera
-`Urgency: normal` si no se le pasa nada. Eso permite que el servicio retrase el
-mensaje por batería o reposo. Todos los avisos de esta app son visibles y muy
-infrecuentes, así que el 2026-11-02 se pasó a `urgency: 'high'` para todos.
-Ahora los títulos distinguen las cancelaciones, cambios, plazas, reservas y
-partidos próximos, las acciones pendientes y los avisos informativos. Sólo
-los avisos con poco margen, los cambios y las cancelaciones usan urgencia
-alta, además del aviso de prueba y del «pide entrar» a los administradores.
-Ésa es una indicación al servicio de entrega.
+**Todos los avisos van con `urgency: 'high'`, sin excepción** (Adrián,
+2026-12-15). Está fijo en `enviarUno` (`api/_push.js`), no en una lista: un
+aviso nuevo nace ya con prioridad alta. `web-push` pone `normal` si no se le
+pasa nada, y con `normal` el servicio guarda el aviso hasta que el móvil
+despierta.
 
-El «pide entrar» se quedó fuera de `URGENTES` el 2026-12-05 sin motivo
-escrito, y las altas empezaron a llegar al administrador con mucho retraso:
-`normal` deja al servicio guardar el aviso hasta que el móvil despierta.
-Quien se registra está esperando la aprobación, así que el 2026-12-15 volvió
-a urgencia alta (también vibra, por `sw.js`).
+Hubo una lista de urgentes del 2026-12-05 al 2026-12-15 y falló dos veces, las
+dos en silencio, porque lo que no estaba en ella salía con `normal`:
+
+- El «pide entrar»: las altas llegaban al administrador con mucho retraso.
+- «Se ha apuntado» y «¡Partido completo!»: el servicio aceptó uno a las
+  19:03:12, el PC de Adrián lo recibió en el acto y su Android a las 21:21:23,
+  con el partido ya completo.
+
+**`high` no garantiza la hora.** Con alta también hubo retrasos en Android esa
+semana: un «En 2 horas» tardó 21 minutos y un «cambio», 26. Eso ya es del
+teléfono (ahorro de batería, Chrome restringido en segundo plano). Para saber
+de quién es el retraso, comparar `created_at` y `received_at` en
+`push_delivery_tests`. El cron sólo interviene en los recordatorios.
+
 El teléfono decide el sonido y la vibración.
 
 El recordatorio usa fecha y hora peninsular en el móvil. Una reserva o un
@@ -448,7 +453,7 @@ transitoria de que reaparezca una restricción térmica.
 
 ## La vibración la decide el canal de Android, no `sw.js` (2026-11-30)
 
-Para los urgentes `sw.js` pide `vibrate: [200, 100, 200]` y `renotify` cuando
+Para todos, `sw.js` pide `vibrate: [200, 100, 200]` y `renotify` cuando
 sustituyen una notificación con `tag`. Un recordatorio que llega después de
 una cancelación muestra esa cancelación con su título y sin volver a alertar.
 `renotify` permite que una sustitución vuelva a alertar y requiere `tag`.
