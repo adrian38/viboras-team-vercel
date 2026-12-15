@@ -94,10 +94,10 @@ services:
       postgres:
         condition: service_healthy
 
-  # Copia diaria de PRODUCCION a ./backups/diarias. Solo lee de prod; restaura
-  # cada copia en una base de ensayo del Postgres de arriba y, si entra, borra
-  # la de antier. `docker compose ps` la da por unhealthy si falta la del
-  # ultimo cierre. Detalle: ai_context/copia_diaria_de_produccion.md
+  # Copia diaria de prod y de dev a ./backups/diarias. De Supabase solo lee;
+  # restaura cada copia en una base de ensayo del Postgres de arriba y, si
+  # entra, borra la de antier de ese entorno. `docker compose ps` la da por
+  # unhealthy si falta alguna del ultimo cierre. Detalle: ai_context/copia_diaria_de_produccion.md
   backup:
     image: postgres:17
     container_name: padel-backup
@@ -108,6 +108,7 @@ services:
       TZ: Europe/Madrid
       CIERRE: "23:59"
       DIAS: "2"
+      ENTORNOS: "prod dev"
       # El Postgres local, donde se ensaya la restauracion.
       PGHOST: postgres
       PGUSER: postgres

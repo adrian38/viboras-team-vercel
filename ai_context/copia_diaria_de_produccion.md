@@ -1,4 +1,4 @@
-# La copia diaria de producción
+# La copia diaria de producción y de dev
 
 Supabase gratuito no hace copias ([[entornos_en_supabase]]). Desde el
 2026-12-12 las hace el servicio `backup` de `docker-compose.yml`, en el equipo
@@ -8,8 +8,12 @@ más que construir.
 - Al cierre del día (`CIERRE`, 23:59 de Madrid) vuelca `viboras-prod` en
   `backups/diarias/prod-diaria-AAAAMMDD-HHMM.sql.gz`. La fecha es la de cuando
   se sacó, no la del cierre que cubre.
-- De producción sólo lee, y comprueba el ref antes: con la cadena de `dev` se
-  niega.
+- Desde el 2026-12-15 hace lo mismo con `viboras-dev`, en
+  `dev-diaria-AAAAMMDD-HHMM.sql.gz` (`ENTORNOS: "prod dev"` en el compose).
+- De Supabase sólo lee, y comprueba el ref antes: con la cadena del otro
+  entorno se niega.
+- Cada entorno va por su cuenta: si falla uno, el otro se copia igual, y la
+  limpieza de uno no cuenta ni borra las copias del otro.
 
 ## Cuándo se borra
 
@@ -24,14 +28,14 @@ bien la de hoy se borra la de antier. Es `DIAS: "2"` en el compose.
 - Se cuentan días **con copia**, no fechas: tras una semana con el equipo
   apagado quedan la nueva y la última que hubiera, no una sola.
 - Dos copias del mismo día cuentan como una y se queda la más nueva.
-- Sólo mira `prod-diaria-*`. Las sacadas a mano en `backups/` no las toca.
+- Sólo mira `prod-diaria-*` y `dev-diaria-*`. Las sacadas a mano en `backups/` no las toca.
 
 ## Lo que no hace
 
 - **Con el equipo o Docker apagados no hay copia.** Sale al volver a
   encenderlos, con los datos de ese momento. Docker Desktop tenía apagado el
   arranque con Windows el 2026-12-12 (`AutoStart: false`).
-- **No avisa.** Si falta la copia del último cierre, `docker compose ps` pone
+- **No avisa.** Si a alguno de los dos le falta la copia del último cierre, `docker compose ps` pone
   `unhealthy` unos diez minutos después; hay que mirarlo.
 - **No protege del disco**: las copias viven en el mismo equipo.
 - **No ve un borrado parcial.** Si en prod desaparece media tabla, la copia
@@ -43,7 +47,7 @@ bien la de hoy se borra la de antier. Es `DIAS: "2"` en el compose.
 
 ```bash
 docker compose logs backup                          # qué ha hecho
-docker compose exec backup sh -c 'bash /backup.sh ahora'   # una copia ya (con sh -c, o Git Bash cambia la ruta)
+docker compose exec backup sh -c 'bash /backup.sh ahora'   # una copia de cada uno ya (con sh -c, o Git Bash cambia la ruta)
 ```
 
 Para mirar una copia sin tocar `padel`, en una base aparte:

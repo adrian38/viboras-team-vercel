@@ -70,8 +70,8 @@ que hace `case` en los comandos de `CLAUDE.md`.
   `backup` del Docker local ([[copia_diaria_de_produccion]]).
 - **No cobra por horas encendida**, que es lo que tumbó Neon: el cron cada cinco
   minutos ya no cuesta nada. A cambio, un proyecto sin actividad en una semana
-  se pausa; el cron lo evita en prod. El de `dev` está parado desde el
-  2026-12-15 ([[recordatorios_y_cron]]).
+  se pausa; lo evitan las consultas del lanzador en los dos
+  ([[lanzador_del_cron]]).
 - **Dos proyectos gratuitos activos como mucho**: prod y dev los ocupan.
 - **`extra_float_digits = 0`**: los `double precision` (rating, RD) salen con
   15 cifras en vez de las 17 de Neon. Lo guardado es idéntico; lo leído difiere
