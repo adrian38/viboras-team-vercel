@@ -11,7 +11,7 @@
 //
 // Detalle: ai_context/rating_en_el_servidor.md
 import { sql } from './_sql.js';
-import { ensureSchema } from './_db.js';
+import { ensureSchema, EVENTOS_DE_TORNEO } from './_db.js';
 import { calcularRatings } from './_motor.js';
 import {
   TIPOS_DE_RATING, nombresDeJugadores, ratingsDePartida, votosDeNivel, partidosDeTipos
@@ -34,6 +34,35 @@ export function ensureRatingSchema() {
   if (!listo) listo = crearColumnas().catch((err) => { listo = null; throw err; });
   return listo;
 }
+
+// Si algo de lo que entra al motor cambio despues del ultimo recalculo.
+//
+// `matches` no guarda cuando se toco cada fila, asi que se mira su `xmin`, la
+// transaccion que la escribio, contra la del ultimo recalculo. Como ese UPDATE
+// escribe a todos los jugadores a la vez, su transaccion es la mas antigua de
+// las filas con el `rating_at` mas nuevo: a quien se le cambie el nombre o el
+// lado despues le queda una mas joven. `age` cuenta al reves: menos es mas
+// reciente.
+//
+// Ve resultados nuevos y editados que puntuen, votos de nivel, jugadores
+// nuevos y el rating de partida. NO ve un resultado borrado, que no deja fila:
+// su recalculo lo hace quien borra y, si falla, la llamada de cada hora.
+// Tampoco el cambio de dia, que envejece el RD; lo cubre la llamada de las 00.
+//
+// Los tipos van escritos en el texto porque una vista no admite parametros.
+const PUNTUAN = TIPOS_DE_RATING.filter((t) => !EVENTOS_DE_TORNEO.includes(t)).map((t) => `'${t}'`).join(', ');
+
+export const RATING_VIEJO = `EXISTS (
+    WITH ultimo AS (
+      SELECT COALESCE(max(age(p.xmin)), 2147483647) AS edad FROM players p
+      WHERE p.rating_at = (SELECT max(rating_at) FROM players)
+    )
+    SELECT 1 FROM ultimo u
+    WHERE EXISTS (SELECT 1 FROM players p WHERE age(p.xmin) < u.edad)
+      OR EXISTS (SELECT 1 FROM matches m JOIN events e ON e.id = m.event_id
+        WHERE e.type IN (${PUNTUAN}) AND age(m.xmin) < u.edad)
+      OR EXISTS (SELECT 1 FROM match_feedback f WHERE f.nivel IS NOT NULL AND age(f.xmin) < u.edad)
+  )`;
 
 // Recalcula el rating de TODOS y lo guarda. Es todo o nada a propósito: el
 // Glicko de uno depende de contra quién jugó, así que no existe «recalcular
