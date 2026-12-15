@@ -91,8 +91,9 @@ volver a crearla a mano, o el lanzador mirará con las reglas viejas. Al
 desplegar `dev` en `viboras`, la primera pasada del cron la sustituye por la
 completa.
 
-Ese día el lanzador se arrancó en el PC de Adrián, sólo para prod y sin
-`backup`. Si pasa a un servidor, pararlo aquí (`docker compose stop lanzador`).
+Ese día el lanzador se arrancó en el PC de Adrián, sólo para prod, junto a
+`backup`. Si pasan a un servidor, pararlos aquí (`docker compose stop lanzador
+backup`).
 
 ## Los secretos
 
