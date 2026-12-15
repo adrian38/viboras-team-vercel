@@ -163,10 +163,9 @@ servidor caído, los avisos pueden llegar hasta una hora tarde: `reserva:1` y
 `reserva:2`, con la franja ya abierta.
 
 El trabajo «Viboras dev» está **parado a propósito** desde el 2026-12-15: lo paró
-Adrián para no gastar CPU de Vercel. Que en `dev` no salgan recordatorios ni se
-recalcule solo el rating no es una avería. Para una prueba suelta basta su «Test
-run». Ojo: era también lo que evitaba que Supabase pausara `viboras-dev` por una
-semana sin actividad; eso lo cubrirá el lanzador si atiende a `dev`.
+Adrián para no gastar CPU de Vercel. A `dev` lo atiende sólo el lanzador, sin
+respaldo, y eso es también lo que evita que Supabase pause `viboras-dev` por una
+semana sin actividad.
 
 **`vercel.json` no tiene ni tendrá una entrada `crons`.** La cuenta está en el
 plan **Hobby** —comprobado el 2026-11-21 con `npx vercel@latest teams ls`:

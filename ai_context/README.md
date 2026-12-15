@@ -177,7 +177,7 @@ que hay.
   cron (`api/_permisos.js`), por qué una tabla nueva nace cerrada, qué queda
   para el panel y cómo comprobarlo.
 - `copia_diaria_de_produccion.md`: el servicio `backup` de Docker que copia prod
-  al cierre del día en `backups/diarias`; por qué una copia sólo vale si se
+  y dev al cierre del día en `backups/diarias`; por qué una copia sólo vale si se
   restaura entera, cuáles borra y cuáles no toca, y qué no cubre (equipo
   apagado, avisar, otro disco).
 - `entorno_dev_y_clon_neon.md` (histórico, hasta 2026-12-10): la separación

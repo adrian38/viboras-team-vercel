@@ -93,7 +93,7 @@ Servicios que arranca:
 | `postgres`   | 5433   | la base de datos (volumen `pgdata`, persiste)          |
 | `app`        | 3001   | servidor Express que emula las funciones de Vercel     |
 | `mailpit`    | 8025   | recoge los correos de la app sin mandarlos fuera       |
-| `backup`     | —      | copia produccion cada dia (abajo)                      |
+| `backup`     | —      | copia produccion y dev cada dia (abajo)                |
 | `lanzador`   | —      | el reloj de los recordatorios; sin sus secretos en `.env.supabase` no hace nada |
 
 App en http://localhost:3001 y comprobacion de la conexion en
@@ -115,8 +115,9 @@ Los dumps de `backups/` estan montados en `/backups` dentro del contenedor:
 docker compose exec postgres psql -U postgres -d padel -f /backups/<fichero>.sql
 ```
 
-El servicio `backup` copia produccion cada dia a las 23:59 en
-`backups/diarias/`, comprueba que la copia se restaura y deja las dos ultimas.
+El servicio `backup` copia produccion y dev cada dia a las 23:59 en
+`backups/diarias/`, comprueba que cada copia se restaura y deja las dos
+ultimas de cada una.
 Si el equipo estaba apagado, la saca al encenderlo. Detalle en
 `ai_context/copia_diaria_de_produccion.md`.
 
