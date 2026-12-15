@@ -11,10 +11,11 @@ cuentas de `users` y `authenticated` leía `sessions`. En prod, los mismos
 permisos en sus 24 tablas y la vista, borrar incluido (ahí sólo se miró el
 catálogo).
 
-Para usarlo hacía falta la clave `anon` del proyecto. La app no la usa ni está
-en el repositorio, pero no es un secreto: Supabase la da para ponerla en el
-navegador. **No se sabe si alguien la usó**; lo diría el registro de la API del
-panel, que guarda poco tiempo.
+**En prod eso no llegó a estar expuesto**: la Data API está apagada en el panel
+(Integrations → Data API → «Enable Data API») y, según Adrián, lo ha estado
+siempre. Los permisos sobraban, pero no había por dónde usarlos. En
+`viboras-dev` no se ha mirado ese interruptor. Que PostgREST salga conectado en
+`pg_stat_activity` **no significa que esté encendida**: en prod sale igual.
 
 ## Qué lo cierra
 
@@ -37,9 +38,8 @@ en frío, y un fallo ahí dejaría a la gente sin entrar.
   clave sí es secreta; aquí no la usa nadie.
 - **No cambia los permisos por defecto de `supabase_admin`**: `postgres` no
   puede. Sólo afectan a lo que cree ese rol, que hoy no es nada.
-- **No apaga la Data API.** Eso es un ajuste del panel de cada proyecto, y
-  apagarla es lo recomendable: no la usa nada. Esto es la segunda barrera, la
-  que sigue ahí si alguien la enciende.
+- **No apaga la Data API.** Eso es el ajuste del panel, que es la primera
+  barrera. Esto es la segunda, la que sigue ahí si alguien la enciende.
 
 Si un día se quiere usar `supabase-js` desde el navegador, no basta con volver
 a dar permisos: la pasada siguiente los quita. Habría que poner RLS en esas

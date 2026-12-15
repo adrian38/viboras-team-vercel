@@ -63,8 +63,8 @@ que hace `case` en los comandos de `CLAUDE.md`.
 
 ## Diferencias con Neon que se notan
 
-- **Publica `public` por HTTP**, con permisos para cualquiera que tenga la
-  clave `anon`. La app se los quita: [[data_api_de_supabase_cerrada]].
+- **Puede publicar `public` por HTTP** (la Data API, apagada en prod) y da
+  permisos por defecto a `anon`. La app se los quita: [[data_api_de_supabase_cerrada]].
 - **Sin copias de seguridad.** El plan gratuito no las hace. Supabase recomienda
   `supabase db dump` (o `pg_dump`) y guardarlas fuera. Las hace el servicio
   `backup` del Docker local ([[copia_diaria_de_produccion]]).
