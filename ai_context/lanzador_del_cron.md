@@ -79,9 +79,20 @@ leerla; con el bloque de la app, `permission denied`.
 - Si no puede leer la vista, **no llama** en esa vuelta (salvo la de cada
   hora). Llamar a ciegas devolvería sin avisar el consumo que esto quita.
 
-Por eso **producción no está cubierta hasta desplegar `viboras` con la
-vista**: antes, el lanzador sólo le hace la llamada de cada hora y sale
-`unhealthy`.
+## En producción la vista se creó a mano
+
+El 2026-12-15, con permiso de Adrián, para no desplegar `dev` entera (lleva los
+amistosos nuevos, que el grupo aún no tiene). Es la misma consulta **sin la
+parte de amistosos**, cuyas tablas no existen en prod.
+
+Mientras `viboras` no tenga `api/_pendientes.js`, **nadie la mantiene al día**:
+si ahí se cambia `INSTANTES`, la ventana o el cierre de convocatorias, hay que
+volver a crearla a mano, o el lanzador mirará con las reglas viejas. Al
+desplegar `dev` en `viboras`, la primera pasada del cron la sustituye por la
+completa.
+
+Ese día el lanzador se arrancó en el PC de Adrián, sólo para prod y sin
+`backup`. Si pasa a un servidor, pararlo aquí (`docker compose stop lanzador`).
 
 ## Los secretos
 
