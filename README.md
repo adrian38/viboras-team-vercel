@@ -93,6 +93,8 @@ Servicios que arranca:
 | `postgres`   | 5433   | la base de datos (volumen `pgdata`, persiste)          |
 | `app`        | 3001   | servidor Express que emula las funciones de Vercel     |
 | `mailpit`    | 8025   | recoge los correos de la app sin mandarlos fuera       |
+| `backup`     | —      | copia produccion cada dia (abajo)                      |
+| `lanzador`   | —      | el reloj de los recordatorios; sin sus secretos en `.env.supabase` no hace nada |
 
 App en http://localhost:3001 y comprobacion de la conexion en
 http://localhost:3001/health
@@ -127,6 +129,22 @@ docker compose exec -T -e PROD="$PROD" postgres sh -c 'pg_dump "$PROD" --no-owne
 ```
 
 `backups/` esta en `.gitignore`: contiene nombres reales de jugadores.
+
+### En el servidor: solo la copia y el lanzador
+
+El servidor siempre encendido no necesita la web. Con el repositorio y su
+`.env.supabase` (las dos cadenas, `CRON_SECRET_PROD` y `CRON_SECRET_DEV`):
+
+```bash
+docker compose up -d backup lanzador     # arrancar (levanta tambien postgres, para ensayar las copias)
+docker compose ps                        # healthy o unhealthy
+docker compose logs -f lanzador          # sus registros
+docker compose stop lanzador             # pararlo
+git pull && docker compose up -d --build --force-recreate backup lanzador   # actualizar
+```
+
+Sin `--force-recreate` seguiria corriendo el guion viejo. Detalle en
+`ai_context/lanzador_del_cron.md`.
 
 ### Parar
 
