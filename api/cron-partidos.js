@@ -14,6 +14,7 @@ import { pasada } from './_partidos-cron.js';
 import { cerrarConvocatoriasYaJugadas } from './_resultados-lote.js';
 import { recalcularSinRuido } from './_rating.js';
 import { ensurePendientesSchema } from './_pendientes.js';
+import { cerrarDataApi } from './_permisos.js';
 
 // Comparacion en tiempo constante, como las contrasenas: un `===` filtra el
 // secreto por el tiempo que tarda en fallar.
@@ -54,7 +55,13 @@ export default async function handler(req, res) {
     // tirar la pasada: los recordatorios ya han salido. Si falta, lo dice el
     // lanzador.
     await ensurePendientesSchema().catch((err) => console.error('Vista cron_pendientes', err));
-    res.status(200).json({ ok: true, ...hecho, cerradas, rating });
+    // Con un null en la respuesta el lanzador sale unhealthy: un permiso
+    // abierto no puede quedarse solo en un registro que nadie mira.
+    const permisos = await cerrarDataApi().catch((err) => {
+      console.error('Permisos de la Data API', err);
+      return null;
+    });
+    res.status(200).json({ ok: true, ...hecho, cerradas, rating, permisos });
   } catch (err) {
     console.error('cron-partidos error', err);
     if (!res.headersSent) res.status(500).json({ ok: false, error: 'server_error' });

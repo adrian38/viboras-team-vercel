@@ -172,6 +172,10 @@ que hay.
   Supabase; sus refs, regiones y hosts del pooler (cambian por proyecto), qué
   variables tiene cada entorno en Vercel, qué hay en cada base, en qué se nota
   el cambio respecto a Neon y qué sigue apuntando a Neon.
+- `data_api_de_supabase_cerrada.md`: Supabase da por defecto todos los permisos
+  de `public` a `anon` y `authenticated`, y aquí no hay RLS; cómo los quita el
+  cron (`api/_permisos.js`), por qué una tabla nueva nace cerrada, qué queda
+  para el panel y cómo comprobarlo.
 - `copia_diaria_de_produccion.md`: el servicio `backup` de Docker que copia prod
   al cierre del día en `backups/diarias`; por qué una copia sólo vale si se
   restaura entera, cuáles borra y cuáles no toca, y qué no cubre (equipo
