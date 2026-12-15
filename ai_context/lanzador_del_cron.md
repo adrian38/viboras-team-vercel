@@ -84,17 +84,17 @@ leerla; con el bloque de la app, `permission denied`.
 - Si no puede leer la vista, **no llama** en esa vuelta: llamar a ciegas
   devolvería sin avisar el consumo que esto quita.
 
-## En producción la vista se creó a mano
+## En producción la vista va sin amistosos
 
-El 2026-12-15, con permiso de Adrián, para no desplegar `dev` entera (lleva los
-amistosos nuevos, que el grupo aún no tiene). Es la misma consulta **sin la
-parte de amistosos**, cuyas tablas no existen en prod.
+`viboras` lleva desde el 2026-12-15 todo esto **sin los amistosos nuevos**, que
+el grupo aún no tiene: allí `api/_pendientes.js` no tiene el trozo
+`avisos_amistosos` y la respuesta del cron no trae `amistosos`. La vista se creó
+primero a mano y desde ese despliegue la mantiene el cron, como en `dev`.
 
-Mientras `viboras` no tenga `api/_pendientes.js`, **nadie la mantiene al día**:
-si ahí se cambia `INSTANTES`, la ventana o el cierre de convocatorias, hay que
-volver a crearla a mano, o el lanzador mirará con las reglas viejas. Al
-desplegar `dev` en `viboras`, la primera pasada del cron la sustituye por la
-completa.
+Al llevar los amistosos a `viboras`, esos dos ficheros dan conflicto: vale la
+versión de `dev`. Y ojo al llevar commits sueltos: un `export` que falta no lo
+ve `npm run check` y tumba el cron entero. Pasó al preparar este despliegue con
+`ensureLotes`; se vio importando todos los módulos de `api/` antes de subir.
 
 Ese día el lanzador se arrancó en el PC de Adrián, para prod y dev, junto a
 `backup`. Si pasan a un servidor, pararlos aquí (`docker compose stop lanzador
