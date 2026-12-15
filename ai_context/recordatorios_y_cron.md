@@ -154,8 +154,7 @@ llama al endpoint sólo si hay algo, más una vez por hora sin mirar. El porqué
 (la CPU de Vercel Hobby), la vista y cómo se maneja: [[lanzador_del_cron]].
 
 **cron-job.org sigue, pero cada hora**, por si el servidor se cae. Ese cambio
-lo hace Adrián en su panel cuando el lanzador esté en marcha **y la vista
-desplegada en producción**; hasta entonces sigue cada cinco minutos. Con el
+lo hace Adrián en su panel cuando vea el lanzador en marcha; hasta entonces sigue cada cinco minutos. Con el
 servidor caído, los avisos pueden llegar hasta una hora tarde: `reserva:1` y
 `reserva:2`, con la franja ya abierta.
 
