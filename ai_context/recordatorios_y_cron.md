@@ -146,7 +146,18 @@ un endpoint que manda pushes a todo el grupo no puede quedarse abierto porque
 alguien olvidara una variable. En `docker-compose.yml` la variable existe
 vacía; para probarlo en local, `CRON_SECRET=loquesea docker compose up -d app`.
 
-## El reloj es cron-job.org
+## El reloj es el lanzador, con cron-job.org cada hora de respaldo
+
+Desde el 2026-12-15 quien mira cada cinco minutos es el servicio `lanzador` de
+Docker, en el servidor de Adrián: lee en la base la vista `cron_pendientes` y
+llama al endpoint sólo si hay algo, más una vez por hora sin mirar. El porqué
+(la CPU de Vercel Hobby), la vista y cómo se maneja: [[lanzador_del_cron]].
+
+**cron-job.org sigue, pero cada hora**, por si el servidor se cae. Ese cambio
+lo hace Adrián en su panel cuando el lanzador esté en marcha **y la vista
+desplegada en producción**; hasta entonces sigue cada cinco minutos. Con el
+servidor caído, los avisos pueden llegar hasta una hora tarde: `reserva:1` y
+`reserva:2`, con la franja ya abierta.
 
 **`vercel.json` no tiene ni tendrá una entrada `crons`.** La cuenta está en el
 plan **Hobby** —comprobado el 2026-11-21 con `npx vercel@latest teams ls`:
@@ -155,16 +166,17 @@ día**. Y no es que vaya lento: **una expresión más frecuente que diaria hace
 fallar el despliegue**, no se queda atrasada.
 
 Los avisos `reserva:1`, `reserva:2` y `2h` necesitan cadencia de minutos, así
-que el reloj vive fuera, en **cron-job.org**: un trabajo llama a
-`GET /api/cron-partidos` cada cinco minutos con la cabecera
-`Authorization: Bearer <CRON_SECRET del entorno>`. Es gratis y puntual al
-minuto.
+que el reloj vive fuera. Del 2026-11-30 a la llegada del lanzador fue sólo
+**cron-job.org**: un trabajo que llama a `GET /api/cron-partidos` con la
+cabecera `Authorization: Bearer <CRON_SECRET del entorno>`. Es gratis y puntual
+al minuto.
 
 El trabajo vive en la cuenta de Adrián, no en el repositorio: **nada de aquí
 dice si existe ni si funciona**. Se comprueba en su panel (historial de
 ejecuciones, con las respuestas guardadas) o en `partido_avisos.resuelto_at`,
 que tiene que caer a pocos minutos del instante debido. Si un día no llegan
-avisos, mirar primero ahí y después el código.
+avisos, mirar primero `docker compose logs lanzador` en el servidor, después
+ese panel y después el código.
 
 **Se descartó Vercel Schedules** (el sucesor de los Cron Jobs, que sí admite
 Preview): en Hobby corre como mucho cada 15 minutos **y además** con 15 de
@@ -199,20 +211,21 @@ Lo que eso hizo con los partidos, contrastado contra `partido_avisos`,
 El 2026-11-30 se dejó cron-job.org solo: el workflow se desactivó con
 `gh workflow disable`, se borró del repositorio y se borraron sus secretos
 de GitHub, `CRON_SECRET` y
-`CRON_SECRET_DEV`. **No hay respaldo**: si cron-job.org se para, no sale
-ningún recordatorio. Por eso el trabajo tiene que tener activado el aviso
-por correo cuando una ejecución falla (pestaña «Notificaciones»): es la única
-alarma que queda.
+`CRON_SECRET_DEV` (este último nombre lo usa ahora `.env.supabase`, para el
+lanzador). El trabajo tiene que tener activado el aviso por correo cuando una
+ejecución falla (pestaña «Notificaciones»): el lanzador no avisa, así que es
+la única alarma. Dice que el endpoint falla, **no que el lanzador esté
+parado**.
 
 ### Lo que hay que crear a mano
 
-Un secreto por entorno, con **el mismo valor** en Vercel y en la cabecera del
-trabajo de cron-job.org, o el endpoint contestará 401 cada cinco minutos:
+Un secreto por entorno, con **el mismo valor** en los tres sitios, o el
+endpoint contestará 401:
 
-| Entorno | Vercel | cron-job.org |
-| --- | --- | --- |
-| Producción | `CRON_SECRET` en **Production** | trabajo «Viboras prod» |
-| `dev` | `CRON_SECRET` en **Preview (dev)** | trabajo «Viboras dev» |
+| Entorno | Vercel | cron-job.org | `.env.supabase` del servidor |
+| --- | --- | --- | --- |
+| Producción | `CRON_SECRET` en **Production** | trabajo «Viboras prod» | `CRON_SECRET_PROD` |
+| `dev` | `CRON_SECRET` en **Preview (dev)** | trabajo «Viboras dev» | `CRON_SECRET_DEV` |
 
 Los dos secretos se regeneraron el 2026-11-30. El de Production, justo antes
 del merge que llevó `partidos` a `viboras`; el «Test run» del trabajo «Viboras
@@ -225,7 +238,7 @@ después de la base común y el otro no lo tenía). Se quitó a mano en el commi
 del merge. Ante un fichero que una rama borró, comprobar el árbol resultante
 con `git merge-tree --write-tree` antes de dar el merge por bueno.
 
-Ningún secreto se puede volver a leer en Vercel: si se duda de que coincidan, se genera uno nuevo, se pone en los dos
+Ningún secreto se puede volver a leer en Vercel: si se duda de que coincidan, se genera uno nuevo, se pone en los tres
 sitios y se redespliega (cambiar una variable de Vercel no afecta al
 despliegue que ya está sirviendo). En Vercel se cambia con
 `vercel env update`, no con `rm` + `add`: el CLI se niega a borrar una
@@ -252,10 +265,10 @@ ejecutar una pasada en local, vaciar esa tabla.
 
 ## `sql.query` en vez del `sql` de siempre
 
-`api/_partidos-cron.js` es el **único** sitio del proyecto que usa
+`api/_partidos-cron.js` fue el primer sitio del proyecto en usar
 `sql.query(texto, valores)` en lugar del literal etiquetado. No es un descuido:
-la lista de los seis instantes es un trozo de SQL que se usa en dos consultas
-—la de sellar y la de buscar vencidos— y el `sql` de `@vercel/postgres`
+la lista de los seis instantes es un trozo de SQL que se usa en tres consultas
+—la de sellar, la de buscar vencidos y la vista del lanzador— y el `sql` de `@vercel/postgres`
 convierte cada `${}` en un parámetro, así que una constante con ese trozo
 dentro no pegaría texto, pasaría una cadena como valor y rompería la consulta.
 Tenerlo dos veces copiado sería peor: son los seis instantes que definen todo
