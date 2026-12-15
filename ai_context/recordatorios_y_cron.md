@@ -150,12 +150,14 @@ vacía; para probarlo en local, `CRON_SECRET=loquesea docker compose up -d app`.
 
 Desde el 2026-12-15 quien mira cada cinco minutos es el servicio `lanzador` de
 Docker, en el servidor de Adrián: lee en la base la vista `cron_pendientes` y
-llama al endpoint sólo si hay algo, más una vez por hora sin mirar. El porqué
+llama al endpoint sólo si hay algo. El porqué
 (la CPU de Vercel Hobby), la vista y cómo se maneja: [[lanzador_del_cron]].
 
-**cron-job.org sigue, pero cada hora**, por si el servidor se cae. Ese cambio
-lo hace Adrián en su panel cuando vea el lanzador en marcha; hasta entonces sigue cada cinco minutos. Con el
-servidor caído, los avisos pueden llegar hasta una hora tarde: `reserva:1` y
+**cron-job.org sigue, pero cada hora y sólo en prod**, por si el servidor se
+cae y para lo que la vista no ve (un resultado borrado, el cambio de día). **No
+borrar ese trabajo**: el lanzador no lo sustituye en eso. Ese cambio
+lo hace Adrián en su panel cuando vea el lanzador en marcha; hasta entonces
+sigue cada cinco minutos. Con el servidor caído, los avisos pueden llegar hasta una hora tarde: `reserva:1` y
 `reserva:2`, con la franja ya abierta.
 
 El trabajo «Viboras dev» está **parado a propósito** desde el 2026-12-15: lo paró

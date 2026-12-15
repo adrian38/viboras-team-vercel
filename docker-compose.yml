@@ -128,7 +128,7 @@ services:
 
   # El reloj de los recordatorios. Cada cinco minutos lee la vista
   # `cron_pendientes` de prod y de dev, y llama a /api/cron-partidos solo si
-  # hay algo; ademas, una vez por hora sin mirar. En las bases solo lee.
+  # hay algo. En las bases solo lee.
   #
   # Sin depends_on a proposito: habla con Supabase y con Vercel, y en el
   # servidor se levanta sin la app (`docker compose up -d backup lanzador`).

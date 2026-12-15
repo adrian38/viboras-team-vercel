@@ -6,7 +6,8 @@
 #   lanzador.sh estado   sale con error si la ultima vuelta no termino bien
 #
 # En cada vuelta LEE la vista `cron_pendientes` de cada entorno y solo si hay
-# algo llama a su /api/cron-partidos. Ademas, una llamada por hora sin mirar.
+# algo llama a su /api/cron-partidos. Nunca llama sin mirar: la llamada fija de
+# cada hora es de cron-job.org, y solo a prod.
 # En las bases no escribe nunca: quien hace el trabajo es el endpoint.
 set -uo pipefail
 
@@ -15,9 +16,6 @@ CADENAS="${CADENAS:-/run/env.supabase}"
 PASO=300       # segundos entre vueltas
 MARGEN=5       # cuantos despues de en punto: un aviso de las 10:00 ya ha vencido
 ESTADO=/tmp/lanzador.estado
-
-# La hora de la ultima llamada buena de cada entorno: 2026121517.
-declare -A LLAMADA
 
 decir() { echo "$(date '+%F %T') $*"; }
 
@@ -75,15 +73,13 @@ llamar() {
     decir "[$entorno] ERROR: la pasada ha fallado en parte; el motivo, en los registros de Vercel"
     return 1
   fi
-  LLAMADA[$entorno]="$(date +%Y%m%d%H)"
 }
 
-# Un entorno en una vuelta. La primera de cada hora llama sin mirar; si falla,
-# la siguiente vuelta lo vuelve a intentar.
+# Un entorno en una vuelta: mirar y, solo si hay algo, llamar. Si la llamada
+# falla, lo pendiente sigue ahi y la siguiente vuelta lo vuelve a intentar.
 atender() {
   local hay
   preparar "$1" || return 1
-  [[ "${LLAMADA[$1]:-}" == "$(date +%Y%m%d%H)" ]] || { llamar "$1" 'la de cada hora'; return; }
   hay="$(pendientes "$BASE")" || { decir "[$1] ERROR: no se puede leer cron_pendientes: ${hay//$'\n'/ }"; return 1; }
   [[ -z "$hay" ]] || llamar "$1" "$hay"
 }

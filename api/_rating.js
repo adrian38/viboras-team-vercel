@@ -46,8 +46,8 @@ export function ensureRatingSchema() {
 //
 // Ve resultados nuevos y editados que puntuen, votos de nivel, jugadores
 // nuevos y el rating de partida. NO ve un resultado borrado, que no deja fila:
-// su recalculo lo hace quien borra y, si falla, la llamada de cada hora.
-// Tampoco el cambio de dia, que envejece el RD; lo cubre la llamada de las 00.
+// su recalculo lo hace quien borra. Tampoco el cambio de dia, que envejece el
+// RD. Las dos cosas las cubre en prod la llamada de cada hora de cron-job.org.
 //
 // Los tipos van escritos en el texto porque una vista no admite parametros.
 const PUNTUAN = TIPOS_DE_RATING.filter((t) => !EVENTOS_DE_TORNEO.includes(t)).map((t) => `'${t}'`).join(', ');
