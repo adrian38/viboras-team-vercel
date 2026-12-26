@@ -97,7 +97,7 @@ async function apuntarResultado(req, res) {
   if (![2, 3, 4].includes(pareja)) return error(res, 'bad_pair', 400, 'Elige con quién jugó el del primer puesto.');
   if (data?.tipo !== undefined && !['amistoso', 'ranking'].includes(data.tipo)) return error(res, 'bad_type', 400, 'El tipo es amistoso o ranking.');
   const leido = data?.sinMarcador === true ? { sets: [], formato: 'bo3' } : leerMarcadorAmistoso(data);
-  if (leido.problema && data?.tipo !== 'ranking') return error(res, 'bad_score', 400, leido.problema);
+  if (leido.problema && (data?.tipo !== 'ranking' || data?.corregir === true)) return error(res, 'bad_score', 400, leido.problema);
   if (data?.corregir === true) {
     if (!await corregir(id, user, pareja, leido)) return motivoAlCorregir(res, id);
     return res.status(200).json({ ok: true, terminado: Boolean(leido.terminado) });
