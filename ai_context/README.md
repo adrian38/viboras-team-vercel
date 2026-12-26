@@ -265,6 +265,10 @@ que hay.
 - `deuda_empates.md`: **deuda técnica**. «Terminó en empate» hace hoy lo mismo
   que «No se jugó»; qué queda guardado, qué hay que decidir y qué sitios
   tocar el día que un empate tenga valor.
+- `anadir_al_calendario.md`: el botón de un partido completo en `/partido`;
+  Google Calendar o `.ics` según el móvil, por qué el evento no lleva nombres
+  ni se actualiza solo, qué avisos lo recuerdan, y lo que falta por probar en
+  un iPhone.
 - `amistosos.md`: por qué un amistoso vive entero en sus propias tablas y no
   en `partidos_previstos` ni `matches` (los invitados y el rating que calcula
   el navegador); cambio de tipo en las cuatro situaciones, marcador a medias,

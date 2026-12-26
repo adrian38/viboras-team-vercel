@@ -30,6 +30,7 @@ import { mudar, respuestaDeMudanza } from './_mudanza.js';
 import { enlaceParaInvitados } from './_invitados.js';
 import { sellarVencidos } from './_amistosos-cron.js';
 import { cabe, horarioDice } from './_horario.js';
+import { calendarioDe, servirCalendario } from './_calendario.js';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA = /^\d{2}:00$/;
@@ -104,6 +105,7 @@ async function uno(req, res, user) {
   // Tambien dentro del partido: el mensaje de WhatsApp se compone con el.
   const enlaceInvitados = await enlaceParaInvitados(partido);
   partido.enlaceInvitados = enlaceInvitados;
+  partido.calendario = calendarioDe(partido);
   res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, enlaceInvitados, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
@@ -399,7 +401,7 @@ async function cancelar(req, res, user) {
   }
   const esperando = await enEsperaDe(partido.id);
   if (await cancelarPartido(partido.id, data?.empate === true) && vivo) {
-    await avisarCancelado(partido, quienEs(user), jugadores, esperando);
+    await avisarCancelado(partido, quienEs(user), jugadores, esperando, await ocupadasDe(partido.id) === 4);
   }
   res.status(200).json({ ok: true });
 }
@@ -407,7 +409,7 @@ async function cancelar(req, res, user) {
 // Las mismas claves que ACCIONES de `api/partidos.js`, sin `mios` ni
 // `abiertos`. El metodo lo comprueba alli.
 export const ACCIONES_DE_AMISTOSO = {
-  uno, crear, apuntarme, 'apuntar-a': apuntarA, 'a-quien-apuntar': aQuienApuntar, borrarme, sacar,
+  uno, calendario: servirCalendario(unAmistoso), crear, apuntarme, 'apuntar-a': apuntarA, 'a-quien-apuntar': aQuienApuntar, borrarme, sacar,
   moverme, editar, esperarme, 'no-esperarme': noEsperarme, cancelar
 };
 

@@ -26,6 +26,7 @@ import {
 } from './_partidos-editar.js';
 import { sellarVencidos } from './_partidos-cron.js';
 import { cabe, horarioDice } from './_horario.js';
+import { calendarioDe, servirCalendario } from './_calendario.js';
 import {
   ensureAmistososSchema, misAmistosos, amistososAbiertos, juntos, seSolapa, creadosHoyDeLosDos, algunoConAmistoso, deAmistoso,
   movidoDe
@@ -146,6 +147,7 @@ async function uno(req, res, user) {
   const puedoQuitar = partido.admiteCambios && (partido.soyElCreador || user.role === 'admin');
   // Y `puedoApuntar`, la de `apuntar-a`: quien lo creo o ya juega en el.
   const puedoApuntar = partido.admiteCambios && (partido.soyElCreador || partido.estoyDentro);
+  partido.calendario = calendarioDe(partido);
   res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
@@ -547,6 +549,7 @@ const ACCIONES = {
   mios: ['GET', mios],
   abiertos: ['GET', abiertos],
   uno: ['GET', uno],
+  calendario: ['GET', servirCalendario(unPartido)],
   crear: ['POST', crear],
   apuntarme: ['POST', apuntarme],
   'apuntar-a': ['POST', apuntarA],

@@ -35,6 +35,10 @@ function plazasDice(libres) {
   return libres === 1 ? 'Queda 1 plaza.' : `Quedan ${libres} plazas.`;
 }
 
+// Completo ya se puede guardar en el calendario (ai_context/anadir_al_calendario.md).
+// Se dice que hay que abrirlo porque el boton esta en /partido, no en el aviso.
+const AL_CALENDARIO = 'Si quieres, ábrelo y añádelo a tu calendario.';
+
 const enlaceDe = (id) => `/partido?id=${id}`;
 
 // Alguien ocupa una plaza. Si con ella se llena, sale el aviso de completo y
@@ -49,7 +53,7 @@ export async function avisarApuntado(fila, quien, jugadores) {
   const libres = 4 - jugadores.length;
   const otros = jugadores.filter((id) => id !== quien.id);
   if (libres <= 0) {
-    const texto = `¡Partido completo! ${partidoDice(fila)}. Se ha apuntado ${quien.nombre}, ya sois cuatro.`;
+    const texto = `¡Partido completo! ${partidoDice(fila)}. Se ha apuntado ${quien.nombre}, ya sois cuatro. ${AL_CALENDARIO}`;
     await crearAviso(otros, texto, enlaceDe(fila.id), { contexto: { evento: 'completo', partidoId: fila.id } });
     return;
   }
@@ -70,7 +74,7 @@ export async function avisarApuntado(fila, quien, jugadores) {
 export async function avisarIncorporados(fila, quien, aQuienes, jugadores) {
   if (!aQuienes.length) return;
   const libres = 4 - jugadores.length;
-  const cierre = libres <= 0 ? 'El partido está completo.' : plazasDice(libres);
+  const cierre = libres <= 0 ? `El partido está completo. ${AL_CALENDARIO}` : plazasDice(libres);
   const dice = partidoDice(fila);
   await crearAviso(aQuienes.map((a) => a.id), `${quien.nombre} te ha apuntado al partido del ${dice}. ${cierre}`, enlaceDe(fila.id));
   const nuevos = new Set(aQuienes.map((a) => a.id));
@@ -127,10 +131,15 @@ export async function avisarCanceladoVacio(fila, enEspera) {
   await crearAviso(enEspera, texto, enlaceDe(fila.id), contextoCancelacion(fila));
 }
 
-export async function avisarCancelado(fila, quien, jugadores, enEspera) {
-  const destinos = [...jugadores, ...enEspera].filter((id) => id !== quien.id);
+// Si estaba completo, los que jugaban pudieron guardarlo en su calendario, que
+// no se entera solo. Los que esperaban plaza no: a ellos no se les dice.
+export async function avisarCancelado(fila, quien, jugadores, enEspera, completo = jugadores.length === 4) {
   const texto = `${quien.nombre} ha cancelado el partido del ${partidoDice(fila)}.`;
-  await crearAviso(destinos, texto, enlaceDe(fila.id), contextoCancelacion(fila));
+  const jugaban = jugadores.filter((id) => id !== quien.id);
+  const esperaban = enEspera.filter((id) => id !== quien.id && !jugaban.includes(id));
+  await crearAviso(jugaban, completo ? `${texto} Si lo guardaste en tu calendario, bórralo.` : texto,
+    enlaceDe(fila.id), contextoCancelacion(fila));
+  await crearAviso(esperaban, texto, enlaceDe(fila.id), contextoCancelacion(fila));
 }
 
 function contextoCancelacion(fila) {

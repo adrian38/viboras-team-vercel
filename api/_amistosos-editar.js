@@ -90,18 +90,20 @@ export async function avisarEdicion({ antes, ahora, quedan, ocupadas, quitados }
   await sql`DELETE FROM amistoso_avisos WHERE partido_id = ${antes.id} AND omitido = TRUE`;
   if (ahora.duracion_min < 120) await sql`DELETE FROM amistoso_avisos WHERE partido_id = ${antes.id} AND clave = 'reserva:2'`;
   await sellarVencidos(antes.id);
-  await avisarCambio(antes, ahora, quien, quedan);
+  await avisarCambio(antes, ahora, quien, quedan, ocupadas === 4);
 }
 
 const cambiaHorario = (antes, ahora) => +new Date(antes.empieza_at) !== +new Date(ahora.empieza_at)
   || antes.duracion_min !== ahora.duracion_min;
 const cambiaSede = (antes, ahora) => antes.sede !== ahora.sede || antes.sede_libre !== ahora.sede_libre;
 
-async function avisarCambio(antes, ahora, quien, jugadores) {
+// Si estaba completo, pudieron guardarlo en su calendario, que no se entera solo.
+async function avisarCambio(antes, ahora, quien, jugadores, completo) {
   const lista = cambios(antes, ahora);
   if (!lista.length) return;
   const texto = `${quien.nombre} ha cambiado el partido del ${partidoDice(antes)}: ${lista.join(', ')}.`;
   const afectaAlPlan = cambiaHorario(antes, ahora) || cambiaSede(antes, ahora);
+  const calendario = completo && afectaAlPlan ? ' Si lo guardaste en tu calendario, cámbialo también allí.' : '';
   const contexto = afectaAlPlan ? { evento: 'cambio', partidoId: ahora.id } : undefined;
-  await crearAviso(jugadores.filter((p) => p !== quien.id), texto, `/partido?id=${ahora.id}`, { contexto, venceEn: +new Date(ahora.empieza_at) });
+  await crearAviso(jugadores.filter((p) => p !== quien.id), texto + calendario, `/partido?id=${ahora.id}`, { contexto, venceEn: +new Date(ahora.empieza_at) });
 }

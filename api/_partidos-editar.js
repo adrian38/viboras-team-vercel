@@ -80,7 +80,7 @@ export async function avisarEdicion({ antes, ahora, quedan, ocupadas, quitados }
   await recalcularAvisos(antes.id);
   if (ahora.duracion_min < 120) await olvidarSegundaFranja(antes.id);
   await sellarVencidos(antes.id);
-  await avisarCambio(antes, ahora, quien, quedan);
+  await avisarCambio(antes, ahora, quien, quedan, ocupadas === 4);
 }
 
 // Al mover la hora o la duracion, los instantes de los recordatorios cambian.
@@ -128,13 +128,15 @@ export function cambios(antes, ahora) {
 
 // Solo avisa si cambio algo que afecte a quien va a jugar: tocar el
 // nivel no despierta cuatro moviles.
-async function avisarCambio(antes, ahora, quien, jugadores) {
+// Si estaba completo, pudieron guardarlo en su calendario, que no se entera solo.
+async function avisarCambio(antes, ahora, quien, jugadores, completo) {
   const lista = cambios(antes, ahora);
   if (!lista.length) return;
   const texto = `${quien.nombre} ha cambiado el partido del ${partidoDice(antes)}: ${lista.join(', ')}.`;
   const afectaAlPlan = cambiaHorario(antes, ahora) || cambiaSede(antes, ahora);
+  const calendario = completo && afectaAlPlan ? ' Si lo guardaste en tu calendario, cámbialo también allí.' : '';
   const contexto = afectaAlPlan ? { evento: 'cambio', partidoId: ahora.id } : undefined;
-  await crearAviso(jugadores.filter((p) => p !== quien.id), texto, `/partido?id=${ahora.id}`, { contexto, venceEn: +new Date(ahora.empieza_at) });
+  await crearAviso(jugadores.filter((p) => p !== quien.id), texto + calendario, `/partido?id=${ahora.id}`, { contexto, venceEn: +new Date(ahora.empieza_at) });
 }
 
 // Lista de espera. Entrar no es apuntarse, y la pantalla lo dice con esas

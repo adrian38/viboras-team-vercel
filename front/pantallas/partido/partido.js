@@ -183,6 +183,7 @@ function pintarBotones() {
   }
   if (partido.estoyDentro) {
     $('acciones').innerHTML = boton('vt-btn--whatsapp', 'compartir', 'share', window.vtCompartirPartido.etiqueta())
+      + window.vtCalendario.boton(partido)
       + (puedoApuntar && partido.libres > 0
         ? boton('vt-btn--ghost', 'incorporar', 'person_add', 'Apuntar a alguien')
         : '')
