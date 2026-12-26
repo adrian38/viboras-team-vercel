@@ -521,8 +521,10 @@ quedó:
   el correo y B y C por el teléfono dejaban a C fuera. Juntar conserva la
   cuenta pedida desde el móvil del que se borra.
 
-Sin decidir, a la espera de Adrián: qué hacer cuando dos personas suben a mano
-el mismo partido (se guarda dos veces, también en ranking, y ahí mueve el
-rating dos veces), cuando se sube de un tipo lo que estaba convocado del otro
-(la convocatoria sigue en «Jugados»), y si un amistoso subido por error se
-puede eliminar desde el Historial.
+Un partido subido dos veces **ya está decidido** para ranking: lo borra
+cualquiera de sus cuatro o un administrador desde el Historial
+([[borrado_de_partidos]]). En amistosos esa salida no existe: el Historial
+solo ofrece corregir y pasar a ranking, así que una copia se queda.
+
+Sin decidir: qué hacer cuando se sube de un tipo lo que estaba convocado del
+otro (la convocatoria sigue en «Jugados»).
