@@ -11,7 +11,8 @@
 //   partido y los administradores.
 // - Mismo correo o telefono que otro invitado: se une al primero como «misma
 //   persona», sin decirselo a la pagina (si dijera «eres Juan», con su numero
-//   cualquiera se haria pasar por el).
+//   cualquiera se haria pasar por el). Se guarda siempre el primero del grupo,
+//   aunque coincida con otro: si no, el tercero de una cadena quedaba fuera.
 //
 // Detalle: ai_context/amistosos.md
 import { randomBytes, createHash } from 'node:crypto';
@@ -120,7 +121,7 @@ export async function crearInvitado({ nombre, nivel, correo, telefono }) {
     SELECT ${nombre}, ${nivel}, ${correo}, ${telefono},
       CASE WHEN ${correo}::text IS NULL AND ${telefono}::text IS NULL THEN NULL ELSE now() END,
       ${sha256(token)},
-      (SELECT min(id) FROM amistoso_invitados
+      (SELECT min(COALESCE(misma_persona_de, id)) FROM amistoso_invitados
         WHERE (${correo}::text IS NOT NULL AND correo = ${correo})
            OR (${telefono}::text IS NOT NULL AND telefono = ${telefono}))
     RETURNING id, nombre, nivel`;
@@ -133,7 +134,7 @@ export async function anadirContacto(invitadoId, { correo, telefono }) {
   const { rows } = await sql`
     UPDATE amistoso_invitados
     SET correo = ${correo}, telefono = ${telefono}, consentido_at = now(),
-      misma_persona_de = COALESCE(misma_persona_de, (SELECT min(o.id) FROM amistoso_invitados o
+      misma_persona_de = COALESCE(misma_persona_de, (SELECT min(COALESCE(o.misma_persona_de, o.id)) FROM amistoso_invitados o
         WHERE o.id <> ${invitadoId}
           AND ((${correo}::text IS NOT NULL AND o.correo = ${correo})
             OR (${telefono}::text IS NOT NULL AND o.telefono = ${telefono}))))

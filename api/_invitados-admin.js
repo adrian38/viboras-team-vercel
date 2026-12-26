@@ -16,8 +16,8 @@
 //   asociar), y el socio recibe un aviso. Se rechaza si alguno de esos
 //   amistosos ya paso a ranking: alli juega el socio, no el invitado.
 // - Juntar dos invitados que son la misma persona: las plazas del segundo
-//   pasan al primero, que se queda con el contacto si no tenia, y el segundo
-//   se borra.
+//   pasan al primero, que se queda con el contacto y con la cuenta pedida
+//   desde su movil si no los tenia, y el segundo se borra.
 //
 // Detalle: ai_context/amistosos.md
 import { readBody, toInt } from './_db.js';
@@ -229,15 +229,19 @@ async function juntar(req, res) {
   if (choque) return error(res, 'both_in', 409, `En el partido del ${cuandoDice(choque)} están los dos: quita a uno antes.`);
   const { rows } = await sql`
     WITH dos AS (
-      SELECT q.id AS queda, v.id AS seva, v.correo, v.telefono, v.consentido_at
+      SELECT q.id AS queda, v.id AS seva, v.correo, v.telefono, v.consentido_at, v.alta_user_id,
+        q.correo IS NULL AND q.telefono IS NULL AS sin_contacto
       FROM amistoso_invitados q, amistoso_invitados v
       WHERE q.id = ${quedaId} AND v.id = ${seVaId} AND q.borrado_at IS NULL AND v.borrado_at IS NULL
         AND q.player_id IS NULL AND v.player_id IS NULL
     ), plazas AS (
       UPDATE amistoso_plazas pl SET invitado_id = d.queda FROM dos d WHERE pl.invitado_id = d.seva
     ), contacto AS (
-      UPDATE amistoso_invitados q SET correo = d.correo, telefono = d.telefono, consentido_at = d.consentido_at
-      FROM dos d WHERE q.id = d.queda AND q.correo IS NULL AND q.telefono IS NULL
+      UPDATE amistoso_invitados q SET alta_user_id = COALESCE(q.alta_user_id, d.alta_user_id),
+        correo = CASE WHEN d.sin_contacto THEN d.correo ELSE q.correo END,
+        telefono = CASE WHEN d.sin_contacto THEN d.telefono ELSE q.telefono END,
+        consentido_at = CASE WHEN d.sin_contacto THEN d.consentido_at ELSE q.consentido_at END
+      FROM dos d WHERE q.id = d.queda
     )
     UPDATE amistoso_invitados v SET nombre = 'Invitado', correo = NULL, telefono = NULL, consentido_at = NULL,
       token_hash = NULL, borrado_at = now(), misma_persona_de = d.queda
