@@ -1014,8 +1014,9 @@ html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visi
 .vt-segmentos > input:checked + .vt-segmentos__opcion{background:var(--vt-gold);color:var(--vt-bg);font-weight:700}
 .vt-segmentos > input:focus-visible + .vt-segmentos__opcion{outline:2px solid var(--vt-gold-light);outline-offset:2px}
 /* En 375 px cada parte de tres deja 92 px y «Por parejas» mide 76 a 14 px;
- * por debajo de 360 baja un punto para no cortarse. */
-@media(max-width:360px){.vt-segmentos__opcion{font-size:13px}}
+ * hasta 360 baja un punto y pega los lados para no cortarse: a 320 le
+ * faltaban 2 px, a ella y a «Los dos» de /cuenta. */
+@media(max-width:360px){.vt-segmentos__opcion{font-size:13px;padding-inline:2px}}
 /* Apilado: icono encima del texto, y el texto puede partir en dos lineas.
  * Para opciones que llevan icono y no caben en una fila, como las de
  * /valorar («👍 Buen rollo» pide 99 px y cada parte deja 89). */
