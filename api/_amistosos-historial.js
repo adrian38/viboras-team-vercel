@@ -1,7 +1,7 @@
 // Los amistosos en el Historial (fase 5 de ai_context/amistosos.md): la lista
-// de los jugados y el cambio de tipo de un resultado ya guardado, en las dos
-// direcciones. Lo ve todo el grupo; cambiarlo, sus jugadores y los
-// administradores, como editar o borrar uno de ranking.
+// de los jugados, el cambio de tipo de un resultado ya guardado, en las dos
+// direcciones, y eliminar uno. Lo ve todo el grupo; cambiarlo o eliminarlo,
+// sus jugadores y los administradores, como uno de ranking.
 //
 // La corrección del marcador de uno apuntado es `resultado-amistoso` con
 // `corregir: true` (api/_amistosos-resultado.js).
@@ -32,6 +32,7 @@ function aFila(p, user) {
     empieza: p.empieza,
     plazas: p.plazas.map((x) => ({ puesto: x.puesto, playerId: x.playerId, nombre: x.nombre, invitado: !x.playerId })),
     resultado: p.resultado,
+    aMano: p.aMano,
     puedeTocar: esDeLosSuyos(user, p.plazas)
   };
 }
@@ -104,9 +105,50 @@ async function aRanking(req, res) {
   res.status(200).json({ ok: true, matchId: hecho.matchId });
 }
 
+// Eliminar uno, como en ranking (ai_context/borrado_de_partidos.md). Con
+// convocatoria se borra solo el resultado y ella vuelve a «Jugados». Subido a
+// mano no hay nada a lo que volver: se borra entero, con los invitados que se
+// escribieron para el (sin contacto, enlace, socio ni otro amistoso). La fila
+// se bloquea: de dos bajas a la vez, la segunda ya no encuentra resultado.
+async function borrarAmistoso(id, user) {
+  const { rows } = await sql`
+    WITH a AS MATERIALIZED (
+      SELECT p.id, p.a_mano FROM amistosos p
+      WHERE p.id = ${id} AND p.cancelado_at IS NULL AND p.cerrado_at IS NOT NULL
+        AND (${user.role === 'admin'}
+          OR EXISTS (SELECT 1 FROM amistoso_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = ${user.player_id}))
+      FOR UPDATE
+    ), resultado AS (
+      DELETE FROM amistoso_partidos r USING a WHERE r.partido_id = a.id RETURNING r.partido_id
+    ), reabierta AS (
+      UPDATE amistosos p SET cerrado_at = NULL FROM a, resultado r WHERE p.id = a.id AND r.partido_id = a.id AND NOT a.a_mano
+    ), sueltos AS (
+      DELETE FROM amistoso_invitados i USING amistoso_plazas pl, a, resultado r
+      WHERE pl.partido_id = a.id AND r.partido_id = a.id AND a.a_mano AND i.id = pl.invitado_id
+        AND i.token_hash IS NULL AND i.correo IS NULL AND i.telefono IS NULL AND i.player_id IS NULL AND i.borrado_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM amistoso_plazas otra WHERE otra.invitado_id = i.id AND otra.partido_id <> a.id)
+    ), entero AS (
+      DELETE FROM amistosos p USING a, resultado r WHERE p.id = a.id AND r.partido_id = a.id AND a.a_mano
+    )
+    SELECT a.a_mano FROM a, resultado`;
+  return rows[0] || null;
+}
+
+async function eliminar(req, res) {
+  const user = await conSesion(req, res);
+  if (!user) return;
+  const id = toInt((await readBody(req))?.id);
+  const hecho = await borrarAmistoso(id, user);
+  if (hecho) return res.status(200).json({ ok: true, reabierta: !hecho.a_mano });
+  const a = await leerAmistoso(id);
+  if (!a || a.cancelado_at || !a.resultado_id) return error(res, 'not_found', 404, 'Ese amistoso ya no está en el historial. Recárgalo.');
+  return error(res, 'forbidden', 403, 'Solo pueden eliminarlo sus jugadores y los administradores.');
+}
+
 export const ACCIONES_DE_HISTORIAL = {
   'historial-amistosos': ['GET', historial],
   'antes-de-pasar': ['GET', antes],
   'pasar-a-amistoso': ['POST', aAmistoso],
-  'pasar-a-ranking': ['POST', aRanking]
+  'pasar-a-ranking': ['POST', aRanking],
+  'eliminar-amistoso': ['POST', eliminar]
 };

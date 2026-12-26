@@ -523,8 +523,11 @@ quedó:
 
 Un partido subido dos veces **ya está decidido** para ranking: lo borra
 cualquiera de sus cuatro o un administrador desde el Historial
-([[borrado_de_partidos]]). En amistosos esa salida no existe: el Historial
-solo ofrece corregir y pasar a ranking, así que una copia se queda.
+([[borrado_de_partidos]]). En amistosos faltaba esa salida y se añadió el mismo
+día: «Eliminar» (`eliminar-amistoso`, api/_amistosos-historial.js), con el
+mismo permiso. Con convocatoria borra solo el resultado y ella vuelve a
+«Jugados»; subido a mano se borra entero, con los invitados escritos para él
+que no tengan contacto, enlace, socio ni otro amistoso.
 
 Sin decidir: qué hacer cuando se sube de un tipo lo que estaba convocado del
 otro (la convocatoria sigue en «Jugados»).

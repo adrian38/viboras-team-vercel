@@ -34,4 +34,8 @@ El envío original queda registrado para impedir duplicados. Si falta uno de
 sus resultados, repetirlo da 409 y pide revisar Historial. Un lote intacto
 devuelve sus mismos identificadores aunque se haya perdido la respuesta inicial.
 
+Los amistosos se eliminan con la misma regla desde el 2026-12-26, por su
+propia acción porque viven en otras tablas ([[amistosos]]). No hay rating que
+recalcular.
+
 Relacionado: [[cuentas_y_sesiones]], [[valoraciones_y_avisos]].

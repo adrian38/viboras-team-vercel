@@ -8,7 +8,7 @@
 //   filtro de jugador, que es de socios; «Sin marcador» si se jugo sin el.
 //   Ni «Valorar» ni descarga ni «Registro oficial»: no cuentan para nada.
 // - Sus jugadores y los administradores corrigen el resultado (el panel de
-//   /partido, front/comun/vt-resultado-amistoso.js) y, con cuatro socios y el
+//   /partido, front/comun/vt-resultado-amistoso.js), lo eliminan y, con cuatro socios y el
 //   marcador completo, lo pasan a ranking. Al reves, un partido de ranking
 //   suelto pasa a amistoso, con un dialogo que dice cuantas valoraciones se
 //   pierden.
@@ -40,7 +40,7 @@
     }
     const [[a, b], [c, d]] = p.resultado.puestos
     const fila = {
-      id: p.id, amistoso: true, partido: p, puedeTocar: p.puedeTocar, sinMarcador: p.resultado.sinMarcador,
+      id: p.id, amistoso: true, aMano: p.aMano, partido: p, puedeTocar: p.puedeTocar, sinMarcador: p.resultado.sinMarcador,
       aMedias: !p.resultado.sinMarcador && !p.resultado.terminado,
       date: vtResultados.fechaEnMadrid(p.empieza).split('-').reverse().join('/'),
       p1a: nombre(a), p1b: nombre(b), p2a: nombre(c), p2b: nombre(d),
@@ -78,6 +78,19 @@
     caja.querySelector('h2').focus()
   }
 
+  async function eliminar(m) {
+    const si = await vtDialogo.confirmar({
+      titulo: '¿Eliminar este amistoso?',
+      texto: m.aMano ? 'Se borra del historial.' : 'Se borra el resultado y el partido vuelve a «Jugados», para apuntarlo otra vez o decir que no se jugó.',
+      aceptar: 'Eliminar', peligro: true
+    })
+    if (!si) return
+    const r = await llamar('eliminar-amistoso', { id: m.id })
+    if (r.ok) window.vtToast('Amistoso eliminado.')
+    else vtDialogo.avisar(r.mensaje)
+    await loadData()
+  }
+
   async function aRanking(m) {
     const si = await vtDialogo.confirmar({
       titulo: '¿Pasarlo a ranking?',
@@ -109,12 +122,13 @@
     await loadData()
   }
 
-  // Los botones de la fila. Un amistoso: corregir y, si puede ser, a ranking.
+  // Los botones de la fila. Un amistoso: corregir, eliminar y, si puede ser, a
+  // ranking.
   // Uno de ranking suelto al mejor de tres: a amistoso.
   function acciones(td, m) {
     if (m.amistoso) {
       const editar = boton('Corregir', 'vt-btn--ghost', () => corregir(m, editar))
-      td.append(editar)
+      td.append(editar, boton('Eliminar', 'vt-btn--danger', () => eliminar(m)))
       if (m.cuatroSocios && !m.sinMarcador && !m.aMedias) td.append(boton('Pasar a ranking', 'vt-btn--ghost', () => aRanking(m)))
       return
     }
