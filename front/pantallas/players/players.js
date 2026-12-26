@@ -212,9 +212,9 @@
       });
 
       const allDates = [];
-      const lastKnown = allMatches.length ? allMatches.map(m => toIsoDate(m.date) || toIsoDate(m.start_date)).filter(Boolean).sort().slice(-1)[0] || new Date().toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+      const lastKnown = allMatches.length ? allMatches.map(m => toIsoDate(m.date) || toIsoDate(m.start_date)).filter(Boolean).sort().slice(-1)[0] || window.vtGlicko.hoyIso() : window.vtGlicko.hoyIso();
       let cursor = MIN_DATE;
-      const end = lastKnown > new Date().toISOString().slice(0, 10) ? new Date().toISOString().slice(0, 10) : lastKnown;
+      const end = lastKnown > window.vtGlicko.hoyIso() ? window.vtGlicko.hoyIso() : lastKnown;
       const limitDate = new Date(`${end}T00:00:00Z`);
       const startDate = new Date(`${cursor}T00:00:00Z`);
       const msPerDay = 24 * 60 * 60 * 1000;

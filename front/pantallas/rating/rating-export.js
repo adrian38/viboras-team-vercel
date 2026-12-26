@@ -84,7 +84,7 @@
       var ratings = ratingsPorNombre();
       var filas = (datos.players || []).map(function (j) { return fila(j, ratings.get(j.name)); });
       filas.sort(function (a, b) { return String(a[0]).localeCompare(String(b[0]), 'es', { sensitivity: 'base' }); });
-      vtExcel.descargar('jugadores-' + new Date().toISOString().slice(0, 10) + '.xlsx', 'Jugadores', [CABECERA].concat(filas));
+      vtExcel.descargar('jugadores-' + vtGlicko.hoyIso() + '.xlsx', 'Jugadores', [CABECERA].concat(filas));
     } catch (err) {
       vtDialogo.avisar('No se pudo exportar: ' + err.message);
     } finally {
