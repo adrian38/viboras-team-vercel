@@ -54,9 +54,8 @@ function exigirFicha(res, user) {
   return false;
 }
 
-// El formulario de `api/partidos.js`. Un `tipo` de ranking al editar se
-// rechaza: pasar de amistoso a ranking es mudarse de tabla, y eso aun no
-// existe.
+// El formulario de `api/partidos.js`. Un `tipo` de ranking al editar muda el
+// partido de tabla (`mudar`, api/_mudanza.js) despues de guardar lo demas.
 async function leerFormulario(req, res, guardado = null) {
   const data = await readBody(req);
   const fecha = String(data?.fecha || '').trim();

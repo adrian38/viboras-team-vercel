@@ -4,8 +4,8 @@
 // alli, para que un amistoso y uno de ranking digan lo mismo.
 //
 // El tipo no se cambia aqui: un amistoso que pasa a ranking se muda de tabla
-// (fase 2 de ai_context/amistosos.md), y `api/_amistosos-api.js` lo rechaza
-// mientras no exista.
+// (`api/_mudanza.js`, fase 2 de ai_context/amistosos.md) despues de guardar
+// lo demas aqui.
 import { sql } from './_sql.js';
 import { crearAviso } from './_avisos.js';
 import { enEsperaDe } from './_amistosos.js';
