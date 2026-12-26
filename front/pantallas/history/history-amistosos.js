@@ -48,7 +48,9 @@
       format: p.resultado.formato === 'bo3_stb' ? 'bo3_stb' : 'bo3_regular',
       cuatroSocios: p.plazas.every((x) => !x.invitado)
     }
-    ;(p.resultado.sets || []).forEach(([x, y], i) => { fila[`s1${i + 1}`] = x; fila[`s2${i + 1}`] = y })
+    // En texto, como los da el API de ranking: la tabla toma un 0 numerico por
+    // vacio y un 6-0 salia «6-».
+    ;(p.resultado.sets || []).forEach(([x, y], i) => { fila[`s1${i + 1}`] = String(x); fila[`s2${i + 1}`] = String(y) })
     return fila
   }
 
