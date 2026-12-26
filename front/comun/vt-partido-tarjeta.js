@@ -113,7 +113,7 @@
   const iconoDeTipo = (tipo) => (tipo === 'amistoso' ? 'group' : 'emoji_events');
 
   function chipHtml(partido) {
-    if (partido.cancelado) return '<span class="vt-chip">Cancelado</span>';
+    if (partido.cancelado) return `<span class="vt-chip">${partido.empate ? 'Empate' : 'Cancelado'}</span>`;
     if (partido.cerrado) return partido.resultado ? '<span class="vt-chip">Ya se jugó</span>' : '<span class="vt-chip">Cerrado</span>';
     if (partido.jugado) return '<span class="vt-chip">Ya se jugó</span>';
     if (!partido.admiteCambios) return '<span class="vt-chip">Horario en curso</span>';
@@ -265,8 +265,10 @@
       ${incompleto ? 'Quitarlo de aquí' : 'No se jugó'}</button>` : '';
     const sinMarcador = puede && !incompleto && partido.tipo === 'amistoso'
       ? `<button type="button" class="vt-enlace-accion" data-accion="sin-marcador" data-id="${partido.id}">Se jugó sin marcador</button>` : '';
+    const empate = puede && !incompleto
+      ? `<button type="button" class="vt-enlace-accion" data-accion="empate" data-id="${partido.id}">Terminó en empate</button>` : '';
     return `${marcador}<div class="vt-partido__menores">
-      ${incompleto ? '<span class="vt-small">Se quedó sin los cuatro.</span>' : ''}${sinMarcador}${quitar}</div>`;
+      ${incompleto ? '<span class="vt-small">Se quedó sin los cuatro.</span>' : ''}${sinMarcador}${empate}${quitar}</div>`;
   }
 
   // El de un amistoso se apunta en su propia pantalla, que abre el marcador
@@ -291,6 +293,17 @@
     return llamar('resultado-amistoso', { id: partido.id, sinMarcador: true });
   }
 
+  // Por ahora hace lo mismo que «No se jugó»; el servidor anota que fue empate
+  // para poder darle valor mas adelante (ai_context/deuda_empates.md).
+  async function confirmarEmpate(partido) {
+    if (!await window.vtDialogo.confirmar({
+      titulo: '¿Terminó en empate?', texto: 'Por ahora un empate no puntúa ni sale en el Historial: lo quitamos de «Jugados», también para los demás apuntados.',
+      aceptar: 'Terminó en empate', cancelar: 'Volver', peligro: true
+    })) return null;
+    return llamar('cancelar', { id: partido.id, empate: true });
+  }
+  // Lo que dice la pantalla de uno que se quito.
+  const canceladoTexto = (partido) => (partido.empate ? 'Este partido terminó en empate.' : 'Este partido se canceló.');
   async function confirmarCancelacion(partido) {
     let titulo = partido.libres < 3
       ? '¿Cancelas el partido? Se lo diremos a los que estaban apuntados.' : '¿Cancelas el partido?';
@@ -303,5 +316,5 @@
   }
 
   window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo,
-    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, resultadoTexto };
+    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto };
 })();

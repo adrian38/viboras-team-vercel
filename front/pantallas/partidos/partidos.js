@@ -239,6 +239,15 @@ const ACCIONES = {
     if (!r.ok) { errorEn(id, r.mensaje); return; }
     window.vtToast('Apuntado: se jugó sin marcador.');
   },
+  empate: async (id) => {
+    const partido = buscar(id);
+    if (!partido) return;
+    const r = await window.vtPartido.confirmarEmpate(partido);
+    if (!r) return;
+    await cargar();
+    if (!r.ok) { errorEn(id, r.mensaje); return; }
+    window.vtToast('Quitado: terminó en empate.');
+  },
   incorporar: abrirApuntar,
   'confirmar-incorporar': (id) => confirmarApuntar(id, true),
   'incorporar-sin-compartir': (id) => confirmarApuntar(id, false),

@@ -214,7 +214,7 @@ function pintar() {
   }
   pintarTarjeta();
   pintarAcciones();
-  if (partido.cancelado) nota('Este partido se canceló.');
+  if (partido.cancelado) nota(window.vtPartido.canceladoTexto(partido));
   else if (partido.resultado) nota(window.vtPartido.resultadoTexto(partido));
   else if (partido.cerrado) nota('La convocatoria está cerrada.');
   else if (partido.admiteCambios && partido.enEspera && !partido.estoyDentro) nota(window.vtPartido.ESPERA_NOTA);
@@ -335,6 +335,12 @@ const ACCIONES = {
   },
   'sin-marcador': async () => {
     const r = await window.vtPartido.confirmarSinMarcador(partido);
+    if (!r) return;
+    await recargar();
+    if (!r.ok) nota(r.mensaje, true);
+  },
+  empate: async () => {
+    const r = await window.vtPartido.confirmarEmpate(partido);
     if (!r) return;
     await recargar();
     if (!r.ok) nota(r.mensaje, true);

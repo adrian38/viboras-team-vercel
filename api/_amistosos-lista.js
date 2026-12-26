@@ -49,6 +49,7 @@ function aPartido(fila, plazas, playerId, resultado) {
     plazas,
     libres: 4 - ocupadas.length,
     cancelado: Boolean(fila.cancelado_at),
+    empate: Boolean(fila.empate),
     cerrado: Boolean(fila.cerrado_at),
     admiteCambios: !fila.cancelado_at && !fila.cerrado_at && new Date(fila.empieza_at).getTime() > Date.now(),
     jugado: new Date(fila.termina_at).getTime() < Date.now(),
@@ -130,7 +131,7 @@ export async function unAmistoso(id, playerId) {
   await ensureAmistososSchema();
   const { rows } = await sql`
     SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles,
-      p.creador_player_id, p.cancelado_at, p.cerrado_at, p.a_mano,
+      p.creador_player_id, p.cancelado_at, p.cerrado_at, p.empate, p.a_mano,
       p.empieza_at + (p.duracion_min * interval '1 minute') AS termina_at,
       c.name AS creador_nombre,
       EXISTS (SELECT 1 FROM amistoso_espera e WHERE e.partido_id = p.id AND e.player_id = ${playerId}) AS en_espera

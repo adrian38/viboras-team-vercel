@@ -35,7 +35,7 @@ function vistaDe(partido, yo) {
     organiza: Boolean(p.playerId) && p.playerId === partido.creadorId
   }));
   const campos = ['empieza', 'duracion', 'sedeNombre', 'sedePistas', 'nivelesTexto', 'tipo', 'tipoTexto',
-    'creadorNombre', 'libres', 'cancelado', 'cerrado', 'admiteCambios', 'jugado', 'resultado'];
+    'creadorNombre', 'libres', 'cancelado', 'empate', 'cerrado', 'admiteCambios', 'jugado', 'resultado'];
   return { ...Object.fromEntries(campos.map((c) => [c, partido[c]])), plazas };
 }
 

@@ -398,7 +398,7 @@ async function cancelar(req, res, user) {
     return error(res, 'forbidden', 403, 'Solo pueden cancelarlo quien lo creó y los administradores.');
   }
   const esperando = await enEsperaDe(partido.id);
-  if (await cancelarPartido(partido.id) && vivo) {
+  if (await cancelarPartido(partido.id, data?.empate === true) && vivo) {
     await avisarCancelado(partido, quienEs(user), jugadores, esperando);
   }
   res.status(200).json({ ok: true });

@@ -102,6 +102,9 @@ async function crearTablas() {
   await sql`CREATE INDEX IF NOT EXISTS partidos_previstos_empieza_idx ON partidos_previstos(empieza_at)`;
   // Sin CHECK, como el resto de topes de esta tabla: lo valida `leerFormulario`.
   await sql`ALTER TABLE partidos_previstos ADD COLUMN IF NOT EXISTS tipo TEXT NOT NULL DEFAULT 'ranking'`;
+  // «Terminó en empate»: se quita como «No se jugó», pero queda dicho cuál de
+  // las dos fue (ai_context/deuda_empates.md).
+  await sql`ALTER TABLE partidos_previstos ADD COLUMN IF NOT EXISTS empate BOOLEAN NOT NULL DEFAULT FALSE`;
   await sql`
     CREATE TABLE IF NOT EXISTS partido_plazas (
       partido_id INTEGER NOT NULL REFERENCES partidos_previstos(id) ON DELETE CASCADE,
@@ -486,9 +489,13 @@ export async function apuntadoEn(partidoId, playerId) {
   return rows.length ? rows[0] : null;
 }
 
-export async function cancelarPartido(id) {
+// Con `empate`, ademas se anota que se jugo y quedo en tablas. Solo cuenta si
+// ya termino y estaban los cuatro; si no, es una cancelacion normal.
+export async function cancelarPartido(id, empate = false) {
   const { rows } = await sql`
-    UPDATE partidos_previstos SET cancelado_at = now()
-    WHERE id = ${id} AND cancelado_at IS NULL RETURNING id`;
+    UPDATE partidos_previstos p SET cancelado_at = now(),
+      empate = ${empate}::boolean AND p.empieza_at + p.duracion_min * interval '1 minute' <= now()
+        AND 4 = (SELECT count(*) FROM partido_plazas pl WHERE pl.partido_id = p.id)
+    WHERE p.id = ${id} AND p.cancelado_at IS NULL RETURNING p.id`;
   return rows.length > 0;
 }

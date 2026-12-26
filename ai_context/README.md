@@ -262,6 +262,9 @@ que hay.
   arbitra el índice y no el código. Edición y bajas en una sola sentencia y
   cierre desde el guardado por lotes. Cómo Historial conserva el vínculo, cómo
   se recuperan las plazas inactivas y qué acciones comparten las vistas.
+- `deuda_empates.md`: **deuda técnica**. «Terminó en empate» hace hoy lo mismo
+  que «No se jugó»; qué queda guardado, qué hay que decidir y qué sitios
+  tocar el día que un empate tenga valor.
 - `amistosos.md`: por qué un amistoso vive entero en sus propias tablas y no
   en `partidos_previstos` ni `matches` (los invitados y el rating que calcula
   el navegador); cambio de tipo en las cuatro situaciones, marcador a medias,

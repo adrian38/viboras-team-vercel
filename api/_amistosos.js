@@ -142,6 +142,8 @@ async function crearResultados() {
   // de verdad, y ninguna pantalla los ensena. `lote` y `lote_indice`
   // hacen que reenviar la misma subida no la repita, como `resultados_lote`.
   await sql`ALTER TABLE amistosos ADD COLUMN IF NOT EXISTS a_mano BOOLEAN NOT NULL DEFAULT FALSE`;
+  // «Terminó en empate», como en `partidos_previstos`.
+  await sql`ALTER TABLE amistosos ADD COLUMN IF NOT EXISTS empate BOOLEAN NOT NULL DEFAULT FALSE`;
   await sql`ALTER TABLE amistoso_partidos ADD COLUMN IF NOT EXISTS lote TEXT`;
   await sql`ALTER TABLE amistoso_partidos ADD COLUMN IF NOT EXISTS lote_indice SMALLINT`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS amistoso_partidos_lote_idx ON amistoso_partidos(lote, lote_indice)`;
@@ -366,10 +368,14 @@ export async function apuntadoEn(partidoId, playerId) {
   return rows.length ? rows[0] : null;
 }
 
-export async function cancelarPartido(id) {
+// Con `empate`, ademas se anota que se jugo y quedo en tablas. Solo cuenta si
+// ya termino y estaban los cuatro; si no, es una cancelacion normal.
+export async function cancelarPartido(id, empate = false) {
   const { rows } = await sql`
-    UPDATE amistosos SET cancelado_at = now()
-    WHERE id = ${id} AND cancelado_at IS NULL RETURNING id`;
+    UPDATE amistosos p SET cancelado_at = now(),
+      empate = ${empate}::boolean AND p.empieza_at + p.duracion_min * interval '1 minute' <= now()
+        AND 4 = (SELECT count(*) FROM amistoso_plazas pl WHERE pl.partido_id = p.id)
+    WHERE p.id = ${id} AND p.cancelado_at IS NULL RETURNING p.id`;
   return rows.length > 0;
 }
 

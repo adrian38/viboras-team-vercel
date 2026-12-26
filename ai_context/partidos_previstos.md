@@ -517,6 +517,10 @@ tocar `matches`. Para eso `partidoPasadoIncompleto` pasó a ser
 `partidoPasado` y ya no mira cuántos hay. Al quedar con `cancelado_at`, el
 cron no manda el recordatorio de resultado y la campanita lo oculta.
 
+Desde el 2026-12-26, al lado sale **«Terminó en empate»**. Hace lo mismo y
+además deja `empate = true` en la convocatoria. Lo que falta para que un
+empate valga algo está en [[deuda_empates]].
+
 No hay borrado automático de estos: decisión de Adrián, que prefirió el
 botón a ocultarlos solos a los X días.
 
