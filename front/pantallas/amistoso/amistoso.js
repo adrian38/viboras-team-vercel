@@ -105,8 +105,19 @@ async function cargar() {
   return true;
 }
 
-async function apuntarme(ev) {
-  ev.preventDefault();
+// Un envio cada vez. Al apuntarse uno nuevo todavia no hay cookie que le
+// reconozca: dos pulsaciones seguidas eran dos invitados y dos plazas.
+function alEnviar(tarea) {
+  return async (ev) => {
+    ev.preventDefault();
+    const boton = ev.currentTarget.querySelector('button[type=submit]');
+    if (boton.disabled) return;
+    boton.disabled = true;
+    try { await tarea(); } finally { boton.disabled = false; }
+  };
+}
+
+async function apuntarme() {
   const form = $('apuntarse');
   const cuerpo = datos.yo ? { t: token } : {
     t: token, nombre: form.elements.nombre.value, nivel: form.elements.nivel.value, ...contactoDe(form)
@@ -118,8 +129,7 @@ async function apuntarme(ev) {
   window.vtToast('Apuntado.');
 }
 
-async function guardarContacto(ev) {
-  ev.preventDefault();
+async function guardarContacto() {
   const r = await window.vtPartido.llamar('invitado-contacto', contactoDe($('contacto')));
   if (!r.ok) { error('errorContacto', r.mensaje); return; }
   error('errorContacto', '');
@@ -133,6 +143,6 @@ async function noSoy() {
   await cargar();
 }
 
-$('apuntarse').addEventListener('submit', apuntarme);
-$('contacto').addEventListener('submit', guardarContacto);
+$('apuntarse').addEventListener('submit', alEnviar(apuntarme));
+$('contacto').addEventListener('submit', alEnviar(guardarContacto));
 window.vtCargando.arranque(cargar, 'Cargando el partido');

@@ -17,7 +17,7 @@ import { crearAviso } from './_avisos.js';
 import { destinoDe } from './_mudanza.js';
 import {
   amistosoDelEnlace, invitadoDeLaPeticion, leerInvitado, leerContacto, crearInvitado,
-  anadirContacto, apuntarInvitado, quitarInvitado, ponerCookie, quitarCookie, nivelesDeInvitado
+  anadirContacto, apuntarInvitado, olvidarInvitado, quitarInvitado, ponerCookie, quitarCookie, nivelesDeInvitado
 } from './_invitados.js';
 
 function error(res, codigo, estado, mensaje) {
@@ -71,16 +71,19 @@ async function apuntarme(req, res) {
   if (!enlace || enlace.aRanking) return error(res, 'not_found', 404, 'Ese enlace no es de ningún amistoso.');
   const partido = await partidoVivo(enlace.id);
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');
-  if (await ocupadasDe(partido.id) >= 4) return error(res, 'full', 409, 'Se ha ocupado la última plaza.');
   let yo = data?.nuevo ? null : await invitadoDeLaPeticion(req);
-  if (!yo) {
+  const esNuevo = !yo;
+  if (esNuevo) {
+    if (await ocupadasDe(partido.id) >= 4) return error(res, 'full', 409, 'Se ha ocupado la última plaza.');
     const leido = leerInvitado(data);
     if (leido.error) return error(res, leido.error[0], 400, leido.error[1]);
     const creado = await crearInvitado(leido.datos);
     yo = { ...creado.invitado, token: creado.token };
   }
-  ponerCookie(req, res, yo.token);
   const puesto = await apuntarInvitado(partido.id, yo.id);
+  // Uno nuevo que se queda sin plaza no deja ficha, contacto ni cookie.
+  if (esNuevo && typeof puesto !== 'number') await olvidarInvitado(yo.id);
+  else ponerCookie(req, res, yo.token);
   if (puesto === 'already_in') return error(res, 'already_in', 409, 'Ya estabas apuntado.');
   if (puesto === 'full') return error(res, 'full', 409, 'Se ha ocupado la última plaza.');
   if (puesto === 'too_late') return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');

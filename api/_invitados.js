@@ -174,6 +174,14 @@ async function estadoSinPlaza(partidoId, invitadoId) {
   return rows[0].dentro ? 'already_in' : 'full';
 }
 
+// El recien creado que no consiguio plaza. No tumba la respuesta.
+export async function olvidarInvitado(invitadoId) {
+  await sql`
+    DELETE FROM amistoso_invitados i
+    WHERE i.id = ${invitadoId} AND NOT EXISTS (SELECT 1 FROM amistoso_plazas pl WHERE pl.invitado_id = i.id)`
+    .catch((err) => console.error('invitados: olvidar', err));
+}
+
 // Quitar a un invitado de un amistoso que no ha empezado. Devuelve su nombre.
 export async function quitarInvitado(partidoId, invitadoId) {
   const { rows } = await sql`
