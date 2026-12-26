@@ -500,3 +500,29 @@ Probado en local el 2026-12-10: 25 comprobaciones del API (rechazos sin
 guardar nada, lote de dos que cierra una convocatoria y crea uno a mano con
 invitado, reenvío, Historial, convocatoria de ranking mudada con su
 mudanza) y la pantalla a 375 px con un invitado y el marcador a medias.
+
+## Repaso antes de producción (2026-12-26)
+
+Lo que se encontró usando dos pantallas a la vez o pulsando dos veces, y cómo
+quedó:
+
+- **Doble pulsación de un invitado nuevo**: eran dos invitados y dos plazas,
+  porque el primer envío aún no había devuelto la cookie. `alEnviar`
+  (`amistoso.js`) apaga el botón mientras envía. El servidor no puede
+  distinguirlos: dos «Juan» sin cookie pueden ser dos personas.
+- **Un invitado nuevo que se queda sin plaza** no deja ficha, contacto ni
+  cookie (`olvidarInvitado`). Al que ya está en uno completo se le dice «Ya
+  estabas apuntado», no que se ocupó la última plaza.
+- **Borrar la ficha de un invitado** avisa como quitarlo del partido, también
+  a quien esperaba plaza (`api/_invitados-avisos.js`, las dos lo comparten).
+- **Asociar a un socio** se rechaza (`overlap`) si a la hora de un amistoso sin
+  empezar ese socio ya juega otro, y si esperaba plaza en él sale de la espera.
+- **Misma persona**: se guarda siempre el primero del grupo. Antes, A y B por
+  el correo y B y C por el teléfono dejaban a C fuera. Juntar conserva la
+  cuenta pedida desde el móvil del que se borra.
+
+Sin decidir, a la espera de Adrián: qué hacer cuando dos personas suben a mano
+el mismo partido (se guarda dos veces, también en ranking, y ahí mueve el
+rating dos veces), cuando se sube de un tipo lo que estaba convocado del otro
+(la convocatoria sigue en «Jugados»), y si un amistoso subido por error se
+puede eliminar desde el Historial.
