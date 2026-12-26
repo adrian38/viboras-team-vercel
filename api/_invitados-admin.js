@@ -8,7 +8,9 @@
 //   avisos que al quitarlo del partido.
 // - Asociar a un socio: sus plazas ganan el `player_id` (conservan el
 //   `invitado_id`), su cookie deja de valer, se borra su contacto de invitado
-//   y el socio recibe un aviso. Se rechaza si en algun amistoso estan los dos.
+//   y el socio recibe un aviso. Se rechaza si en algun amistoso estan los dos
+//   o si a la hora de uno que no ha empezado el socio ya juega otro partido.
+//   Si esperaba plaza en alguno, sale de la espera: ya la tiene.
 // - Deshacer la asociacion: las plazas que gano el socio vuelven a ser del
 //   invitado, que vuelve a la lista sin contacto ni enlace (se borraron al
 //   asociar), y el socio recibe un aviso. Se rechaza si alguno de esos
@@ -24,6 +26,7 @@ import { usuarioDeLaPeticion } from './_auth.js';
 import { crearAviso } from './_avisos.js';
 import { cuandoDice, partidoDice } from './_partidos-avisos.js';
 import { avisarInvitadoFuera } from './_invitados-avisos.js';
+import { partidoQueSePisa } from './_amistosos.js';
 
 function error(res, codigo, estado, mensaje) {
   res.status(estado).json({ ok: false, error: codigo, message: mensaje });
@@ -128,6 +131,19 @@ async function chocanEn(invitadoId, condicion) {
   return rows[0] || null;
 }
 
+// Un amistoso del invitado, sin empezar, a cuya hora el socio ya juega otro
+// partido, amistoso o de ranking: la misma regla que al apuntarse.
+async function sePisaCon(invitadoId, playerId) {
+  const { rows } = await sql`
+    SELECT p.id, p.empieza_at, p.duracion_min
+    FROM amistoso_plazas pl JOIN amistosos p ON p.id = pl.partido_id
+    WHERE pl.invitado_id = ${invitadoId} AND pl.player_id IS NULL
+      AND p.cancelado_at IS NULL AND p.cerrado_at IS NULL AND p.empieza_at > now()
+    ORDER BY p.empieza_at`;
+  for (const p of rows) if (await partidoQueSePisa(playerId, p.empieza_at, p.duracion_min, p.id)) return p;
+  return null;
+}
+
 async function asociar(req, res) {
   if (!await exigirAdministrador(req, res)) return;
   const data = await readBody(req);
@@ -135,6 +151,8 @@ async function asociar(req, res) {
   const playerId = toInt(data?.playerId);
   const choque = await chocanEn(invitadoId, { playerId, invitadoId: null });
   if (choque) return error(res, 'both_in', 409, `En el partido del ${cuandoDice(choque)} están los dos: quita a uno antes.`);
+  const pisado = await sePisaCon(invitadoId, playerId);
+  if (pisado) return error(res, 'overlap', 409, `A la hora del partido del ${cuandoDice(pisado)} ese socio ya juega otro: tiene que salir de uno antes.`);
   const { rows } = await sql`
     WITH invitado AS (
       UPDATE amistoso_invitados SET player_id = ${playerId}, asociado_at = now(),
@@ -146,6 +164,8 @@ async function asociar(req, res) {
       UPDATE amistoso_plazas pl SET player_id = ${playerId}
       FROM invitado i WHERE pl.invitado_id = i.id AND pl.player_id IS NULL
       RETURNING pl.partido_id
+    ), espera AS (
+      DELETE FROM amistoso_espera e USING plazas p WHERE e.partido_id = p.partido_id AND e.player_id = ${playerId}
     )
     SELECT (SELECT nombre FROM invitado) AS nombre, (SELECT count(*)::int FROM plazas) AS partidos`;
   if (!rows[0]?.nombre) return error(res, 'not_found', 404, 'Ese invitado o ese socio ya no existen.');
