@@ -130,7 +130,7 @@
   function borrar(i, ctx) {
     return el('div', { class: 'vt-acciones' }, accion('Borrar invitado', 'vt-btn--danger', {
       titulo: `¿Borrar a ${i.nombre}?`,
-      texto: 'Sale de los amistosos que aún no se han jugado. En los demás queda como «Invitado», sin nombre. Se borra su contacto y su enlace deja de reconocerle. No se puede deshacer.',
+      texto: 'Sale de los amistosos que aún no se han jugado, y se avisa a quienes los juegan. En los demás queda como «Invitado», sin nombre. Se borra su contacto y su enlace deja de reconocerle. No se puede deshacer.',
       aceptar: 'Borrar', peligro: true, hecho: 'Invitado borrado'
     }, () => post('invitado-borrar', { invitadoId: i.id }), ctx));
   }

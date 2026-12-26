@@ -8,12 +8,11 @@
 import { readBody, toInt } from './_db.js';
 import { usuarioDeLaPeticion } from './_auth.js';
 import {
-  esAmistoso, partidoVivo, ocupantesDe, ocupadasDe, jugadoresDe, enEsperaDe
+  esAmistoso, partidoVivo, ocupantesDe, ocupadasDe
 } from './_amistosos.js';
 import { unAmistoso } from './_amistosos-lista.js';
-import { avisarApuntado, partidoDice } from './_partidos-avisos.js';
-import { avisarPlazaLibre } from './_partidos-editar.js';
-import { crearAviso } from './_avisos.js';
+import { avisarApuntado } from './_partidos-avisos.js';
+import { avisarInvitadoFuera } from './_invitados-avisos.js';
 import { destinoDe } from './_mudanza.js';
 import {
   amistosoDelEnlace, invitadoDeLaPeticion, leerInvitado, leerContacto, crearInvitado,
@@ -123,11 +122,7 @@ async function quitar(req, res) {
   const estaba = await ocupadasDe(partido.id);
   const nombre = await quitarInvitado(partido.id, toInt(data?.invitadoId));
   if (!nombre) return error(res, 'not_joined', 409, 'Esa persona ya no está en el partido.');
-  const quien = user.player_name || 'Alguien';
-  const otros = (await jugadoresDe(partido.id)).filter((id) => id !== user.player_id);
-  await crearAviso(otros, `${quien} ha quitado a ${nombre} (invitado) del partido del ${partidoDice(partido)}.`, `/partido?id=${partido.id}`)
-    .catch((err) => console.error('Aviso de invitado quitado', err));
-  if (estaba === 4) await avisarPlazaLibre(partido, await enEsperaDe(partido.id)).catch(() => {});
+  await avisarInvitadoFuera(partido, nombre, user, estaba);
   res.status(200).json({ ok: true });
 }
 

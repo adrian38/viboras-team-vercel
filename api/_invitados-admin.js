@@ -4,7 +4,8 @@
 // - Borrar contacto: correo, telefono y consentimiento.
 // - Borrar invitado: sale de los amistosos que no han empezado; en los demas
 //   queda como «Invitado», sin nombre ni contacto. Su enlace deja de
-//   reconocerle.
+//   reconocerle. Los que juegan y quien esperaba plaza reciben los mismos
+//   avisos que al quitarlo del partido.
 // - Asociar a un socio: sus plazas ganan el `player_id` (conservan el
 //   `invitado_id`), su cookie deja de valer, se borra su contacto de invitado
 //   y el socio recibe un aviso. Se rechaza si en algun amistoso estan los dos.
@@ -22,6 +23,7 @@ import { sql } from './_sql.js';
 import { usuarioDeLaPeticion } from './_auth.js';
 import { crearAviso } from './_avisos.js';
 import { cuandoDice, partidoDice } from './_partidos-avisos.js';
+import { avisarInvitadoFuera } from './_invitados-avisos.js';
 
 function error(res, codigo, estado, mensaje) {
   res.status(estado).json({ ok: false, error: codigo, message: mensaje });
@@ -82,22 +84,34 @@ async function borrarContacto(req, res) {
   res.status(200).json({ ok: true });
 }
 
+// Su nombre y los partidos vivos de los que sale, con cuantas plazas tenian
+// ocupadas antes. Null si ya no existe.
 async function borrarInvitado(id) {
   const { rows } = await sql`
-    WITH fuera AS (
-      DELETE FROM amistoso_plazas pl USING amistosos p
-      WHERE pl.invitado_id = ${id} AND pl.player_id IS NULL AND p.id = pl.partido_id AND p.empieza_at > now()
+    WITH persona AS (
+      SELECT id, nombre FROM amistoso_invitados WHERE id = ${id} AND borrado_at IS NULL FOR UPDATE
+    ), fuera AS (
+      DELETE FROM amistoso_plazas pl USING amistosos p, persona i
+      WHERE pl.invitado_id = i.id AND pl.player_id IS NULL AND p.id = pl.partido_id AND p.empieza_at > now()
+      RETURNING p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.cancelado_at,
+        (SELECT count(*)::int FROM amistoso_plazas q WHERE q.partido_id = p.id) AS ocupadas
+    ), borrado AS (
+      UPDATE amistoso_invitados v SET nombre = 'Invitado', correo = NULL, telefono = NULL, consentido_at = NULL,
+        token_hash = NULL, borrado_at = now()
+      FROM persona i WHERE v.id = i.id
     )
-    UPDATE amistoso_invitados SET nombre = 'Invitado', correo = NULL, telefono = NULL, consentido_at = NULL,
-      token_hash = NULL, borrado_at = now()
-    WHERE id = ${id} AND borrado_at IS NULL RETURNING id`;
-  return rows.length > 0;
+    SELECT i.nombre, COALESCE((SELECT json_agg(f) FROM fuera f WHERE f.cancelado_at IS NULL), '[]'::json) AS partidos
+    FROM persona i`;
+  return rows[0] || null;
 }
 
 async function borrar(req, res) {
-  if (!await exigirAdministrador(req, res)) return;
+  const user = await exigirAdministrador(req, res);
+  if (!user) return;
   const data = await readBody(req);
-  if (!await borrarInvitado(toInt(data?.invitadoId))) return error(res, 'not_found', 404, 'Ese invitado ya no existe.');
+  const borrado = await borrarInvitado(toInt(data?.invitadoId));
+  if (!borrado) return error(res, 'not_found', 404, 'Ese invitado ya no existe.');
+  for (const p of borrado.partidos) await avisarInvitadoFuera(p, borrado.nombre, user, p.ocupadas);
   res.status(200).json({ ok: true });
 }
 
