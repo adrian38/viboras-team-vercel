@@ -222,7 +222,7 @@ function applyFilter(){
   let filtered = eventFiltered.slice()
   if (player) {
     filtered = filtered.filter(x => {
-      return [x.p1a, x.p1b, x.p2a, x.p2b].some(n => (n || '').toLowerCase().includes(player))
+      return [x.p1a, x.p1b, x.p2a, x.p2b].some(n => (n || '').trim().toLowerCase() === player)
     })
   }
 
