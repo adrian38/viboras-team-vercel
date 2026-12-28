@@ -5,3 +5,11 @@ node_modules
 .env*
 backups
 *.log
+# Credenciales y datos personales de la carpeta local: `COPY . .` los metia en
+# la imagen y docker/server.js los servia a la red de casa (2026-12-28).
+client_secret_*.json
+vercel-recovery-codes-*.txt
+exportar-encuestas
+.claude
+.codex-attachments
+stitch_*
