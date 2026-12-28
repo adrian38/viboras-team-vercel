@@ -3,7 +3,7 @@
   "funciones": {
     "api/_db.js:ensureSchema": 122,
     "api/league-admin.js:createLeague": 68,
-    "front/pantallas/players/players.js:buildDailyHistoricalSeries": 127,
+    "front/pantallas/players/players.js:buildDailyHistoricalSeries": 126,
     "front/pantallas/players/players.js:renderChart": 82,
     "front/pantallas/rating-test/rating-test.js:parseTestResults": 115,
     "front/pantallas/rating-test/rating-test.js:buildRealImportText": 78,

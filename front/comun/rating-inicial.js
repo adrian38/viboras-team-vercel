@@ -11,20 +11,29 @@
 (function () {
   var porNombre = new Map();
 
-  // Nunca falla: sin datos, todos parten de 1500 como antes.
-  var listo = fetch('/api/read?action=getRatingsDePartida&ts=' + Date.now())
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) {
-      ((j && j.ratings) || []).forEach(function (r) {
-        if (Number.isFinite(r.rating)) porNombre.set(String(r.jugador).trim(), r.rating);
+  // Si falla, `listo` falla y la pantalla lo dice, igual que con los partidos.
+  // Hasta el 2026-12-28 se callaba: todos partian de 1500 y el rating y la
+  // categoria que se ensenaban eran falsos. Quien vuelve a esperar por
+  // `listo` tras un fallo («Reintentar») lanza otra peticion.
+  var pedido = null;
+  function pedir() {
+    var este = fetch('/api/read?action=getRatingsDePartida&ts=' + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        ((j && j.ratings) || []).forEach(function (r) {
+          if (Number.isFinite(r.rating)) porNombre.set(String(r.jugador).trim(), r.rating);
+        });
       });
-    })
-    .catch(function (e) { console.warn('Sin ratings de partida', e); });
+    pedido = este;
+    este.catch(function (e) { console.warn('Sin ratings de partida', e); pedido = null; });
+    return este;
+  }
+  pedir();
 
   function crear(nombre) {
     var r = porNombre.get(String(nombre || '').trim());
     return r === undefined ? new GlickoPlayer() : new GlickoPlayer(r);
   }
 
-  window.vtInicial = { listo: listo, crear: crear };
+  window.vtInicial = { get listo() { return pedido || pedir(); }, crear: crear };
 })();

@@ -406,7 +406,10 @@ function pesoDelPartido(fmtLow, winnerGames, totalGames) {
 }
 
 function partidoDelApi(m, idx) {
-        const dateIso = toIsoDate(m.date) || toIsoDate(m.start_date) || new Date().toISOString().split('T')[0];
+        const dateIso = toIsoDate(m.date) || toIsoDate(m.start_date);
+        // Sin fecha no se sabe que dia puntua. Antes contaba como jugado hoy,
+        // y el rating se movia solo cada manana.
+        if (!dateIso) return null;
 
         const p1a = (m.p1a || '').trim();
         const p1b = (m.p1b || '').trim();
@@ -477,7 +480,7 @@ return {
   GlickoPlayer, g, expected, decayAllPlayersOneDay, getPlayerOrCreate,
   getTeamState, getEffectiveObservationR, getEffectiveObservationRd, clamp,
   getReliabilityWeight, updatePeriod, calcularRatings, leerPartidos,
-  usarJugadorNuevo, usarAjustePorNivel, hoyIso, TORNEOS, esDeTorneo
+  usarJugadorNuevo, usarAjustePorNivel, hoyIso, toIsoDate, TORNEOS, esDeTorneo
 };
 
 })();

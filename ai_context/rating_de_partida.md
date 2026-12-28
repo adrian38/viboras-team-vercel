@@ -56,3 +56,11 @@ venía en «muy baja» (RD < 350) y la escondía: tras vaciar producción, `/rat
 salía en blanco con un jugador dentro. Ahora viene en «cualquiera» (decidido
 por Adrián: quiere ver a todos desde el principio). «Sin fiabilidad» sigue
 siendo su propia categoría, no se fundió con «muy baja».
+
+## Si la petición falla, se dice
+
+Hasta el 2026-12-28 `rating-inicial.js` y `nivel-votos.js` se tragaban el fallo:
+todos partían de 1500, o sin votos, y la pantalla enseñaba un rating falso como
+si fuera bueno. Ahora `vtInicial.listo` y `vtNivel.listo` **fallan**, y cada
+pantalla enseña su «Reintentar». Son un `getter`: volver a leerlos tras un fallo
+lanza otra petición. `/valorar` es la excepción: deja valorar sin la categoría.

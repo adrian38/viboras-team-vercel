@@ -41,20 +41,8 @@
       return new Date(window.vtGlicko.hoyIso().slice(0, 7) + '-01T00:00:00Z');
     }
 
-    function toIsoDate(value) {
-      if (!value) return null;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-      const parts = String(value).split('/');
-      if (parts.length === 3) {
-        const d = String(parts[0]).padStart(2, '0');
-        const m = String(parts[1]).padStart(2, '0');
-        const y = String(parts[2]);
-        return `${y}-${m}-${d}`;
-      }
-      const dt = new Date(value);
-      if (Number.isNaN(dt.getTime())) return null;
-      return dt.toISOString().split('T')[0];
-    }
+    // La del motor: con otra, un partido podria caer en otro dia que en /rating.
+    const toIsoDate = window.vtGlicko.toIsoDate;
 
     function formatDisplayDate(iso) {
       if (!iso) return '-';
@@ -221,11 +209,10 @@
       });
 
       const allDates = [];
-      const lastKnown = allMatches.length ? allMatches.map(m => toIsoDate(m.date) || toIsoDate(m.start_date)).filter(Boolean).sort().slice(-1)[0] || window.vtGlicko.hoyIso() : window.vtGlicko.hoyIso();
-      let cursor = MIN_DATE;
-      const end = lastKnown > window.vtGlicko.hoyIso() ? window.vtGlicko.hoyIso() : lastKnown;
-      const limitDate = new Date(`${end}T00:00:00Z`);
-      const startDate = new Date(`${cursor}T00:00:00Z`);
+      // Hasta hoy, no hasta el ultimo partido: sin jugar la fiabilidad baja, y
+      // parando antes el RD de aqui no era el de /rating ni el de /cuenta.
+      const limitDate = new Date(`${window.vtGlicko.hoyIso()}T00:00:00Z`);
+      const startDate = new Date(`${MIN_DATE}T00:00:00Z`);
       const msPerDay = 24 * 60 * 60 * 1000;
       let counter = 0;
 
@@ -302,6 +289,15 @@
       selectedDay = null;
     }
 
+    // El dia que se abre solo: el ultimo del mes en que jugo, que es del que
+    // hay algo que contar. Si no jugo ninguno, el ultimo dia que se ve.
+    function ultimoConPartido(playerName, serie) {
+      const dias = new Set(allMatches
+        .filter((m) => [m.p1a, m.p1b, m.p2a, m.p2b].some((n) => String(n || '').trim() === playerName))
+        .map((m) => toIsoDate(m.date) || toIsoDate(m.start_date)));
+      return serie.filter((punto) => dias.has(punto.date)).pop() || serie[serie.length - 1];
+    }
+
     function renderChart() {
       const playerName = document.getElementById('playerSelect').value;
       document.getElementById('rangeLabel').textContent = formatMonthLabel(currentMonthDate);
@@ -336,13 +332,13 @@
         const y = yForValue(value);
         return `
           <line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke-dasharray="4 4" />
-          <text x="8" y="${y + 4}" font-size="11">${Math.round(value)}</text>
+          <text x="8" y="${y + 4}" font-size="12">${Math.round(value)}</text>
         `;
       }).join('');
 
       const xLabels = visibleSeries.map((point, idx) => {
         const x = xForIndex(idx);
-        return `<text x="${x}" y="${height - 10}" text-anchor="middle" font-size="11">${formatShortDate(point.date)}</text>`;
+        return `<text x="${x}" y="${height - 10}" text-anchor="middle" font-size="12">${formatShortDate(point.date)}</text>`;
       }).join('');
 
       const points = visibleSeries.map((point, idx) => ({
@@ -373,7 +369,7 @@
         </g>
       `;
 
-      const selected = visibleSeries.find((point) => point.date === selectedDay) || visibleSeries[visibleSeries.length - 1];
+      const selected = visibleSeries.find((point) => point.date === selectedDay) || ultimoConPartido(playerName, visibleSeries);
       openDayDetail(playerName, selected.date);
 
       svg.querySelectorAll('[data-day]').forEach((node) => {

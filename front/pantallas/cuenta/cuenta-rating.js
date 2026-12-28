@@ -82,7 +82,8 @@ function pintar(hoy, hace30, puesto, curva, salida){
     const delta = hoy.rating - hace30.rating
     const nodo = $('pRatingMes')
     if(Math.abs(delta) >= 0.01){
-      $('pRatingMesTexto').innerText = (delta > 0 ? '+' : '−') + coma(Math.abs(delta)) + ' este mes'
+      $('pRatingMesTexto').innerText = (delta > 0 ? '+' : '−') + coma(Math.abs(delta)) + ' en ' + DIAS + ' días'
+      nodo.querySelector('.ms').textContent = delta > 0 ? 'trending_up' : 'trending_down'
       nodo.hidden = false
     }
   }
@@ -93,7 +94,6 @@ function pintar(hoy, hace30, puesto, curva, salida){
   $('pTarjetaRating').hidden = false
 }
 
-// Un fallo tira pintarRating, y quien la llama ya lo recoge.
 async function nombresActivos(){
   const db = await vtApi.leer('/api/read?action=getNames')
   return (db && db.names) ? db.names : []
@@ -105,8 +105,32 @@ function miRating(nombres, partidos, iso, nombre){
   return {todos, mia: todos.find((e) => e.name === nombre) || null}
 }
 
+// El puesto se cuenta entre los activos, como en /rating: el motor devuelve
+// tambien a quien ya no esta en el grupo pero tiene partidos.
+function soloActivos(todos, nombres){
+  const activos = new Set(nombres.map((n) => String(n || '').trim()))
+  return todos.filter((e) => activos.has(e.name))
+}
+
+// Si no se puede calcular se dice donde iria la tarjeta, con «Reintentar».
+// Hasta el 2026-12-28 la tarjeta desaparecia sin una palabra.
 async function pintarRating(nombre, salida){
-  if(!nombre || !window.vtGlicko) return
+  const tarjeta = $('pTarjetaRating')
+  if(!nombre || !window.vtGlicko || !tarjeta) return
+  $('pRatingFallo')?.remove()
+  try{
+    await calcularYPintar(nombre, salida)
+  }catch(err){
+    console.error('rating', err)
+    const caja = document.createElement('section')
+    caja.className = 'vt-card'
+    caja.id = 'pRatingFallo'
+    tarjeta.before(caja)
+    window.vtCargando.fallo(caja, 'No se pudo calcular el rating.', () => pintarRating(nombre, salida))
+  }
+}
+
+async function calcularYPintar(nombre, salida){
   const [partidos, nombres] = await Promise.all([
     window.vtGlicko.leerPartidos(), nombresActivos(), window.vtNivel.listo, window.vtInicial.listo
   ])
@@ -122,7 +146,7 @@ async function pintarRating(nombre, salida){
     if(dia) curva.push(dia.rating)
   }
 
-  pintar(hoy.mia, hace30, puestoDe(hoy.todos, nombre), curva, salida)
+  pintar(hoy.mia, hace30, puestoDe(soloActivos(hoy.todos, nombres), nombre), curva, salida)
   // La calificacion de estrellas de la tarjeta de valoracion lleva dentro
   // este RD: sin el no se puede componer, asi que se avisa aqui.
   if(window.pintarCalificacion) window.pintarCalificacion(hoy.mia.rd)

@@ -136,13 +136,13 @@ async function enviarTodo(ids, controles, envio) {
 
 async function ponerCategorias(datos) {
   const nombres = datos.otros.map((j) => j.name);
-  const [, , partidos] = await Promise.all([
-    window.vtNivel.listo, window.vtInicial.listo, window.vtGlicko.leerPartidos().catch(() => null)
-  ]);
-  // Sin los partidos no se sabe el nivel de nadie: se valora igual, sin la
+  const partidos = await Promise.all([
+    window.vtGlicko.leerPartidos(), window.vtNivel.listo, window.vtInicial.listo
+  ]).then(([p]) => p).catch(() => null);
+  // Sin los partidos o sin los ratings de partida no se sabe el nivel de nadie: se valora igual, sin la
   // etiqueta, en vez de con el de partida.
   if (!partidos) return datos;
-  const ratings = new Map(window.vtGlicko.calcularRatings(nombres, partidos).map((r) => [r.name, r.rating]));
+  const ratings = new Map(window.vtGlicko.calcularRatings(nombres, partidos, window.vtGlicko.hoyIso()).map((r) => [r.name, r.rating]));
   datos.otros.forEach((j) => { j.categoria = window.categoriaDeRating(ratings.get(j.name)); });
   return datos;
 }

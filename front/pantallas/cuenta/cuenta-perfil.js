@@ -539,11 +539,8 @@ async function pintarPerfil(){
   // El rating lo calcula el navegador (cuenta-rating.js) y tarda mas que
   // todo lo demas junto, pero SE ESPERA: su tarjeta, su grafica y la
   // calificacion de estrellas tienen que estar pintadas antes de que la
-  // pagina se vea. Si falla, la pagina sale igual y sin su tarjeta.
-  if(conJugador && window.pintarRating){
-    await window.pintarRating(datos.cuenta.nombre, datos.cuenta.salida)
-      .catch((err) => console.error('rating', err))
-  }
+  // pagina se vea. Si falla, lo dice ella misma donde iria la tarjeta.
+  if(conJugador && window.pintarRating) await window.pintarRating(datos.cuenta.nombre, datos.cuenta.salida)
 }
 
 window.pintarPerfil = pintarPerfil
