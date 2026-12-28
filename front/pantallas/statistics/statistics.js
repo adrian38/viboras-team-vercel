@@ -293,7 +293,8 @@ function computeStats(matches, mode, includeInactive){
 }
 
 // sorting/filter state
-let currentView = 'players'
+// La vista va en la URL (?vista=teams o graficas), como en /ranking.
+let currentView = vtEstadoUrl.leer('vista') === 'teams' ? 'teams' : 'players'
 let statsCache = null
 let errorCarga = false
 let sortState = {players:{key:'played',dir:-1}, teams:{key:'played',dir:-1}}
@@ -466,9 +467,7 @@ function renderTable(statsArr){
 // graficas.js. currentView se queda en la ultima de la tabla, que es la que
 // lee sortState.
 function switchView(view){
-  document.querySelectorAll('.view-btn').forEach(btn=>{
-    btn.setAttribute('aria-selected', String(btn.getAttribute('data-view') === view))
-  })
+  vtEstadoUrl.poner({ vista: view === 'players' ? null : view })
   const graficas = view === 'graficas'
   document.querySelector('.event-type-filter').hidden = graficas
   document.getElementById('tableContainer').hidden = graficas
@@ -509,9 +508,10 @@ async function refresh(){
   }
 }
 
-document.querySelectorAll('.view-btn').forEach(btn=>{
-  btn.onclick = ()=> switchView(btn.getAttribute('data-view'))
-})
+const tablaDeVista = document.getElementById('tableContainer')
+vtSegmentos.montar(document.getElementById('vistaEstadisticas'), {
+  players: tablaDeVista, teams: tablaDeVista, graficas: document.getElementById('graficas')
+}, currentView, switchView)
 
 document.getElementById('refreshStatsBtn').addEventListener('click', refresh)
 

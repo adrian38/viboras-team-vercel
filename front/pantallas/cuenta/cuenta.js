@@ -76,9 +76,13 @@ async function conBoton(boton, textoOcupado, tarea){
   finally{ enVuelo = false; boton.disabled = false; boton.innerHTML = original }
 }
 
+let enAlta = false
+const pestanasAcceso = vtSegmentos.montar($('pestanasAcceso'), { entrar: $('formEntrar'), alta: $('formAlta') },
+  'entrar', (cual) => elegirPestana(cual === 'alta'))
+
 function elegirPestana(alta){
-  $('tabEntrar').setAttribute('aria-selected', String(!alta))
-  $('tabAlta').setAttribute('aria-selected', String(alta))
+  enAlta = alta
+  pestanasAcceso.marcar(alta ? 'alta' : 'entrar')
   $('formEntrar').hidden = alta
   $('formAlta').hidden = !alta
   limpiarAviso()
@@ -326,8 +330,6 @@ window.addEventListener('storage', (ev) => { if(ev.key === CLAVE_INSCRIPCION) pi
 // Algun movil congela la pestana de fondo: al volver a ella se mira otra vez.
 document.addEventListener('visibilitychange', () => { if(!document.hidden) pintarInscripcion() })
 pintarInscripcion()
-$('tabEntrar').onclick = () => elegirPestana(false)
-$('tabAlta').onclick = () => elegirPestana(true)
 
 $('formEntrar').onsubmit = (ev) => {
   ev.preventDefault()
@@ -376,7 +378,7 @@ function esperarGoogle(){
 // Un solo callback para los dos botones: la libreria no admite uno por boton,
 // asi que se mira que pestana esta abierta.
 function alVolverDeGoogle(respuesta){
-  const esAlta = $('tabAlta').getAttribute('aria-selected') === 'true'
+  const esAlta = enAlta
   const boton = esAlta ? $('btnAlta') : $('btnEntrar')
   conBoton(boton, 'Entrando...', async () => {
     limpiarAviso()

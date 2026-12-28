@@ -114,12 +114,12 @@
     <div id="errorTorneos" hidden></div>
 
     <div id="tournamentViewToggle" class="vt-segmentos" role="tablist" aria-label="Vista del torneo" hidden>
-      <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="rating">Clasificación</button>
-      <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="results">Resultados</button>
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="true" data-filtro="rating">Clasificación</button>
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="results" tabindex="-1">Resultados</button>
     </div>
 
-    <div id="ratingContainer" class="table-wrap vt-mt-sm"></div>
-    <div id="tableContainer" class="table-wrap vt-mt-md"></div>
+    <div id="ratingContainer" class="table-wrap vt-mt-sm" role="tabpanel"></div>
+    <div id="tableContainer" class="table-wrap vt-mt-md" role="tabpanel"></div>
 
     <div class="vt-acciones">
       <button class="vt-btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>
@@ -128,6 +128,7 @@
 </div>
 
 <script src="/front/comun/vt-estado-url.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
 <script src="/front/pantallas/tournaments/tournaments.js"></script>
 <script src="/front/comun/excel-export.js" defer></script>
 <script type="module" src="/front/comun/vt-controles.js"></script>

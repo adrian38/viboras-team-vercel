@@ -1,6 +1,10 @@
 (function () {
+  // `panel` es el que cambian todas las pestanas o, si cada una ensena el
+  // suyo, un objeto { filtro: panel }. Esconder el que no toca es de la
+  // pantalla, en `alElegir`.
   function montar(caja, panel, inicial, alElegir) {
     const botones = [...caja.querySelectorAll('button[data-filtro]')];
+    const panelDe = (boton) => (panel instanceof Element ? panel : panel[boton.dataset.filtro]);
     const rotulos = botones.map((boton) => boton.textContent.trim());
 
     function seleccionar(indice) {
@@ -8,7 +12,7 @@
         boton.setAttribute('aria-selected', String(i === indice));
         boton.tabIndex = i === indice ? 0 : -1;
       });
-      panel.setAttribute('aria-labelledby', botones[indice].id);
+      panelDe(botones[indice]).setAttribute('aria-labelledby', botones[indice].id);
     }
 
     function elegir(indice) {
@@ -18,7 +22,7 @@
 
     botones.forEach((boton, i) => {
       boton.id = caja.id + '-' + boton.dataset.filtro;
-      boton.setAttribute('aria-controls', panel.id);
+      boton.setAttribute('aria-controls', panelDe(boton).id);
       boton.addEventListener('click', () => elegir(i));
       boton.addEventListener('keydown', (evento) => {
         const destinos = {
@@ -33,8 +37,12 @@
       });
     });
 
-    seleccionar(Math.max(0, botones.findIndex((boton) => boton.dataset.filtro === inicial)));
+    // Enciende una desde la pantalla, sin llamar a `alElegir`.
+    const marcar = (filtro) => seleccionar(Math.max(0, botones.findIndex((boton) => boton.dataset.filtro === filtro)));
+
+    marcar(inicial);
     return {
+      marcar,
       contar(cuentas) {
         botones.forEach((boton, i) => { boton.textContent = `${rotulos[i]} (${cuentas.get(boton.dataset.filtro)})`; });
       }

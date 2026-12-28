@@ -412,9 +412,9 @@
   </div>
 
   <section id="panelAcceso" class="vt-card vt-card--accent" hidden>
-    <div class="vt-segmentos pestanas" role="tablist">
-      <button class="vt-segmentos__opcion pestana" type="button" id="tabEntrar" role="tab" aria-selected="true" aria-controls="formEntrar">Entrar</button>
-      <button class="vt-segmentos__opcion pestana" type="button" id="tabAlta" role="tab" aria-selected="false" aria-controls="formAlta">Crear cuenta</button>
+    <div class="vt-segmentos pestanas" id="pestanasAcceso" role="tablist" aria-label="Entrar o crear cuenta">
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="true" data-filtro="entrar">Entrar</button>
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="alta" tabindex="-1">Crear cuenta</button>
     </div>
 
     <form id="formEntrar" class="vt-campos" autocomplete="on" data-vt-validar>
@@ -517,6 +517,7 @@
 <script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-visor.js"></script>
 <script src="/front/comun/vt-foto.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
 <script src="/front/comun/vt-horario.js"></script>
 <script src="/front/pantallas/cuenta/cuenta-perfil.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta-rating.js" defer></script>

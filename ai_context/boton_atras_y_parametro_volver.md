@@ -61,8 +61,8 @@ torneo de `/tournaments`, la pestaña de `/ranking` y los filtros de
    el referrer ya es la pantalla de en medio.
 
 Claves en uso: `/partidos` y `/partidos-abiertos` `filtro`; `/comunidad`
-`filtro` y `q`; `/history` `anio`, `mes` y `jugador`; `/tournaments`
-`torneo` y `jugador`; `/ranking` `categoria`; `/rating` `fecha`,
+`filtro` y `q`; `/history` `tipo`, `anio`, `mes` y `jugador`; `/tournaments`
+`torneo`, `jugador` y `vista`; `/statistics` `vista`; `/ranking` `categoria`; `/rating` `fecha`,
 `inactivos`, `fiabilidad` y `rd`; `/tablon` `filtro`. Los avisos personales
 que abren pantallas secundarias indican el Tablón como destino de vuelta.
 

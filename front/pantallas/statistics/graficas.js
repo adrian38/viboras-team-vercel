@@ -199,6 +199,6 @@
   // /statistics?vista=graficas abre directamente la pestana: es el enlace
   // que se puede pasar por WhatsApp.
   if (new URLSearchParams(location.search).get('vista') === 'graficas') {
-    document.querySelector('.view-btn[data-view="graficas"]').click();
+    document.querySelector('#vistaEstadisticas [data-filtro="graficas"]').click();
   }
 })();

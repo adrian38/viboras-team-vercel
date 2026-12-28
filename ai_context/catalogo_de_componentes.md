@@ -124,7 +124,7 @@ nunca `style.display`.
 | Elemento | Pieza | Úsala para | No la uses para / ojo | Ejemplo |
 | --- | --- | --- | --- | --- |
 | Segmentos | `.vt-segmentos` > `.vt-segmentos__opcion` | Una de 2 a 4 opciones fijas. `aria-selected` si son pestañas, `aria-pressed` si es un valor que se guarda | **Siempre sale con una elegida, y es la primera por la izquierda.** Excepción: `/valorar`, donde no elegir es no votar | `/buzon`, `/statistics` |
-| Segmentos con teclado y cuenta | `vtSegmentos.montar(caja, panel, inicial, alElegir)`; botones con `data-filtro` | Pestañas que cambian un panel. `.contar(mapa)` pone la cuenta sin perder el foco | | `/partidos`, `/history` |
+| Segmentos con teclado y cuenta | `vtSegmentos.montar(caja, panel, inicial, alElegir)`; botones con `data-filtro` | Pestañas que cambian un panel. `.contar(mapa)` pone la cuenta sin perder el foco; `.marcar(filtro)` enciende una desde la pantalla. Si cada pestaña tiene su panel, `panel` es `{ filtro: panel }` | Pestañas a mano: sin esto no van con las flechas | `/partidos`, `/history`, `/tournaments`, `/statistics`, `/ranking`, `/cuenta` |
 | Segmentos que son pantallas | además `.vt-segmentos--pantallas` | Cada opción es otra URL | Una por pantalla | `/pozo` ↔ `/apocalipsis` |
 | Segmentos con icono encima | `.vt-segmentos--apilado` | Opciones con icono | | `/valorar` |
 | Filtros con cuenta | `.vt-filtros` > `.vt-filtro[aria-pressed]` | Filtrar por lo que haya en los datos («Todos (12)») | Dos opciones fijas: son segmentos | `/comunidad`, `/tablon` |

@@ -107,10 +107,10 @@ td.td-name{background:var(--vt-surface-2)}
   <div class="vt-card vt-card--accent">
 
     <div class="controls">
-      <div class="vt-segmentos" role="tablist" aria-label="Vista de estadísticas">
-        <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="players">Individual</button>
-        <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="teams">Por parejas</button>
-        <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="graficas">Gráficas</button>
+      <div class="vt-segmentos" id="vistaEstadisticas" role="tablist" aria-label="Vista de estadísticas">
+        <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="true" data-filtro="players">Individual</button>
+        <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="teams" tabindex="-1">Por parejas</button>
+        <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="graficas" tabindex="-1">Gráficas</button>
       </div>
     </div>
 
@@ -123,12 +123,12 @@ td.td-name{background:var(--vt-surface-2)}
       <button type="button" class="vt-btn" id="refreshStatsBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">tune</span>Aplicar</button>
     </div>
 
-    <div id="tableContainer"></div>
+    <div id="tableContainer" role="tabpanel"></div>
 
     <!-- Pestaña «Gráficas» (graficas.js): imágenes que suben los
          administradores. Subir y borrar lo comprueba el servidor; esconder
          el botón aquí no cierra nada. -->
-    <section class="graficas" id="graficas" hidden>
+    <section class="graficas" id="graficas" role="tabpanel" hidden>
       <div class="graficas__admin" id="graficasAdmin" hidden>
         <button class="vt-btn vt-btn--sm" id="graficasElegir" type="button"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Subir gráficas</button>
         <input id="graficasFichero" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
@@ -142,6 +142,8 @@ td.td-name{background:var(--vt-surface-2)}
 </div>
 
 <script src="/front/comun/vt-visor.js"></script>
+<script src="/front/comun/vt-estado-url.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
 <script src="/front/pantallas/statistics/statistics.js"></script>
 <script src="/front/pantallas/statistics/graficas.js"></script>
 

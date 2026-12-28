@@ -272,11 +272,6 @@ function toggleColumns() {
 function cambiarCategoria(clave) {
   categoriaActual = clave;
   vtEstadoUrl.poner({ categoria: clave === CATEGORIAS_RANKING[0] ? null : clave });
-  document.querySelectorAll('.cat-tab').forEach((b) => {
-    const suya = b.dataset.cat === clave;
-    b.classList.toggle('is-active', suya);
-    b.setAttribute('aria-selected', suya ? 'true' : 'false');
-  });
   pintarCategoria(clave);
 }
 
@@ -316,4 +311,6 @@ async function init() {
   }
 }
 
+vtSegmentos.montar(document.getElementById('categorias'), document.getElementById('panelRanking'),
+  categoriaActual, cambiarCategoria);
 vtCargando.arranque(init, 'Calculando el ranking');

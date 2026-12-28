@@ -74,11 +74,7 @@ function setTournamentView(view){
   const nextView = (view === 'results') ? 'results' : 'rating'
   currentTournamentView = nextView
 
-  const buttons = document.querySelectorAll('.view-btn[data-view]')
-  buttons.forEach((btn) => {
-    const isActive = btn.getAttribute('data-view') === nextView
-    btn.setAttribute('aria-selected', String(isActive))
-  })
+  pestanas.marcar(nextView)
 
   const ratingContainer = document.getElementById('ratingContainer')
   const tableContainer = document.getElementById('tableContainer')
@@ -478,11 +474,11 @@ function descargarExcel(){
   vtExcel.descargar('torneos.xlsx', 'Torneos', [header, ...rows.map(r => r.map(comoNumero))])
 }
 
-document.querySelectorAll('.view-btn[data-view]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    setTournamentView(btn.getAttribute('data-view'))
-    vtEstadoUrl.poner({ vista: currentTournamentView === 'results' ? 'results' : null })
-  })
+const pestanas = vtSegmentos.montar(document.getElementById('tournamentViewToggle'), {
+  rating: document.getElementById('ratingContainer'), results: document.getElementById('tableContainer')
+}, currentTournamentView, (vista) => {
+  setTournamentView(vista)
+  vtEstadoUrl.poner({ vista: vista === 'results' ? 'results' : null })
 })
 
 document.getElementById('eventSelect').addEventListener('change', applyFilter)

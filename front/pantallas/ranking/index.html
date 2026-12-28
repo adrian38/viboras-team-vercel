@@ -101,14 +101,14 @@ th.points-col{text-align:center}
 
     <!-- Las tres categorias del reglamento. Cada una es una clasificacion
          aparte, con su propio podium. -->
-    <div class="vt-segmentos cat-tabs" role="tablist" aria-label="Categoría del ranking">
-      <button class="vt-segmentos__opcion cat-tab is-active" type="button" role="tab" aria-selected="true" data-cat="actividad" onclick="cambiarCategoria('actividad')">Actividad</button>
-      <button class="vt-segmentos__opcion cat-tab" type="button" role="tab" aria-selected="false" data-cat="fairplay" onclick="cambiarCategoria('fairplay')">Fair play</button>
-      <button class="vt-segmentos__opcion cat-tab" type="button" role="tab" aria-selected="false" data-cat="revelacion" onclick="cambiarCategoria('revelacion')">Revelación</button>
+    <div class="vt-segmentos cat-tabs" id="categorias" role="tablist" aria-label="Categoría del ranking">
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="true" data-filtro="actividad">Actividad</button>
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="fairplay" tabindex="-1">Fair play</button>
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="revelacion" tabindex="-1">Revelación</button>
     </div>
 
     <!-- Contenedor del Ranking -->
-    <div class="vt-table-wrap">
+    <div class="vt-table-wrap" id="panelRanking" role="tabpanel">
       <table id="rankingTable" class="vt-table hide-detail" aria-label="Ranking">
         <thead id="rankingHead"></thead>
         <tbody id="rankingBody">
@@ -131,6 +131,7 @@ th.points-col{text-align:center}
 <script src="/front/comun/rating-inicial.js"></script>
 <script src="/front/comun/vt-api.js"></script>
 <script src="/front/comun/vt-estado-url.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
 <script src="/front/pantallas/ranking/ranking.js"></script>
 
 </body>
