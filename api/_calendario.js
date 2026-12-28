@@ -1,5 +1,5 @@
-// «Añadir al calendario» de /partido: el evento de un partido completo, para
-// quien lo juega.
+// «Añadir al calendario» de /partido y /partidos: el evento de un partido
+// completo, para quien lo juega.
 //
 // Dos salidas y un solo evento. En Android y en el ordenador, Google Calendar
 // con el formulario relleno; en iPhone, un .ics que abre su calendario. Las
@@ -40,7 +40,8 @@ function urlDeGoogle(evento) {
 
 const sePuedeGuardar = (partido) => partido.estoyDentro && partido.libres === 0 && partido.admiteCambios;
 
-// Lo que viaja en `uno`. Null si no juego, si faltan plazas o si ya empezo.
+// Lo que viaja en `uno` y en `mios`. Null si no juego, si faltan plazas o si ya
+// empezo.
 export function calendarioDe(partido) {
   if (!sePuedeGuardar(partido)) return null;
   return { google: urlDeGoogle(eventoDe(partido)), ics: `/api/partidos?action=calendario&id=${partido.id}` };

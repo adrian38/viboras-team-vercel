@@ -876,6 +876,8 @@ html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visi
   display:inline-flex;
   align-items:center;
   justify-content:center;
+  /* Un <button> centra su texto; un <a> no, y al partir en dos lineas se notaba. */
+  text-align:center;
   gap:var(--vt-sm);
   /* 11 + 20 de linea + 11 + 1 de borde por cada lado: 44 px de alto, lo
      mismo que un campo y que «Atras». Con 10 (hasta el 2026-12-07) media 42

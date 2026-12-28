@@ -9,8 +9,12 @@ No es `cerrado_at`, que es tener el resultado metido.
 - El botón sale en `/partido` a quien juega, con los cuatro apuntados y antes
   de que empiece. Ranking y amistoso, igual. Un invitado sin cuenta no lo
   tiene: `/amistoso` es otra pantalla.
-- `api/_calendario.js` decide si se puede y compone el evento. `uno` devuelve
-  `partido.calendario` con dos destinos, o null; `vt-calendario.js` solo elige:
+- También en la tarjeta de `/partidos` («Mis partidos»), desde el 2026-12-28.
+  Hasta entonces sólo estaba en `/partido`, y a esa pantalla no llevaba
+  ningún enlace de la app para un partido propio: sólo un aviso, el enlace de
+  WhatsApp o acabar de crearlo. Ahora la tarjeta tiene además «Ver partido».
+- `api/_calendario.js` decide si se puede y compone el evento. `uno` y `mios`
+  devuelven `partido.calendario` con dos destinos, o null; `vt-calendario.js` solo elige:
   - **iPhone y iPad**: `/api/partidos?action=calendario&id=N`, un `.ics`.
   - **Lo demás**: Google Calendar con el formulario relleno
     (`calendar/render?action=TEMPLATE`). Sin API de Google ni permisos.

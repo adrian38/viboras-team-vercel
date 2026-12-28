@@ -9,6 +9,12 @@ let miId = null;
 let soyAdmin = false;
 let partidos = [];
 
+// A la pantalla del partido, que es donde se ve por parejas y se quita a
+// alguien. Sin esto solo se llegaba desde un aviso o el enlace de WhatsApp
+// (Adrian, 2026-12-28).
+const enlaceVer = (partido) => `<a class="vt-enlace-accion"
+  href="/partido?id=${partido.id}&amp;volver=${encodeURIComponent(vtEstadoUrl.aqui())}">Ver partido</a>`;
+
 function accionesDe(partido) {
   if (partido.jugado) return window.vtPartido.accionesTerminadas(partido, soyAdmin);
   if (!partido.admiteCambios) return '';
@@ -29,21 +35,21 @@ function accionesDe(partido) {
   if (!partido.estoyDentro && partido.libres <= 0) {
     return `${partido.enEspera ? window.vtPartido.notaEspera() : ''}<div class="vt-partido__acciones">
       ${window.vtPartido.botonEspera(partido)}${window.vtCompartirPartido.boton(partido.id)}</div>
-      ${propias ? `<div class="vt-partido__menores">${propias}</div>` : ''}`;
+      <div class="vt-partido__menores">${enlaceVer(partido)}${propias}</div>`;
   }
   // Quien organiza puede no estar dentro: en partidos de antes del
   // 2026-11-30 el creador podia borrarse y seguir organizandolo (hoy, al
   // borrarse, organiza otro o el partido se cancela). Ofrecerle «Borrarme»
   // seria ofrecer algo que ya hizo.
   const [accion, texto] = partido.estoyDentro ? ['borrarme', 'Borrarme'] : ['apuntarme', 'Apuntarme'];
-  const menores = enlaceApuntar(partido) + propias;
   return `<div class="vt-partido__acciones">
       <button type="button" class="vt-btn vt-btn--whatsapp" data-accion="compartir" data-id="${partido.id}">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">share</span>${window.vtCompartirPartido.etiqueta()}
       </button>
+      ${window.vtCalendario.boton(partido)}
       <button type="button" class="vt-btn vt-btn--ghost" data-accion="${accion}" data-id="${partido.id}">${texto}</button>
     </div>
-    ${menores ? `<div class="vt-partido__menores">${menores}</div>` : ''}
+    <div class="vt-partido__menores">${enlaceVer(partido)}${enlaceApuntar(partido)}${propias}</div>
     <div class="vt-card vt-partido__incorporar" data-incorporar="${partido.id}" hidden></div>`;
 }
 

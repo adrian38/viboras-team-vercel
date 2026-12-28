@@ -109,7 +109,7 @@ pequeño 34 y el de sólo icono 40.
 | Discreta | `.vt-btn--quiet` | Enlaces con forma de botón, botones de sólo icono | | portada |
 | Peligro | `.vt-btn--danger` | Sólo lo que borra o quita | Siempre pregunta antes con `peligro: true` | `/tablon` |
 | WhatsApp | `.vt-btn--whatsapp` | Guardar y compartir en el mismo gesto. El texto dice lo que hace y termina en `vtCompartirPartido.etiqueta()` | El verde no se usa para nada más | `/partido` |
-| Acción en texto | `.vt-enlace-accion` | La misma acción sin compartir, «No se jugó», «Editar», «¿Has olvidado la contraseña?» | No para la acción principal | `/partido` |
+| Acción en texto | `.vt-enlace-accion` | La misma acción sin compartir, «No se jugó», «Editar», «¿Has olvidado la contraseña?». Si lleva a otra pantalla («Ver partido»), es un `<a>` | No para la acción principal | `/partido` |
 | Pequeño | `.vt-btn--sm` | Dentro de una fila, una tabla o una tarjeta | No como botón final de un formulario | `/history` |
 | Sólo icono | `.vt-btn--quiet.vt-btn--icon` con `aria-label` | Lápiz de una fila, ojo de la contraseña | Si el icono no se entiende solo, lleva texto | `/cuenta` |
 | A todo el ancho | `.vt-btn--ancho` | La única acción de una tarjeta estrecha | | `/valorar` |
@@ -230,7 +230,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Partido terminado | `vtPartido.accionesTerminadas`, `confirmarCancelacion`, `confirmarSinMarcador`, `confirmarEmpate` | Meter resultado o cerrarlo | `/partidos` |
 | Apuntar a otros | `vtApuntarA.panel`, `.abrir`, `.confirmar` | Elegir a una o varias personas para un partido | `/partido` |
 | Compartir | `vtCompartirPartido.compartir`, `.boton(id)`, `.etiqueta()` | El mensaje de WhatsApp. La pantalla carga también `vt-dialogo.js` | `/partido` |
-| Añadir al calendario | `vtCalendario.boton(partido)` | Partido completo en el que juego | `/partido` |
+| Añadir al calendario | `vtCalendario.boton(partido)` | Partido completo en el que juego. El servidor manda `partido.calendario`; sin él no pinta nada | `/partido`, `/partidos` |
 | Marcador al mejor de tres | `vtMarcador.crear({ valores, stb, alAvisar })`, `vtMarcador.leer(nodo)` | Sets de ranking y amistosos. `.vt-marcador--un-set` para los históricos a un set | `/submit-result` |
 | Marcador a juegos | `vtMarcadorTorneo.crear` | Pozo y Apocalipsis | `/pozo` |
 | Resultado de un amistoso | `vtResultadoAmistoso.abrir` | Apuntarlo o corregirlo | `/partido` |

@@ -124,8 +124,10 @@ async function leerInstante(res, fecha, hora) {
 async function mios(req, res, user) {
   if (!exigirFicha(res, user)) return;
   // `soyAdmin` para que la pantalla solo ofrezca cancelar a quien `cancelar`
-  // se lo va a aceptar.
-  res.status(200).json({ ok: true, yo: user.player_id, soyAdmin: user.role === 'admin', partidos: juntos(await misPartidos(user.player_id), await misAmistosos(user.player_id)), sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
+  // se lo va a aceptar. `calendario`, como en `uno`: la tarjeta tambien lo ofrece.
+  const partidos = juntos(await misPartidos(user.player_id), await misAmistosos(user.player_id))
+    .map((p) => ({ ...p, calendario: calendarioDe(p) }));
+  res.status(200).json({ ok: true, yo: user.player_id, soyAdmin: user.role === 'admin', partidos, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
 async function abiertos(req, res, user) {
