@@ -4,6 +4,8 @@
 // aqui sin tocar una coma; el <script> de la pagina las carga en el mismo
 // sitio y sin defer, para que el orden de ejecucion no cambie.
 
+vtCombo.montar(document.getElementById('player'))
+
 let parsedMatches = []
 let lastFiltered = []
 // La pestana vive en la URL (?vista=results), como el torneo y el jugador.
@@ -180,7 +182,7 @@ async function loadPlayerNames(){
     const deLaUrl = vtEstadoUrl.leer('jugador')
     if(!jugador.value && deLaUrl && [...jugador.options].some(o => o.value === deLaUrl)){
       jugador.value = deLaUrl
-      window.vtControles?.actualizar(jugador)
+      jugador.vtCombo.refrescar()
     }
   }catch(e){ console.error('Could not load player names', e) }
 }

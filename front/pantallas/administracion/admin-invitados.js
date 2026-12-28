@@ -104,15 +104,18 @@
     const propuestos = new Set(i.propuestas.map((p) => p.id));
     const lista = [...i.propuestas.map((p) => [p.id, `${p.nombre} (${POR[p.por] || 'mismo contacto'})`]),
       ...socios.filter((s) => !propuestos.has(s.playerId)).map((s) => [s.playerId, s.name])];
-    const elegir = el('select', { class: 'vt-select', id: 'socioDelInvitado' },
+    const elegir = el('select', { class: 'vt-select', id: 'socioDelInvitado', 'data-vt-busqueda': '', 'data-vt-vacio': '' },
       el('option', { value: '', texto: 'Elige un socio' }), lista.map(([id, nombre]) => el('option', { value: id, texto: nombre })));
     if (i.propuestas.length === 1) elegir.value = String(i.propuestas[0].id);
+    const socio = () => elegir.vtCombo.valorFirme();
+    // Cuando la ficha ya esta en la pagina, que es cuando su rotulo le apunta.
+    setTimeout(() => vtCombo.montar(elegir), 0);
     const boton = accion('Asociar', 'vt-btn--ghost', {
       titulo: '¿Asociarlo a este socio?', texto: `Sus amistosos pasan a la ficha del socio, que recibe un aviso. Se borran su contacto de invitado y su enlace. Se puede deshacer, pero eso no vuelve.`,
-      aceptar: 'Asociar', hecho: 'Invitado asociado', falta: () => (elegir.value ? '' : 'Elige a qué socio.')
-    }, () => post('invitado-asociar', { invitadoId: i.id, playerId: Number(elegir.value) }), ctx);
+      aceptar: 'Asociar', hecho: 'Invitado asociado', falta: () => (socio() ? '' : 'Elige a qué socio.')
+    }, () => post('invitado-asociar', { invitadoId: i.id, playerId: Number(socio()) }), ctx);
     return tarjeta('Es un socio', el('p', { class: 'vt-small vt-muted vt-mb-0', texto: 'Si se ha dado de alta en el grupo, sus amistosos de invitado pueden pasar a su ficha.' }),
-      el('div', { class: 'vt-field' }, el('label', { for: 'socioDelInvitado', texto: 'Socio' }), elegir), el('div', { class: 'vt-acciones' }, boton));
+      el('div', { class: 'vt-field' }, el('label', { for: 'socioDelInvitado', texto: 'Socio' }), el('div', {}, elegir)), el('div', { class: 'vt-acciones' }, boton));
   }
 
   // Deshacer una asociacion equivocada: sus amistosos vuelven al invitado.

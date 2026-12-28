@@ -6,6 +6,8 @@
 
 const monthsNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
 
+vtCombo.montar(document.getElementById('player'))
+
 let parsedMatches = []
 let lastFiltered = []
 let isAdmin = false
@@ -99,7 +101,8 @@ function elegirDeLaUrl(select, clave){
   const valor = vtEstadoUrl.leer(clave)
   if(!valor || select.value || ![...select.options].some(o=>o.value===valor)) return
   select.value = valor
-  window.vtControles?.actualizar(select)
+  if(select.vtCombo) select.vtCombo.refrescar()
+  else window.vtControles?.actualizar(select)
 }
 
 function setupSelectors(matches){

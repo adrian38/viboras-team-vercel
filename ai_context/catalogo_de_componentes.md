@@ -130,7 +130,7 @@ nunca `style.display`.
 | Filtros con cuenta | `.vt-filtros` > `.vt-filtro[aria-pressed]` | Filtrar por lo que haya en los datos («Todos (12)») | Dos opciones fijas: son segmentos | `/comunidad`, `/tablon` |
 | Casillas | `label.vt-casilla` con su `<input>`; varias, en `.vt-casillas` (`--compactas` si aprietan en móvil) | Marcar varias, un consentimiento, o radios **sin** respuesta puesta | Un sí/no con valor por defecto claro: segmentos | `/inscripcion`, `/partido-nuevo` |
 | Desplegable | `select.vt-select` + `vt-controles.js` | Una de una lista media | Jugadores: `vtCombo`. Tras asignar `.value` por código, `vtControles.actualizar(campo)`. La opción vacía dice qué se pide («Elige»), sin guiones | `/tournaments` |
-| Buscador de jugador | `vtCombo.montar(select)` (el `select` con `data-vt-busqueda`, en su propia caja); en resultados, `vtResultados.montarJugador` | Elegir una persona | Al pulsar el botón se lee `select.vtCombo.valorFirme()`, no `select.value` | `/apocalipsis`, `/players`; con `vtResultados`, `/submit-result` |
+| Buscador de jugador | `vtCombo.montar(select)` (el `select` con `data-vt-busqueda`, en su propia caja); en resultados, `vtResultados.montarJugador` | Elegir una persona | Al pulsar el botón se lee `select.vtCombo.valorFirme()`, no `select.value`. Se ve el texto de la opción y vale su `value`. Con `data-vt-vacio`, la opción vacía («Todos») se puede elegir: un filtro | `/apocalipsis`, `/players`; con «Todos», `/history`; con `vtResultados`, `/submit-result` |
 | Preseleccionarme | `vtPreseleccionarJugador(select)` | Que un selector de jugador salga conmigo | | `/day` |
 | Elegidos que se quitan | `button.vt-chip.vt-chip--quitar` en `.vt-chips` | Personas ya elegidas | | `/partido-nuevo` |
 

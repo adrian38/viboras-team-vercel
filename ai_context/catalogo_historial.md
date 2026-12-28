@@ -140,11 +140,13 @@ en mayúsculas, 12/400 y 15/600), pasaron a `.vt-field`. En el mismo cambio
 `.vt-acciones` dejó de sumar su margen dentro de `.vt-campos` (salían 32 px en
 vez de 16), los paneles de filtros de `/rating` y `/ranking` recuperaron el
 relleno de `.vt-panel` y las tarjetas de `/cuenta`, `/jugador` y los torneos de
-Administración, los 24 px entre tarjetas de `.vt-page`. Siguen con
-`.vt-select` y no con `vtCombo` los filtros de jugador con «Todos» de
-`/history` y `/tournaments` y el «Socio» de un invitado: `vtCombo` no sabe
-volver a «Todos» al vaciarlo ni usar un valor que no sea el nombre. Su diálogo
-ya trae buscador.
+Administración, los 24 px entre tarjetas de `.vt-page`. Los filtros
+de jugador con «Todos» de `/history` y `/tournaments` y el «Socio» de un
+invitado se habían quedado en `.vt-select` porque `vtCombo` no sabía volver a
+«Todos» ni usar un valor que no fuera el nombre; ese mismo día aprendió las dos
+cosas (`data-vt-vacio`) y pasaron al buscador, como las demás listas de
+personas. También pasa el `<label for>` del select al campo que se ve: antes
+apuntaba a algo oculto y tocar «Jugador» no hacía nada.
 
 Al encontrar una pieza nueva pintada en su página, se apunta aquí antes de
 migrarla.

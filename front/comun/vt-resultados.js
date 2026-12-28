@@ -48,11 +48,15 @@
     return cuerpo.names;
   }
 
+  // El filtro de jugador de /history y /tournaments: «Todos» o uno. Se monta
+  // antes de pedir la lista, para que no se vea el desplegable del navegador.
   async function cargarNombres(select) {
+    global.vtCombo.montar(select);
     const nombres = await leerNombres();
     const elegido = select.value;
     select.replaceChildren(new Option('Todos', ''), ...nombres.map((nombre) => new Option(nombre, nombre)));
     if (nombres.includes(elegido)) select.value = elegido;
+    select.vtCombo.refrescar();
   }
 
   global.vtResultados = Object.freeze({ cargarNombres, crearChip, fechaEnMadrid, hoy, leerNombres, montarJugador, prepararLote });

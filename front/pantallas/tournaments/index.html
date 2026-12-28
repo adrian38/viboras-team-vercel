@@ -12,6 +12,7 @@
 <script src="/front/comun/auth-client.js" defer></script>
 <script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-combo.js"></script>
 <script src="/front/comun/vt-resultados.js"></script>
 <script src="/front/comun/vt-api.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
@@ -104,7 +105,7 @@
         </div>
         <div class="vt-field">
           <label for="player">Jugador</label>
-          <select id="player" class="vt-select"></select>
+          <div><select id="player" class="vt-select" data-vt-busqueda data-vt-vacio><option value="">Todos</option></select></div>
         </div>
       </div>
     </div>
