@@ -24,7 +24,6 @@
 <link rel="stylesheet" href="/front/comun/vt-torneo.css">
 
 <style>
-.tabla__yo td{background:var(--vt-surface-3);font-weight:600}
 /* El hueco que sobra se lo lleva «Jugador», no el «#».
    `.vt-table` es `width:100%` y no declara ninguna anchura, asi que el
    navegador reparte el sobrante entre las cinco columnas: medido a 1013 px,
@@ -36,7 +35,6 @@
 /* El nombre del torneo, pegado a su etiqueta, y la nota del desempate. */
 .pozo__titulo{margin-top:2px}
 .pozo__nota{margin-top:var(--vt-sm)}
-.pozo__acciones{gap:var(--vt-sm);justify-content:center}
 .pozo__resumen{margin:0;display:inline}
 
 /* Los puestos del torneo, para cambiar jugadores: .vt-orden de theme.css,
@@ -71,7 +69,7 @@
     <button class="vt-segmentos__opcion" type="button" role="tab" aria-selected="true">Pozo</button>
     <a class="vt-segmentos__opcion" role="tab" aria-selected="false" href="/apocalipsis">Apocalipsis</a>
   </div>
-  <div class="vt-row pozo__acciones">
+  <div class="vt-botones vt-botones--centro">
       <a class="vt-btn vt-btn--sm" id="crear" hidden href="/pozo-nuevo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">publish</span>Crear pozo</a>
       <a class="vt-btn vt-btn--quiet vt-btn--sm" href="/pozo-info"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">info</span>Cómo funciona</a>
   </div>

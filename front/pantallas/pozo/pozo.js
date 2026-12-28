@@ -229,7 +229,7 @@ function pintarRondas() {
 
 function filaDeClasificacion(fila, yo) {
   const medalla = fila.puesto <= 3 ? ' vt-puesto--' + fila.puesto : '';
-  return el('tr', { class: fila.playerId === yo ? 'tabla__yo' : null },
+  return el('tr', { class: fila.playerId === yo ? 'vt-table__yo' : null },
     el('td', { class: 'vt-num' }, el('span', { class: 'vt-puesto' + medalla, texto: String(fila.puesto) })),
     el('td', { texto: fila.nombre }),
     el('td', { class: 'vt-num', texto: String(fila.ganados) }),

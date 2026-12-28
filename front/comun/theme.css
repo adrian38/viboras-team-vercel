@@ -331,6 +331,9 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 /* Un solo ancho para todas: con dos, el contenido saltaba 65 px de lado al
  * pasar de /partidos a /history en un ordenador (2026-12-28). */
 .vt-page{max-width:850px;margin:0 auto;display:flex;flex-direction:column;gap:var(--vt-lg)}
+/* La lista de /partidos y de /partidos-abiertos es una .vt-page dentro de
+   otra: su `margin:0 auto` la encogia al ancho de su contenido. */
+.vt-page > .vt-page{width:100%}
 
 /* ------------------------------------------------------------- tarjeta -- */
 
@@ -1217,7 +1220,7 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
 
 /* El resumen conserva la apertura y el teclado de <details>. */
 /* El relleno es para el dedo: sin el, un titulo de una linea media 22 px. */
-.vt-plegable > summary{list-style:none;cursor:pointer;padding:6px 0}
+.vt-plegable > summary{list-style:none;cursor:pointer;padding:var(--vt-sm) 0}
 .vt-plegable > summary::-webkit-details-marker{display:none}
 .vt-plegable > summary::after{content:'▾';float:right;color:var(--vt-muted)}
 .vt-plegable[open] > summary::after{content:'▴'}
@@ -1474,6 +1477,11 @@ td.vt-cifra{
   font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 @media(max-width:720px){td.vt-cifra{font-size:17px}}
+/* La fila de quien mira en una clasificacion: la misma raya dorada que su
+   partido (.partido--mio, vt-torneo.css). Sin fondo, que en /apocalipsis ya
+   dice quien pasa a semifinales. */
+.vt-table__yo > td{font-weight:600}
+.vt-table__yo > td:first-child{box-shadow:inset 3px 0 0 var(--vt-gold)}
 /* El numero de una pista: en los partidos de un torneo y en sus
    instrucciones. --alta es la de arriba del Pozo. */
 .vt-pista{
@@ -1534,6 +1542,14 @@ td.vt-cifra{
   .vt-acciones{flex-direction:column;align-items:stretch}
   .vt-acciones > *,.vt-acciones button{width:100%}
 }
+
+/* Unos botones pequenos seguidos, fuera del pie de un formulario: «Ver
+ * torneos» y «Crear», «Editar» y «Borrar» de un aviso. En fila y a 8 px
+ * tambien en el movil; con todos escondidos no ocupa sitio. Hasta el
+ * 2026-12-28 cada pantalla tenia su fila, unas a 4 px y otras a 16. */
+.vt-botones{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-sm)}
+.vt-botones--centro{justify-content:center}
+.vt-botones:not(:has(> :not([hidden]))){display:none}
 
 /* Cabecera de pantalla: la misma en todas menos la portada.
  *

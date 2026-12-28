@@ -114,6 +114,7 @@ pequeño 34 y el de sólo icono 40.
 | Sólo icono | `.vt-btn--quiet.vt-btn--icon` con `aria-label` | Lápiz de una fila, ojo de la contraseña | Si el icono no se entiende solo, lleva texto | `/cuenta` |
 | A todo el ancho | `.vt-btn--ancho` | La única acción de una tarjeta estrecha | | `/valorar` |
 | Fila de botones de un bloque | `.vt-acciones` | El pie de un formulario o tarjeta; por debajo de 560 px los apila a lo ancho. Dentro de `.vt-campos` no suma su margen: el hueco es el de la columna | En una tarjeta de partido es `.vt-partido__acciones` | `/submit-result` |
+| Botones pequeños seguidos | `.vt-botones` (`--centro`) | Dos o tres `.vt-btn--sm` que no son el pie de un formulario: siguen en fila en el móvil. Con todos `hidden` no ocupa sitio | El pie de un formulario o diálogo: `.vt-acciones` | `/tablon`, `/pozo`, `/apocalipsis` |
 | Botón que habla con el servidor | `vtDom.unaVez(boton, tarea)`; en un formulario, `disabled` mientras envía | Que no se mande dos veces | Los `onclick` de `vtDom.el` y los `data-accion` de `vtPartido.escuchar` ya lo hacen | `/tablon` |
 
 Para esconder un botón, o cualquier otra cosa, se usa el atributo `hidden`,
@@ -217,6 +218,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Tabla | `.vt-table`, dentro de `.vt-table-wrap` si lleva borde | Datos que se leen en columnas | **Tiene que caber a 320 px**: la columna prescindible lleva `.vt-solo-ancho`. Sólo `/statistics` se desliza de lado | `/ranking` |
 | Columna de números | `.vt-num` | Cifras: van centradas y con ancho fijo | No alinearlas a la derecha | `/pozo` |
 | La cifra que manda en la tabla | `td.vt-cifra` | Los puntos, el rating o el marcador: dorada y condensada. Una columna por tabla | No alinea: eso lo pone `.vt-num` o la página | `/ranking`, `/history` |
+| Mi fila en una clasificación | `tr.vt-table__yo` | Raya dorada a la izquierda y negrita | Resaltar otra cosa: el fondo dice quién pasa de ronda | `/pozo`, `/apocalipsis` |
 | Lista de tarjetas o fichas | `.vt-lista` | Una debajo de otra, con el hueco común | Los bloques de la página: su hueco es de `.vt-page` | `/comunidad`, `/tablon` |
 | Ordenar por columna | `.vt-btn.vt-btn--quiet.vt-table__orden` en `th[scope=col]`, con `aria-sort` | Cabeceras que ordenan. Se repinta sólo el cuerpo | | `/statistics` |
 | Lista ordenada con controles | `ol.vt-orden` > `li.vt-orden__fila` (`--aparte`), `li.vt-orden__titulo`; dentro `__num`, `__cuerpo` (`--pila`), `__nombre`, `__nota`, `__lado` (`--choca`), `__accion`, `__detalle`, `__linea`; `.vt-lado-perfil` | Jugadores de un pozo, parejas, grupos, desempates | Una tabla con botones: se sale en el móvil | `/pozo-nuevo` |

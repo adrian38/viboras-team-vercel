@@ -66,7 +66,7 @@ function elegirFiltro(clave) {
 }
 
 function herramientasDeAviso(a) {
-  const caja = el('div', 'aviso__herramientas');
+  const caja = el('div', 'vt-botones aviso__herramientas');
   const editar = el('button', 'vt-btn vt-btn--ghost vt-btn--sm', 'Editar');
   editar.type = 'button';
   editar.addEventListener('click', () => abrirEdicion(a));

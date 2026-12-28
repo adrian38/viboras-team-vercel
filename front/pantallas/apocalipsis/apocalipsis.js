@@ -145,7 +145,7 @@ function pintarCabecera() {
     el('h2', { texto: d.evento.nombre }),
     el('p', { class: 'vt-muted apo__datos', texto: lineaDeDatos(d) }),
     el('p', { class: 'vt-muted apo__datos', texto: 'Pistas del club: ' + d.config.pistas.map((p, i) => `${i + 1} → ${p}`).join(', ') }),
-    el('div', { class: 'vt-row vt-mt-sm' },
+    el('div', { class: 'vt-chips vt-mt-sm' },
       el('span', { class: 'vt-chip vt-chip--gold', texto: d.estadoTexto }),
       el('span', { class: 'vt-chip', texto: 'No cuenta para el rating' })));
   if (puede('configurar')) {

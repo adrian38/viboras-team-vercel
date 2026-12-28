@@ -265,7 +265,7 @@ function respuestasDePendiente(r){
 
 function botonesDePendiente(id, quien){
   const acciones = document.createElement('div')
-  acciones.className = 'vt-row pendiente__acciones'
+  acciones.className = 'vt-botones pendiente__acciones'
   const rol = document.createElement('select')
   rol.className = 'vt-select'
   rol.setAttribute('aria-label', 'Tipo de usuario')

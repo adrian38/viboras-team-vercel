@@ -46,7 +46,6 @@
   border-bottom:1px solid var(--vt-border);
 }
 .pendiente:last-child{border-bottom:0}
-.pendiente__acciones{gap:var(--vt-sm)}
 .pendiente__quien{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pendiente__correo{font-size:13px;color:var(--vt-muted);word-break:break-all}
 .pirata a{color:var(--vt-gold-light)}
@@ -105,6 +104,7 @@
 .ficha__input{width:auto;min-width:160px;flex:1 1 160px;text-align:left}
 .ficha__aviso{flex:1 1 100%;margin:0}
 
+.correo{overflow-wrap:anywhere}
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--vt-xs);text-align:center}
 .semana__dia{font-family:var(--vt-font-head);font-size:12px;font-weight:700;color:var(--vt-muted)}
 .semana__celda{
@@ -173,7 +173,7 @@
           <!-- Sin rotulo encima del nombre: la pestana «Perfil» ya esta
                encendida y la pagina entera es la de quien ha entrado. -->
           <h4 id="sesionJugador"></h4>
-          <p class="vt-small vt-muted vt-mt-xs vt-mb-0" id="sesionCorreo">
+          <p class="vt-small vt-muted vt-mt-xs vt-mb-0 correo" id="sesionCorreo">
           </p>
           <div class="chips">
             <span class="vt-chip vt-chip--verde" hidden id="pActivo">

@@ -73,7 +73,7 @@ function cabezaDeJugador(j) {
 // cuentas anteriores al 2026-10-17) no tiene nivel ni horarios, y entonces no
 // se pinta la casilla en vez de dejarla vacía.
 function pintarJugador(j) {
-  const caja = el('article', 'jugador');
+  const caja = el('article', 'vt-card jugador');
   caja.dataset.lado = j.lado;
   caja.dataset.nombre = j.nombre.toLowerCase();
   caja.appendChild(cabezaDeJugador(j));

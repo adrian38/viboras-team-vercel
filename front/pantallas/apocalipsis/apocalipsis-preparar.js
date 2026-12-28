@@ -124,7 +124,7 @@ function anadirJugador() {
     pintarParticipantes();
   };
   const caja = el('div', { class: 'vt-field vt-mt-md' }, el('label', { for: 'nuevoJugador', texto: 'Añadir jugador' }), select, error,
-    el('div', { class: 'vt-row vt-mt-sm' },
+    el('div', { class: 'vt-botones vt-mt-sm' },
       b.jugadores.length < estado.datos.formato.jugadores ? botonPeque('Inscribir', () => meter(b.jugadores), 'vt-btn--ghost') : null,
       botonPeque('A reservas', () => meter(b.reservas), 'vt-btn--ghost')));
   setTimeout(() => window.vtCombo && window.vtCombo.montar(select), 0);
@@ -203,7 +203,7 @@ function formularioDeInvitado() {
     casillas('invitadoLado', LADO, 'Posición'),
     el('p', { class: 'vt-nota-aviso vt-nota-aviso--error vt-mb-0', role: 'alert' }),
     el('p', { class: 'vt-small vt-mb-0', texto: 'Entra como invitado: no sale en las listas del grupo, ni en el rating ni en el ranking. El nivel le da el rating de salida de la prueba de BK, que es con el que se equilibran parejas y grupos. Para sustituir a alguien, créalo aquí y luego elígelo en su fila.' }),
-    el('div', { class: 'vt-row' },
+    el('div', { class: 'vt-botones' },
       b.jugadores.length < estado.datos.formato.jugadores ? botonPeque('Crear e inscribir', () => crearInvitado(caja, b.jugadores), 'vt-btn--ghost') : null,
       botonPeque('Crear y a reservas', () => crearInvitado(caja, b.reservas), 'vt-btn--ghost')));
   return el('div', { class: 'vt-mt-md' }, el('h4', { class: 'apo__sub', texto: 'Alguien de fuera del grupo' }), caja);
@@ -284,7 +284,7 @@ function pintarParejas() {
   caja.append(titulo('Parejas'));
   if (d.conflictoLados) caja.append(avisoDeLados());
   if (puede('parejas')) {
-    caja.append(el('div', { class: 'vt-row' },
+    caja.append(el('div', { class: 'vt-botones' },
       botonPeque('Equilibradas por rating', () => generar('generarParejas', 'equilibrado'), 'vt-btn--ghost'),
       botonPeque('Sorteo libre', () => generar('generarParejas', 'aleatorio'), 'vt-btn--ghost'),
       botonPeque('Sorteo por mitades', () => generar('generarParejas', 'sorteo_mitades'), 'vt-btn--ghost')));
@@ -347,7 +347,7 @@ function pintarGrupos() {
   const g = editable ? borradorDeGrupos() : d.grupos;
   caja.append(titulo('Grupos'));
   if (puede('grupos')) {
-    caja.append(el('div', { class: 'vt-row' },
+    caja.append(el('div', { class: 'vt-botones' },
       botonPeque('Equilibrados por rating', () => generar('generarGrupos', 'equilibrado'), 'vt-btn--ghost'),
       botonPeque('Sorteo', () => generar('generarGrupos', 'aleatorio'), 'vt-btn--ghost')));
   }

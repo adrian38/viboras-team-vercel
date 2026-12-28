@@ -27,13 +27,7 @@
   gap:var(--vt-sm);
 }
 
-.vt-dia-jugador{max-width:380px;margin:0 auto var(--vt-sm);text-align:center}
-
-.acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center}
-
-@media(max-width:600px){
-  .acciones .vt-btn{flex:1;min-width:96px}
-}
+.elige{margin-bottom:var(--vt-md);text-align:left}
 </style>
 </head>
 <body>
@@ -66,8 +60,9 @@
       <!-- Solo un administrador elige jugador: un miembro apunta solo lo suyo
            (write.js, submitVote), y ofrecerle los demas nombres era ofrecer algo
            que el servidor le rechazaba con un 403. -->
-      <div id="eligeJugador" hidden>
-        <select id="name" class="vt-select vt-dia-jugador" aria-label="Jugador"></select>
+      <div class="vt-field elige" id="eligeJugador" hidden>
+        <label for="name">Jugador</label>
+        <select id="name" class="vt-select"></select>
       </div>
       <p class="vt-small vt-mb-0">Marca todas las horas en las que puedes jugar.</p>
     </div>
@@ -76,7 +71,7 @@
     <div id="falloDia" hidden></div>
     <p class="vt-nota-aviso vt-nota-aviso--error" id="errorDisponibilidad" role="alert" hidden></p>
 
-    <div class="acciones" id="accionesDia">
+    <div class="vt-acciones" id="accionesDia">
       <button class="vt-btn" type="button" id="enviarVoto" disabled>Enviar</button>
     </div>
 
