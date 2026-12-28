@@ -14,6 +14,7 @@
 import { sql } from './_sql.js';
 import { ensurePartidosSchema, nombreDeSede, pistasDeSede, nivelesDice, tipoDice } from './_partidos.js';
 import { ensureRatingSchema } from './_rating.js';
+import { conFotos } from './_foto.js';
 
 // Las cuatro plazas de un partido, siempre las cuatro: las libres salen con
 // `playerId` nulo para que la pagina no tenga que inventarse los huecos.
@@ -25,7 +26,7 @@ function plazasDe(filas, partidoId) {
   return [1, 2, 3, 4].map((puesto) => {
     const f = filas.find((p) => p.partido_id === partidoId && p.puesto === puesto);
     return f
-      ? { puesto, playerId: f.player_id, nombre: f.nombre, categoria: f.categoria || null }
+      ? { puesto, playerId: f.player_id, nombre: f.nombre, foto: f.foto, categoria: f.categoria || null }
       : { puesto, playerId: null, nombre: null, categoria: null };
   });
 }
@@ -73,7 +74,8 @@ async function conPlazas(filas, playerId) {
     FROM partido_plazas pl JOIN players j ON j.id = pl.player_id
     WHERE pl.partido_id = ANY(${ids}::int[])
     ORDER BY pl.puesto`;
-  return filas.map((f) => aPartido(f, plazasDe(rows, f.id), playerId));
+  const ocupadas = await conFotos(rows, 'player_id');
+  return filas.map((f) => aPartido(f, plazasDe(ocupadas, f.id), playerId));
 }
 
 // Mis partidos pendientes: los que he creado, en los que tengo plaza o en cuya

@@ -11,6 +11,7 @@
 import { sql } from './_sql.js';
 import { nombreDeSede, pistasDeSede, nivelesDice, tipoDice } from './_partidos.js';
 import { ensureRatingSchema } from './_rating.js';
+import { conFotos } from './_foto.js';
 import { ensureAmistososSchema } from './_amistosos.js';
 import { resultadoDe } from './_amistosos-marcador.js';
 
@@ -24,7 +25,7 @@ function plazasDe(filas, partidoId) {
     if (!f.player_id) {
       return { puesto, playerId: null, invitadoId: f.invitado_id, nombre: f.invitado_nombre, categoria: null, nivelDicho: f.nivel_dicho };
     }
-    return { puesto, playerId: f.player_id, nombre: f.nombre, categoria: f.categoria || null };
+    return { puesto, playerId: f.player_id, nombre: f.nombre, foto: f.foto, categoria: f.categoria || null };
   });
 }
 
@@ -76,8 +77,9 @@ async function conPlazas(filas, playerId) {
     ORDER BY pl.puesto`;
   const { rows: resultados } = await sql`
     SELECT r.*, r.id AS resultado_id FROM amistoso_partidos r WHERE r.partido_id = ANY(${ids}::int[])`;
+  const ocupadas = await conFotos(rows, 'player_id');
   return filas.map((f) => {
-    const plazas = plazasDe(rows, f.id);
+    const plazas = plazasDe(ocupadas, f.id);
     return aPartido(f, plazas, playerId, resultados.find((r) => r.partido_id === f.id));
   });
 }

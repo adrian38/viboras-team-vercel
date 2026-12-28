@@ -34,6 +34,7 @@ import {
 import { mudar, respuestaDeMudanza } from './_mudanza.js';
 import { atenderSoloAmistosos } from './_amistosos-solo.js';
 import { estaDeBaja } from './_baja.js';
+import { fotoDe } from './_foto.js';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 // Hora EN PUNTO. Las pistas se reservan por franja horaria, asi que las y
@@ -151,7 +152,7 @@ async function uno(req, res, user) {
   // Y `puedoApuntar`, la de `apuntar-a`: quien lo creo o ya juega en el.
   const puedoApuntar = partido.admiteCambios && (partido.soyElCreador || partido.estoyDentro);
   partido.calendario = calendarioDe(partido);
-  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
+  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, yoFoto: await fotoDe(user.player_id), soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
 async function crear(req, res, user) {
@@ -381,7 +382,7 @@ function huecosEnCadena(plazasDeAhora, ya, candidatos) {
     const puesto = c && puestoQueTomaria(plazas, ladoNormal(c.lado));
     if (!puesto) continue;
     plazas = plazas.map((p) => (p.puesto === puesto ? { ...p, playerId: id } : p));
-    elegidos.push({ id, nombre: c.nombre, puesto });
+    elegidos.push({ id, nombre: c.nombre, foto: c.foto, puesto });
   }
   const jugadores = candidatos.filter((j) => !elegidos.some((e) => e.id === j.id))
     .map((j) => ({ id: j.id, nombre: j.nombre, puesto: puestoQueTomaria(plazas, ladoNormal(j.lado)) }));

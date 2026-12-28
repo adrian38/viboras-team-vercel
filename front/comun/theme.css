@@ -1868,8 +1868,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 }
 
 /* Quien convoco. Un punto de oro sobre su ficha, no una corona de otro
- * tamano: sale de creador_player_id y no es un rango. */
-.vt-plaza--organiza .vt-plaza__ficha{background:var(--vt-gold);color:var(--vt-bg)}
+ * tamano: sale de creador_player_id y no es un rango. Con foto, el oro es el
+ * aro: el borde queda fuera de la imagen. */
+.vt-plaza--organiza .vt-plaza__ficha{background:var(--vt-gold);color:var(--vt-bg);border:2px solid var(--vt-gold)}
 .vt-plaza--yo{border-color:var(--vt-border-gold)}
 
 /* Plaza libre: el hueco se ve como hueco. */

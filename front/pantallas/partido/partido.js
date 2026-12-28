@@ -22,7 +22,7 @@ const parametros = new URLSearchParams(location.search);
 const idPartido = Number(parametros.get('id')) || 0;
 
 let partido = null;
-let yo = { id: null, nombre: '' };
+let yo = { id: null, nombre: '', foto: null };
 let soyAdmin = false;
 
 function nota(texto, esError) {
@@ -201,7 +201,7 @@ function pintarBotones() {
 
 function pintarTarjeta() {
   $('tarjeta').innerHTML = window.vtPartido.cuerpo(partido, {
-    miId: yo.id, rejilla: true, yoSoy: yo.nombre,
+    miId: yo.id, rejilla: true, yoSoy: yo.nombre, miFoto: yo.foto,
     propuestaEn: puestoPropuesto(), propuestas: vistaPrevia,
     // Los huecos se pueden pulsar solo si ya estoy dentro: moverse es cambiar
     // de sitio, no entrar. Si no estoy, el boton de apuntarme es el camino.
@@ -237,7 +237,7 @@ async function recargar() {
   puedoApuntar = Boolean(r.datos.puedoApuntar);
   soyAdmin = Boolean(r.datos.soyAdmin);
   enlaceInvitados = r.datos.enlaceInvitados || null;
-  yo = { id: r.datos.yo, nombre: r.datos.yoSoy || 'Tú' };
+  yo = { id: r.datos.yo, nombre: r.datos.yoSoy || 'Tú', foto: r.datos.yoFoto };
   pintar();
   return true;
 }

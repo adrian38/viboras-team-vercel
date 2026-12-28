@@ -14,6 +14,7 @@
 //
 // Detalle: ai_context/amistosos.md
 import { sql } from './_sql.js';
+import { conFotos } from './_foto.js';
 import {
   ensurePartidosSchema, ladoDe, partidoQueSePisa as rankingQueSePisa
 } from './_partidos.js';
@@ -265,7 +266,7 @@ export async function incorporables(partidoId) {
       AND EXISTS (SELECT 1 FROM users u WHERE u.player_id = p.id AND u.status = 'active')
       AND NOT EXISTS (SELECT 1 FROM amistoso_plazas pl WHERE pl.partido_id = ${partidoId} AND pl.player_id = p.id)
     ORDER BY LOWER(p.name)`;
-  return rows;
+  return conFotos(rows);
 }
 
 // Se va quien organiza y queda gente: organiza otro, al azar.

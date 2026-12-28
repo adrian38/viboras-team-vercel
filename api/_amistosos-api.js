@@ -28,6 +28,7 @@ import { cambios, avisarPlazaLibre } from './_partidos-editar.js';
 import { editarPartido, avisarEdicion } from './_amistosos-editar.js';
 import { mudar, respuestaDeMudanza } from './_mudanza.js';
 import { estaDeBaja } from './_baja.js';
+import { fotoDe } from './_foto.js';
 import { enlaceParaInvitados } from './_invitados.js';
 import { sellarVencidos } from './_amistosos-cron.js';
 import { cabe, horarioDice } from './_horario.js';
@@ -107,7 +108,7 @@ async function uno(req, res, user) {
   const enlaceInvitados = await enlaceParaInvitados(partido);
   partido.enlaceInvitados = enlaceInvitados;
   partido.calendario = calendarioDe(partido);
-  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, enlaceInvitados, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
+  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, yoFoto: await fotoDe(user.player_id), soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, enlaceInvitados, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
 // El tope diario cuenta los de ranking y los amistosos juntos: es el mismo
@@ -278,7 +279,7 @@ function huecosEnCadena(plazasDeAhora, ya, candidatos) {
     const puesto = c && puestoQueTomaria(plazas, ladoNormal(c.lado));
     if (!puesto) continue;
     plazas = plazas.map((p) => (p.puesto === puesto ? { ...p, playerId: id } : p));
-    elegidos.push({ id, nombre: c.nombre, puesto });
+    elegidos.push({ id, nombre: c.nombre, foto: c.foto, puesto });
   }
   const jugadores = candidatos.filter((j) => !elegidos.some((e) => e.id === j.id))
     .map((j) => ({ id: j.id, nombre: j.nombre, puesto: puestoQueTomaria(plazas, ladoNormal(j.lado)) }));

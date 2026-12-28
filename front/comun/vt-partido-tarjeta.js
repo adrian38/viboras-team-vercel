@@ -33,13 +33,9 @@
     return `${escapar(dia)} · <span class="vt-partido__hora">${escapar(resto)}</span>`;
   }
 
-  // Iniciales de un nombre: «Carlos Gómez» -> «CG». De una sola palabra, sus
-  // dos primeras letras. Es presentacion, no un dato nuevo.
-  function iniciales(nombre) {
-    const trozos = String(nombre).trim().split(/\s+/);
-    if (trozos.length > 1) return (trozos[0][0] + trozos[1][0]).toUpperCase();
-    return trozos[0].slice(0, 2).toUpperCase();
-  }
+  // El circulo de quien ocupa la plaza: su foto, o sus iniciales si no tiene.
+  // Un invitado nunca la tiene, y la pagina /amistoso no recibe la de nadie.
+  const fichaHtml = (p) => window.vtFoto.html(p.nombre, p.playerId || p.id, p.foto, 'vt-plaza__ficha');
 
   // El lado de pista de cada puesto, SOLO en la rejilla 2x2. Es una etiqueta
   // de la posicion en el dibujo, no un dato del jugador: el servidor da al
@@ -66,14 +62,13 @@
 
   // Quien va «sin guardar» en este hueco: yo al apuntarme (`propuestaEn`,
   // con mi nombre), o los elegidos en «Apuntar a alguien» (`propuestas`,
-  // [{ puesto, nombre }]). Null si nadie.
+  // [{ puesto, id, nombre, foto }]). Null si nadie.
   function propuestoEn(plaza, o) {
     if (ocupada(plaza)) return null;
     if (o.propuestas) {
-      const p = o.propuestas.find((x) => x.puesto === plaza.puesto);
-      return p ? p.nombre : null;
+      return o.propuestas.find((x) => x.puesto === plaza.puesto) || null;
     }
-    return o.propuestaEn === plaza.puesto ? o.yoSoy : null;
+    return o.propuestaEn === plaza.puesto ? { id: o.miId, nombre: o.yoSoy, foto: o.miFoto } : null;
   }
 
   function plazaHtml(plaza, partido, opciones) {
@@ -81,8 +76,8 @@
     const lado = ladoHtml(plaza, opciones);
     if (quien) {
       return `<div class="vt-plaza vt-plaza--propuesta">${lado}
-        <span class="vt-inicial vt-plaza__ficha">${escapar(iniciales(quien))}</span>
-        <span class="vt-plaza__nombre">${escapar(quien)}</span>
+        ${fichaHtml(quien)}
+        <span class="vt-plaza__nombre">${escapar(quien.nombre)}</span>
         <span class="vt-plaza__pie">Sin guardar</span></div>`;
     }
     // El icono va DENTRO de la ficha y no en la misma etiqueta: la ficha
@@ -110,7 +105,7 @@
     const clases = ['vt-plaza', organiza ? 'vt-plaza--organiza' : '', yo ? 'vt-plaza--yo' : ''].filter(Boolean).join(' ');
     const pie = organiza ? 'Organiza' : (yo ? 'Tú' : (esInvitado(plaza) ? 'Invitado' : '&nbsp;'));
     return `<div class="${clases}">${lado}
-      <span class="vt-inicial vt-plaza__ficha">${escapar(iniciales(plaza.nombre))}</span>
+      ${fichaHtml(plaza)}
       <span class="vt-plaza__nombre">${escapar(plaza.nombre)}</span>
       ${nivelHtml(plaza, opciones)}
       <span class="vt-plaza__pie">${pie}</span></div>`;
@@ -370,7 +365,7 @@
     return llamar('cancelar', { id: partido.id });
   }
 
-  window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo,
+  window.vtPartido = { cuerpo, cuando, hora, escapar, llamar, iconoDeTipo,
     botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, escuchar, enlaceVer, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto,
     alIrmeTexto, confirmarBaja, hechoDeBaja };
 })();

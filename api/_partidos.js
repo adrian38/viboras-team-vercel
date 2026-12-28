@@ -11,6 +11,7 @@
 import { sql } from './_sql.js';
 import { ensureSchema } from './_db.js';
 import { categoriaDe } from './_rating.js';
+import { conFotos } from './_foto.js';
 
 // Los polideportivos de Bilbao Kirolak con pista de padel, comprobados ficha a
 // ficha en bilbaokirolak.eus el 2026-11-21. Son los tres unicos de los once
@@ -387,7 +388,7 @@ export async function incorporables(partidoId) {
       AND EXISTS (SELECT 1 FROM users u WHERE u.player_id = p.id AND u.status = 'active')
       AND NOT EXISTS (SELECT 1 FROM partido_plazas pl WHERE pl.partido_id = ${partidoId} AND pl.player_id = p.id)
     ORDER BY LOWER(p.name)`;
-  return rows;
+  return conFotos(rows);
 }
 
 // El organizador se ha borrado y queda gente: la organizacion pasa a uno de

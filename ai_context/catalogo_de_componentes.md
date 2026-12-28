@@ -203,7 +203,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Puesto | `.vt-puesto`, `--1`, `--2`, `--3` | La posición en una clasificación | Un número de pista o de orden | `/ranking` |
 | Cifra grande | `.vt-score` | El número protagonista | Más de una por tarjeta | `/cuenta` |
 | Iniciales de una persona | `.vt-inicial` (`--lg`, `--sm`, `--gris`) con `vtFoto.iniciales(nombre)` | El círculo de quien sea, con o sin foto. En la plaza de un partido, además `.vt-plaza__ficha` | Un número de orden: `.vt-puesto` o `.vt-orden__num` | `/comunidad`, `/cuenta` |
-| Foto de jugador | `vtFoto.pintar(circulo, id, version, nombre?)`; con `nombre`, se amplía al tocarla | Todo círculo de iniciales. Propia: `.vt-foto-editar` | Ver [[fotos_de_jugador]] | `/comunidad` |
+| Foto de jugador | `vtFoto.pintar(circulo, id, version, nombre?)`; con `nombre`, se amplía al tocarla. En una plantilla de texto, `vtFoto.html(nombre, id, version, clases)`, que da el círculo entero | Todo círculo de iniciales. Propia: `.vt-foto-editar` | Ver [[fotos_de_jugador]] | `/comunidad` |
 | Nombre de la categoría | `categoriaDeRating(rating)` (`vt-categorias.js`) | Pasar de rating a «Avanzado» | Escribir los cortes a mano. Ver [[categorias_de_rating]] | `/comunidad` |
 | Barras de fiabilidad | `getFiabilidadConfig(rd)` (`vt-categorias.js`) | Color, barras y texto | | `/rating` |
 | Estrellas | `vtCalificacion` (`vt-calificacion.js`): `deJugador`, `texto(nota)` («4,5») y `estrella(1, 0.5 o 0)` | La calificación de 1 a 5 | Ver [[calificacion_de_estrellas]] | `/comunidad` |
@@ -309,7 +309,7 @@ todas las páginas.
 | `vtMarcador` | `vt-marcador.js` | |
 | `vtMarcadorTorneo` | `vt-marcador-torneo.js` y `vt-torneo.css` | `vt-dialogo.js`, `vt-dom.js` |
 | `vtMe`, `vtPreseleccionarJugador`, `vtPush` | `auth-client.js`, que carga `avisos-push.js` | |
-| `vtPartido` | `vt-partido-tarjeta.js` | `vt-dialogo.js`, `vt-dom.js`; `vt-estado-url.js` para `enlaceVer` |
+| `vtPartido` | `vt-partido-tarjeta.js` | `vt-dialogo.js`, `vt-dom.js`, `vt-foto.js`; `vt-estado-url.js` para `enlaceVer` |
 | `vtRatingDatos` | `vt-rating-datos.js` | `vt-glicko.js` |
 | `vtResultadoAmistoso` | `vt-resultado-amistoso.js` | `vt-dom.js`, `vt-marcador.js`, `vt-partido-tarjeta.js` |
 | `vtResultados` | `vt-resultados.js` y `vt-resultados.css` | `vt-api.js`, `vt-combo.js` |
