@@ -250,8 +250,8 @@ let editando = false
 
 function modoEdicion(valor){
   editando = valor
-  const boton = $('pEditarFicha')
-  if(boton) boton.innerText = valor ? 'Listo' : 'Editar'
+  // Solo el texto: con innerText sobre el boton se perdia el icono.
+  texto('pEditarFichaTexto', valor ? 'Listo' : 'Editar')
   if(ultimaCuenta) pintarFicha(ultimaCuenta)
 }
 
