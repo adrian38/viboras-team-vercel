@@ -98,7 +98,8 @@ export async function misAmistosos(playerId) {
     WHERE p.cancelado_at IS NULL AND p.cerrado_at IS NULL
       AND (p.creador_player_id = ${playerId}
         OR EXISTS (SELECT 1 FROM amistoso_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = ${playerId})
-        OR EXISTS (SELECT 1 FROM amistoso_espera e2 WHERE e2.partido_id = p.id AND e2.player_id = ${playerId}))
+        OR (p.empieza_at > now()
+          AND EXISTS (SELECT 1 FROM amistoso_espera e2 WHERE e2.partido_id = p.id AND e2.player_id = ${playerId})))
       AND NOT (p.empieza_at + (p.duracion_min * interval '1 minute') < now() - interval '24 hours'
         AND (SELECT count(*) FROM amistoso_plazas pl3 WHERE pl3.partido_id = p.id) < 4)
     ORDER BY p.empieza_at ASC

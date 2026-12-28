@@ -427,7 +427,9 @@ hace un administrador.
   `cancelar` en el servidor. Hasta entonces solo salían al creador, y un
   administrador no podía quitar a nadie desde un partido de otro.
 - «Mis partidos» sigue limitado a las convocatorias que creaste, a las que
-  estás apuntado y a aquellas en las que esperas plaza. Para editar una
+  estás apuntado y a aquellas en las que esperas plaza, que desaparecen al
+  empezar (desde el 2026-12-28; antes salían en «Jugados», sin ninguna
+  acción, hasta que alguien metía el resultado). Para editar una
   convocatoria ajena, el administrador tiene «Editar» en las tarjetas de
   «Partidos abiertos del grupo». El enlace pasa el filtro en `volver`, de
   modo que «Atrás» conserva «Con sitio» o «Completos».

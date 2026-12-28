@@ -87,6 +87,8 @@ async function conPlazas(filas, playerId) {
 //
 // Y menos los amistosos en cuanto terminan: de un amistoso no se sube el
 // resultado (Adrian, 2026-12-01), asi que no hay nada que esperar de el.
+// Quien solo espera plaza deja de verlo al empezar: ya no puede quedar una, y
+// en «Jugados» le salia un partido ajeno sin nada que hacer con el.
 export async function misPartidos(playerId) {
   await ensurePartidosSchema();
   const { rows } = await sql`
@@ -99,7 +101,8 @@ export async function misPartidos(playerId) {
     WHERE p.cancelado_at IS NULL AND p.cerrado_at IS NULL
       AND (p.creador_player_id = ${playerId}
         OR EXISTS (SELECT 1 FROM partido_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = ${playerId})
-        OR EXISTS (SELECT 1 FROM partido_espera e2 WHERE e2.partido_id = p.id AND e2.player_id = ${playerId}))
+        OR (p.empieza_at > now()
+          AND EXISTS (SELECT 1 FROM partido_espera e2 WHERE e2.partido_id = p.id AND e2.player_id = ${playerId})))
       AND NOT (p.empieza_at + (p.duracion_min * interval '1 minute') < now() - interval '24 hours'
         AND (SELECT count(*) FROM partido_plazas pl3 WHERE pl3.partido_id = p.id) < 4)
       AND NOT (p.tipo = 'amistoso' AND p.empieza_at + (p.duracion_min * interval '1 minute') < now())
