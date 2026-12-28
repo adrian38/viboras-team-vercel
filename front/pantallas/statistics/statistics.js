@@ -386,7 +386,7 @@ function filasEstadisticas(statsArr){
   statsArr.forEach(s=>{
     const tr = document.createElement('tr')
     const tdName = document.createElement('td')
-    tdName.className = 'td-name'
+    tdName.className = currentView === 'teams' ? 'td-name td-name--pareja' : 'td-name'
     tdName.title = s.name
     tdName.innerText = s.name
 

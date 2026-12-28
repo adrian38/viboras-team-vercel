@@ -39,14 +39,7 @@
 /* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
    solo lo de esta tabla: sus columnas y su sitio. */
 th:last-child{text-align:right}
-/* El marcador es el dato que se busca de un vistazo: oro y condensada. */
-td:nth-child(3){
-  text-align:right;
-  font-family:var(--vt-font-head);
-  font-size:19px;font-weight:700;letter-spacing:0.02em;
-  color:var(--vt-gold);
-  white-space:nowrap;
-}
+td:nth-child(3){text-align:right}
 
 /* La separacion entre Editar, Valorar y Eliminar: estaba en un style inline de
    cada boton, que en el movil se sumaba al gap y los escalonaba. */
@@ -97,7 +90,7 @@ td:nth-child(4) .vt-btn + .vt-btn{margin-left:var(--vt-sm)}
      «Guillermo P / Diego Gonzalez» para no partirse (medido en 375 px). */
   td:nth-child(1){grid-area:1 / 1;font-size:13px;color:var(--vt-muted)}
   td:nth-child(2){grid-area:1 / 2}
-  td:nth-child(3){grid-area:1 / 3;font-size:17px}
+  td:nth-child(3){grid-area:1 / 3}
   /* Acciones: la linea de abajo, entera, y la separacion por gap, que el
      margen lateral de Eliminar, en columna, escalonaba los botones. */
   td:nth-child(4){

@@ -190,7 +190,7 @@ function filaDePartido(partido) {
   const clase = (gano) => 'partido__equipo' + (gano ? ' partido__equipo--gana' : '');
 
   const fila = el('div', { class: 'partido' + (soyDe(partido) ? ' partido--mio' : '') },
-    el('span', { class: 'partido__pista', texto: String(partido.pista) }),
+    el('span', { class: 'vt-pista', texto: String(partido.pista) }),
     el('div', { class: 'partido__equipos' },
       el('span', { class: clase(gana1), texto: nombresDe(partido.team1) }),
       marcadorDe(partido),

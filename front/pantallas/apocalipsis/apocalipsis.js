@@ -211,7 +211,7 @@ function filaDePartido(partido, editable = true) {
   const encima = [partido.cruce, club ? club + ' del club' : null].filter(Boolean).join(' · ');
   const arriba = encima.charAt(0).toUpperCase() + encima.slice(1);
   const fila = el('div', { class: 'partido' + (soyDe(partido) ? ' partido--mio' : '') },
-    el('span', { class: 'partido__pista', texto: String(partido.pista) }),
+    el('span', { class: 'vt-pista', texto: String(partido.pista) }),
     el('div', { class: 'vt-grow' },
       encima ? el('span', { class: 'partido__cruce', texto: arriba }) : null,
       el('div', { class: 'partido__equipos' },

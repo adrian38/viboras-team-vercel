@@ -30,15 +30,12 @@
    theme.css, como Avisos y Partidos, y los margenes son los del body: antes
    tenia su titulo blanco de 22 px a la izquierda y 16 px de lateral propios,
    y al cambiar de pestana todo saltaba. */
-.comunidad{gap:0}
-.presentacion{position:relative;margin-bottom:var(--vt-sm)}
 /* El contador es .vt-chip--gold (theme.css), sin repintar. */
 .contador{white-space:nowrap}
 
 /* Los filtros son .vt-filtros (theme.css); aqui solo su sitio. */
-#filtros{margin:var(--vt-md) 0}
+#filtros{margin-top:var(--vt-md)}
 
-.lista{display:flex;flex-direction:column;gap:var(--vt-md)}
 .jugador{
   background:var(--vt-surface);
   border:0;
@@ -104,7 +101,6 @@
 /* «Ver perfil» es .vt-btn.vt-btn--sm (theme.css); aqui solo el hueco con la
    flecha. Hasta el 2026-12-06 se repintaba entero como una pildora. */
 .jugador__accion{gap:2px}
-.acciones{margin-top:var(--vt-lg);display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center}
 </style>
 </head>
 
@@ -118,8 +114,8 @@
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
 </nav>
-<main class="vt-page vt-page--narrow comunidad">
-  <section class="presentacion" aria-labelledby="titulo-comunidad">
+<main class="vt-page vt-page--narrow">
+  <section aria-labelledby="titulo-comunidad">
     <header class="vt-cabecera">
       <h1 class="vt-gold" id="titulo-comunidad">Comunidad Víboras</h1>
       <span class="vt-label">Directorio oficial</span>
@@ -133,9 +129,9 @@
     <div class="vt-filtros" id="filtros" role="group" aria-label="Filtrar jugadores"></div>
   </section>
 
-  <div class="lista" id="lista"><p class="vt-estado">Cargando…</p></div>
+  <div class="vt-lista" id="lista"><p class="vt-estado">Cargando…</p></div>
 
-  <footer class="acciones"><span class="vt-label">Víboras Team · Comunidad de jugadores</span></footer>
+  <footer class="vt-centro"><span class="vt-label">Víboras Team · Comunidad de jugadores</span></footer>
 </main>
 
 <script src="/front/comun/nivel-votos.js"></script>

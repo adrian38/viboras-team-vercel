@@ -14,14 +14,6 @@
   border-top:1px solid var(--vt-border);
 }
 .partido--mio{background:var(--vt-surface-2);border-left:3px solid var(--vt-gold)}
-.partido__pista{
-  flex:0 0 auto;width:30px;height:30px;
-  display:inline-flex;align-items:center;justify-content:center;
-  border-radius:var(--vt-r-full);
-  background:var(--vt-surface-4);
-  color:var(--vt-muted);
-  font-family:var(--vt-font-head);font-size:16px;font-weight:700;
-}
 .partido__equipos{
   flex:1;min-width:0;
   display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--vt-sm);
@@ -76,7 +68,7 @@
 
 @media(max-width:620px){
   .partido{gap:var(--vt-sm);flex-wrap:wrap}
-  .partido__pista + *{flex:1 1 calc(100% - 30px - var(--vt-sm))}
+  .partido > .vt-pista + *{flex:1 1 calc(100% - 30px - var(--vt-sm))}
   .partido__accion{margin-left:calc(30px + var(--vt-sm))}
   .partido__equipos{grid-template-columns:1fr;gap:2px;text-align:left}
   .partido__equipo:last-of-type{text-align:left}

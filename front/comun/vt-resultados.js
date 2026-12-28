@@ -106,6 +106,7 @@
       return item;
     }));
     const td = document.createElement('td');
+    td.className = 'vt-cifra';
     td.appendChild(lista);
     return td;
   }

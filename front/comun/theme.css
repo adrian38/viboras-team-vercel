@@ -445,7 +445,7 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 .vt-chip--quitar{
   border-radius:var(--vt-r);background:var(--vt-surface-3);
   border-color:var(--vt-border-gold);color:var(--vt-gold-light);
-  font-family:inherit;cursor:pointer;min-height:32px;padding:4px 6px 4px 10px;
+  font-family:inherit;cursor:pointer;min-height:34px;padding:4px 6px 4px 10px;
 }
 .vt-chip--quitar .ms{font-size:16px}
 .vt-chip--quitar:focus-visible{background:var(--vt-surface-4);color:var(--vt-text-strong)}
@@ -735,7 +735,7 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
 .vt-instalar__accion{flex:0 0 auto}
 .vt-instalar__cerrar{
   display:flex;align-items:center;justify-content:center;
-  width:28px;height:28px;flex:0 0 auto;padding:0;
+  width:34px;height:34px;flex:0 0 auto;padding:0;
   background:transparent;border:0;border-radius:var(--vt-r-full);
   color:var(--vt-muted);cursor:pointer;
 }
@@ -748,12 +748,12 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
  * Con solo flex-wrap no bajaba nada: el texto lleva min-width:0 y se encogia
  * hasta 113 px —seis lineas de 12 px, medido— para dejar sitio al boton. El
  * flex-basis le reserva la linea entera menos el icono, el aspa y los tres
- * huecos (32 + 28 + 8*3 = 84 px), y entonces el boton ya no cabe. El `order`
+ * huecos (32 + 34 + 8*3 = 90 px), y entonces el boton ya no cabe. El `order`
  * es lo que lo manda a la segunda linea en vez de arrastrar al aspa con el:
  * el reparto en lineas sigue el orden visual, no el del DOM. */
 @media(max-width:480px){
   .vt-instalar{flex-wrap:wrap}
-  .vt-instalar__texto{flex-basis:calc(100% - 84px)}
+  .vt-instalar__texto{flex-basis:calc(100% - 90px)}
   .vt-instalar__accion{order:1;margin-left:40px}
 }
 
@@ -1181,7 +1181,7 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
   gap:var(--vt-xs);align-items:center;text-align:center;margin-bottom:var(--vt-sm);
 }
 .vt-fecha__navegacion>span{text-transform:capitalize}
-.vt-fecha__flecha{padding:0;width:32px;min-height:40px;font-size:20px}
+.vt-fecha__flecha{padding:0;width:34px;min-height:40px;font-size:20px}
 .vt-fecha__dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--vt-xs);text-align:center}
 .vt-fecha__dias abbr{color:var(--vt-muted);font-size:12px;text-decoration:none}
 .vt-fecha__dia{padding:0;min-width:0;min-height:36px;font-size:14px}
@@ -1214,7 +1214,8 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
 }
 
 /* El resumen conserva la apertura y el teclado de <details>. */
-.vt-plegable > summary{list-style:none;cursor:pointer}
+/* El relleno es para el dedo: sin el, un titulo de una linea media 22 px. */
+.vt-plegable > summary{list-style:none;cursor:pointer;padding:6px 0}
 .vt-plegable > summary::-webkit-details-marker{display:none}
 .vt-plegable > summary::after{content:'▾';float:right;color:var(--vt-muted)}
 .vt-plegable[open] > summary::after{content:'▴'}
@@ -1392,7 +1393,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  * de su perfil. */
 .vt-orden__lado{
   flex:0 0 auto;
-  padding:2px 8px;
+  min-height:34px;padding:2px 10px;
   border:1px solid var(--vt-border-strong);
   border-radius:var(--vt-r-full);
   background:var(--vt-surface-3);
@@ -1401,7 +1402,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   cursor:pointer;
 }
 .vt-orden__lado--choca{color:var(--vt-orange);border-color:var(--vt-orange)}
-.vt-orden__accion{flex:0 0 auto;padding:4px 7px;min-width:0;min-height:34px}
+.vt-orden__accion{flex:0 0 auto;padding:4px 7px;min-width:34px;min-height:34px}
 /* La linea de debajo, alineada con el nombre (26 px del numero y 6 de hueco).
  * min-width:0 para que un desplegable con una opcion larga se acorte con la
  * fila y no la empuje fuera de la tarjeta (a 320 px pasaba). */
@@ -1462,6 +1463,27 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
    respecto a los que llevan signo. Es tambien lo que hace /ranking. Las
    columnas que llevan `width:1%` siguen encogiendo a su contenido. */
 .vt-table .vt-num{font-variant-numeric:tabular-nums;text-align:center}
+/* La cifra por la que se lee la tabla: los puntos, el rating, el marcador. No
+   dice nada de la alineacion: eso es de .vt-num. */
+td.vt-cifra{
+  font-family:var(--vt-font-head);
+  font-size:19px;font-weight:700;letter-spacing:0.02em;
+  color:var(--vt-gold);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+@media(max-width:720px){td.vt-cifra{font-size:17px}}
+/* El numero de una pista: en los partidos de un torneo y en sus
+   instrucciones. --alta es la de arriba del Pozo. */
+.vt-pista{
+  flex:0 0 auto;width:30px;height:30px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:var(--vt-r-full);
+  background:var(--vt-surface-4);color:var(--vt-muted);
+  font-family:var(--vt-font-head);font-size:16px;font-weight:700;
+}
+.vt-pista--alta{background:var(--vt-gold);color:var(--vt-bg)}
+/* Una lista de tarjetas o de fichas, una debajo de otra. */
+.vt-lista{display:flex;flex-direction:column;gap:var(--vt-md)}
 
 /* En el movil, la misma tabla mas apretada. /ranking, /tournaments y
  * /statistics lo hacian cada una en su pagina (8px 6px, 8px 6px y 8px 8px);

@@ -321,7 +321,7 @@ function renderTable(rows) {
     html.push(`
       <tr>
         <td class="name-cell">${String(row.name || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]))}</td>
-        <td>${Number.isFinite(rating) ? rating.toFixed(2).replace('.', ',') : '-'}</td>
+        <td class="vt-cifra">${Number.isFinite(rating) ? rating.toFixed(2).replace('.', ',') : '-'}</td>
         <td>${Number.isFinite(rd) ? rd.toFixed(2).replace('.', ',') : '-'}</td>
       </tr>
     `);

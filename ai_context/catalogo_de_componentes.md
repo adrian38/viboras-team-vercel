@@ -216,6 +216,8 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | --- | --- | --- | --- | --- |
 | Tabla | `.vt-table`, dentro de `.vt-table-wrap` si lleva borde | Datos que se leen en columnas | **Tiene que caber a 320 px**: la columna prescindible lleva `.vt-solo-ancho`. Sólo `/statistics` se desliza de lado | `/ranking` |
 | Columna de números | `.vt-num` | Cifras: van centradas y con ancho fijo | No alinearlas a la derecha | `/pozo` |
+| La cifra que manda en la tabla | `td.vt-cifra` | Los puntos, el rating o el marcador: dorada y condensada. Una columna por tabla | No alinea: eso lo pone `.vt-num` o la página | `/ranking`, `/history` |
+| Lista de tarjetas o fichas | `.vt-lista` | Una debajo de otra, con el hueco común | Los bloques de la página: su hueco es de `.vt-page` | `/comunidad`, `/tablon` |
 | Ordenar por columna | `.vt-btn.vt-btn--quiet.vt-table__orden` en `th[scope=col]`, con `aria-sort` | Cabeceras que ordenan. Se repinta sólo el cuerpo | | `/statistics` |
 | Lista ordenada con controles | `ol.vt-orden` > `li.vt-orden__fila` (`--aparte`), `li.vt-orden__titulo`; dentro `__num`, `__cuerpo` (`--pila`), `__nombre`, `__nota`, `__lado` (`--choca`), `__accion`, `__detalle`, `__linea`; `.vt-lado-perfil` | Jugadores de un pozo, parejas, grupos, desempates | Una tabla con botones: se sale en el móvil | `/pozo-nuevo` |
 | Lista de resultados | `vt-resultados.css` + `vtResultados` (`celdas(m)`: jugadores y marcador; `conFecha(partidos)`) | Historial y torneos | | `/history` |
@@ -236,7 +238,8 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Marcador al mejor de tres | `vtMarcador.crear({ valores, stb, alAvisar })`, `vtMarcador.leer(nodo)` | Sets de ranking y amistosos. `.vt-marcador--un-set` para los históricos a un set | `/submit-result` |
 | Marcador a juegos | `vtMarcadorTorneo.crear` | Pozo y Apocalipsis | `/pozo` |
 | Resultado de un amistoso | `vtResultadoAmistoso.abrir` | Apuntarlo o corregirlo | `/partido` |
-| Torneo por pistas | `vt-torneo.css`: `.partido`, `.partido__pista`, `.partido__cruce`, `.ronda`, `.marcador` | Jornadas y cuadros | `/apocalipsis` |
+| Torneo por pistas | `vt-torneo.css`: `.partido`, `.partido__cruce`, `.ronda`, `.marcador` | Jornadas y cuadros | `/apocalipsis` |
+| Número de una pista | `.vt-pista` (`--alta`, la de arriba del Pozo) | El círculo con el número de pista. Un puesto es `.vt-puesto`; el orden de una lista, `.vt-orden__num` | `/pozo`, `/pozo-info` |
 | Perfil de un jugador | `vt-perfil.css`: `.trio`, `.cifras`, `.medidor`, `.estrellas`, `.persona` | La ficha propia y la ajena | `/jugador` |
 | Cartel del Apocalipsis | `.cartel__*`, en su propia página a propósito | Es una imagen compuesta, no un control | `/apocalipsis-cartel` |
 

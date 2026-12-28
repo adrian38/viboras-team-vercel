@@ -219,7 +219,7 @@ function filaHtml(row, puesto, cat) {
         <td class="rank-col"><span class="vt-puesto vt-puesto--${medalla}">${puesto}</span></td>
         <td class="name-col">${escapeHtml(row.name)}</td>
         ${detalle}
-        <td class="points-col">${cat.escribir(row.puntos)}</td>
+        <td class="points-col vt-cifra">${cat.escribir(row.puntos)}</td>
       </tr>`;
 }
 

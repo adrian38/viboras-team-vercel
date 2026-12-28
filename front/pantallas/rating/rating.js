@@ -176,7 +176,7 @@ function renderTable(rows) {
       html.push(`<tr>
         <td class="rank-col">${r.rank}</td>
         <td class="name-col"><a href="${playerLink}">${escapeHtml(r.name)}</a></td>
-        <td class="rating-col">${ratingFormatted}</td>
+        <td class="rating-col vt-cifra">${ratingFormatted}</td>
         <td class="fiabilidad-col">${reliabilityHtml}</td>
       </tr>`);
     }

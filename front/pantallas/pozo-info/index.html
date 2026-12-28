@@ -38,14 +38,6 @@
   border:1px solid var(--vt-border);
   border-radius:var(--vt-r);
 }
-.pista__num{
-  flex:0 0 auto;width:34px;height:34px;
-  display:inline-flex;align-items:center;justify-content:center;
-  border-radius:var(--vt-r-full);
-  background:var(--vt-surface-4);
-  font-family:var(--vt-font-head);font-size:17px;font-weight:700;
-}
-.pista--alta .pista__num{background:var(--vt-gold);color:var(--vt-bg)}
 .pista__texto{font-size:14px;line-height:1.4}
 .sube{color:var(--vt-win);font-weight:600}
 .baja{color:var(--vt-loss);font-weight:600}
@@ -99,19 +91,19 @@
     <p>La <strong>pista 1 es la de arriba</strong>. Hacia ella suben los que ganan.</p>
     <div class="pistas">
       <div class="pista pista--alta">
-        <span class="pista__num">1</span>
+        <span class="vt-pista vt-pista--alta">1</span>
         <span class="pista__texto">Juegan los que <span class="sube">ganan en la 1</span> y los que <span class="sube">ganan en la 2</span>.</span>
       </div>
       <div class="pista">
-        <span class="pista__num">2</span>
+        <span class="vt-pista">2</span>
         <span class="pista__texto">Los que <span class="baja">pierden en la 1</span> contra los que <span class="sube">ganan en la 3</span>.</span>
       </div>
       <div class="pista">
-        <span class="pista__num">3</span>
+        <span class="vt-pista">3</span>
         <span class="pista__texto">Los que <span class="baja">pierden en la 2</span> contra los que <span class="sube">ganan en la 4</span>.</span>
       </div>
       <div class="pista">
-        <span class="pista__num">4</span>
+        <span class="vt-pista">4</span>
         <span class="pista__texto">Los que <span class="baja">pierden en la 3</span> y los que <span class="baja">pierden en la 4</span>.</span>
       </div>
     </div>
