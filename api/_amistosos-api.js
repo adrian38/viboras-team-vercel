@@ -27,6 +27,7 @@ import {
 import { cambios, avisarPlazaLibre } from './_partidos-editar.js';
 import { editarPartido, avisarEdicion } from './_amistosos-editar.js';
 import { mudar, respuestaDeMudanza } from './_mudanza.js';
+import { estaDeBaja } from './_baja.js';
 import { enlaceParaInvitados } from './_invitados.js';
 import { sellarVencidos } from './_amistosos-cron.js';
 import { cabe, horarioDice } from './_horario.js';
@@ -112,7 +113,7 @@ async function uno(req, res, user) {
 // El tope diario cuenta los de ranking y los amistosos juntos: es el mismo
 // freno a una cadena de pushes.
 async function crear(req, res, user) {
-  if (!exigirFicha(res, user)) return;
+  if (!exigirFicha(res, user) || estaDeBaja(res, user)) return;
   const datos = await leerFormulario(req, res);
   if (!datos) return;
   const empieza = await leerInstante(res, datos.fecha, datos.hora);
@@ -130,7 +131,7 @@ async function crear(req, res, user) {
 }
 
 async function apuntarme(req, res, user) {
-  if (!exigirFicha(res, user)) return;
+  if (!exigirFicha(res, user) || estaDeBaja(res, user)) return;
   const data = await readBody(req);
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');
@@ -364,7 +365,7 @@ async function editar(req, res, user) {
 }
 
 async function esperarme(req, res, user) {
-  if (!exigirFicha(res, user)) return;
+  if (!exigirFicha(res, user) || estaDeBaja(res, user)) return;
   const data = await readBody(req);
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');

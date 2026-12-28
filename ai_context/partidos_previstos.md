@@ -458,6 +458,17 @@ dos y se fue del grupo: el partido se quedaba sin nadie que lo llevara.
   esperaba plaza recibe «se ha cancelado: no queda nadie apuntado», sin
   decir que nadie lo canceló. La respuesta lleva `cancelado: true` y las
   pantallas lo dicen; antes de irse, el organizador lo ve en la confirmación.
+- **Dar de baja a un jugador le saca de todo lo que no ha empezado**
+  (`api/_baja.js`, Adrián, 2026-12-28): plazas y esperas, de ranking y de
+  amistosos, y los Apocalipsis en preparación (con sus parejas deshechas, como
+  al quitarlo de la lista). Su ficha, su rating y lo ya jugado se conservan.
+  Cada partido se trata como al quitar a alguien: otro organizador, cancelado
+  si queda vacío, aviso a la espera si estaba lleno. A los demás les llega «X
+  ya no juega el partido…», sin decir el motivo. Hasta ese día seguía ocupando
+  la plaza y recibiendo recordatorios. Una cuenta que vuelve a pendiente o se
+  bloquea deja también los partidos, pero no los torneos: a un torneo se apunta
+  a gente sin cuenta. Dado de baja y con la cuenta abierta no puede crear,
+  apuntarse ni esperar plaza (`estaDeBaja`).
 - **Un administrador puede quitar al organizador**, y pasa lo mismo. Nadie
   más puede: los que no lo crearon no quitan a nadie, y el organizador
   quitándose a sí mismo es una baja.

@@ -86,6 +86,9 @@ dentro de la fila y era incómodo), con todos los datos, y guarda con
   esta edición, el alta de Administración y el invitado del Apocalipsis. Los
   dos últimos comparaban letra a letra y dejaban crear «Adrian C» junto a
   «Adrián C».
+  **Al darlo de baja** (`api/_baja.js`, Adrián, 2026-12-28) sale de los
+  partidos que no han empezado, de las listas de espera y de los Apocalipsis
+  sin empezar. Ver [[partidos_previstos]]. Reactivarlo no se lo devuelve.
 - **Cuenta**: **estado** y **tipo de usuario** editables; correo, nombre que
   pidió (si no tiene ficha), correo confirmado y fechas, sólo para ver.
   Nadie cambia el estado ni el tipo de su propia cuenta: un admin podría

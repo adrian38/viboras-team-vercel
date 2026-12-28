@@ -27,6 +27,7 @@ import { validarInscripcion, telefonoLibre, mensajeDeSolicitud, fijarRatingDePar
 import { avisarAltaPendiente } from './_avisos.js';
 import { resumenDeCampana, limpiarCampana } from './_campana.js';
 import { anotarAltaDeInvitado } from './_invitados.js';
+import { sinAcceso } from './_baja.js';
 
 const CREDENCIALES_MAL = {
   ok: false,
@@ -389,7 +390,10 @@ async function blockUser(req, res) {
   const hecho = await sql`
     UPDATE users SET status = 'blocked' WHERE id = ${id} RETURNING id
   `;
-  if (hecho.rowCount > 0) await cerrarSesionesDe(id);
+  if (hecho.rowCount > 0) {
+    await cerrarSesionesDe(id);
+    await sinAcceso(id);
+  }
   res.status(200).json({ ok: true, blocked: hecho.rowCount > 0 });
 }
 

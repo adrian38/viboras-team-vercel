@@ -33,6 +33,7 @@ import {
 } from './_amistosos-reparto.js';
 import { mudar, respuestaDeMudanza } from './_mudanza.js';
 import { atenderSoloAmistosos } from './_amistosos-solo.js';
+import { estaDeBaja } from './_baja.js';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 // Hora EN PUNTO. Las pistas se reservan por franja horaria, asi que las y
@@ -154,7 +155,7 @@ async function uno(req, res, user) {
 }
 
 async function crear(req, res, user) {
-  if (!exigirFicha(res, user)) return;
+  if (!exigirFicha(res, user) || estaDeBaja(res, user)) return;
   const datos = await leerFormulario(req, res);
   if (!datos) return;
   const empieza = await leerInstante(res, datos.fecha, datos.hora);
@@ -175,7 +176,7 @@ async function crear(req, res, user) {
 }
 
 async function apuntarme(req, res, user) {
-  if (!exigirFicha(res, user)) return;
+  if (!exigirFicha(res, user) || estaDeBaja(res, user)) return;
   const data = await readBody(req);
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');
@@ -487,7 +488,7 @@ async function editar(req, res, user) {
 // Entrar en la lista de espera de un partido completo. No es apuntarse: al
 // liberarse una plaza se avisa a todos los que esperan, a la vez.
 async function esperarme(req, res, user) {
-  if (!exigirFicha(res, user)) return;
+  if (!exigirFicha(res, user) || estaDeBaja(res, user)) return;
   const data = await readBody(req);
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');

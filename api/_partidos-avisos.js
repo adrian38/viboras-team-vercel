@@ -137,6 +137,13 @@ export async function avisarQuitado(fila, quien, aQuien, quedan, excepto = null)
   await crearAviso(otros, texto, enlaceDe(fila.id));
 }
 
+// Un administrador le ha dado de baja y deja la plaza (api/_baja.js). Ni se ha
+// borrado el ni hay que contar el motivo al grupo: solo que ya no juega.
+export async function avisarSalidaPorBaja(fila, nombre, quedan, libres, excepto = null) {
+  const texto = `${nombre} ya no juega el partido del ${partidoDice(fila)}. ${plazasDice(libres)}`;
+  await crearAviso(quedan.filter((id) => id !== excepto), texto, enlaceDe(fila.id));
+}
+
 // Se cancela el partido entero. Lo saben los apuntados que quedan y tambien
 // quienes esperaban una plaza, que si no se quedarian esperando algo que ya
 // no va a pasar. Menos quien lo cancela.

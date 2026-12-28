@@ -40,6 +40,20 @@
     return el('div', { class: 'vt-field' }, el('label', { for: control.id, texto: texto }), control);
   }
 
+  // Lo que va a pasar al guardar, solo con esa opcion elegida.
+  function notaSiElige(select, valor, texto) {
+    const nota = el('p', { class: 'vt-small vt-muted vt-mb-0', role: 'status', hidden: true, texto: texto });
+    select.addEventListener('change', () => { nota.hidden = select.value !== valor; });
+    return nota;
+  }
+
+  // «Sale de 2 partidos y de 1 torneo.»
+  function deDondeSale({ partidos, torneos }) {
+    const partes = [[partidos, 'partido'], [torneos, 'torneo']].filter(([n]) => n)
+      .map(([n, que]) => `de ${n} ${que}${n === 1 ? '' : 's'}`);
+    return partes.length ? `. Sale ${partes.join(' y ')}` : '';
+  }
+
   function fecha(v) {
     return v ? vtCuando.dia(v) : '—';
   }
@@ -180,6 +194,8 @@
     campos.active = selector([['si', 'En activo'], ['no', 'Dado de baja']], f.playerActive === false ? 'no' : 'si');
     form.appendChild(campo('Nombre en las tablas', campos.name));
     form.appendChild(campo('Situación', campos.active));
+    if (f.playerActive === false) return;
+    form.appendChild(notaSiElige(campos.active, 'no', 'Al guardar sale de los partidos y del Apocalipsis que no han empezado y de las listas de espera, y se avisa a los demás del partido. Su ficha y sus resultados se conservan.'));
   }
 
   // A qué estado se puede pasar desde cada uno (desde el 2026-10-18).
@@ -203,6 +219,9 @@
     if (ESTADOS[f.status] && !propia) {
       campos.status = selector(estadosDesde(f.status), f.status);
       form.appendChild(campo('Estado de la cuenta', campos.status));
+      if (f.status === 'active') {
+        form.appendChild(notaSiElige(campos.status, 'pending', 'Al guardar deja de poder entrar, sale de los partidos que no han empezado y de las listas de espera, y se avisa a los demás del partido.'));
+      }
     } else {
       form.appendChild(dato('Estado de la cuenta', ESTADOS[f.status] || f.estado));
     }
@@ -333,11 +352,11 @@
     error.hidden = true;
     boton.disabled = true;
     try {
-      await post('/api/write?action=updatePlayer', cuerpoDe(f, campos));
+      const salidas = await post('/api/write?action=updatePlayer', cuerpoDe(f, campos));
       await cambiarEstado(f, campos);
       if (history.state?.fichaAdministracion) history.back();
       await abrir(false);
-      window.vtToast('Jugador guardado');
+      window.vtToast('Jugador guardado' + deDondeSale(salidas));
     } catch (err) {
       error.textContent = 'No se pudo guardar: ' + err.message;
       error.hidden = false;

@@ -221,6 +221,16 @@ export async function cambiarJugadores(body, previa) {
   return { config: { ...previa, jugadores: jugadores.lista, reservas: reservas.lista, ...cambio }, deshechas };
 }
 
+// La configuracion sin el, o null si no estaba apuntado ni en reserva. Si
+// jugaba, sus parejas se deshacen, como al quitarlo de la lista.
+export function sinJugador(previa, playerId) {
+  const sin = (lista) => (lista || []).filter((j) => j.id !== playerId);
+  const jugadores = sin(previa.jugadores);
+  const reservas = sin(previa.reservas);
+  if (jugadores.length === previa.jugadores.length && reservas.length === (previa.reservas || []).length) return null;
+  return { ...previa, jugadores, reservas, ...parejasTrasElCambio(previa, jugadores).cambio };
+}
+
 // --- Parejas ---------------------------------------------------------------
 
 async function conRating(jugadores) {

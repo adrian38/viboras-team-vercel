@@ -7,6 +7,7 @@ import { exigirSesion, cerrarSesionesDe } from './_auth.js';
 import { validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avisos.js';
 import { recalcularSinRuido } from './_rating.js';
+import { darDeBaja, sinAcceso } from './_baja.js';
 import { createPozo, editPozoPlayers, submitPozoResult } from './_pozo-api.js';
 import { escribirApocalipsis } from './_apocalipsis-api.js';
 import { guardarDisponibilidad, hoyEnMadrid } from './_disponibilidad.js';
@@ -303,8 +304,9 @@ async function deleteName(req, res, user) {
       res.status(200).json({ ok: false, error: 'empty' });
       return;
     }
-    const result = await sql`UPDATE players SET active = FALSE WHERE name = ${name} RETURNING id`;
-    res.status(200).json({ ok: true, deleted: result.rowCount > 0 });
+    const result = await sql`UPDATE players SET active = FALSE WHERE name = ${name} RETURNING id, name`;
+    const salidas = result.rowCount ? await darDeBaja(result.rows[0]) : {};
+    res.status(200).json({ ok: true, deleted: result.rowCount > 0, ...salidas });
   } catch (err) {
     console.error('write:deleteName error', err);
     res.status(500).json({ ok: false, error: 'server_error' });
@@ -367,6 +369,14 @@ async function volverAPendiente(userId) {
   if (hecho.rowCount) await cerrarSesionesDe(userId);
 }
 
+// Despues de guardar: asi nadie le vuelve a apuntar entre medias.
+async function salidasDe(playerId, userId, data) {
+  if (playerId && data.active === false) {
+    return darDeBaja({ id: playerId, name: String(data.name).trim().replace(/\s+/g, ' ') });
+  }
+  return userId && data.status === 'pending' ? sinAcceso(userId) : {};
+}
+
 async function updatePlayer(req, res, user) {
   if (user.role !== 'admin') {
     res.status(403).json({ ok: false, error: 'forbidden' });
@@ -383,7 +393,7 @@ async function updatePlayer(req, res, user) {
       res.status(400).json({ ok: false, error: 'bad_edit', message: fallo });
       return;
     }
-    res.status(200).json({ ok: true });
+    res.status(200).json({ ok: true, ...await salidasDe(playerId, userId, data) });
   } catch (err) {
     console.error('write:updatePlayer error', err);
     res.status(500).json({ ok: false, error: 'server_error' });
