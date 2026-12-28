@@ -1083,8 +1083,9 @@ html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visi
  * ocupa sitio. */
 .vt-filtros{display:flex;flex-wrap:wrap;gap:6px}
 .vt-filtros:empty{display:none}
+/* 34 px de alto, el minimo de lo que se toca dentro de una fila. */
 .vt-filtro{
-  flex:1 0 auto;padding:7px 10px;
+  flex:1 0 auto;padding:8px 10px;
   background:var(--vt-surface-3);color:var(--vt-muted);
   border:0;border-radius:var(--vt-r-full);
   font-family:var(--vt-font-head);font-size:13px;line-height:18px;font-weight:700;
@@ -1400,7 +1401,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   cursor:pointer;
 }
 .vt-orden__lado--choca{color:var(--vt-orange);border-color:var(--vt-orange)}
-.vt-orden__accion{flex:0 0 auto;padding:4px 7px;min-width:0}
+.vt-orden__accion{flex:0 0 auto;padding:4px 7px;min-width:0;min-height:34px}
 /* La linea de debajo, alineada con el nombre (26 px del numero y 6 de hueco).
  * min-width:0 para que un desplegable con una opcion larga se acorte con la
  * fila y no la empuje fuera de la tarjeta (a 320 px pasaba). */
