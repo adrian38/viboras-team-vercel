@@ -35,7 +35,9 @@
   font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
 }
 .separador::before,.separador::after{content:"";flex:1;height:1px;background:var(--vt-border)}
-.google{display:flex;justify-content:center;min-height:44px}
+/* El boton lo pinta Google en un iframe claro: con el `color-scheme:dark` de la
+   pagina, el navegador le ponia un recuadro blanco alrededor. */
+.google{display:flex;justify-content:center;min-height:44px;color-scheme:light}
 
 .pendiente{
   display:flex;align-items:center;justify-content:space-between;

@@ -289,6 +289,9 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
   color:var(--vt-muted);
 }
 
+/* Con un icono delante. */
+.vt-label:has(> .ms){display:inline-flex;align-items:center;gap:var(--vt-xs)}
+
 /* Texto en degradado dorado, para la palabra destacada de un titular. */
 .vt-gold-grad{
   background:linear-gradient(135deg,var(--vt-gold-soft) 0%,var(--vt-gold) 50%,var(--vt-gold-dark) 100%);
@@ -308,6 +311,10 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 /* Una pagina de texto largo: la normativa y las tres «Como funciona». Lineas
    comodas de leer (72ch) y sus h2 con la marca de seccion. */
 .vt-doc{line-height:1.65}
+/* El primero de un documento no baja del borde de su tarjeta, y su titular
+ * respira igual en todos: cada pagina lo separaba (o no) por su cuenta. */
+.vt-doc > :first-child{margin-top:0}
+.vt-doc > h1{margin-bottom:var(--vt-md)}
 .vt-doc > p,.vt-doc > ul,.vt-doc > ol{max-width:72ch}
 .vt-doc h2{display:flex;align-items:center;gap:var(--vt-sm);margin:var(--vt-xl) 0 var(--vt-md)}
 .vt-doc h2::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
@@ -1776,6 +1783,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* El partido solo en su pantalla (/partido, /amistoso): la fecha manda mas que
  * en una tarjeta de la lista. */
 .vt-partido--unico .vt-partido__cuando{font-size:28px;line-height:32px}
+.vt-partido__hora{white-space:nowrap}
 .vt-partido__cabeza > .vt-chip{flex:none;white-space:nowrap}
 .vt-partido__donde{display:flex;align-items:center;gap:var(--vt-xs);color:var(--vt-muted);font-size:14px}
 .vt-partido__donde .ms{font-size:18px;color:var(--vt-gold-soft)}
@@ -1925,6 +1933,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   background:rgba(245,158,11,0.08);border:1px solid var(--vt-border-gold);
   color:var(--vt-text);font-size:14px;line-height:20px;
 }
+/* En un <p> no arrastra el margen de los parrafos: se sumaba al hueco de la
+ * columna y dejaba 40 px donde las demas tienen 24. */
+p:where(.vt-nota-aviso){margin:0}
 .vt-nota-aviso .ms{flex:0 0 auto;font-size:20px;color:var(--vt-gold-light)}
 .vt-nota-aviso[hidden]{display:none}
 .vt-nota-aviso--error{background:var(--vt-error-bg);border-color:rgba(255,180,171,0.3)}

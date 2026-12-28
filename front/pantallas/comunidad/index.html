@@ -38,13 +38,13 @@
 /* Los filtros son .vt-filtros (theme.css); aqui solo su sitio. */
 #filtros{margin:var(--vt-md) 0}
 
-.lista{display:flex;flex-direction:column;gap:12px;margin-top:0}
+.lista{display:flex;flex-direction:column;gap:var(--vt-md)}
 .jugador{
   background:var(--vt-surface);
   border:0;
   border-radius:var(--vt-r-md);
-  padding:16px;
-  display:flex;flex-direction:column;gap:14px;box-shadow:var(--vt-shadow-card);
+  padding:var(--vt-md);
+  display:flex;flex-direction:column;gap:var(--vt-md);box-shadow:var(--vt-shadow-card);
 }
 /* La tarjeta entera lleva al perfil (/jugador). Al tocarla se aclara y se
    hunde un poco, como los botones de theme.css: con 0s para que se vea en un
@@ -86,7 +86,7 @@
    fila incluso a 375 px, como alli; `minmax(0,1fr)` y no `auto-fit` para que
    no se baje ninguna. Solo se pinta la que tiene dato: un hueco maquetado
    seria un dato inventado, asi que quien no rellenó horarios enseña dos. */
-.datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--vt-sm);padding:10px;background:rgba(13,14,17,.7);border-radius:var(--vt-r)}
+.datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--vt-sm);padding:var(--vt-sm);background:rgba(13,14,17,.7);border-radius:var(--vt-r)}
 .datos--1{grid-template-columns:minmax(0,1fr)}
 .datos--2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dato{
@@ -111,7 +111,7 @@
    flecha. Hasta el 2026-12-06 se repintaba entero como una pildora. */
 .jugador__accion{gap:2px}
 .aviso{font-size:14px;color:var(--vt-muted);margin:0}
-.acciones{margin-top:var(--vt-xl);display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center}
+.acciones{margin-top:var(--vt-lg);display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center}
 </style>
 </head>
 

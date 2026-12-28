@@ -25,12 +25,11 @@
   display:grid;
   grid-template-columns:repeat(auto-fit, minmax(84px, 1fr));
   gap:var(--vt-sm);
-  margin:var(--vt-lg) 0;
 }
 
-.vt-dia-jugador{max-width:380px;margin:var(--vt-md) auto 0;text-align:center}
+.vt-dia-jugador{max-width:380px;margin:0 auto var(--vt-sm);text-align:center}
 
-.acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center;margin-top:var(--vt-lg)}
+.acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center}
 
 @media(max-width:600px){
   .acciones .vt-btn{flex:1;min-width:96px}
@@ -57,7 +56,7 @@
   </header>
   <script src="/front/comun/vt-volver.js"></script>
 
-  <div class="vt-card vt-card--accent vt-centro">
+  <div class="vt-card vt-card--accent vt-campos vt-centro">
 
     <p id="warning" class="vt-nota-aviso" hidden>
       Atención: si queda menos de 48 horas es posible que no haya pistas disponibles
@@ -70,7 +69,7 @@
       <div id="eligeJugador" hidden>
         <select id="name" class="vt-select vt-dia-jugador" aria-label="Jugador"></select>
       </div>
-      <p class="vt-small vt-mt-sm vt-mb-0">Marca todas las horas en las que puedes jugar.</p>
+      <p class="vt-small vt-mb-0">Marca todas las horas en las que puedes jugar.</p>
     </div>
 
     <div class="franjas" id="slots" role="group" aria-label="Horas disponibles"></div>

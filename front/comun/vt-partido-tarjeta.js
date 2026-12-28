@@ -23,9 +23,14 @@
     const dia = new Date(partido.empieza).toLocaleDateString('es-ES', { ...MESES_OPC, weekday: 'short', day: 'numeric', month: 'short' });
     if (partido.aMano) return `${dia.replace(',', '')} · subido a mano`;
     const fin = new Date(new Date(partido.empieza).getTime() + partido.duracion * 60000);
-    // Espacios que no se parten: a 375 px la raya se quedaba en una linea y la
-    // hora de acabar en la siguiente.
-    return `${dia.replace(',', '')} · ${hora(partido.empieza)}\u00a0–\u00a0${hora(fin)}`;
+    return `${dia.replace(',', '')} · ${hora(partido.empieza)} – ${hora(fin)}`;
+  }
+
+  // Con la hora en un tramo que no se parte: a 375 px la raya se quedaba en
+  // una linea y la hora de acabar en la siguiente.
+  function cuandoHtml(partido) {
+    const [dia, resto] = cuando(partido).split(' · ');
+    return `${escapar(dia)} · <span class="vt-partido__hora">${escapar(resto)}</span>`;
   }
 
   // Iniciales de un nombre: «Carlos Gómez» -> «CG». De una sola palabra, sus
@@ -175,7 +180,7 @@
       + `${escapar(partido.nivelesTexto)}</span>`) + '</p>';
     return `<div class="vt-partido__cabeza">
         <div>
-          <p class="vt-partido__cuando">${escapar(cuando(partido))}</p>
+          <p class="vt-partido__cuando">${cuandoHtml(partido)}</p>
           ${partido.aMano ? '' : `<p class="vt-partido__donde"><span class="ms notranslate" translate="no" aria-hidden="true">location_on</span><span>${donde}</span></p>`}
         </div>
         ${chipHtml(partido)}

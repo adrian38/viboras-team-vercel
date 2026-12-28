@@ -145,9 +145,9 @@ function filaDePuntos(pista, gana, pierde) {
     value: valor === null ? '' : String(valor), 'aria-label': `${etiqueta} en la pista ${pista}`
   });
   return el('tr', {},
-    el('td', { texto: String(pista) }),
-    el('td', {}, campo('gana', gana, 'Puntos por ganar')),
-    el('td', {}, campo('pierde', pierde, 'Puntos por perder')));
+    el('td', { class: 'vt-num', texto: String(pista) }),
+    el('td', { class: 'vt-num' }, campo('gana', gana, 'Puntos por ganar')),
+    el('td', { class: 'vt-num' }, campo('pierde', pierde, 'Puntos por perder')));
 }
 
 function pintarPuntos() {

@@ -112,3 +112,6 @@
      la caja tiene 224. A 24 caben. */
   .estrellas svg{width:24px;height:24px}
 }
+
+/* Sin companero ni rival que ensenar, tampoco su raya. */
+.vt-raya:not(:has(> :not([hidden]))){display:none}
