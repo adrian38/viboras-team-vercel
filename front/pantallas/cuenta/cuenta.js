@@ -26,11 +26,23 @@ function mostrarAviso(texto, ok){
 
 function limpiarAviso(){ $('aviso').hidden = true }
 
+// No se pudo preguntar quien eres: ni el formulario de entrar, que haria creer
+// que se cerro la sesion, ni el perfil. Reintentar es volver a la pantalla de
+// la que se venia, que lo pregunta otra vez.
+function sinRespuesta(){
+  const vengoDeOtra = new URLSearchParams(location.search).has('fallo')
+  $('cargando').hidden = false
+  vtCargando.fallo($('cargando'), 'No se pudo comprobar tu sesión. Mira la conexión y vuelve a intentarlo.',
+    () => { location.replace(vengoDeOtra ? destino() : location.href) })
+}
+
 // `async` y todo lo de dentro esperado: esta funcion es la tarea de
 // arranque del velo, asi que la pagina se destapa cuando ella termina. Lo
 // que se lance aqui sin esperar aparece DESPUES, encima de la pagina ya
 // visible, y eso es un flashazo.
 async function pintarSesion(user){
+  if(window.vtMeFallo && !user) return sinRespuesta()
+  if(user && new URLSearchParams(location.search).has('fallo')) return location.replace(destino())
   $('cargando').hidden = true
   $('panelSesion').hidden = !user
   $('panelAcceso').hidden = !!user

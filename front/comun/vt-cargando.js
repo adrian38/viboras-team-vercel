@@ -198,5 +198,27 @@ window.vtCargando = (function () {
     setTimeout(function () { if (!reclamada) destapar(); }, RESCATE);
   });
 
-  return { mostrar: mostrar, ocultar: ocultar, mientras: mientras, arranque: arranque, fallo: fallo, formulario: formulario };
+  // Una foto que se pide aparte de su ficha. `pedirla` devuelve la direccion;
+  // si falla, en su sitio sale el motivo con «Reintentar».
+  function imagen(img, pedirla, texto) {
+    var caja = null;
+    function intentar() {
+      return Promise.resolve().then(pedirla).then(function (src) {
+        img.src = src;
+        img.hidden = false;
+        if (caja) caja.hidden = true;
+      }, function () {
+        if (!caja) {
+          caja = document.createElement('div');
+          img.after(caja);
+        }
+        img.hidden = true;
+        caja.hidden = false;
+        fallo(caja, texto, intentar);
+      });
+    }
+    return intentar();
+  }
+
+  return { mostrar: mostrar, ocultar: ocultar, mientras: mientras, arranque: arranque, fallo: fallo, formulario: formulario, imagen: imagen };
 })();

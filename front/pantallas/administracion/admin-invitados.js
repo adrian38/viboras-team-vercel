@@ -16,17 +16,12 @@
 
   const fecha = (v) => (v ? vtCuando.dia(v) : '—');
 
-  // Las filas del directorio. Si falla, el directorio sale sin ellos.
+  // Las filas del directorio. Si falla, el directorio sale sin ellos y lo dice.
   async function filas() {
-    try {
-      const j = await vtApi.pedir('/api/partidos?action=invitados');
-      return (j.invitados || []).map((i) => ({
-        invitadoId: i.id, name: i.nombre, email: i.correo, form: { phone: i.telefono }, estado: ESTADO, invitado: i
-      }));
-    } catch (err) {
-      console.warn('Sin invitados de amistoso', err);
-      return [];
-    }
+    const j = await vtApi.pedir('/api/partidos?action=invitados');
+    return (j.invitados || []).map((i) => ({
+      invitadoId: i.id, name: i.nombre, email: i.correo, form: { phone: i.telefono }, estado: ESTADO, invitado: i
+    }));
   }
 
   function dato(titulo, valor) {

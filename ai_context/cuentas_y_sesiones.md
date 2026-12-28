@@ -73,6 +73,15 @@ en vez del error de Postgres (`motivo`).
 Tres tablas: `users` (una persona), `identities` (sus puertas de entrada) y
 `sessions`.
 
+## Sin respuesta no es lo mismo que sin sesión (desde el 2026-12-28)
+
+`/api/auth?action=me` contesta 200 con `{user: null}` a quien no ha entrado.
+Un fallo de red o un 500 es otra cosa: `vtMe` da `null` igual, pero pone
+`window.vtMeFallo`. La pantalla manda a `/cuenta?volver=…&fallo=1`, que
+pregunta otra vez: con sesión trae de vuelta, y si sigue sin respuesta sale «No
+se pudo comprobar tu sesión» con «Reintentar» en vez del formulario de entrar.
+Tampoco se borra el número del icono de la app.
+
 ## Las tablas NO están en `ensureSchema()`
 
 Aunque `api/_db.js` sea «el esquema que corre»

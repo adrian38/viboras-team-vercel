@@ -167,6 +167,7 @@ hasta que termina de parsearse la página. Sin él, `.vt-select`,
 | Primera carga | `vtCargando.arranque(tarea, 'texto')` | Tapar la página hasta que **todo** esté pintado | Lo que la tarea no espera sale después, como un flashazo. Ver [[pantalla_de_carga]] | todas las que cargan |
 | Carga posterior | `vtCargando.mientras(tarea, 'texto')` | Recargar con la página delante | Dentro de un `arranque` | `/pozo` |
 | Carga que falla | `vtCargando.fallo(caja, error, cargar)` | El motivo y «Reintentar» donde iba el contenido | «Recarga la página»: la app instalada no tiene ese botón | `/administracion` |
+| Foto que se pide aparte | `vtCargando.imagen(img, pedirla, 'No se pudo cargar la foto.')` | Si no llega, el motivo y «Reintentar» en su sitio | Quitar la foto sin decirlo | `/tablon` |
 | Formulario que necesita datos | `vtCargando.formulario(form, cargar)` | Esconderlo si no llegan | Dejarlo a medio cargar: guardaría otra cosa | `/partido-nuevo` |
 | Estado con su acción al lado | `.vt-panel.vt-panel--estado`, `--completo` | Cómo va algo y el enlace para seguirlo: «Formulario de inscripción: sin rellenar · Rellenar» | | `/cuenta` |
 
@@ -265,7 +266,7 @@ que **sale de un dato** (el ancho de una barra, `--vt-badge-color`).
 | --- | --- | --- |
 | Pedir algo al API | `vtApi.pedir(url, opciones, 'mensaje')`: devuelve el JSON o lanza un `Error` con su `message` | `getNames` y `getResults` no llevan `ok`: `vtApi.leer`. Si se decide según el código HTTP, `vtApi.respuesta`. Ningún `fetch` en una pantalla |
 | Crear nodos | `vtDom.nodo(tag, clase, texto)` o `vtDom.el(tag, props, ...hijos)` | En código nuevo, nunca `innerHTML` con datos |
-| Saber quién soy | `await window.vtMe` (`null` sin sesión) | El permiso lo comprueba el servidor |
+| Saber quién soy | `await window.vtMe` (`null` sin sesión; con `window.vtMeFallo`, no se pudo preguntar) | El permiso lo comprueba el servidor |
 | Decir un día o una hora de la base | `vtCuando.dia`, `vtCuando.diaYHora` | Siempre en hora de Madrid. `vt-fecha.js` es otra cosa: el calendario |
 | Saber qué día es hoy | `vtHorario.hoy()`, `vtResultados.hoy()` | |
 | Calcular el rating | `vtGlicko`, con `vtInicial` y `vtNivel` cargados antes | No escribir otro motor. Ver [[motor_de_rating_duplicado]] |

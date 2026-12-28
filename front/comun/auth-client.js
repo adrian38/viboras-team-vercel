@@ -21,11 +21,12 @@
   } catch (e) { /* sin almacenamiento no hay nada que borrar */ }
 
   window.vtMe = fetch('/api/auth?action=me', { headers: { accept: 'application/json' } })
-    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
     .then(function (j) { return (j && j.user) || null; })
-    // Sin red el service worker sirve la pagina de cache y esto falla. No es
-    // un error: es "no hay sesion".
-    .catch(function () { return null; });
+    // Sin red, o con el servidor caido, no se sabe quien eres. No es lo mismo
+    // que no tener sesion, que contesta 200 y {user: null}: hasta el
+    // 2026-12-28 se confundian y /cuenta pedia entrar a quien ya estaba dentro.
+    .catch(function () { window.vtMeFallo = true; return null; });
 
   // Pone tu nombre en un <select> de jugadores. Se llama DESPUES de rellenarlo:
   // loadNames() es asincrona y hace sel.innerHTML = '', asi que cualquier valor
@@ -68,7 +69,8 @@
     if (donde === '/inscripcion' || donde === '/inscripcion.html') return;
     // El enlace para invitados de un amistoso: se apunta quien no tiene cuenta.
     if (donde === '/amistoso') return;
-    location.replace('/cuenta?volver=' + encodeURIComponent(donde + location.search));
+    // Con `fallo=1`, /cuenta vuelve a preguntar y, si hay sesion, trae de vuelta.
+    location.replace('/cuenta?volver=' + encodeURIComponent(donde + location.search) + (window.vtMeFallo ? '&fallo=1' : ''));
   }
 
   // Tus avisos: solo en las paginas que tengan #vtAvisos (hoy /tablon), y solo
@@ -282,7 +284,7 @@
   window.vtMe.then(function (user) {
     exigirEntrar(user);
     // Sin sesion no hay avisos de nadie: al cerrar sesion el icono se limpia.
-    if (!user) pintarBadgeDelIcono(0);
+    if (!user && !window.vtMeFallo) pintarBadgeDelIcono(0);
     cargarAvisos(user);
     escucharCambiosDeAvisos(user);
     cargarPush(user);

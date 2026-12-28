@@ -112,14 +112,8 @@ const observador = new IntersectionObserver((entradas) => {
   }
 }, { rootMargin: '200px' });
 
-async function cargarFoto(img) {
-  try {
-    const { imagen } = await vtApi.pedir(`/api/tablon?action=imagen&id=${img.dataset.aviso}`);
-    img.src = imagen;
-  } catch {
-    img.remove();
-  }
-}
+const cargarFoto = (img) => vtCargando.imagen(img,
+  async () => (await vtApi.pedir(`/api/tablon?action=imagen&id=${img.dataset.aviso}`)).imagen, 'No se pudo cargar la foto.');
 
 function pintarAviso(a, esAdmin) {
   const caja = el('article', a.categoria === 'importante' ? 'vt-panel aviso aviso--importante' : 'vt-panel aviso');

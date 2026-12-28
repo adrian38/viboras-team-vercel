@@ -138,8 +138,9 @@
     var [datos, invitados] = await Promise.all([
       pedir('/api/read?action=exportPlayers', undefined, 'Inténtalo otra vez.'), window.vtAdminInvitados.filas(), cargarAmbiente()
     ]);
+    estado.sinInvitados = !invitados;
     estado.inscripcion = datos.inscripcion || [];
-    estado.filas = (datos.players || []).concat(invitados).sort(function (a, b) {
+    estado.filas = (datos.players || []).concat(invitados || []).sort(function (a, b) {
       return String(a.name).localeCompare(String(b.name), 'es', { sensitivity: 'base' });
     });
   }
@@ -164,7 +165,9 @@
       vtCargando.fallo(caja, 'No se pudo cargar la lista de jugadores.', abrir);
       return;
     }
-    caja.replaceChildren(filtros(), el('ul', { class: 'admin-resultados', 'aria-label': 'Jugadores y cuentas' }),
+    const falta = el('div', { hidden: !estado.sinInvitados });
+    vtCargando.fallo(falta, 'No se pudieron cargar los invitados de los amistosos: la lista sale sin ellos.', () => abrir(false));
+    caja.replaceChildren(filtros(), falta, el('ul', { class: 'admin-resultados', 'aria-label': 'Jugadores y cuentas' }),
       el('p', { class: 'vt-vacio', texto: 'No hay jugadores ni cuentas para esta búsqueda.' }));
     pintarLista();
     const ficha = recuperarFicha && estado.filas.find((f) => clave(f) === history.state?.fichaAdministracion);
