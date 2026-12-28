@@ -1,5 +1,5 @@
 /* La lista de resultados: la pintan /history (partidos) y /tournaments
-   (torneos) con el mismo renderTable() copiado, que reparte .vt-chip con el
+   (torneos) con vtResultados.celdas() (vt-resultados.js), que reparte .vt-chip con el
    color del resultado, alterna .desktop-only con .mobile-only y .th-full con
    .th-day segun el ancho. Hasta el 2026-11-30 estas reglas estaban copiadas
    en las dos paginas: cambiar una dejaba la otra atras.

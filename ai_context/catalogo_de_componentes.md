@@ -216,7 +216,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Columna de números | `.vt-num` | Cifras: van centradas y con ancho fijo | No alinearlas a la derecha | `/pozo` |
 | Ordenar por columna | `.vt-btn.vt-btn--quiet.vt-table__orden` en `th[scope=col]`, con `aria-sort` | Cabeceras que ordenan. Se repinta sólo el cuerpo | | `/statistics` |
 | Lista ordenada con controles | `ol.vt-orden` > `li.vt-orden__fila` (`--aparte`), `li.vt-orden__titulo`; dentro `__num`, `__cuerpo` (`--pila`), `__nombre`, `__nota`, `__lado` (`--choca`), `__accion`, `__detalle`, `__linea`; `.vt-lado-perfil` | Jugadores de un pozo, parejas, grupos, desempates | Una tabla con botones: se sale en el móvil | `/pozo-nuevo` |
-| Lista de resultados | `vt-resultados.css` + `vtResultados` | Historial y torneos | | `/history` |
+| Lista de resultados | `vt-resultados.css` + `vtResultados` (`celdas(m)`: jugadores y marcador; `conFecha(partidos)`) | Historial y torneos | | `/history` |
 | Avisos personales | `.vt-avisos__lista`, `__grupo` (`--ahora`), `__titulo`, `__item`, `__estado` | La bandeja de la campanita, y sólo ella | | `/tablon` |
 | Descargar Excel | `vtExcel.descargar(nombre, hoja, filas)` (`excel-export.js`) | Exportar | Otra librería. Ver [[exportar_jugadores]] | `/history` |
 

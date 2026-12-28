@@ -3,7 +3,6 @@
   "funciones": {
     "api/_db.js:ensureSchema": 122,
     "api/league-admin.js:createLeague": 71,
-    "front/pantallas/history/history.js:renderTable": 78,
     "front/pantallas/players/players.js:buildDailyHistoricalSeries": 127,
     "front/pantallas/players/players.js:renderChart": 82,
     "front/pantallas/rating-test/rating-test.js:parseTestResults": 115,
@@ -11,8 +10,7 @@
     "front/pantallas/rating/rating.js:renderTable": 79,
     "scripts/apply-schema.js:main": 83,
     "front/pantallas/statistics/statistics.js:computeStats": 218,
-    "front/pantallas/tournaments/tournaments.js:computeRating": 88,
-    "front/pantallas/tournaments/tournaments.js:renderTable": 102
+    "front/pantallas/tournaments/tournaments.js:computeRating": 88
   },
   "ficheros": {}
 }

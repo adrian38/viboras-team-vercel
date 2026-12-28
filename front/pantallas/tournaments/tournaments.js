@@ -88,14 +88,6 @@ function setTournamentView(view){
   pintarElSelectorDeVista()
 }
 
-function parseMatches(raw){
-  return (raw || []).map(m => {
-    const parts = (m.date || '').split('/')
-    const d = new Date(parseInt(parts[2] || 0, 10), (parseInt(parts[1] || 0, 10) - 1), parseInt(parts[0] || 0, 10))
-    return Object.assign({}, m, { __date: d, event_id: m.event_id != null ? String(m.event_id) : '' })
-  }).filter(x => x.__date && !isNaN(x.__date.getTime()))
-}
-
 function buildEventOption(value, label){
   const opt = document.createElement('option')
   opt.value = value
@@ -154,7 +146,8 @@ async function loadData(){
     }]))
 
     apocalipsisPropios = new Set(db.events.filter(e => e.type === 'apocalipsis').map(e => String(e.id)))
-    parsedMatches = parseMatches(db.matches)
+    parsedMatches = vtResultados.conFecha(db.matches)
+      .map(m => ({ ...m, event_id: m.event_id != null ? String(m.event_id) : '' }))
     setupEventSelector(db.events, parsedMatches)
     await loadPlayerNames()
     cargaFallida = false
@@ -421,50 +414,7 @@ function renderTable(matches, eventType){
     list.forEach(m => {
       const tr = document.createElement('tr')
 
-      const tdPlayers = document.createElement('td')
-      const resultType = vtResultados.ganador(m)
-
-      const p1aTag = vtResultados.crearChip(m.p1a || '', 1, resultType, 'desktop-only')
-      const p1bTag = vtResultados.crearChip(m.p1b || '', 1, resultType, 'desktop-only')
-      const vs = document.createElement('strong'); vs.className = 'desktop-only vs'; vs.innerText = 'VS'
-      const p2aTag = vtResultados.crearChip(m.p2a || '', 2, resultType, 'desktop-only')
-      const p2bTag = vtResultados.crearChip(m.p2b || '', 2, resultType, 'desktop-only')
-      tdPlayers.appendChild(p1aTag)
-      tdPlayers.appendChild(p1bTag)
-      tdPlayers.appendChild(vs)
-      tdPlayers.appendChild(p2aTag)
-      tdPlayers.appendChild(p2bTag)
-
-      const mobileTeam1 = vtResultados.crearChip(`${(m.p1a || '').trim()} / ${(m.p1b || '').trim()}`, 1, resultType, 'mobile-only')
-      const mobileTeam2 = vtResultados.crearChip(`${(m.p2a || '').trim()} / ${(m.p2b || '').trim()}`, 2, resultType, 'mobile-only')
-      tdPlayers.appendChild(mobileTeam1)
-      tdPlayers.appendChild(mobileTeam2)
-
-      const sets = []
-      for (let i = 1; i <= 3; i++) {
-        if (i === 2 && (String(m.format) === 'timed_games' || String(m.format) === 'timed_games_long')) continue
-
-        let a = m['s1' + i] || ''
-        let b = m['s2' + i] || ''
-        if (a === '' && b === '') continue
-        const score = String(a) + '-' + String(b)
-        const display = (String(m.format) === 'bo3_stb' && i === 3) ? `[${score}]` : score
-        sets.push(display)
-      }
-
-      const tdScore = document.createElement('td')
-      const list = document.createElement('div')
-      list.className = 'set-list'
-      sets.forEach(s => {
-        const it = document.createElement('span')
-        it.className = 'set-item'
-        it.innerText = String(s).replace(/-/g, '\u2011')
-        list.appendChild(it)
-      })
-      tdScore.appendChild(list)
-
-      tr.appendChild(tdPlayers)
-      tr.appendChild(tdScore)
+      tr.append(...vtResultados.celdas(m))
       tbody.appendChild(tr)
     })
 

@@ -60,6 +60,60 @@
     return chip;
   }
 
+  // Los partidos de getResults con su fecha en `__date`; sin fecha, fuera.
+  function conFecha(partidos) {
+    return (partidos || []).map((m) => {
+      const [dia = 0, mes = 0, anio = 0] = String(m.date || '').split('/').map((n) => parseInt(n || 0, 10));
+      return { ...m, __date: new Date(anio, mes - 1, dia) };
+    }).filter((m) => !Number.isNaN(m.__date.getTime()));
+  }
+
+  // En escritorio, una etiqueta por jugador; en el movil, una por pareja.
+  function celdaDeJugadores(m) {
+    const quienGana = ganador(m);
+    const parejas = [[m.p1a, m.p1b], [m.p2a, m.p2b]];
+    const sueltos = parejas.map((pareja, i) => pareja.map((n) => crearChip(n || '', i + 1, quienGana, 'desktop-only')));
+    const juntos = parejas.map((pareja, i) => crearChip(pareja.map((n) => (n || '').trim()).join(' / '), i + 1, quienGana, 'mobile-only'));
+    const vs = document.createElement('strong');
+    vs.className = 'desktop-only vs';
+    vs.innerText = 'VS';
+    const td = document.createElement('td');
+    td.append(...sueltos[0], vs, ...sueltos[1], ...juntos);
+    return td;
+  }
+
+  // El super tie-break va entre corchetes, y la marca del desempate de los de
+  // juegos por tiempo (ver `ganador`) no se ensena.
+  function setsDe(m) {
+    if (m.sinMarcador) return ['Sin marcador'];
+    const sets = [];
+    for (let i = 1; i <= 3; i += 1) {
+      const a = m[`s1${i}`] || '';
+      const b = m[`s2${i}`] || '';
+      if ((a === '' && b === '') || (i === 2 && String(m.format).startsWith('timed_games'))) continue;
+      sets.push(m.format === 'bo3_stb' && i === 3 ? `[${a}-${b}]` : `${a}-${b}`);
+    }
+    return sets;
+  }
+
+  function celdaDeMarcador(m) {
+    const lista = document.createElement('div');
+    lista.className = 'set-list';
+    lista.append(...setsDe(m).map((set) => {
+      const item = document.createElement('span');
+      item.className = 'set-item';
+      item.innerText = set.replace(/-/g, '\u2011');
+      return item;
+    }));
+    const td = document.createElement('td');
+    td.appendChild(lista);
+    return td;
+  }
+
+  // Las dos celdas de un partido, iguales en /history y /tournaments. Hasta el
+  // 2026-12-28 eran dos copias, y solo una sabia de los partidos a un set.
+  const celdas = (m) => [celdaDeJugadores(m), celdaDeMarcador(m)];
+
   async function leerNombres({ incluirInactivos = false } = {}) {
     const url = '/api/read?action=getNames&ts=' + Date.now() + (incluirInactivos ? '&includeInactive=1' : '');
     // Sin red, `respuesta` rechaza con el texto del navegador, en ingles.
@@ -79,5 +133,5 @@
     select.vtCombo.refrescar();
   }
 
-  global.vtResultados = Object.freeze({ cargarNombres, crearChip, fechaEnMadrid, ganador, hoy, leerNombres, montarJugador, prepararLote });
+  global.vtResultados = Object.freeze({ cargarNombres, celdas, conFecha, crearChip, fechaEnMadrid, ganador, hoy, leerNombres, montarJugador, prepararLote });
 })(window);

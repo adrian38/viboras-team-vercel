@@ -51,14 +51,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   })
 })
 
-function parseMatches(raw){
-  return (raw || []).map(m=>{
-    const parts = (m.date||'').split('/')
-    const d = new Date(parseInt(parts[2]||0,10), (parseInt(parts[1]||0,10)-1), parseInt(parts[0]||0,10))
-    return Object.assign({}, m, {__date:d})
-  }).filter(x=>x.__date && !isNaN(x.__date.getTime()))
-}
-
 // Gana la ultima carga pedida: al cambiar de Ranking a Amistosos con la otra
 // todavia en camino, la que llega tarde se tira. Hasta el 2026-12-28 se
 // ignoraba la segunda y quedaba la lista de una bajo la pestana de la otra.
@@ -76,7 +68,7 @@ async function loadData(){
     await vtResultados.cargarNombres(document.getElementById('player'))
     if(turno !== turnoDeCarga) return
     elegirDeLaUrl(document.getElementById('player'), 'jugador')
-    parsedMatches = parseMatches(cuerpo.matches)
+    parsedMatches = vtResultados.conFecha(cuerpo.matches)
     setupSelectors(parsedMatches)
     cargaFallida = false
     document.getElementById('errorHistorial').hidden = true
@@ -172,51 +164,7 @@ function renderTable(matches){
     tdDate.appendChild(spanFull)
     tdDate.appendChild(spanDay)
 
-    const tdPlayers = document.createElement('td')
-
-    const resultType = vtResultados.ganador(m)
-
-    // Desktop: individual tags and VS
-    const p1aTag = vtResultados.crearChip(m.p1a || '', 1, resultType, 'desktop-only')
-    const p1bTag = vtResultados.crearChip(m.p1b || '', 1, resultType, 'desktop-only')
-    const vs = document.createElement('strong'); vs.className = 'desktop-only vs'; vs.innerText = 'VS'
-    const p2aTag = vtResultados.crearChip(m.p2a || '', 2, resultType, 'desktop-only')
-    const p2bTag = vtResultados.crearChip(m.p2b || '', 2, resultType, 'desktop-only')
-    tdPlayers.appendChild(p1aTag)
-    tdPlayers.appendChild(p1bTag)
-    tdPlayers.appendChild(vs)
-    tdPlayers.appendChild(p2aTag)
-    tdPlayers.appendChild(p2bTag)
-
-    // Mobile: single tag per pair with slash, stacked
-    const mobileTeam1 = vtResultados.crearChip(`${(m.p1a||'').trim()} / ${(m.p1b||'').trim()}`, 1, resultType, 'mobile-only')
-    const mobileTeam2 = vtResultados.crearChip(`${(m.p2a||'').trim()} / ${(m.p2b||'').trim()}`, 2, resultType, 'mobile-only')
-    tdPlayers.appendChild(mobileTeam1)
-    tdPlayers.appendChild(mobileTeam2)
-
-    const sets = m.sinMarcador ? ['Sin marcador'] : []
-    for(let i=1;i<=3;i++){
-      const a = m['s1'+i] || ''
-      const b = m['s2'+i] || ''
-      if(a === '' && b === '') continue
-      const score = String(a) + '-' + String(b)
-      const display = (String(m.format) === 'bo3_stb' && i === 3) ? `[${score}]` : score
-      sets.push(display)
-    }
-    const tdScore = document.createElement('td')
-    const list = document.createElement('div')
-    list.className = 'set-list'
-    sets.forEach(s=>{
-      const it = document.createElement('span')
-      it.className = 'set-item'
-      it.innerText = String(s).replace(/-/g, '\u2011')
-      list.appendChild(it)
-    })
-    tdScore.appendChild(list)
-
-    tr.appendChild(tdDate)
-    tr.appendChild(tdPlayers)
-    tr.appendChild(tdScore)
+    tr.append(tdDate, ...vtResultados.celdas(m))
 
     if(isAdmin || juegaEn(m)) tr.appendChild(celdaAcciones(m))
 
