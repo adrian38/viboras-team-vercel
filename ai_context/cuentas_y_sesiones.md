@@ -116,7 +116,7 @@ existe y deciden las comprobaciones de siempre.
 
 El nombre escrito se compara con **todos** los jugadores y con los nombres
 pedidos por cuentas pendientes, **sin mayúsculas, tildes ni espacios de más**
-(`claveDeNombre` en `api/auth.js`): «adrian  c» choca con «Adrián C». Se
+(`claveDeNombre` en `api/_db.js`): «adrian  c» choca con «Adrián C». Se
 compara en JavaScript porque `LOWER()` no quita tildes y `unaccent` habría que
 instalarlo en Neon y en local. Al probarlo con `curl` desde Git Bash, las
 tildes llegan mal codificadas y el caso parece fallar: hay que escaparlas en

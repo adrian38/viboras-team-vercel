@@ -7,7 +7,7 @@
 //
 // Detalle: ai_context/torneo_apocalipsis.md
 import { sql } from './_sql.js';
-import { getPlayerId, nombreDeJugadorValido, toInt } from './_db.js';
+import { getPlayerId, jugadorConEseNombre, nombreDeJugadorValido, toInt } from './_db.js';
 import { RATING_DE_PARTIDA } from './_inscripcion.js';
 import { recalcularSinRuido } from './_rating.js';
 import {
@@ -192,12 +192,11 @@ export async function crearInvitado(body) {
   const lado = String(body?.lado || '');
   const problema = problemaDelInvitado(nombre, nivel, lado);
   if (problema) return mal(problema);
-  const { rows } = await sql`SELECT active, invitado FROM players WHERE name = ${nombre}`;
-  if (rows.length) {
-    const ya = rows[0];
-    if (ya.active) return mal(`${nombre} ya es del grupo: búscalo en «Añadir jugador».`);
-    if (ya.invitado) return mal(`${nombre} ya vino de invitado: búscalo en «Añadir jugador».`);
-    return mal(`Hay un jugador dado de baja que se llama ${nombre}. Si es otra persona, ponle un nombre distinto.`);
+  const ya = await jugadorConEseNombre(nombre);
+  if (ya) {
+    if (ya.active) return mal(`${ya.name} ya es del grupo: búscalo en «Añadir jugador».`);
+    if (ya.invitado) return mal(`${ya.name} ya vino de invitado: búscalo en «Añadir jugador».`);
+    return mal(`Hay un jugador dado de baja que se llama ${ya.name}. Si es otra persona, ponle un nombre distinto.`);
   }
   await sql`
     INSERT INTO players (name, active, invitado, initial_rating, court_side)

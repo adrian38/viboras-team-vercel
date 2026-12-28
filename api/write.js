@@ -1,5 +1,5 @@
 import { sql } from './_sql.js';
-import { ensureSchema, getPlayerId, nombreDeJugadorValido, readBody, toInt, EVENTOS_DE_TORNEO } from './_db.js';
+import { ensureSchema, getPlayerId, jugadorConEseNombre, nombreDeJugadorValido, readBody, toInt, EVENTOS_DE_TORNEO } from './_db.js';
 import { validateBo1Score, validateBo3Score } from './_score.js';
 import { partidoDelCuerpo, problemaDelPartido, noJuegaEn } from './_resultado.js';
 import { submitResults, cerrarConvocatoriaDe, conflictoDeConvocatoria, borrarResultadoConConvocatoria } from './_resultados-lote.js';
@@ -63,22 +63,27 @@ async function submitName(req, res, user) {
   try {
     await ensureSchema();
     const data = await readBody(req);
-    const name = data && data.name ? String(data.name).trim() : '';
+    const name = data && data.name ? String(data.name).trim().replace(/\s+/g, ' ') : '';
     if (!name) {
-      res.status(200).json({ ok: false, error: 'empty' });
+      res.status(400).json({ ok: false, error: 'empty', message: 'Introduce un nombre completo.' });
       return;
     }
-    const existing = await sql`SELECT id, active FROM players WHERE name = ${name}`;
-    if (existing.rows.length === 0 && !nombreDeJugadorValido(name)) {
+    const existente = await jugadorConEseNombre(name);
+    if (!existente && !nombreDeJugadorValido(name)) {
       res.status(400).json({ ok: false, error: 'bad_name', message: 'El nombre tiene que tener entre 2 y 60 caracteres, sin < > " \' ` ni &.' });
       return;
     }
     let added = false;
-    if (existing.rows.length === 0) {
+    if (existente && (existente.active || existente.name !== name)) {
+      const baja = existente.active ? '' : ' Está dado de baja: reactívalo desde su ficha.';
+      res.status(409).json({ ok: false, error: 'name_taken', message: `Ya hay un jugador con ese nombre (${existente.name}).${baja}` });
+      return;
+    }
+    if (!existente) {
       const result = await sql`INSERT INTO players (name, active) VALUES (${name}, TRUE) RETURNING id`;
       added = result.rowCount > 0;
-    } else if (existing.rows[0].active === false) {
-      await sql`UPDATE players SET active = TRUE WHERE name = ${name}`;
+    } else {
+      await sql`UPDATE players SET active = TRUE WHERE id = ${existente.id}`;
       added = true;
     }
     res.status(200).json({ ok: true, added });
@@ -313,17 +318,12 @@ async function deleteName(req, res, user) {
 // crean la ficha y mandan el correo. «Bloqueada» no tiene pantalla en la app.
 const ROLES = ['member', 'admin'];
 
-// Sin mayusculas, tildes ni espacios de mas, como claveDeNombre en auth.js.
-const claveDeNombre = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase().replace(/\s+/g, ' ').trim();
-
 async function editarFicha(playerId, data) {
   const name = String(data.name || '').trim().replace(/\s+/g, ' ');
   if (name.length < 2 || name.length > 60 || /[<>"'`&]/.test(name)) {
     return 'El nombre tiene que tener entre 2 y 60 caracteres, sin < > " \' ` ni &.';
   }
-  const { rows } = await sql`SELECT id, name FROM players WHERE id <> ${playerId}`;
-  const otro = rows.find((r) => claveDeNombre(r.name) === claveDeNombre(name));
+  const otro = await jugadorConEseNombre(name, playerId);
   if (otro) return `Ya hay otro jugador con ese nombre (${otro.name}).`;
   const hecho = await sql`UPDATE players SET name = ${name}, active = ${data.active !== false} WHERE id = ${playerId}`;
   return hecho.rowCount ? null : 'Ese jugador ya no existe.';

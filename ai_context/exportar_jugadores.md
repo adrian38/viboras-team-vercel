@@ -80,8 +80,12 @@ dentro de la fila y era incómodo), con todos los datos, y guarda con
 
 - **Jugador** (si hay ficha): el nombre en las tablas y «En activo» o «Dado
   de baja». Al renombrar se rechaza un nombre que choque con otro jugador sin
-  mayúsculas, tildes ni espacios de más. `claveDeNombre` está copiada de
-  `auth.js` a `write.js`: si cambia una, cambia la otra.
+  mayúsculas, tildes ni espacios de más. `claveDeNombre` y
+  `jugadorConEseNombre` viven en `api/_db.js` desde el 2026-12-28 y las usan
+  los cuatro sitios que crean o renombran una ficha: el alta de una cuenta,
+  esta edición, el alta de Administración y el invitado del Apocalipsis. Los
+  dos últimos comparaban letra a letra y dejaban crear «Adrian C» junto a
+  «Adrián C».
 - **Cuenta**: **estado** y **tipo de usuario** editables; correo, nombre que
   pidió (si no tiene ficha), correo confirmado y fechas, sólo para ver.
   Nadie cambia el estado ni el tipo de su propia cuenta: un admin podría
