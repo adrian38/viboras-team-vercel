@@ -23,7 +23,9 @@
     const dia = new Date(partido.empieza).toLocaleDateString('es-ES', { ...MESES_OPC, weekday: 'short', day: 'numeric', month: 'short' });
     if (partido.aMano) return `${dia.replace(',', '')} · subido a mano`;
     const fin = new Date(new Date(partido.empieza).getTime() + partido.duracion * 60000);
-    return `${dia.replace(',', '')} · ${hora(partido.empieza)} – ${hora(fin)}`;
+    // Espacios que no se parten: a 375 px la raya se quedaba en una linea y la
+    // hora de acabar en la siguiente.
+    return `${dia.replace(',', '')} · ${hora(partido.empieza)}\u00a0–\u00a0${hora(fin)}`;
   }
 
   // Iniciales de un nombre: «Carlos Gómez» -> «CG». De una sola palabra, sus

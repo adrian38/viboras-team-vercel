@@ -19,10 +19,6 @@
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
-<style>
-#tarjeta .vt-partido__cuando{font-size:28px;line-height:32px}
-.menores{display:flex;justify-content:center;gap:var(--vt-md);flex-wrap:wrap}
-</style>
 </head>
 
 <body>
@@ -41,7 +37,7 @@
 
   <!-- El enlace para invitados: se entra sin cuenta. Lo rellena amistoso.js
        con lo que da `invitado-ver` (api/_invitados-api.js). -->
-  <article class="vt-card vt-partido" id="tarjeta"></article>
+  <article class="vt-card vt-partido vt-partido--unico" id="tarjeta"></article>
 
   <p class="vt-nota-aviso" id="nota" hidden>
     <span class="ms notranslate" translate="no" aria-hidden="true">info</span>
@@ -86,7 +82,7 @@
     <button class="vt-btn vt-btn--ghost vt-btn--ancho" type="submit">Guardar contacto</button>
   </form>
 
-  <div class="menores" id="menores"></div>
+  <div class="vt-partido__menores" id="menores"></div>
 
 </div>
 

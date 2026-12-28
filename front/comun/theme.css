@@ -1773,6 +1773,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   font-size:22px;line-height:26px;font-weight:700;letter-spacing:0.02em;
   color:var(--vt-text-strong);text-transform:uppercase;margin:0;
 }
+/* El partido solo en su pantalla (/partido, /amistoso): la fecha manda mas que
+ * en una tarjeta de la lista. */
+.vt-partido--unico .vt-partido__cuando{font-size:28px;line-height:32px}
+.vt-partido__cabeza > .vt-chip{flex:none;white-space:nowrap}
 .vt-partido__donde{display:flex;align-items:center;gap:var(--vt-xs);color:var(--vt-muted);font-size:14px}
 .vt-partido__donde .ms{font-size:18px;color:var(--vt-gold-soft)}
 .vt-partido__pistas{color:var(--vt-faint)}
@@ -1896,7 +1900,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-partido__acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
 .vt-partido__acciones .vt-btn{flex:1 1 10rem}
 /* La segunda fila de acciones: lo que no es la accion principal. */
-.vt-partido__menores{display:flex;flex-wrap:wrap;gap:var(--vt-md);align-items:center}
+.vt-partido__menores{display:flex;flex-wrap:wrap;gap:var(--vt-md);align-items:center;justify-content:center;text-align:center}
 .vt-enlace-accion{
   position:relative;
   background:none;border:0;padding:0;cursor:pointer;
