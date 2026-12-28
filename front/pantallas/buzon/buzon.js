@@ -134,34 +134,43 @@ async function editarRespuesta(m, boton) {
 //
 // Sin ficha de jugador, o con la cuenta borrada, no hay a quien avisar: se
 // pregunta sin prometer un aviso que no saldria.
-async function preguntarRespuesta(m) {
+// `valor` y `error` son los de un intento rechazado: vuelve a salir con lo
+// escrito y el motivo, como «Editar respuesta».
+async function preguntarRespuesta(m, valor = '', error) {
   if (!m.recibeAvisos) {
+    const aviso = 'Quien lo escribió no recibe avisos en la app: no le llegará nada.';
     return await vtDialogo.confirmar({
-      titulo: '¿Marcar como procesada?',
-      texto: 'Quien lo escribió no recibe avisos en la app: no le llegará nada.', aceptar: 'Confirmar'
+      titulo: '¿Marcar como procesada?', texto: error ? `${error} ${aviso}` : aviso, aceptar: 'Confirmar'
     }) ? '' : null;
   }
   const respuesta = await vtDialogo.pedir({
     titulo: '¿Marcar como procesada?',
     texto: `A ${m.quien} le llegará un aviso dándole las gracias. Si escribes algo, irá en el mismo aviso.`,
-    multilinea: true, longitudMaxima: 500, aceptar: 'Confirmar',
+    multilinea: true, longitudMaxima: 500, valor, error, aceptar: 'Confirmar',
     etiqueta: `Mensaje para ${m.quien}, opcional`, placeholder: 'Mensaje (opcional)'
   });
   return respuesta === null ? null : respuesta.trim();
 }
 
+// Con 409 no se vuelve a preguntar: otro administrador ya lo proceso.
 async function procesar(m, boton) {
-  const respuesta = await preguntarRespuesta(m);
-  if (respuesta === null) return;
+  let respuesta = '';
+  let error;
   boton.disabled = true;
-  try {
-    await vtApi.pedir('/api/buzon?action=procesar', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: m.id, respuesta })
-    });
-    window.vtToast(m.recibeAvisos ? `Procesada. ${m.quien} ya tiene el aviso` : 'Procesada');
-  } catch (e) {
-    vtDialogo.avisar(e.message);
+  for (;;) {
+    respuesta = await preguntarRespuesta(m, respuesta, error);
+    if (respuesta === null) { boton.disabled = false; return; }
+    try {
+      await vtApi.pedir('/api/buzon?action=procesar', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: m.id, respuesta })
+      });
+      window.vtToast(m.recibeAvisos ? `Procesada. ${m.quien} ya tiene el aviso` : 'Procesada');
+      break;
+    } catch (e) {
+      if (e.status === 409) { await vtDialogo.avisar(e.message); break; }
+      error = e.message;
+    }
   }
   pintarRecibidos();
 }
