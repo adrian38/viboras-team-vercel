@@ -85,7 +85,9 @@ function sinPartido(error) {
   window.vtCargando.fallo($('tarjeta'), error, typeof error === 'string' ? null : cargar);
   $('apuntarse').hidden = true;
   $('contacto').hidden = true;
-  $('menores').replaceChildren();
+  // Tambien aqui la salida: si no, un enlace viejo dejaba la pagina muerta,
+  // y a un socio con la sesion caducada, sin forma de llegar a su partido.
+  pintarMenores(null);
   nota('');
 }
 

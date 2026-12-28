@@ -69,6 +69,11 @@
       var json = await llamarCorreo('resetPassword', {
         token: tokenRestablecer,
         password: $('restablecerPassword').value
+      }).catch(function (e) {
+        // Enlace gastado o caducado: el mensaje dice «Pide otro», y aqui se pide.
+        // Una clave corta la para antes el formulario (minlength).
+        if (e.status === 400) { $('formRestablecer').reset(); soloFormulario('formOlvido'); }
+        throw e;
       });
       tokenRestablecer = null;
       $('formRestablecer').reset();
