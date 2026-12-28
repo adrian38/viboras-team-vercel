@@ -57,9 +57,13 @@ function parseMatches(raw){
   }).filter(x=>x.__date && !isNaN(x.__date.getTime()))
 }
 
+// Gana la ultima carga pedida: al cambiar de Ranking a Amistosos con la otra
+// todavia en camino, la que llega tarde se tira. Hasta el 2026-12-28 se
+// ignoraba la segunda y quedaba la lista de una bajo la pestana de la otra.
+let turnoDeCarga = 0
 async function loadData(){
+  const turno = ++turnoDeCarga
   const reintentar = document.getElementById('reintentarHistorial')
-  if(reintentar.disabled) return
   reintentar.disabled = true
   try{
     // Amistosos: history-amistosos.js, con la misma forma.
@@ -68,21 +72,26 @@ async function loadData(){
       ? { ok: true, cuerpo: { matches: await vtHistorialAmistosos.cargar() } }
       : await vtApi.respuesta(url)
     if(!ok || !Array.isArray(cuerpo.matches)) throw new Error('Respuesta de resultados incompleta.')
+    if(turno !== turnoDeCarga) return
     await vtResultados.cargarNombres(document.getElementById('player'))
+    if(turno !== turnoDeCarga) return
     elegirDeLaUrl(document.getElementById('player'), 'jugador')
     parsedMatches = parseMatches(cuerpo.matches)
     setupSelectors(parsedMatches)
     cargaFallida = false
     applyFilter()
   }catch(e){
+    if(turno !== turnoDeCarga) return
     console.error('Could not load results',e)
     cargaFallida = true
     lastFiltered = []
     document.getElementById('summary').replaceChildren()
     tablaResultados.replaceChildren()
   }finally{
-    document.getElementById('errorHistorial').hidden = !cargaFallida
-    reintentar.disabled = false
+    if(turno === turnoDeCarga){
+      document.getElementById('errorHistorial').hidden = !cargaFallida
+      reintentar.disabled = false
+    }
   }
 }
 
@@ -303,6 +312,7 @@ async function deleteMatch(m){
   // su texto. Se recarga en los dos casos: el partido puede haber cambiado.
   try{
     await vtApi.pedir('/api/write?action=deleteResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,date:m.date,p1a:m.p1a,p1b:m.p1b,p2a:m.p2a,p2b:m.p2b})}, 'No se pudo eliminar. Mira la conexión y vuelve a intentarlo.')
+    window.vtToast('Partido eliminado.')
   }catch(e){ vtDialogo.avisar(e.message) }
   loadData()
 }

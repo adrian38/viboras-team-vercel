@@ -6,7 +6,7 @@
 //   elegido va en la URL (?tipo=amistosos).
 // - En Amistosos: un invitado sale «Nombre (invitado)» y no entra en el
 //   filtro de jugador, que es de socios; «Sin marcador» si se jugo sin el.
-//   Ni «Valorar» ni descarga ni «Registro oficial»: no cuentan para nada.
+//   Ni «Valorar» ni descarga, y el subtitulo dice que no cuentan.
 // - Sus jugadores y los administradores corrigen el resultado (el panel de
 //   /partido, front/comun/vt-resultado-amistoso.js), lo eliminan y, con cuatro socios y el
 //   marcador completo, lo pasan a ranking. Al reves, un partido de ranking
@@ -139,7 +139,10 @@
 
   // Lo que solo es de Ranking se esconde en Amistosos.
   function mostrarLoDeRanking() {
-    for (const id of ['registroOficial', 'downloadBtn']) document.getElementById(id).hidden = activo()
+    document.getElementById('downloadBtn').hidden = activo()
+    // El subtitulo cambia y no se esconde: sin el, la pantalla entera subia al
+    // tocar la pestana.
+    document.getElementById('registroOficial').textContent = activo() ? 'No cuentan para el ranking' : 'Registro oficial · Víboras Pádel'
     const admin = document.getElementById('adminBtn')
     if (activo()) admin.hidden = true
     else window.vtMe?.then((me) => { admin.hidden = activo() || !(me && me.role === 'admin') })
