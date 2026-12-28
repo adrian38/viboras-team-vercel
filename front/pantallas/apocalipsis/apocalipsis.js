@@ -113,6 +113,7 @@ async function cargarTorneo(id) {
   estado.datos = ok ? cuerpo : null;
   estado.id = ok ? id : null;
   estado.borrador = {};
+  if (ok) vtEstadoUrl.poner({ id });
   if (ok) document.getElementById('torneoSelect').value = String(id);
   if (ok) window.vtControles?.actualizar(document.getElementById('torneoSelect'));
   return ok;

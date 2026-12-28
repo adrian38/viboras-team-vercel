@@ -62,6 +62,7 @@ async function cargarPozo(id) {
   if (!ok) { estado.datos = null; return false; }
   estado.datos = cuerpo;
   estado.id = id;
+  vtEstadoUrl.poner({ id });
   // Lo que viene de la base manda: una lista a medio editar de otro pozo —o
   // del mismo antes de guardar— no se arrastra.
   estado.lista = null;

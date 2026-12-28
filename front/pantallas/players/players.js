@@ -453,6 +453,9 @@
       const nextButton = document.getElementById('nextWindowBtn');
       const minMonth = new Date('2026-09-01T00:00:00Z');
       const currentMonth = mesDeHoy();
+      // Jugador y mes, en la URL: recargar deja la grafica como estaba.
+      const mes = aMes(currentMonthDate);
+      vtEstadoUrl.poner({ player: document.getElementById('playerSelect').value, mes: mes === aMes(currentMonth) ? null : mes });
       prevButton.disabled = currentMonthDate.getTime() <= minMonth.getTime();
       nextButton.disabled = currentMonthDate.getTime() >= currentMonth.getTime();
     }
@@ -508,10 +511,18 @@
     function handlePlayerChange() {
       const selected = document.getElementById('playerSelect').value;
       if (!selected || !Array.isArray(dailySeries) || !dailySeries.length) {
+        vtEstadoUrl.poner({ player: selected, mes: null });
         return vaciarGrafica('Selecciona un jugador para ver su evolución.');
       }
       currentMonthDate = mesDeHoy();
       renderChart();
+    }
+
+    // El de la URL (?mes=2026-11) si cae entre el primero y el actual.
+    function mesDeLaUrl() {
+      const pedido = vtEstadoUrl.leer('mes') || '';
+      const valido = /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) && pedido >= MIN_DATE.slice(0, 7) && pedido <= aMes(mesDeHoy());
+      return valido ? new Date(pedido + '-01T00:00:00Z') : mesDeHoy();
     }
 
     function rotulos(rango, resumen) {
@@ -543,15 +554,13 @@
       if (!dailySeries.length) return rotulos('Sin datos', 'No hay datos disponibles para mostrar.');
 
       const requestedPlayer = document.getElementById('playerSelect').value;
-      currentMonthDate = mesDeHoy();
+      currentMonthDate = mesDeLaUrl();
       rotulos(requestedPlayer ? formatMonthLabel(currentMonthDate) : 'Selecciona un jugador',
-        requestedPlayer ? 'Cargando evolución...' : 'Selecciona un punto para ver el detalle del día');
+        requestedPlayer ? '' : 'Selecciona un jugador para ver su evolución.');
       document.getElementById('matchList').innerHTML = '';
       document.getElementById('ratingChart').innerHTML = '';
 
-      if (requestedPlayer) {
-        handlePlayerChange();
-      }
+      if (requestedPlayer) renderChart();
     }
 
     document.addEventListener('DOMContentLoaded', async () => {

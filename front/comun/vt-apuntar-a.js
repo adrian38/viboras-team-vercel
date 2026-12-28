@@ -212,7 +212,10 @@
 
   async function compartirApuntados(idPartido, nombres) {
     const u = await llamar(`uno&id=${idPartido}`);
-    if (!u.ok) return;
+    if (!u.ok) {
+      window.vtDialogo.avisar('Ya están apuntados, pero no se pudo preparar el mensaje. Vuelve a compartirlo.');
+      return;
+    }
     await window.vtCompartirPartido.compartir(u.datos.partido,
       { tipo: 'incorporado', nombres, por: u.datos.yoSoy });
   }

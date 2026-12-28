@@ -62,7 +62,7 @@
         </div>
       </details>
     </div>
-    <p class="vt-nota-aviso vt-nota-aviso--error vt-mb-0" id="errorApuntarse" hidden>
+    <p class="vt-nota-aviso vt-nota-aviso--error vt-mb-0" id="errorApuntarse" role="alert" hidden>
       <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
     </p>
     <button class="vt-btn vt-btn--ancho" type="submit">Apuntarme</button>
@@ -76,12 +76,15 @@
       <div class="vt-field"><label for="luegoCorreo">Correo</label><input class="vt-input" type="email" id="luegoCorreo" name="correo" autocomplete="email" maxlength="120"></div>
       <div class="vt-field"><label for="luegoTelefono">Teléfono</label><input class="vt-input" type="tel" id="luegoTelefono" name="telefono" autocomplete="tel" inputmode="tel" maxlength="20"></div>
       <label class="vt-casilla"><input type="checkbox" name="consiento"> <span>Guardar mi contacto. Solo lo verán los administradores, por si necesitan escribirte. No te llegarán avisos automáticos. Si quieres que lo borren, pídeselo a un administrador.</span></label>
-    <p class="vt-nota-aviso vt-nota-aviso--error vt-mb-0" id="errorContacto" hidden>
+    <p class="vt-nota-aviso vt-nota-aviso--error vt-mb-0" id="errorContacto" role="alert" hidden>
       <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
     </p>
     <button class="vt-btn vt-btn--ghost vt-btn--ancho" type="submit">Guardar contacto</button>
   </form>
 
+  <p class="vt-nota-aviso vt-nota-aviso--error" id="errorNoSoy" role="alert" hidden>
+    <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
+  </p>
   <div class="vt-partido__menores" id="menores"></div>
 
 </div>

@@ -8,6 +8,9 @@
 const $ = (id) => document.getElementById(id);
 const parametros = new URLSearchParams(location.search);
 const editando = Number(parametros.get('id')) || null;
+// De donde se vino: al guardar pasa a /partido, para que su «Atrás» siga
+// llevando a la lista de la que se salio, con su filtro.
+const regreso = window.vtVolver.poner(document.querySelector('.vt-volver'));
 
 // La misma regla que el servidor, con el mismo numero y el mismo mensaje. El
 // que manda es el servidor: esta pagina es estatica y se puede descargar.
@@ -231,7 +234,10 @@ async function apartar(id) {
 // Al cambiar de tipo el partido se muda y su id cambia: `id` es el nuevo.
 async function compartirEditado({ id, cambios, quitados }) {
   const u = await window.vtPartido.llamar(`uno&id=${id || editando}`);
-  if (!u.ok) return;
+  if (!u.ok) {
+    await window.vtDialogo.avisar('El partido está guardado, pero no se pudo preparar el mensaje. Compártelo desde su pantalla.');
+    return;
+  }
   await window.vtCompartirPartido.compartir(u.datos.partido,
     { tipo: 'editado', por: u.datos.yoSoy, cambios, quitados });
 }
@@ -251,11 +257,11 @@ async function guardar(compartir) {
   if (!r.ok) { ocupado(false); mostrarError(r.mensaje); return; }
   if (r.datos.cancelado) {
     await window.vtDialogo.avisar('No queda nadie apuntado, así que el partido se ha cancelado.');
-    window.location = '/partidos';
+    window.location = regreso;
     return;
   }
   if (editando && compartir) await compartirEditado(r.datos);
-  window.location = `/partido?id=${r.datos.id || editando}`;
+  window.location = `/partido?id=${r.datos.id || editando}&volver=${encodeURIComponent(regreso)}`;
 }
 
 // Al editar, los campos llegan con lo que hay guardado. La fecha y la hora

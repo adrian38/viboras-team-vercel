@@ -274,8 +274,6 @@
     });
   }
 
-  // Un amistoso, ademas, «Se jugó sin marcador» (fase 4): su marcador es
-  // opcional, pero que se jugo no se da por hecho solo porque paso la hora.
   // A la pantalla del partido, que es donde se ve por parejas y se quita a
   // alguien. Sin esto solo se llegaba desde un aviso o el enlace de WhatsApp
   // (Adrian, 2026-12-28). Nacio en /partidos; desde el mismo dia lo lleva toda
@@ -283,7 +281,9 @@
   const enlaceVer = (partido) => `<a class="vt-enlace-accion"
     href="/partido?id=${partido.id}&amp;volver=${encodeURIComponent(window.vtEstadoUrl.aqui())}">Ver partido</a>`;
 
-  // `ver`: el enlace de arriba en una lista; en /partido no se pasa.
+  // Un amistoso, ademas, «Se jugó sin marcador» (fase 4): su marcador es
+  // opcional, pero que se jugo no se da por hecho solo porque paso la hora.
+  // `ver` es el enlace de arriba en una lista; en /partido no se pasa.
   function accionesTerminadas(partido, soyAdmin, ver = '') {
     if (!partido.jugado || partido.cancelado || partido.cerrado) return '';
     const puede = partido.soyElCreador || soyAdmin || partido.estoyDentro;

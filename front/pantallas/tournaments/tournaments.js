@@ -6,7 +6,8 @@
 
 let parsedMatches = []
 let lastFiltered = []
-let currentTournamentView = 'rating'
+// La pestana vive en la URL (?vista=results), como el torneo y el jugador.
+let currentTournamentView = vtEstadoUrl.leer('vista') === 'results' ? 'results' : 'rating'
 let tournamentDateMap = new Map()
 // Los pozos creados desde /pozo (los que tienen pozo_config). Esta pagina no
 // calcula su clasificacion: la buena es la del pozo, que ordena por partidos
@@ -546,12 +547,15 @@ function descargarExcel(){
 }
 
 document.querySelectorAll('.view-btn[data-view]').forEach((btn) => {
-  btn.addEventListener('click', () => setTournamentView(btn.getAttribute('data-view')))
+  btn.addEventListener('click', () => {
+    setTournamentView(btn.getAttribute('data-view'))
+    vtEstadoUrl.poner({ vista: currentTournamentView === 'results' ? 'results' : null })
+  })
 })
 
 document.getElementById('eventSelect').addEventListener('change', applyFilter)
 document.getElementById('player').addEventListener('change', applyFilter)
 document.getElementById('downloadBtn').addEventListener('click', descargarExcel)
 
-setTournamentView('rating')
+setTournamentView(currentTournamentView)
 vtCargando.arranque(loadData, 'Cargando los torneos')

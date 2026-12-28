@@ -139,8 +139,9 @@ async function guardarContacto() {
 
 // Este movil deja de ser ese invitado; el sigue apuntado donde estaba.
 async function noSoy() {
-  await window.vtPartido.llamar('invitado-no-soy', {});
-  await cargar();
+  const r = await window.vtPartido.llamar('invitado-no-soy', {});
+  error('errorNoSoy', r.ok ? '' : r.mensaje);
+  if (r.ok) await cargar();
 }
 
 $('apuntarse').addEventListener('submit', alEnviar(apuntarme));
