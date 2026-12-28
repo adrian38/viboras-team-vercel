@@ -199,7 +199,7 @@ a{color:var(--vt-gold-soft);text-decoration-color:var(--vt-border-gold);text-und
 @media (hover:hover){a:hover:not(.vt-btn){color:var(--vt-gold-light)}}
 a:active:not(.vt-btn){color:var(--vt-gold-light);transition-duration:0s}
 
-hr,.vt-divider{border:0;border-top:1px solid var(--vt-border);margin:var(--vt-lg) 0}
+hr{border:0;border-top:1px solid var(--vt-border);margin:var(--vt-lg) 0}
 
 /* -------------------------------------------------------------- iconos -- */
 
@@ -236,20 +236,9 @@ hr,.vt-divider{border:0;border-top:1px solid var(--vt-border);margin:var(--vt-lg
 .ms--sm{font-size:17px}
 .ms--lg{font-size:26px}
 
-/* Los botones de las paginas son <button> sueltos con sus propias clases, no
-   .vt-btn. Para que el icono no quede pegado al texto tienen que ser flex.
-   Se declara aqui y no dieciseis veces; si una pagina necesita otra cosa,
-   su <style> va despues y gana. */
-.btn,.back-btn,.admin-bottom,.update-btn,.info-btn,.nav-btn,.small-btn,.edit-btn,.organize-btn,.calculate-btn{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:var(--vt-sm);
-}
-
 /* --------------------------------------------------------- tipografia -- */
 
-h1,h2,h3,h4,.vt-head{
+h1,h2,h3,h4{
   font-family:var(--vt-font-head);
   text-transform:uppercase;
   color:var(--vt-text-strong);
@@ -339,7 +328,6 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 
 .vt-page{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:var(--vt-lg)}
 .vt-page--narrow{max-width:850px}
-.vt-page--wide{max-width:1200px}
 
 /* ------------------------------------------------------------- tarjeta -- */
 
@@ -1739,9 +1727,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* ----------------------------------------------------------- utilidades -- */
 
 .vt-row{display:flex;gap:var(--vt-md);align-items:center;flex-wrap:wrap}
-.vt-stack{display:flex;flex-direction:column;gap:var(--vt-md)}
 .vt-between{display:flex;gap:var(--vt-md);align-items:center;justify-content:space-between;flex-wrap:wrap}
-.vt-end{display:flex;justify-content:flex-end}
 .vt-grow{flex:1;min-width:0}
 
 /* Separacion vertical con los pasos de los tokens, en vez de

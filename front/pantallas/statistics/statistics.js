@@ -391,7 +391,7 @@ function filasEstadisticas(statsArr){
 
     const tdPlayed = document.createElement('td')
     tdPlayed.innerText = String(s.played)
-    tdPlayed.className = 'center'
+    tdPlayed.className = 'vt-centro'
 
     const matchesWins = s.wins||0
     const matchesLosses = s.losses||0
@@ -424,7 +424,7 @@ function cabeceraEstadisticas(alOrdenar){
   const { el } = vtDom
   const columnas = [
     ['name','name-col',currentView === 'teams' ? 'Pareja' : 'Jugador'],
-    ['played','center','Partidos'],
+    ['played','vt-centro','Partidos'],
     ['winPct','metric-col','Victorias (%)'],
     ['setsPct','metric-col','Sets (%)'],
     ['gamesPct','metric-col','Juegos (%)']
