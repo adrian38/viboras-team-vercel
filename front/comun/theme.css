@@ -52,6 +52,8 @@
   --vt-text-strong:#ffffff;
   --vt-muted:#9ca3af;
   --vt-badge-color:var(--vt-muted);
+  /* No llega a 4,5 de contraste en ningun fondo: solo para iconos y huecos
+   * vacios. El texto secundario es --vt-muted. */
   --vt-faint:#64748b;
 
   /* Verde de WhatsApp. No es de la paleta y no se usa como color de la app:
@@ -1114,7 +1116,7 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
   font-size:16px;
   line-height:22px;
 }
-.vt-input::placeholder,.vt-textarea::placeholder{color:var(--vt-faint)}
+.vt-input::placeholder,.vt-textarea::placeholder{color:var(--vt-muted)}
 /* Mantiene los límites y el teclado numérico del campo. */
 .vt-input--numero{appearance:textfield}
 .vt-input--numero::-webkit-inner-spin-button,
@@ -1368,7 +1370,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-orden__nota{flex:0 0 auto;font-size:11px;color:var(--vt-muted);white-space:nowrap}
 /* El lado que alguien tiene en su perfil, en pequeno junto a su nombre: en
  * la fila y en los botones de elegir jugador de /pozo-nuevo. */
-.vt-lado-perfil{flex:0 0 auto;margin-left:2px;font-size:11px;color:var(--vt-faint)}
+.vt-lado-perfil{flex:0 0 auto;margin-left:2px;font-size:11px;color:var(--vt-muted)}
 /* El lado con el que juega, cuando tocarlo lo cambia. En naranja si no es el
  * de su perfil. */
 .vt-orden__lado{
@@ -1777,7 +1779,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-partido__cabeza > .vt-chip{flex:none;white-space:nowrap}
 .vt-partido__donde{display:flex;align-items:center;gap:var(--vt-xs);color:var(--vt-muted);font-size:14px}
 .vt-partido__donde .ms{font-size:18px;color:var(--vt-gold-soft)}
-.vt-partido__pistas{color:var(--vt-faint)}
+.vt-partido__pistas{color:var(--vt-muted)}
 
 /* Las cuatro plazas en fila. No se envuelven, que partiria la pareja en dos
  * lineas.
@@ -1819,7 +1821,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;
 }
 .vt-plaza__pie{
-  font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--vt-faint);
+  font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--vt-muted);
   width:100%;min-width:0;text-align:center;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
@@ -1837,7 +1839,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* El lado de pista: arriba de la plaza y en el tono mas apagado que hay, para
  * que se lea como el rotulo de la posicion y no como un dato de la persona. */
 .vt-plaza__lado{
-  font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--vt-faint);
+  font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--vt-muted);
   width:100%;min-width:0;text-align:center;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }

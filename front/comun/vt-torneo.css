@@ -36,7 +36,7 @@
   font-family:var(--vt-font-head);font-size:22px;font-weight:700;
   color:var(--vt-gold);white-space:nowrap;text-align:center;
 }
-.pendiente{font-size:12px;color:var(--vt-faint);white-space:nowrap;text-align:center}
+.pendiente{font-size:12px;color:var(--vt-muted);white-space:nowrap;text-align:center}
 /* Apuntar o corregir el marcador de esa pista (solo administradores). A la
    derecha en pantalla ancha; en el movil baja a su linea, bajo los nombres:
    al lado les quitaba tanto sitio que una pareja ocupaba tres lineas. */

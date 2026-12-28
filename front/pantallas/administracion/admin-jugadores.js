@@ -11,7 +11,7 @@
   const pedir = vtApi.pedir;
   var COLORES = {
     'Activo': 'var(--vt-win)', 'Pendiente': 'var(--vt-yellow)', 'Rechazado': 'var(--vt-loss)',
-    'Bloqueado': 'var(--vt-muted)', 'De baja': 'var(--vt-faint)',
+    'Bloqueado': 'var(--vt-muted)', 'De baja': 'var(--vt-muted)',
     'Invitado': 'var(--vt-gold-light)', 'Sin cuenta': 'var(--vt-silver)'
   };
   var ROLES = { member: 'Jugador', admin: 'Admin' };

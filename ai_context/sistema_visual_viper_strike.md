@@ -297,9 +297,11 @@ de `/tournaments`.
 
 **`--vt-faint` no llega a 4,5 en ningún fondo** y eso es de siempre, no de este
 cambio: 3,90 sobre `--vt-bg`, 3,69 sobre `--vt-surface`, 3,45 sobre
-`--vt-surface-2` y 3,02 sobre `--vt-surface-3`. Lo usan el contador de letras
-de `/buzon`, tres marcadores de posición, dos cosas de `/cuenta` y el estado
-«De baja» de la administración de jugadores. Para que llegara a 4,5 en el peor
+`--vt-surface-2` y 3,02 sobre `--vt-surface-3`. **Desde el 2026-12-28 ningún
+texto lo usa**: el contador de `/buzon`, los marcadores de posición, lo de
+`/cuenta`, el estado «De baja» y las letras de 9 y 10 px de las plazas de un
+partido pasaron a `--vt-muted`. Queda para el candado de `/cuenta`, la plaza
+libre y el hueco vacío del cartel del Apocalipsis. Para que el tono llegara a 4,5 en el peor
 fondo habría que subirlo hasta `#8592ab`, y ahí ya casi no se distingue de
 `--vt-silver` (`#94a3b8`) ni de `--vt-muted` (`#9ca3af`): es una decisión de
 diseño, no de normalización, y se dejó sin tocar.
