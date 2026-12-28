@@ -359,7 +359,7 @@
   // Lo hecho al irse, con lo que paso por ello. Lo dice el servidor.
   function hechoDeBaja(datos) {
     if (datos.cancelado) return 'Te has borrado. Como no quedaba nadie que lo organizara, el partido se ha cancelado.';
-    return datos.nuevoOrganizador ? `Te has borrado. Ahora organiza ${datos.nuevoOrganizador}.` : 'Te has borrado.';
+    return datos.nuevoOrganizador ? `Te has borrado. Ahora organiza ${datos.nuevoOrganizador}.` : 'Te has borrado';
   }
 
   // Lo que dice la pantalla de uno que se quito.

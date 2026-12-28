@@ -73,7 +73,7 @@
     const volver = () => { cerrarEditor(); origen.focus() }
     vtResultadoAmistoso.abrir(caja, m.partido, {
       corregir: true, llamar, cerrar: volver,
-      alGuardar: async () => { window.vtToast('Resultado corregido.'); cerrarEditor(); await loadData() }
+      alGuardar: async () => { window.vtToast('Resultado corregido'); cerrarEditor(); await loadData() }
     })
     caja.querySelector('h2').focus()
   }
@@ -86,7 +86,7 @@
     })
     if (!si) return
     const r = await llamar('eliminar-amistoso', { id: m.id })
-    if (r.ok) window.vtToast('Amistoso eliminado.')
+    if (r.ok) window.vtToast('Amistoso eliminado')
     else vtDialogo.avisar(r.mensaje)
     await loadData()
   }
@@ -100,7 +100,7 @@
     if (!si) return
     const r = await llamar('pasar-a-ranking', { id: m.id })
     if (!r.ok) { vtDialogo.avisar(r.mensaje); return }
-    window.vtToast('Pasado a ranking: ya cuenta.')
+    window.vtToast('Pasado a ranking: ya cuenta')
     await loadData()
   }
 
@@ -112,13 +112,13 @@
       : n === 1 ? 'Se borra la valoración que tiene.' : `Se borran las ${n} valoraciones que tiene.`
     const si = await vtDialogo.confirmar({
       titulo: '¿Pasarlo a amistoso?',
-      texto: `Sale del ranking y se recalcula el rating. ${valoraciones} Los otros tres reciben un aviso.`,
+      texto: `Sale del ranking y se recalcula el rating. ${valoraciones} ${juegaEn(m) ? 'Los otros tres reciben' : 'Los cuatro reciben'} un aviso.`,
       aceptar: 'Pasar a amistoso', peligro: n > 0
     })
     if (!si) return
     const r = await llamar('pasar-a-amistoso', { matchId: m.id })
     if (!r.ok) { vtDialogo.avisar(r.mensaje); return }
-    window.vtToast('Pasado a amistoso: ya no cuenta para el ranking.')
+    window.vtToast('Pasado a amistoso: ya no cuenta para el ranking')
     await loadData()
   }
 

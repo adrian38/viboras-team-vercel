@@ -273,10 +273,10 @@ function botonesDePendiente(id, quien){
   const aprobar = document.createElement('button')
   aprobar.className = 'vt-btn vt-btn--sm'
   aprobar.textContent = 'Aprobar'
-  aprobar.onclick = () => conBoton(aprobar, 'Aprobando...', async () => {
+  aprobar.onclick = () => conBoton(aprobar, 'Aprobando…', async () => {
     limpiarAviso()
     await llamar('approveUser', {id, role: rol.value})
-    window.vtToast('Cuenta aprobada.')
+    window.vtToast('Cuenta aprobada')
     await cargarPendientes()
   })
   acciones.appendChild(rol)
@@ -286,10 +286,10 @@ function botonesDePendiente(id, quien){
   // Se pregunta antes: el servidor se lo dice por correo al momento.
   rechazar.onclick = async () => {
     if(!await vtDialogo.confirmar({ titulo: `¿Rechazar a ${quien}?`, texto: 'Le mandaremos un correo diciéndoselo.', aceptar: 'Rechazar', peligro: true })) return
-    await conBoton(rechazar, 'Rechazando...', async () => {
+    await conBoton(rechazar, 'Rechazando…', async () => {
       limpiarAviso()
       const { rejected } = await llamar('rejectUser', {id})
-      window.vtToast(rejected ? 'Cuenta rechazada.' : 'Esa cuenta ya no estaba pendiente.')
+      window.vtToast(rejected ? 'Cuenta rechazada' : 'Esa cuenta ya no estaba pendiente')
       await cargarPendientes()
     })
   }
@@ -345,7 +345,7 @@ pintarInscripcion()
 
 $('formEntrar').onsubmit = (ev) => {
   ev.preventDefault()
-  conBoton($('btnEntrar'), 'Entrando...', async () => {
+  conBoton($('btnEntrar'), 'Entrando…', async () => {
     limpiarAviso()
     await llamar('login', {email:$('entrarCorreo').value, password:$('entrarPassword').value})
     window.location.replace(destino())
@@ -354,7 +354,7 @@ $('formEntrar').onsubmit = (ev) => {
 
 $('formAlta').onsubmit = (ev) => {
   ev.preventDefault()
-  conBoton($('btnAlta'), 'Creando...', async () => {
+  conBoton($('btnAlta'), 'Creando…', async () => {
     limpiarAviso()
     await inscripcionLista
     if(!respuestasInscripcion()){ mostrarAviso('Rellena el formulario de inscripción antes de crear la cuenta.'); return }
@@ -367,7 +367,7 @@ $('formAlta').onsubmit = (ev) => {
   })
 }
 
-$('btnSalir').onclick = () => conBoton($('btnSalir'), 'Saliendo...', async () => {
+$('btnSalir').onclick = () => conBoton($('btnSalir'), 'Saliendo…', async () => {
   if (window.vtPush) await window.vtPush.baja()
   await llamar('logout', {})
   window.location.reload()
@@ -392,7 +392,7 @@ function esperarGoogle(){
 function alVolverDeGoogle(respuesta){
   const esAlta = enAlta
   const boton = esAlta ? $('btnAlta') : $('btnEntrar')
-  conBoton(boton, 'Entrando...', async () => {
+  conBoton(boton, 'Entrando…', async () => {
     limpiarAviso()
     if(!esAlta){
       await llamar('googleLogin', {credential: respuesta.credential})

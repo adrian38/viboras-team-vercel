@@ -159,7 +159,7 @@ hasta que termina de parsearse la página. Sin él, `.vt-select`,
 
 | Elemento | Pieza | Úsala para | No la uses para / ojo | Ejemplo |
 | --- | --- | --- | --- | --- |
-| Hecho | `vtToast('Guardado')` (`pwa.js`) | Confirmar un guardado | Errores | `/tablon` |
+| Hecho | `vtToast('Guardado')` (`pwa.js`) | Confirmar un guardado. Una frase, sin punto final; con dos o más, todas con punto | Errores | `/tablon` |
 | Aviso | `.vt-nota-aviso` | Lo que hay que saber antes de seguir | Texto de relleno | `/partido` |
 | Rechazo | `.vt-nota-aviso.vt-nota-aviso--error` con `role="alert"` | El `message` del servidor, junto a lo que lo provocó. Vacía se esconde sola | Una carga que falla: `vtCargando.fallo` | `/buzon` |
 | Estado | `.vt-estado` con `role="status"` | «Enviando…», «Cargando…», una línea explicativa en gris | Errores | `/buzon` |

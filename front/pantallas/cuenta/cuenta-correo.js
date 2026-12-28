@@ -55,7 +55,7 @@
 
   $('formOlvido').onsubmit = function (ev) {
     ev.preventDefault();
-    conBoton($('btnOlvidoEnviar'), 'Enviando...', async function () {
+    conBoton($('btnOlvidoEnviar'), 'Enviando…', async function () {
       limpiarAviso();
       var json = await llamarCorreo('requestReset', { email: $('olvidoCorreo').value });
       mostrarAviso(json.message, true);
@@ -64,7 +64,7 @@
 
   $('formRestablecer').onsubmit = function (ev) {
     ev.preventDefault();
-    conBoton($('btnRestablecer'), 'Guardando...', async function () {
+    conBoton($('btnRestablecer'), 'Guardando…', async function () {
       limpiarAviso();
       var json = await llamarCorreo('resetPassword', {
         token: tokenRestablecer,

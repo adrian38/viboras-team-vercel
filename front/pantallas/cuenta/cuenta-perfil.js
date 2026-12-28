@@ -77,7 +77,7 @@ function pintarFoto(c){
     try{
       version = await window.vtFoto.guardar(await sacarFoto())
       window.vtFoto.pintar(circulo, c.jugador, version)
-      window.vtToast(version ? 'Foto guardada.' : 'Foto quitada.')
+      window.vtToast(version ? 'Foto guardada' : 'Foto quitada')
     }catch(err){
       texto('pFotoError', err.message)
     }finally{
@@ -299,7 +299,7 @@ async function elegirLado(lado, anterior){
       body:JSON.stringify({lado})
     })
     $('pLadoPie').hidden = true
-    window.vtToast('Guardado.')
+    window.vtToast('Guardado')
     return true
   }catch(err){
     marcarLado(anterior)
@@ -473,7 +473,9 @@ function pintarDisponibilidad(d){
     celda.className = 'semana__celda' + (si ? ' semana__celda--si' : '')
     celda.href = enlaceDeDia(iso)
     celda.innerText = si ? '✓' : '·'
-    celda.title = (si ? 'Votado el ' : 'Votar el ') + iso
+    // «✓» y «·» no dicen nada a un lector de pantalla.
+    celda.title = `${si ? 'Horas apuntadas' : 'Apuntar horas'}: ${dia.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}`
+    celda.setAttribute('aria-label', celda.title)
     col.appendChild(et)
     col.appendChild(celda)
     caja.appendChild(col)

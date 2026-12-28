@@ -40,10 +40,10 @@
     return el('div', { class: 'vt-field' }, el('label', { for: control.id, texto: texto }), control);
   }
 
-  // Lo que va a pasar al guardar, solo con esa opcion elegida.
-  function notaSiElige(select, valor, texto) {
-    const nota = el('p', { class: 'vt-small vt-muted vt-mb-0', role: 'status', hidden: true, texto: texto });
-    select.addEventListener('change', () => { nota.hidden = select.value !== valor; });
+  // Lo que va a pasar al guardar con la opcion elegida: { valor: texto }.
+  function notaSiElige(select, textos) {
+    const nota = el('p', { class: 'vt-small vt-muted vt-mb-0', role: 'status', hidden: true });
+    select.addEventListener('change', () => { nota.textContent = textos[select.value] || ''; nota.hidden = !nota.textContent; });
     return nota;
   }
 
@@ -51,7 +51,7 @@
   function deDondeSale({ partidos, torneos }) {
     const partes = [[partidos, 'partido'], [torneos, 'torneo']].filter(([n]) => n)
       .map(([n, que]) => `de ${n} ${que}${n === 1 ? '' : 's'}`);
-    return partes.length ? `. Sale ${partes.join(' y ')}` : '';
+    return partes.length ? `. Sale ${partes.join(' y ')}.` : '';
   }
 
   function fecha(v) {
@@ -136,7 +136,7 @@
     var yo = await window.vtMe;
     estado.yo = yo && yo.email;
     var [datos, invitados] = await Promise.all([
-      pedir('/api/read?action=exportPlayers', undefined, 'Inténtalo otra vez.'), window.vtAdminInvitados.filas(), cargarAmbiente()
+      pedir('/api/read?action=exportPlayers', undefined, 'Inténtalo otra vez.'), window.vtAdminInvitados.filas().catch(() => null), cargarAmbiente()
     ]);
     estado.sinInvitados = !invitados;
     estado.inscripcion = datos.inscripcion || [];
@@ -198,7 +198,7 @@
     form.appendChild(campo('Nombre en las tablas', campos.name));
     form.appendChild(campo('Situación', campos.active));
     if (f.playerActive === false) return;
-    return notaSiElige(campos.active, 'no', 'Al guardar sale de los partidos y del Apocalipsis que no han empezado y de las listas de espera, y se avisa a los demás del partido. Su ficha y sus resultados se conservan.');
+    return notaSiElige(campos.active, { no: 'Al guardar sale de los partidos y del Apocalipsis que no han empezado y de las listas de espera, y se avisa a los demás del partido. Su ficha y sus resultados se conservan.' });
   }
 
   // A qué estado se puede pasar desde cada uno (desde el 2026-10-18).
@@ -208,6 +208,14 @@
   function estadosDesde(status) {
     var a = status === 'active' ? ['active', 'pending'] : ['pending', 'active', 'rejected'];
     return a.map(function (s) { return [s, ESTADOS[s]]; });
+  }
+
+  // Lo que pasa al guardar cada cambio de estado. Aprobar y rechazar mandan un
+  // correo, y en /cuenta se dice antes de hacerlo.
+  function avisosDeEstado(actual) {
+    if (actual === 'active') return { pending: 'Al guardar deja de poder entrar, sale de los partidos que no han empezado y de las listas de espera, y se avisa a los demás del partido.' };
+    const correo = 'Al guardar se le manda un correo diciéndoselo.';
+    return actual === 'rejected' ? { active: correo } : { active: correo, rejected: correo };
   }
 
   // El estado y el tipo se cambian aquí, salvo los de tu propia cuenta: un
@@ -237,9 +245,7 @@
     if (f.createdAt) form.appendChild(dato('Alta', fecha(f.createdAt)));
     if (f.status === 'rejected' && f.rejectedAt) form.appendChild(dato('Rechazada', fecha(f.rejectedAt)));
     if (f.approvedAt && f.status !== 'rejected') form.appendChild(dato('Aprobada', fecha(f.approvedAt)));
-    if (campos.status && f.status === 'active') {
-      return notaSiElige(campos.status, 'pending', 'Al guardar deja de poder entrar, sale de los partidos que no han empezado y de las listas de espera, y se avisa a los demás del partido.');
-    }
+    if (campos.status) return notaSiElige(campos.status, avisosDeEstado(f.status));
   }
 
   // Solo lectura: lo votan los compañeros, no se edita.

@@ -239,12 +239,14 @@ document.getElementById('adminBtn').addEventListener('click', ()=>{
 altaResultado.addEventListener('click', ()=>abrirEditor(null,altaResultado))
 
 async function deleteMatch(m){
-  if(!await vtDialogo.confirmar({ titulo: '¿Eliminar este partido?', aceptar: 'Eliminar', peligro: true })) return
+  if(!await vtDialogo.confirmar({ titulo: '¿Eliminar este partido?',
+    texto: 'Se borran el marcador y sus valoraciones, y se recalcula el rating de los cuatro. Si venía de un partido convocado, vuelve a «Jugados».',
+    aceptar: 'Eliminar', peligro: true })) return
   // vtApi.pedir: el rechazo del servidor y un fallo de red llegan igual, con
   // su texto. Se recarga en los dos casos: el partido puede haber cambiado.
   try{
     await vtApi.pedir('/api/write?action=deleteResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,date:m.date,p1a:m.p1a,p1b:m.p1b,p2a:m.p2a,p2b:m.p2b})}, 'No se pudo eliminar. Mira la conexión y vuelve a intentarlo.')
-    window.vtToast('Partido eliminado.')
+    window.vtToast('Partido eliminado')
   }catch(e){ vtDialogo.avisar(e.message) }
   await loadData()
 }

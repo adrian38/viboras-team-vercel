@@ -126,7 +126,7 @@ async function apuntarme() {
   if (!r.ok) { error('errorApuntarse', r.mensaje); if (r.error !== 'bad_name' && r.error !== 'no_consent') await cargar(); return; }
   error('errorApuntarse', '');
   await cargar();
-  window.vtToast('Apuntado.');
+  window.vtToast('Apuntado');
 }
 
 async function guardarContacto() {
@@ -134,7 +134,7 @@ async function guardarContacto() {
   if (!r.ok) { error('errorContacto', r.mensaje); return; }
   error('errorContacto', '');
   await cargar();
-  window.vtToast('Contacto guardado.');
+  window.vtToast('Contacto guardado');
 }
 
 // Este movil deja de ser ese invitado; el sigue apuntado donde estaba.

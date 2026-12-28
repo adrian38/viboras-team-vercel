@@ -201,6 +201,7 @@ function abrirAlta() {
   document.getElementById('btnPublicar').textContent = 'Publicar aviso';
   limpiarFoto();
   verFormulario(true);
+  document.getElementById('titulo').focus();
 }
 
 // Editar no reenvia el aviso a nadie (api/_tablon.js, editar): corregir una
@@ -337,7 +338,7 @@ async function borrar(a) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: a.id })
     });
-    window.vtToast('Aviso borrado.');
+    window.vtToast('Aviso borrado');
   } catch (e) {
     vtDialogo.avisar(e.message);
   }

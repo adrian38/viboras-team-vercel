@@ -142,7 +142,7 @@ async function confirmarQuitar() {
   await recargar();
   if (!r.ok) { nota(r.mensaje, true); return; }
   if (soyYo) { window.vtToast(window.vtPartido.hechoDeBaja(r.datos)); return; }
-  if (quien.id < 0) { window.vtToast(`${quien.nombre} ya no está en el partido.`); return; }
+  if (quien.id < 0) { window.vtToast(`${quien.nombre} ya no está en el partido`); return; }
   const fin = r.datos.cancelado ? ' No queda nadie, así que el partido se ha cancelado.' : ' Se lo decimos.';
   window.vtToast(`${quien.nombre} ya no está en el partido.${fin}`);
 }
@@ -301,8 +301,8 @@ function abrirResultado() {
     alGuardar: async (datos) => {
       cerrarPanel();
       await recargar();
-      window.vtToast(datos.tipo === 'ranking' ? 'Resultado apuntado: cuenta para el ranking.'
-        : (datos.terminado ? 'Resultado apuntado.' : 'Resultado apuntado, a medias.'));
+      window.vtToast(datos.tipo === 'ranking' ? 'Resultado apuntado: cuenta para el ranking'
+        : (datos.terminado ? 'Resultado apuntado' : 'Resultado apuntado, a medias'));
     }
   });
 }
@@ -327,14 +327,14 @@ const ACCIONES = {
     if (!r) return;
     await recargar();
     if (!r.ok) { nota(r.mensaje, true); return; }
-    window.vtToast('Apuntado: se jugó sin marcador.');
+    window.vtToast('Apuntado: se jugó sin marcador');
   },
   empate: async () => {
     const r = await window.vtPartido.confirmarEmpate(partido);
     if (!r) return;
     await recargar();
     if (!r.ok) { nota(r.mensaje, true); return; }
-    window.vtToast('Quitado: terminó en empate.');
+    window.vtToast('Quitado: terminó en empate');
   },
   cancelar: async () => {
     const yaJugado = partido.jugado;
@@ -342,7 +342,7 @@ const ACCIONES = {
     if (!r) return;
     await recargar();
     if (!r.ok) { nota(r.mensaje, true); return; }
-    window.vtToast(yaJugado ? 'Quitado.' : 'Partido cancelado.');
+    window.vtToast(yaJugado ? 'Quitado' : 'Partido cancelado');
   },
   compartir: () => compartirLoQueHay(),
   incorporar: abrirIncorporar,
@@ -358,7 +358,7 @@ const ACCIONES = {
     await compartirLoQueHay({ tipo: 'alta', nombre: yo.nombre });
   },
   apuntarme: async () => {
-    if (await apuntar()) { await recargar(); window.vtToast('Apuntado.'); }
+    if (await apuntar()) { await recargar(); window.vtToast('Apuntado'); }
   },
   // Si el partido se cancelo por quedarse vacio no hay nada que mandar.
   'borrarme-avisar': async () => {

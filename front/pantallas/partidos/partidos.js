@@ -191,7 +191,7 @@ async function cancelar(id) {
   if (!r) return;
   await cargar();
   if (!r.ok) { errorEn(id, r.mensaje); return; }
-  window.vtToast(partido.jugado ? 'Quitado.' : 'Partido cancelado.');
+  window.vtToast(partido.jugado ? 'Quitado' : 'Partido cancelado');
 }
 
 function meterResultado(id) {
@@ -203,7 +203,7 @@ async function apuntarme(id) {
   const r = await window.vtPartido.llamar('apuntarme', { id: Number(id) });
   await cargar();
   if (!r.ok) { errorEn(id, r.mensaje); return; }
-  window.vtToast('Apuntado.');
+  window.vtToast('Apuntado');
 }
 
 const ACCIONES = {
@@ -219,7 +219,7 @@ const ACCIONES = {
     if (!r) return;
     await cargar();
     if (!r.ok) { errorEn(id, r.mensaje); return; }
-    window.vtToast('Apuntado: se jugó sin marcador.');
+    window.vtToast('Apuntado: se jugó sin marcador');
   },
   empate: async (id) => {
     const partido = buscar(id);
@@ -228,7 +228,7 @@ const ACCIONES = {
     if (!r) return;
     await cargar();
     if (!r.ok) { errorEn(id, r.mensaje); return; }
-    window.vtToast('Quitado: terminó en empate.');
+    window.vtToast('Quitado: terminó en empate');
   },
   incorporar: abrirApuntar,
   'confirmar-incorporar': (id) => confirmarApuntar(id, true),
