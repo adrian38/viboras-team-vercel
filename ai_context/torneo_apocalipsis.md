@@ -239,6 +239,14 @@ cambian. Si alguno con marcador se perdería, la escritura para con 409
 pierden, y sólo con `confirmar` se hace. Los cruces que no cambian conservan
 su marcador.
 
+Confirmar vale para la revisión que se enseñó (`rev`, como en el pozo): si
+otra persona guardó con el diálogo abierto, sale `conflicto`. Hasta el
+2026-12-28 no se miraba. Lo que se guarda entero —`jugadores`,
+`guardarParejas`, `guardarGrupos`, `configurar`— también manda la `rev` que se
+veía (`evento.rev`), porque una pantalla vieja pisaba lo de otra persona. Los
+marcadores sueltos no la mandan **a propósito**: varias personas apuntan
+pistas a la vez.
+
 **Una corrección que deja un empate en todo** (por ejemplo, pasar un 6-1 a
 6-0 y que dos parejas de B queden iguales en todos los criterios) desharía el
 cuadro entero hasta ordenarlas: 10 marcadores en el de 20. Para no perderlos,

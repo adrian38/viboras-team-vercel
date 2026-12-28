@@ -56,13 +56,19 @@ function avisar(texto) {
 // Toda escritura pasa por aqui. Si el servidor contesta que el cambio borra
 // resultados de jornadas posteriores, se pregunta antes de hacerlo: nunca se
 // pierde un marcador sin que el administrador lo haya visto.
+//
+// Lo que se guarda entero —la lista de inscritos, las parejas, los grupos— va
+// con la revision que se estaba viendo: si otra persona guardo despues, el
+// servidor contesta «conflicto» en vez de pisar lo suyo.
+const LISTAS_ENTERAS = ['jugadores', 'guardarParejas', 'guardarGrupos'];
+
 async function escribir(op, datos = {}) {
   avisar('');
   const mandar = (extra) => pedir('/api/write?action=apocalipsis', {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ op, eventId: estado.id, ...datos, ...extra })
   }).catch(() => ({ ok: false }));
-  const extra = {};
+  const extra = LISTAS_ENTERAS.includes(op) ? { rev: estado.datos.evento.rev } : {};
   let r = await mandar(extra);
   // Una correccion que deja un empate en un grupo pide antes su orden; puede
   // pasar en los dos grupos a la vez, de ahi las dos vueltas.
@@ -75,7 +81,7 @@ async function escribir(op, datos = {}) {
   if (r.status === 409 && r.cuerpo && r.cuerpo.error === 'dependientes') {
     const si = await vtMarcadorTorneo.confirmarPerdida(r.cuerpo);
     if (!si) return null;
-    r = await mandar({ ...extra, confirmar: true });
+    r = await mandar({ ...extra, confirmar: true, rev: r.cuerpo.rev });
   }
   if (r.status === 409 && r.cuerpo && r.cuerpo.error === 'conflicto') {
     await recargar();

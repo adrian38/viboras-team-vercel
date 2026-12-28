@@ -110,9 +110,12 @@ async function crear(body, res) {
 async function conDependientes(res, evento, config, partidos, body, escribir) {
   const simulado = simular(config, partidos);
   const { perdidos } = simulado.plan;
-  if (perdidos && !body?.confirmar) {
+  // Confirmar vale para la revision que se enseno, como en el pozo: si otra
+  // persona guardo con el dialogo abierto, la cuenta de perdidos ya es otra.
+  const rev = Number(evento.config.rev || 0);
+  if (perdidos && (body?.confirmar !== true || body?.rev !== rev)) {
     res.status(409).json({
-      ok: false, error: 'dependientes', perdidos,
+      ok: false, error: 'dependientes', perdidos, rev,
       message: `Esto cambia cruces que ya tienen resultado: ${perdidos === 1 ? 'se perdería 1' : `se perderían ${perdidos}`}.`
     });
     return;
@@ -265,6 +268,7 @@ export async function escribirApocalipsis(req, res, user) {
     if (!PERMISO[op]) { res.status(404).json({ ok: false, error: 'unknown_op' }); return; }
     const evento = await leerEvento(toInt(body?.eventId));
     if (!evento) { res.status(404).json({ ok: false, error: 'no_existe' }); return; }
+    if (body.rev !== undefined && body.rev !== Number(evento.config.rev || 0)) throw new Conflicto();
     const partidos = await partidosDe(evento.id);
     const estado = estadoCon(evento.config, partidos);
     if (!PERMITIDAS[estado].includes(PERMISO[op])) {

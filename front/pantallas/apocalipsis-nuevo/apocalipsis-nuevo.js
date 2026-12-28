@@ -167,7 +167,7 @@ async function guardar() {
   const boton = $('guardarBtn');
   aviso.textContent = '';
   const datos = estado.id
-    ? { op: 'configurar', eventId: estado.id, ...cuerpo() }
+    ? { op: 'configurar', eventId: estado.id, rev: estado.rev, ...cuerpo() }
     : { op: 'crear', nombre: $('nombre').value.trim(), fecha: fechaEnFormato(), ...cuerpo() };
   boton.disabled = true;
   try {
@@ -210,6 +210,7 @@ async function cargarExistente(id) {
   $('guardarTexto').textContent = 'Guardar la configuración';
   const d = await vtApi.pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`, undefined, 'No se ha podido cargar el torneo.');
   estado.id = d.evento.id;
+  estado.rev = d.evento.rev;
   // La fecha del torneo ya no se cambia aqui: viene como DD/MM/AAAA y el
   // horario la pide como AAAA-MM-DD.
   estado.fecha = String(d.evento.fecha || '').split('/').reverse().join('-');
