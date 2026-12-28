@@ -27,40 +27,14 @@
        puede encoger. */
 
 
-    .toolbar {
-      display: flex;
-      align-items: end;
-      gap: var(--vt-md);
-      flex-wrap: wrap;
-      margin-bottom: var(--vt-md);
-    }
-
-    /* Acotado a la barra: con `label` a secas tambien pintaba en mayusculas y
-       en columna la casilla del dialogo de avisos (vt-casilla), que no es de
-       esta pagina. Lo mismo el svg, que alcanzaba a cualquier otro. */
-    .toolbar label {
-      display: flex;
-      flex-direction: column;
-      gap: var(--vt-xs);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--vt-muted);
-    }
-
-    /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
-       su ancho y su sitio. */
-    .vt-jugador-grafica { min-width: 220px; }
-
-    /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
-
+    /* El campo es .vt-field con vtCombo y los botones .vt-btn (theme.css):
+       aqui solo su sitio. */
     .chart-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: var(--vt-sm);
-      margin: var(--vt-sm) 0;
+      margin: var(--vt-md) 0;
     }
 
 
@@ -166,8 +140,6 @@
     }
 
     @media (max-width: 720px) {
-      .toolbar { align-items: stretch; }
-      .vt-jugador-grafica { width: 100%; min-width: 0; }
       .chart-shell { padding: var(--vt-sm); }
       .chart-shell svg { min-width: 620px; }
 
@@ -209,13 +181,13 @@
     </header>
     <script src="/front/comun/vt-volver.js"></script>
     <script src="/front/comun/vt-estado-url.js"></script>
+    <script src="/front/comun/vt-combo.js"></script>
 
     <div class="vt-card">
 
-      <div class="toolbar">
-        <label>
-          <select id="playerSelect" class="vt-select vt-jugador-grafica" aria-label="Jugador"></select>
-        </label>
+      <div class="vt-field">
+        <label for="playerSelect">Jugador</label>
+        <div><select id="playerSelect" class="vt-select" data-vt-busqueda aria-label="Jugador"></select></div>
       </div>
 
       <div class="chart-toolbar">

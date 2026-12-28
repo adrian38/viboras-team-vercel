@@ -66,12 +66,13 @@ function pintarCriterios() {
   lista.textContent = '';
   estado.desempates.forEach((c, i) => {
     const flecha = (texto, salto, etiqueta) => el('button', {
-      type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm', 'aria-label': `${etiqueta} ${CRITERIOS[c]}`,
+      type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm vt-orden__accion', 'aria-label': `${etiqueta} ${CRITERIOS[c]}`,
       texto, onclick: () => mover(i, salto)
     });
-    lista.append(el('li', { class: 'vt-panel vt-between' },
-      el('span', { texto: `${i + 1}. ${CRITERIOS[c]}` }),
-      el('span', {}, flecha('↑', -1, 'Subir'), flecha('↓', 1, 'Bajar'))));
+    lista.append(el('li', { class: 'vt-orden__fila' },
+      el('span', { class: 'vt-orden__num', texto: String(i + 1) }),
+      el('span', { class: 'vt-orden__cuerpo', texto: CRITERIOS[c] }),
+      flecha('↑', -1, 'Subir'), flecha('↓', 1, 'Bajar')));
   });
 }
 

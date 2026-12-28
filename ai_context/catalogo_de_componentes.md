@@ -113,7 +113,7 @@ pequeño 34 y el de sólo icono 40.
 | Pequeño | `.vt-btn--sm` | Dentro de una fila, una tabla o una tarjeta | No como botón final de un formulario | `/history` |
 | Sólo icono | `.vt-btn--quiet.vt-btn--icon` con `aria-label` | Lápiz de una fila, ojo de la contraseña | Si el icono no se entiende solo, lleva texto | `/cuenta` |
 | A todo el ancho | `.vt-btn--ancho` | La única acción de una tarjeta estrecha | | `/valorar` |
-| Fila de botones de un bloque | `.vt-acciones` | El pie de un formulario o tarjeta; por debajo de 560 px los apila a lo ancho | En una tarjeta de partido es `.vt-partido__acciones` | `/submit-result` |
+| Fila de botones de un bloque | `.vt-acciones` | El pie de un formulario o tarjeta; por debajo de 560 px los apila a lo ancho. Dentro de `.vt-campos` no suma su margen: el hueco es el de la columna | En una tarjeta de partido es `.vt-partido__acciones` | `/submit-result` |
 | Botón que habla con el servidor | `vtDom.unaVez(boton, tarea)`; en un formulario, `disabled` mientras envía | Que no se mande dos veces | Los `onclick` de `vtDom.el` y los `data-accion` de `vtPartido.escuchar` ya lo hacen | `/tablon` |
 
 Para esconder un botón, o cualquier otra cosa, se usa el atributo `hidden`,
@@ -130,7 +130,7 @@ nunca `style.display`.
 | Filtros con cuenta | `.vt-filtros` > `.vt-filtro[aria-pressed]` | Filtrar por lo que haya en los datos («Todos (12)») | Dos opciones fijas: son segmentos | `/comunidad`, `/tablon` |
 | Casillas | `label.vt-casilla` con su `<input>`; varias, en `.vt-casillas` (`--compactas` si aprietan en móvil) | Marcar varias, un consentimiento, o radios **sin** respuesta puesta | Un sí/no con valor por defecto claro: segmentos | `/inscripcion`, `/partido-nuevo` |
 | Desplegable | `select.vt-select` + `vt-controles.js` | Una de una lista media | Jugadores: `vtCombo`. Tras asignar `.value` por código, `vtControles.actualizar(campo)`. La opción vacía dice qué se pide («Elige»), sin guiones | `/tournaments` |
-| Buscador de jugador | `vtCombo.montar(select)` (el `select` con `data-vt-busqueda`, en su propia caja); en resultados, `vtResultados.montarJugador` | Elegir una persona | Al pulsar el botón se lee `select.vtCombo.valorFirme()`, no `select.value` | `/apocalipsis`; con `vtResultados`, `/submit-result` |
+| Buscador de jugador | `vtCombo.montar(select)` (el `select` con `data-vt-busqueda`, en su propia caja); en resultados, `vtResultados.montarJugador` | Elegir una persona | Al pulsar el botón se lee `select.vtCombo.valorFirme()`, no `select.value` | `/apocalipsis`, `/players`; con `vtResultados`, `/submit-result` |
 | Preseleccionarme | `vtPreseleccionarJugador(select)` | Que un selector de jugador salga conmigo | | `/day` |
 | Elegidos que se quitan | `button.vt-chip.vt-chip--quitar` en `.vt-chips` | Personas ya elegidas | | `/partido-nuevo` |
 
@@ -191,7 +191,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Tarjeta | `.vt-card` | Un bloque de la página | Una card dentro de otra: es un panel |
 | Tarjeta con filo dorado | `.vt-card--accent` | El bloque principal de la pantalla | Ponérselo a todas |
 | Tarjeta con resplandor | `.vt-card--glow` | Destacar **una** | |
-| Panel | `.vt-panel` | Filtros de encima de una lista, un elemento de una lista, el resultado de un cálculo | |
+| Panel | `.vt-panel` | Filtros de encima de una lista (cada uno, un `.vt-field` o una `.vt-casilla`, sin retocar el relleno), un elemento de una lista, el resultado de un cálculo | |
 | Hueco hundido | `.vt-well` | Cifras y gráficas | Contenido que se toca |
 
 ## Etiquetas y datos cortos
@@ -215,7 +215,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Tabla | `.vt-table`, dentro de `.vt-table-wrap` si lleva borde | Datos que se leen en columnas | **Tiene que caber a 320 px**: la columna prescindible lleva `.vt-solo-ancho`. Sólo `/statistics` se desliza de lado | `/ranking` |
 | Columna de números | `.vt-num` | Cifras: van centradas y con ancho fijo | No alinearlas a la derecha | `/pozo` |
 | Ordenar por columna | `.vt-btn.vt-btn--quiet.vt-table__orden` en `th[scope=col]`, con `aria-sort` | Cabeceras que ordenan. Se repinta sólo el cuerpo | | `/statistics` |
-| Lista ordenada con controles | `ol.vt-orden` > `li.vt-orden__fila` (`--aparte`), `li.vt-orden__titulo`; dentro `__num`, `__cuerpo` (`--pila`), `__nombre`, `__nota`, `__lado` (`--choca`), `__accion`, `__detalle`, `__linea`; `.vt-lado-perfil` | Jugadores de un pozo, parejas, grupos | Una tabla con botones: se sale en el móvil | `/pozo-nuevo` |
+| Lista ordenada con controles | `ol.vt-orden` > `li.vt-orden__fila` (`--aparte`), `li.vt-orden__titulo`; dentro `__num`, `__cuerpo` (`--pila`), `__nombre`, `__nota`, `__lado` (`--choca`), `__accion`, `__detalle`, `__linea`; `.vt-lado-perfil` | Jugadores de un pozo, parejas, grupos, desempates | Una tabla con botones: se sale en el móvil | `/pozo-nuevo` |
 | Lista de resultados | `vt-resultados.css` + `vtResultados` | Historial y torneos | | `/history` |
 | Avisos personales | `.vt-avisos__lista`, `__grupo` (`--ahora`), `__titulo`, `__item`, `__estado` | La bandeja de la campanita, y sólo ella | | `/tablon` |
 | Descargar Excel | `vtExcel.descargar(nombre, hoja, filas)` (`excel-export.js`) | Exportar | Otra librería. Ver [[exportar_jugadores]] | `/history` |

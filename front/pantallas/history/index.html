@@ -118,7 +118,7 @@ td:nth-child(4) button + button{margin-left:var(--vt-sm)}
   }
   .mobile-only:last-child{margin-bottom:0}
   .controls{gap:var(--vt-sm)}
-  .controls label{flex:1;min-width:120px}
+  .controls .vt-field{flex:1;min-width:120px}
 }
 </style>
 </head>
@@ -152,20 +152,18 @@ td:nth-child(4) button + button{margin-left:var(--vt-sm)}
   <div class="vt-card vt-card--accent">
     <div class="vt-panel filter-box">
       <div class="controls" role="toolbar" aria-label="Filtros">
-      <label>
-        Año
-        <select id="year" class="vt-select"></select>
-      </label>
-
-      <label>
-        Mes
-        <select id="month" class="vt-select"></select>
-      </label>
-
-      <label class="vt-grow">
-        Jugador
-        <select id="player" class="vt-select"></select>
-      </label>
+        <div class="vt-field">
+          <label for="year">Año</label>
+          <select id="year" class="vt-select"></select>
+        </div>
+        <div class="vt-field">
+          <label for="month">Mes</label>
+          <select id="month" class="vt-select"></select>
+        </div>
+        <div class="vt-field vt-grow">
+          <label for="player">Jugador</label>
+          <select id="player" class="vt-select"></select>
+        </div>
       </div>
     </div>
 

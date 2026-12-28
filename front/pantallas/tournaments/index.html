@@ -34,7 +34,7 @@
    caen uno debajo de otro. Hasta el 2026-12-06 el movil les quitaba el
    minimo, compartian fila y a 320 px el nombre del torneo se partia en
    cuatro lineas. */
-.controls label{flex:1;min-width:min(220px,100%)}
+.controls .vt-field{flex:1;min-width:min(220px,100%)}
 /* El boton que lleva a la clasificacion propia de un pozo, y el rotulo de
    cada ronda en los resultados. */
 #ratingContainer .vt-btn{margin-top:var(--vt-sm)}
@@ -98,15 +98,14 @@
   <div class="vt-card vt-card--accent">
     <div class="vt-panel filter-box">
       <div class="controls" role="toolbar" aria-label="Filtros">
-        <label>
-          Torneo
+        <div class="vt-field">
+          <label for="eventSelect">Torneo</label>
           <select id="eventSelect" class="vt-select"></select>
-        </label>
-
-        <label>
-          Jugador
+        </div>
+        <div class="vt-field">
+          <label for="player">Jugador</label>
           <select id="player" class="vt-select"></select>
-        </label>
+        </div>
       </div>
     </div>
 

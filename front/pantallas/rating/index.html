@@ -30,19 +30,14 @@
 
 .controls{
   display:flex;
-  align-items:center;
-  justify-content:space-between;
+  align-items:end;
   gap:var(--vt-md);
   flex-wrap:wrap;
   margin-bottom:var(--vt-md);
-  /* .vt-panel (theme.css), mas baja: es una barra de filtros. */
-  padding:var(--vt-sm) var(--vt-md);
-  font-size:13px;
-  color:var(--vt-text);
 }
-/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
-   su ancho y su sitio. */
-.controls .vt-select{width:auto}
+/* La caja es .vt-panel y cada filtro un .vt-field o una .vt-casilla
+   (theme.css). Aqui solo su ancho y su sitio. */
+.controls .vt-field{flex:1;min-width:min(170px,100%)}
 
 /* Banda de categoria: el degradado ambar del mockup, con el punto dorado
    a la izquierda y el rango a la derecha. */
@@ -144,13 +139,7 @@ td.rating-col{
   .fiabilidad-col{width:74px}
   .progress-segmented{gap:2px;padding:2px 3px}
   .progress-segment{width:5px;height:10px}
-  .controls{font-size:12px;gap:var(--vt-sm);padding:var(--vt-sm)}
 }
-/* A 320 px el calendario no cabe junto a su etiqueta y se salia 13 px
-   de la tarjeta, que al llevar overflow:hidden lo cortaba en vez de
-   desbordar. Que la etiqueta envuelva y el campo pueda encoger. */
-.controls label{display:flex;align-items:center;gap:var(--vt-sm);min-width:0;flex-wrap:wrap}
-.controls :is(select,input[type=date]){max-width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -176,18 +165,13 @@ td.rating-col{
   <div class="vt-card vt-card--accent">
 
     <div class="vt-panel controls">
-      <label>
-        <span>Fecha:</span>
+      <div class="vt-field">
+        <label for="ratingDate">Fecha</label>
         <input id="ratingDate" class="vt-input vt-fecha-campo" type="date" onchange="handleFilterChange()">
-      </label>
+      </div>
 
-      <label class="vt-casilla">
-        <input type="checkbox" id="toggleInactive" onchange="handleFilterChange()">
-        <span>Incluir jugadores no activos</span>
-      </label>
-
-      <label>
-        <span>Fiabilidad mínima:</span>
+      <div class="vt-field">
+        <label for="minReliability">Fiabilidad mínima</label>
         <select id="minReliability" class="vt-select" onchange="handleFilterChange()">
           <option value="any" selected>Cualquiera</option>
           <option value="very_low">Muy baja</option>
@@ -195,6 +179,11 @@ td.rating-col{
           <option value="medium">Media</option>
           <option value="high">Alta</option>
         </select>
+      </div>
+
+      <label class="vt-casilla">
+        <input type="checkbox" id="toggleInactive" onchange="handleFilterChange()">
+        <span>Incluir jugadores no activos</span>
       </label>
 
       <label class="vt-casilla">

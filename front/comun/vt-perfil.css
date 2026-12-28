@@ -15,7 +15,7 @@
 /* El perfil de quien ha entrado. Todo con las variables de theme.css: lo que
    no tiene pieza alli son la cuadricula de cifras, los medidores, la lista de
    la ficha y la semana. */
-.perfil{display:flex;flex-direction:column;gap:var(--vt-md)}
+.perfil{display:flex;flex-direction:column;gap:var(--vt-lg)}
 
 .inicial{
   flex:0 0 auto;width:56px;height:56px;

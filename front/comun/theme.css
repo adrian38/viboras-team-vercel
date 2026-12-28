@@ -1480,6 +1480,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   gap:var(--vt-sm);
   margin-top:var(--vt-md);
 }
+/* Dentro de .vt-campos el hueco ya lo pone la columna: con los dos salian 32 px
+   en /submit-result y en los formularios de Administracion, y 16 en el resto. */
+:where(.vt-campos) > .vt-acciones{margin-top:0}
 .vt-acciones > *{min-width:0}
 @media(max-width:560px){
   .vt-acciones{flex-direction:column;align-items:stretch}

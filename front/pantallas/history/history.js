@@ -361,16 +361,6 @@ async function downloadCSV(){
     "formato"
   ]
 
-  const rows = matches.map(m=>[
-    m.date,
-    m.p1a,m.p1b,
-    m.p2a,m.p2b,
-    m.s11,m.s21,
-    m.s12||"",m.s22||"",
-    m.s13||"",m.s23||""
-  ].map(r => r)
-  )
-
   // append formato column value per match
   const rowsWithFormat = matches.map(m=>[
     m.date,

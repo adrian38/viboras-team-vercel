@@ -9,9 +9,9 @@
    clasificacion de /tournaments. Todo lo de cada pagina que pisa algo de aqui
    esta en sus media queries, que van despues: el orden no cambia nada. */
 
-/* Los filtros de arriba: la caja es .vt-panel (theme.css). */
+/* Los filtros de arriba: la caja es .vt-panel y cada uno, un .vt-field
+   (theme.css). Aqui solo la fila. */
 .controls{display:flex;gap:var(--vt-md);flex-wrap:wrap}
-.controls label{display:flex;flex-direction:column;font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--vt-muted);gap:var(--vt-xs)}
 .filter-box{margin-bottom:var(--vt-md)}
 
 /* La tabla es .vt-table (theme.css); aqui solo su sitio. */

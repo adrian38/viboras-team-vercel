@@ -157,7 +157,7 @@ function renderTable(rows) {
       }
 
       const progressHtml = `
-        <div class="progress-segmented" title="${label}">
+        <div class="progress-segmented" role="img" aria-label="${label}" title="${label}">
           ${segmentsHtml}
         </div>
       `;

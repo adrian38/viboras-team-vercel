@@ -104,7 +104,7 @@
     const propuestos = new Set(i.propuestas.map((p) => p.id));
     const lista = [...i.propuestas.map((p) => [p.id, `${p.nombre} (${POR[p.por] || 'mismo contacto'})`]),
       ...socios.filter((s) => !propuestos.has(s.playerId)).map((s) => [s.playerId, s.name])];
-    const elegir = el('select', { class: 'vt-select', 'aria-label': 'Socio' },
+    const elegir = el('select', { class: 'vt-select', id: 'socioDelInvitado' },
       el('option', { value: '', texto: 'Elige un socio' }), lista.map(([id, nombre]) => el('option', { value: id, texto: nombre })));
     if (i.propuestas.length === 1) elegir.value = String(i.propuestas[0].id);
     const boton = accion('Asociar', 'vt-btn--ghost', {
@@ -112,7 +112,7 @@
       aceptar: 'Asociar', hecho: 'Invitado asociado', falta: () => (elegir.value ? '' : 'Elige a qué socio.')
     }, () => post('invitado-asociar', { invitadoId: i.id, playerId: Number(elegir.value) }), ctx);
     return tarjeta('Es un socio', el('p', { class: 'vt-small vt-muted vt-mb-0', texto: 'Si se ha dado de alta en el grupo, sus amistosos de invitado pueden pasar a su ficha.' }),
-      el('label', { class: 'vt-field' }, ['Socio', elegir]), el('div', { class: 'vt-acciones' }, boton));
+      el('div', { class: 'vt-field' }, el('label', { for: 'socioDelInvitado', texto: 'Socio' }), elegir), el('div', { class: 'vt-acciones' }, boton));
   }
 
   // Deshacer una asociacion equivocada: sus amistosos vuelven al invitado.

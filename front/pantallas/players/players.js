@@ -477,7 +477,7 @@
         a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true })
       );
 
-      select.innerHTML = '<option value="">Selecciona un jugador</option>';
+      select.innerHTML = '<option value="">Buscar jugador</option>';
       sortedNames.forEach((name) => {
         const option = document.createElement('option');
         option.value = name;
@@ -494,7 +494,7 @@
       const exists = Array.from(select.options).some((option) => option.value === requestedPlayer);
 
       select.value = exists ? requestedPlayer : '';
-      window.vtControles?.actualizar(select);
+      window.vtCombo.montar(select);
     }
 
     const aMes = (d) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;

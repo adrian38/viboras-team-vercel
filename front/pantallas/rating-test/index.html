@@ -34,7 +34,6 @@ h1 { margin: 0 0 var(--vt-sm); }
 
 /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
    su ancho y su sitio. */
-.controls .vt-fecha-campo { width: auto; }
 #resultsInput {
   min-height: 220px;
   resize: vertical;
@@ -46,18 +45,20 @@ h1 { margin: 0 0 var(--vt-sm); }
 
 .controls {
   display: flex;
-  align-items: center;
+  align-items: end;
   justify-content: space-between;
   gap: var(--vt-md);
-  margin: var(--vt-md) 0 var(--vt-lg);
+  margin: var(--vt-md) 0;
 }
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
-.controls label { display: flex; align-items: center; gap: var(--vt-sm); color: var(--vt-muted); font-weight: 600; }
+.controls .vt-row { align-items: end; }
+/* Un textarea va apoyado en la linea y deja debajo el hueco de sus letras. */
+#resultsInput { display: block; }
 
 /* .vt-panel (theme.css); aqui su sitio. */
-.result-box { margin-top: var(--vt-lg); }
+.result-box { margin-top: var(--vt-md); }
 
 /* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
    solo lo de esta tabla: sus columnas y su sitio. */
@@ -124,10 +125,10 @@ H,I,J,A,0.3,3-5</textarea>
     <div class="controls">
       <div class="vt-row">
         <button class="vt-btn vt-btn--ghost" id="importRealBtn" type="button">Importar real</button>
-        <label>
-          <span>Fecha:</span>
+        <div class="vt-field">
+          <label for="importDate">Fecha</label>
           <input id="importDate" class="vt-input vt-fecha-campo" type="date">
-        </label>
+        </div>
       </div>
       <button class="vt-btn" id="calculateBtn" type="button">Calcular</button>
     </div>

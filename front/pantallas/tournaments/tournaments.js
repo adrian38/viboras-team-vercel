@@ -365,7 +365,7 @@ function renderRating(matches, eventType = '', eventId = ''){
 
   const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')
-  thead.innerHTML = '<tr><th>Jugador</th><th>Victorias</th><th>Juegos</th></tr>'
+  thead.innerHTML = '<tr><th>Jugador</th><th class="vt-num">Victorias</th><th class="vt-num">Juegos</th></tr>'
   table.appendChild(thead)
   const tbody = document.createElement('tbody')
 
@@ -382,8 +382,7 @@ function renderRating(matches, eventType = '', eventId = ''){
     badge.innerText = String(r.position)
     const nameSpan = document.createElement('span')
     nameSpan.innerText = r.name
-    nameWrap.appendChild(badge)
-    nameWrap.appendChild(nameSpan)
+    nameWrap.append(badge, nameSpan)
     tdName.appendChild(nameWrap)
 
     const tdWins = document.createElement('td'); tdWins.innerText = String(r.wins||0)
@@ -392,7 +391,8 @@ function renderRating(matches, eventType = '', eventId = ''){
     const gl = Math.round(r.gamesLost||0)
     const pct = (r.gamesPct===null) ? '-' : Math.round((r.gamesPct||0)*100) + '%'
     tdGames.innerText = `${gw}-${gl} (${pct})`
-    tr.appendChild(tdName); tr.appendChild(tdWins); tr.appendChild(tdGames)
+    tdWins.className = tdGames.className = 'vt-num'
+    tr.append(tdName, tdWins, tdGames)
     tbody.appendChild(tr)
   })
 
