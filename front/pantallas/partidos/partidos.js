@@ -183,23 +183,13 @@ async function compartir(id) {
 async function borrarme(id) {
   const partido = buscar(id);
   if (!partido) return;
-  // Si organizo y queda alguien mas, la organizacion pasa a uno de ellos al
-  // azar (`pasarOrganizacion` en el servidor): se dice antes de borrarse.
-  const otros = 4 - partido.libres - 1;
-  let texto = 'Se lo diremos a los demás.';
-  if (partido.soyElCreador) {
-    texto = otros > 0
-      ? 'Organizas tú: organizará otro de los apuntados, elegido al azar. Se lo diremos.'
-      : 'No queda nadie más apuntado, así que el partido se cancelará.';
-  }
-  if (!await vtDialogo.confirmar({ titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true })) return;
+  // Aqui se pregunta siempre: «Borrarme» es un boton de la tarjeta. Lo que
+  // pasa si organizo lo dice vtPartido, igual que en /partido.
+  if (!await window.vtPartido.confirmarBaja(window.vtPartido.alIrmeTexto(partido, miId) || 'Se lo diremos a los demás.')) return;
   const r = await window.vtPartido.llamar('borrarme', { id: partido.id });
   await cargar();
   if (!r.ok) { errorEn(id, r.mensaje); return; }
-  let hecho = 'Te has borrado.';
-  if (r.datos.cancelado) hecho = 'Te has borrado. Como no quedaba nadie, el partido se ha cancelado.';
-  else if (r.datos.nuevoOrganizador) hecho = `Te has borrado. Ahora organiza ${r.datos.nuevoOrganizador}.`;
-  window.vtToast(hecho);
+  window.vtToast(window.vtPartido.hechoDeBaja(r.datos));
 }
 
 async function cancelar(id) {

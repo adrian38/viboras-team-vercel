@@ -140,7 +140,7 @@ async function confirmarQuitar() {
   cerrarPanel();
   await recargar();
   if (!r.ok) { nota(r.mensaje, true); return; }
-  if (soyYo) { window.vtToast(hechoDeBaja(r.datos)); return; }
+  if (soyYo) { window.vtToast(window.vtPartido.hechoDeBaja(r.datos)); return; }
   if (quien.id < 0) { window.vtToast(`${quien.nombre} ya no está en el partido.`); return; }
   const fin = r.datos.cancelado ? ' No queda nadie, así que el partido se ha cancelado.' : ' Se lo decimos.';
   window.vtToast(`${quien.nombre} ya no está en el partido.${fin}`);
@@ -257,22 +257,8 @@ async function apuntar() {
 // organizara otro de los apuntados, o se cancelara si no queda nadie. Al resto
 // no se le pregunta, como hasta ahora. Devuelve si sigue adelante.
 async function antesDeIrme() {
-  if (!partido.soyElCreador) return true;
-  const otros = partido.plazas.filter((p) => p.playerId && p.playerId !== yo.id).length;
-  const invitados = partido.plazas.some((p) => p.invitadoId && !p.playerId);
-  let texto = 'No queda nadie más apuntado, así que el partido se cancelará.';
-  if (otros) texto = 'Organizas tú: organizará otro de los apuntados, elegido al azar. Se lo diremos.';
-  else if (invitados) texto = 'Solo quedan invitados, y un invitado no puede organizar: el partido se cancelará.';
-  return window.vtDialogo.confirmar({
-    titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true
-  });
-}
-
-// Lo hecho al irse, con lo que paso por ello: quien organiza ahora, o que el
-// partido se cancelo por quedarse vacio. Lo dice el servidor.
-function hechoDeBaja(datos) {
-  if (datos.cancelado) return 'Te has borrado. Como no quedaba nadie, el partido se ha cancelado.';
-  return datos.nuevoOrganizador ? `Te has borrado. Ahora organiza ${datos.nuevoOrganizador}.` : 'Te has borrado.';
+  const texto = window.vtPartido.alIrmeTexto(partido, yo.id);
+  return texto === null || window.vtPartido.confirmarBaja(texto);
 }
 
 // Devuelve lo que contesto el servidor, o null si dijo que no (o si me
@@ -374,12 +360,12 @@ const ACCIONES = {
     const r = await soltar();
     if (!r) return;
     await recargar();
-    if (r.cancelado) { window.vtToast(hechoDeBaja(r)); return; }
+    if (r.cancelado) { window.vtToast(window.vtPartido.hechoDeBaja(r)); return; }
     await compartirLoQueHay({ tipo: 'baja', nombre: quien, organiza: r.nuevoOrganizador });
   },
   borrarme: async () => {
     const r = await soltar();
-    if (r) { await recargar(); window.vtToast(hechoDeBaja(r)); }
+    if (r) { await recargar(); window.vtToast(window.vtPartido.hechoDeBaja(r)); }
   },
   esperarme: () => window.vtPartido.cambiarEspera('esperarme', idPartido, recargar, (texto) => nota(texto, true)),
   'no-esperarme': () => window.vtPartido.cambiarEspera('no-esperarme', idPartido, recargar, (texto) => nota(texto, true)),

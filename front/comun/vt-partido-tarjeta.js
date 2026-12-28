@@ -302,6 +302,29 @@
     })) return null;
     return llamar('cancelar', { id: partido.id, empate: true });
   }
+  // Lo que pasa si me borro de un partido que organizo, o null si no organizo:
+  // organizara otro de los apuntados o se cancelara. Un invitado no puede
+  // organizar (Adrian, amistosos), asi que no cuenta como «otro». Lo comparten
+  // /partido y /partidos, que hasta el 2026-12-28 contaba a los invitados y
+  // prometia un organizador que no iba a haber.
+  function alIrmeTexto(partido, miId) {
+    if (!partido.soyElCreador) return null;
+    if (partido.plazas.some((p) => p.playerId && p.playerId !== miId)) {
+      return 'Organizas tú: organizará otro de los apuntados, elegido al azar. Se lo diremos.';
+    }
+    return partido.plazas.some((p) => p.invitadoId && !p.playerId)
+      ? 'Solo quedan invitados, y un invitado no puede organizar: el partido se cancelará.'
+      : 'No queda nadie más apuntado, así que el partido se cancelará.';
+  }
+  const confirmarBaja = (texto) => window.vtDialogo.confirmar({
+    titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true
+  });
+  // Lo hecho al irse, con lo que paso por ello. Lo dice el servidor.
+  function hechoDeBaja(datos) {
+    if (datos.cancelado) return 'Te has borrado. Como no quedaba nadie que lo organizara, el partido se ha cancelado.';
+    return datos.nuevoOrganizador ? `Te has borrado. Ahora organiza ${datos.nuevoOrganizador}.` : 'Te has borrado.';
+  }
+
   // Lo que dice la pantalla de uno que se quito.
   const canceladoTexto = (partido) => (partido.empate ? 'Este partido terminó en empate.' : 'Este partido se canceló.');
   async function confirmarCancelacion(partido) {
@@ -316,5 +339,6 @@
   }
 
   window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo,
-    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto };
+    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto,
+    alIrmeTexto, confirmarBaja, hechoDeBaja };
 })();
