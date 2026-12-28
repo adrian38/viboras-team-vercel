@@ -219,8 +219,8 @@ function applyFilter(){
   const summary = document.getElementById('summary')
   const selectedEventDates = tournamentDateMap.get(String(selectedEvent)) || null
   const eventDateText = selectedEventDates ? formatEventDates(selectedEventDates.start, selectedEventDates.end) : ''
-  const dateLine = eventDateText ? `Fecha: ${eventDateText}` : 'Fecha: -'
-  summary.innerHTML = `<div>${dateLine}</div><div>Total de partidos: ${filtered.length}</div>`
+  const dateLine = eventDateText ? `<div>Fecha: ${eventDateText}</div>` : ''
+  summary.innerHTML = `${dateLine}<div>Total de partidos: ${filtered.length}</div>`
 
   lastFiltered = filtered
   const eventType = (eventFiltered && eventFiltered.length) ? (eventFiltered[0].event_type || '') : ''
@@ -388,7 +388,7 @@ function renderRating(matches, eventType = '', eventId = ''){
 function renderTable(matches, eventType){
   const container = document.getElementById('tableContainer')
   if (!matches.length) {
-    container.innerHTML = '<p class="vt-vacio">No hay resultados para los filtros introducidos</p>'
+    container.innerHTML = '<p class="vt-vacio">No hay resultados para los filtros introducidos.</p>'
     return
   }
 
@@ -448,7 +448,7 @@ function renderTable(matches, eventType){
 function descargarExcel(){
   const matches = lastFiltered.slice()
   if (!matches.length) {
-    vtDialogo.avisar('No hay resultados para descargar')
+    vtDialogo.avisar('No hay resultados para descargar.')
     return
   }
 

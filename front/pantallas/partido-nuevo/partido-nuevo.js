@@ -106,7 +106,7 @@ function marcarTipo(tipo) {
 
 function pintarSedes(sedes) {
   $('sede').innerHTML = sedes.lista
-    .map((s) => `<option value="${s.clave}">${s.pistas ? `${s.nombre} — ${s.pistas}` : s.nombre}</option>`)
+    .map((s) => `<option value="${s.clave}">${s.pistas ? `${s.nombre} · ${s.pistas}` : s.nombre}</option>`)
     .join('');
   $('sede').value = sedes.porDefecto;
 }

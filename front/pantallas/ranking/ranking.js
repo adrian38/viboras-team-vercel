@@ -178,7 +178,7 @@ const CATEGORIAS = {
     celdas: (f) => [f.partidos, f.torneos],
     puntos: (f) => f.partidos + f.torneos,
     escribir: (v) => v.toLocaleString('es-ES'),
-    vacio: 'Nadie ha jugado todavía en este periodo'
+    vacio: 'Nadie ha jugado todavía en este periodo.'
   },
   fairplay: {
     nombre: 'Fair play',
@@ -187,7 +187,7 @@ const CATEGORIAS = {
     celdas: (f) => [f.votos, Math.round(f.fiabilidad * 100) + '%'],
     puntos: (f) => f.calificacion,
     escribir: (v) => v.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-    vacio: 'Todavía no hay opiniones de ambiente'
+    vacio: 'Todavía no hay opiniones de ambiente.'
   },
   revelacion: {
     nombre: 'Revelación',
@@ -196,7 +196,7 @@ const CATEGORIAS = {
     celdas: (f) => [Math.round(f.inicio), Math.round(f.actual)],
     puntos: (f) => f.actual - f.inicio,
     escribir: conSigno,
-    vacio: 'Todavía no hay niveles que comparar'
+    vacio: 'Todavía no hay niveles que comparar.'
   }
 };
 

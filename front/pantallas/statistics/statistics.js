@@ -445,7 +445,7 @@ function renderTable(statsArr){
   const { el } = vtDom
   const container = document.getElementById('tableContainer')
   if(!statsArr.length){
-    const texto = currentView === 'teams' ? 'No hay parejas con partidos registrados' : 'No hay jugadores con partidos registrados'
+    const texto = currentView === 'teams' ? 'No hay parejas con partidos registrados.' : 'No hay jugadores con partidos registrados.'
     container.replaceChildren(el('p', { class: 'vt-vacio', texto }))
     return
   }

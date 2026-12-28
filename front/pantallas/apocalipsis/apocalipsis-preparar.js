@@ -108,7 +108,7 @@ function accionesDeInscrito(i, lista, esReserva) {
 function listaDeInscritos(lista, editable, esReserva) {
   return el('ol', { class: 'vt-orden' }, lista.length
     ? lista.map((f, i) => filaDeInscrito(f, i, lista, editable, esReserva))
-    : el('li', { class: 'vt-vacio', texto: 'Nadie todavía' }));
+    : el('li', { class: 'vt-vacio', texto: 'Nadie todavía.' }));
 }
 
 function anadirJugador() {

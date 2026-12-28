@@ -143,7 +143,7 @@ function applyFilter(){
 
 function renderTable(matches){
   const container = document.getElementById('tableContainer')
-  if(matches.length===0){ container.innerHTML = '<p class="vt-vacio">No hay resultados para los filtros introducidos</p>'; return }
+  if(matches.length===0){ container.innerHTML = '<p class="vt-vacio">No hay resultados para los filtros introducidos.</p>'; return }
 
   const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')
@@ -232,7 +232,7 @@ document.getElementById('adminBtn').addEventListener('click', ()=>{
   }
   window.vtMe.then(me=>{
     if(me && me.role === 'admin') toggleAdmin(true)
-    else vtDialogo.avisar('Solo para administradores')
+    else vtDialogo.avisar('Solo para administradores.')
   })
 })
 
@@ -269,7 +269,7 @@ async function downloadCSV(){
   if(!db) return
 
   if(!db.matches || db.matches.length===0){
-    vtDialogo.avisar("No hay resultados")
+    vtDialogo.avisar("No hay resultados para descargar.")
     return
   }
 
