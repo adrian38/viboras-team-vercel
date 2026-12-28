@@ -272,7 +272,7 @@ async function enviarMarcador(partido, datos) {
   const r = await escribir('resultado', { matchId: partido.id, ...datos });
   if (!r) return;
   estado.editando = null;
-  window.vtToast(r.perdidos ? `Guardado. Se han rehecho cruces y se han borrado ${r.perdidos} resultado(s).` : (r.cambios ? 'Guardado. Los cruces siguientes se han puesto al día.' : 'Resultado guardado'), r.perdidos ? 6000 : undefined);
+  window.vtToast(r.perdidos ? `Guardado. Se han rehecho cruces y se han borrado ${r.perdidos} ${r.perdidos === 1 ? 'resultado' : 'resultados'}.` : (r.cambios ? 'Guardado. Los cruces siguientes se han puesto al día.' : 'Resultado guardado'), r.perdidos ? 6000 : undefined);
   await recargar();
 }
 

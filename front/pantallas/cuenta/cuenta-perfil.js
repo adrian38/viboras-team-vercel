@@ -334,11 +334,12 @@ function pintarPersona(id, dato, sufijo){
   ver(id, Boolean(dato))
   if(!dato) return
   texto(id + 'Nombre', dato.nombre)
+  const cuantos = dato.veces + (Number(dato.veces) === 1 ? ' partido' : ' partidos')
   // El porcentaje es de partidos GANADOS juntos, no de partidos jugados
   // juntos: «25% juntos» se leia como lo segundo y era lo primero.
   texto(id + 'Dato', sufijo === '%'
-    ? dato.veces + ' partidos · ' + dato.porcentaje + '% ganados'
-    : dato.veces + ' partidos')
+    ? cuantos + ' · ' + dato.porcentaje + '% ganados'
+    : cuantos)
   const ini = $(id + 'Ini')
   if(ini) ini.innerText = window.vtFoto.iniciales(dato.nombre)
   window.vtFoto.pintar(ini, dato.id, dato.foto)

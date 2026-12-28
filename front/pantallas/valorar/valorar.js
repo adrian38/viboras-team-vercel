@@ -71,7 +71,7 @@ function pintarLista(caja, partidos) {
     // desde la lista es quien trajo aquí (/cuenta).
     a.href = `/valorar?partido=${p.id}&volver=${encodeURIComponent(location.pathname + location.search)}`;
     const falta = p.faltanActitud + p.faltanNivel;
-    a.appendChild(el('span', '', falta ? `· te faltan ${falta} respuestas` : '· valorado'));
+    a.appendChild(el('span', '', !falta ? '· valorado' : falta === 1 ? '· te falta 1 respuesta' : `· te faltan ${falta} respuestas`));
     lista.appendChild(a);
   });
   caja.appendChild(lista);

@@ -117,7 +117,7 @@ async function enviar(partido, datos) {
   if (!respuesta) return;
   estado.editando = null;
   const { perdidos } = respuesta;
-  window.vtToast(perdidos ? `Guardado. Se han borrado ${perdidos} resultado(s) de rondas posteriores.` : 'Resultado guardado',
+  window.vtToast(perdidos ? `Guardado. Se han borrado ${perdidos} ${perdidos === 1 ? 'resultado' : 'resultados'} de rondas posteriores.` : 'Resultado guardado',
     perdidos ? 6000 : undefined);
   await cargarPozo(estado.id);
   pintar();
@@ -367,7 +367,7 @@ async function guardarJugadores() {
     return;
   }
   window.vtToast(cuerpo.perdidos
-    ? `Jugadores cambiados. Se han borrado ${cuerpo.perdidos} resultado(s).`
+    ? `Jugadores cambiados. Se han borrado ${cuerpo.perdidos} ${cuerpo.perdidos === 1 ? 'resultado' : 'resultados'}.`
     : 'Jugadores cambiados', cuerpo.perdidos ? 6000 : undefined);
   await cargarPozo(estado.id);
   pintar();

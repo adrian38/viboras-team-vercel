@@ -92,7 +92,7 @@ function pintarJugador(j) {
   if (j.horarios) datos.appendChild(dato('Horarios', j.horarios));
   caja.appendChild(datos);
   const pie = el('div', 'jugador__pie');
-  pie.appendChild(el('span', 'jugador__resumen', j.partidos ? `${j.ganados} ganados de ${j.partidos}` : 'Aún sin partidos'));
+  pie.appendChild(el('span', 'jugador__resumen', j.partidos ? `${j.ganados} ${j.ganados === 1 ? 'ganado' : 'ganados'} de ${j.partidos}` : 'Aún sin partidos'));
   // Al perfil publico del jugador (/jugador). Desde el 2026-11-27 la tarjeta
   // entera lleva alli, no solo el boton: el boton queda para el teclado y
   // como pista de que se puede tocar. «Ver evolución» (/players) se fue
