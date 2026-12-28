@@ -175,16 +175,16 @@ async function loadPozosPropios(){
   }
 }
 
+// Si falla, falla la carga entera y sale su «Reintentar», como en /history:
+// hasta el 2026-12-28 el filtro se quedaba solo con «Todos» y nadie lo decia.
 async function loadPlayerNames(){
-  try{
-    const jugador = document.getElementById('player')
-    await vtResultados.cargarNombres(jugador)
-    const deLaUrl = vtEstadoUrl.leer('jugador')
-    if(!jugador.value && deLaUrl && [...jugador.options].some(o => o.value === deLaUrl)){
-      jugador.value = deLaUrl
-      jugador.vtCombo.refrescar()
-    }
-  }catch(e){ console.error('Could not load player names', e) }
+  const jugador = document.getElementById('player')
+  await vtResultados.cargarNombres(jugador)
+  const deLaUrl = vtEstadoUrl.leer('jugador')
+  if(!jugador.value && deLaUrl && [...jugador.options].some(o => o.value === deLaUrl)){
+    jugador.value = deLaUrl
+    jugador.vtCombo.refrescar()
+  }
 }
 
 function applyFilter(){
