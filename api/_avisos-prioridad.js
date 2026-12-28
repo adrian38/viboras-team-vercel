@@ -68,7 +68,8 @@ async function filasDe(playerId) {
       ) AS tuvo_relevo,
       (SELECT count(*)::int FROM partido_plazas pl WHERE pl.partido_id = p.id) AS plazas,
       EXISTS (SELECT 1 FROM partido_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = a.player_id) AS apuntado,
-      EXISTS (SELECT 1 FROM partido_espera e WHERE e.partido_id = p.id AND e.player_id = a.player_id) AS espera
+      EXISTS (SELECT 1 FROM partido_espera e WHERE e.partido_id = p.id AND e.player_id = a.player_id) AS espera,
+      EXISTS (SELECT 1 FROM partido_espera e WHERE e.partido_id = p.id AND e.player_id = (a.contexto->>'esperaId')::int) AS sigue_esperando
     FROM avisos a
     CROSS JOIN LATERAL (SELECT substring(a.enlace FROM '^/partido[?]id=([0-9]+)$')::int AS id) enlace
     LEFT JOIN partidos_previstos p ON p.id = COALESCE(a.recordatorio_partido_id, (a.contexto->>'partidoId')::int, enlace.id)
@@ -117,6 +118,9 @@ export async function estadoDe(fila, evento, hoy, playerId) {
   if (evento === 'cambio') return vivo && fila.apuntado ? ahora(0, inicio) : null;
   if (evento === 'plaza') return vivo && await puedoOcupar(fila, playerId) ? ahora(1, inicio) : null;
   if (evento === 'completo') return vivo && fila.apuntado && fila.plazas === 4 ? { actualizarEn: inicio } : null;
+  // Mientras siga esperando quien lo dice y siga lleno: con hueco ya no hace
+  // falta decir a nadie que puede irse.
+  if (evento === 'espera') return vivo && fila.apuntado && fila.plazas === 4 && fila.sigue_esperando ? { actualizarEn: inicio } : null;
   if (evento === 'convocatoria') return vivo ? { actualizarEn: inicio } : null;
   if (evento === 'resultado') {
     // Un amistoso de sus tablas (fase 4) tiene resultado que apuntar; uno

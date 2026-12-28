@@ -141,11 +141,13 @@ async function avisarCambio(antes, ahora, quien, jugadores, completo) {
 
 // Lista de espera. Entrar no es apuntarse, y la pantalla lo dice con esas
 // palabras: al liberarse una plaza se avisa a todos a la vez y entra quien
-// llegue antes. No se reserva la plaza para el primero de la cola.
+// llegue antes. No se reserva la plaza para el primero de la cola. Devuelve si
+// ha entrado ahora: repetir el toque no es otra entrada que avisar.
 export async function entrarEnEspera(partidoId, playerId) {
-  await sql`
+  const { rows } = await sql`
     INSERT INTO partido_espera (partido_id, player_id) VALUES (${partidoId}, ${playerId})
-    ON CONFLICT DO NOTHING`;
+    ON CONFLICT DO NOTHING RETURNING player_id`;
+  return rows.length > 0;
 }
 
 export async function salirDeEspera(partidoId, playerId) {

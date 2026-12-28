@@ -32,7 +32,8 @@ async function filasDe(playerId) {
       ) AS tuvo_relevo,
       (SELECT count(*)::int FROM amistoso_plazas pl WHERE pl.partido_id = p.id) AS plazas,
       EXISTS (SELECT 1 FROM amistoso_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = a.player_id) AS apuntado,
-      EXISTS (SELECT 1 FROM amistoso_espera e WHERE e.partido_id = p.id AND e.player_id = a.player_id) AS espera
+      EXISTS (SELECT 1 FROM amistoso_espera e WHERE e.partido_id = p.id AND e.player_id = a.player_id) AS espera,
+      EXISTS (SELECT 1 FROM amistoso_espera e WHERE e.partido_id = p.id AND e.player_id = (a.contexto->>'esperaId')::int) AS sigue_esperando
     FROM avisos a
     CROSS JOIN LATERAL (SELECT substring(a.enlace FROM '^/partido[?]id=([0-9]+)$')::int AS id) enlace
     JOIN amistosos p ON p.id = COALESCE((a.contexto->>'partidoId')::int, enlace.id)

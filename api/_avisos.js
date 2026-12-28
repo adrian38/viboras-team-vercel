@@ -221,6 +221,14 @@ export async function crearAviso(playerIds, texto, enlace,
   return pushAJugadores(destinos, { texto, enlace, partidoCanceladoId, evento, matchId: contexto?.matchId, venceEn });
 }
 
+// A quien se le conto ya este mismo hecho, aunque lo haya visto.
+export async function avisadosDe(contexto) {
+  await ensureAvisosSchema();
+  const { rows } = await sql`
+    SELECT DISTINCT player_id FROM avisos WHERE contexto @> ${JSON.stringify(contexto)}::jsonb`;
+  return rows.map((r) => r.player_id);
+}
+
 // La convocatoria se comprueba al insertar. El cron pudo haberla leído
 // antes de que alguien la cancelase. Un aviso sin destinatarios no tiene push.
 export async function crearRecordatorio(partidoId, playerIds, texto, enlace, evento, push) {

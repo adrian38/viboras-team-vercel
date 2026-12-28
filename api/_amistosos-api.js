@@ -22,7 +22,7 @@ import {
 import { unAmistoso } from './_amistosos-lista.js';
 import {
   avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado, avisarNuevoOrganizador,
-  avisarCanceladoVacio
+  avisarCanceladoVacio, avisarEnEspera
 } from './_partidos-avisos.js';
 import { cambios, avisarPlazaLibre } from './_partidos-editar.js';
 import { editarPartido, avisarEdicion } from './_amistosos-editar.js';
@@ -375,7 +375,7 @@ async function esperarme(req, res, user) {
   if (await ocupadasDe(partido.id) < 4) return error(res, 'not_full', 409, 'Ya ha quedado una plaza libre: apúntate.');
   const falta = await nivelQueFalta(partido, user.player_id);
   if (falta) return error(res, 'bad_level', 403, falta);
-  await entrarEnEspera(partido.id, user.player_id);
+  if (await entrarEnEspera(partido.id, user.player_id)) await avisarEnEspera(partido, quienEs(user), jugadores);
   res.status(200).json({ ok: true });
 }
 

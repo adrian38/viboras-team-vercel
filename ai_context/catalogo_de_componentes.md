@@ -228,7 +228,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 
 | Elemento | Pieza | Úsala para | Ejemplo |
 | --- | --- | --- | --- |
-| Tarjeta de un partido convocado | `vtPartido.cuerpo(partido, opciones)`; sola en su pantalla, `.vt-partido--unico` | Cualquier partido con sus cuatro plazas. Pinta `.vt-plaza` y sus variantes (`--libre`, `--yo`, `--organiza`, `--mover`, `--propuesta`): no escribirlas a mano | `/partidos` |
+| Tarjeta de un partido convocado | `vtPartido.cuerpo(partido, opciones)`; sola en su pantalla, `.vt-partido--unico` | Cualquier partido con sus cuatro plazas. Pinta `.vt-plaza` y sus variantes (`--libre`, `--yo`, `--organiza`, `--mover`, `--propuesta`): no escribirlas a mano. Con `esperando`, dice quién está en lista de espera | `/partidos` |
 | Acciones de la tarjeta | `.vt-partido__acciones` (botones) y `.vt-partido__menores` (enlaces, debajo); en una lista, `vtPartido.enlaceVer(partido)` el primero de los enlaces, y `enlaceEditar(partido, soyAdmin)` y `enlaceCancelar(partido, soyAdmin)` los últimos | Lo principal arriba, lo menor abajo. Toda tarjeta de una lista lleva «Ver partido» | `/partido`, `/partidos` |
 | Partido completo sin mí | `vtPartido.botonEspera`, `vtPartido.notaEspera` | Lista de espera | `/partidos-abiertos` |
 | Partido terminado | `vtPartido.accionesTerminadas`, `confirmarCancelacion`, `confirmarSinMarcador`, `confirmarEmpate` | Meter resultado o cerrarlo | `/partidos` |

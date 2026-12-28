@@ -10,6 +10,7 @@
 // Detalle: ai_context/amistosos.md
 import { sql } from './_sql.js';
 import { nombreDeSede, pistasDeSede, nivelesDice, tipoDice } from './_partidos.js';
+import { conEspera } from './_partidos-lista.js';
 import { ensureRatingSchema } from './_rating.js';
 import { conFotos } from './_foto.js';
 import { ensureAmistososSchema } from './_amistosos.js';
@@ -77,10 +78,13 @@ async function conPlazas(filas, playerId) {
     ORDER BY pl.puesto`;
   const { rows: resultados } = await sql`
     SELECT r.*, r.id AS resultado_id FROM amistoso_partidos r WHERE r.partido_id = ANY(${ids}::int[])`;
+  const { rows: esperan } = await sql`
+    SELECT e.partido_id, j.name AS nombre FROM amistoso_espera e JOIN players j ON j.id = e.player_id
+    WHERE e.partido_id = ANY(${ids}::int[]) ORDER BY e.apuntado_at`;
   const ocupadas = await conFotos(rows, 'player_id');
   return filas.map((f) => {
     const plazas = plazasDe(ocupadas, f.id);
-    return aPartido(f, plazas, playerId, resultados.find((r) => r.partido_id === f.id));
+    return conEspera(aPartido(f, plazas, playerId, resultados.find((r) => r.partido_id === f.id)), esperan);
   });
 }
 

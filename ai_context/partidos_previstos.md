@@ -624,6 +624,16 @@ partido completo; y sin el filtro de nivel se avisaba de una plaza que
 luego `apuntarme` negaba. Ahora contesta `not_full` («apúntate») o
 `bad_level` con el mismo texto que al apuntarse.
 
+Desde el 2026-12-28 **los que juegan saben quién espera**, para que nadie se
+sienta obligado a ir si le surge algo (Adrián). Al entrar alguien en la lista
+les llega un aviso con su push (`avisarEnEspera`, evento `espera`), una vez
+por persona: salir y volver a entrar no manda otro. Y la tarjeta dice «En
+lista de espera: …» con los nombres por orden de llegada. Los nombres
+(`esperando`, `conEspera` en `api/_partidos-lista.js`) solo salen del servidor
+para quien juega o lo organiza; quien espera lo sabe, se lo dice la nota. Se
+llama «lista de espera» y no «reserva» porque en la app la reserva es la de la
+pista. Igual en los amistosos.
+
 Entrar o salir de la espera comparte `vtPartido.cambiarEspera` en las tres
 pantallas. Después de recargar se muestra un rechazo en la nota de la
 tarjeta. Si la recarga la ha sacado de la lista, se muestra en el diálogo

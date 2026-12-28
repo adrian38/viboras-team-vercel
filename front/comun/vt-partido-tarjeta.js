@@ -155,6 +155,19 @@
     }).join('') + '</div>';
   }
 
+  // Quien espera plaza (`esperando`, que el servidor solo da a quien juega o
+  // lo organiza), y que irse no deja cojo el partido (Adrian, 2026-12-28).
+  function esperandoHtml(partido) {
+    const nombres = partido.esperando || [];
+    if (!nombres.length) return '';
+    const lista = new Intl.ListFormat('es').format(nombres);
+    const puedes = partido.estoyDentro && partido.libres <= 0
+      ? ` Si no puedes ir, bórrate sin problema: ${nombres.length > 1 ? 'les' : 'le'} avisaremos de que queda plaza.` : '';
+    return `<p class="vt-partido__nota"><span class="vt-partido__condicion">`
+      + `<span class="ms ms--sm notranslate" translate="no" aria-hidden="true">hourglass_empty</span>`
+      + `<span>En lista de espera: ${escapar(lista)}.${puedes}</span></span></p>`;
+  }
+
   // El cuerpo de la tarjeta sin las acciones: cada pantalla pone las suyas.
   // `opciones.rejilla` lo pinta en dos parejas de 2, que es como lo ensena
   // /partido.
@@ -181,6 +194,7 @@
         ${chipHtml(partido)}
       </div>
       ${plazas}
+      ${esperandoHtml(partido)}
       ${nota}`;
   }
 
@@ -222,7 +236,7 @@
   // compartir debajo (`vtCompartirPartido.boton`), y la misma nota cuando ya
   // espero. Todo homogeneo (Adrian, 2026-12-03): hasta entonces cada pantalla
   // lo pintaba a su manera —enlace, fila de texto o boton—.
-  const ESPERA_NOTA = 'Te avisamos si queda plaza. No estás apuntado.';
+  const ESPERA_NOTA = 'Te avisamos si queda plaza. No estás apuntado. Los que juegan ven que estás en lista de espera.';
 
   function botonEspera(partido) {
     const [accion, icono, texto] = partido.enEspera

@@ -10,7 +10,7 @@
 // que lleva el texto es la de verdad y no la de antes del cambio.
 //
 // Detalle: ai_context/partidos_previstos.md
-import { crearAviso } from './_avisos.js';
+import { crearAviso, avisadosDe } from './_avisos.js';
 import { nombreDeSede } from './_partidos.js';
 
 // «sáb, 5 dic, 19:00-21:00». En hora peninsular y no en la del servidor, que
@@ -164,6 +164,17 @@ export async function avisarCancelado(fila, quien, jugadores, enEspera, completo
   await crearAviso(jugaban, completo ? `${texto} Si lo guardaste en tu calendario, bórralo.` : texto,
     enlaceDe(fila.id), contextoCancelacion(fila));
   await crearAviso(esperaban, texto, enlaceDe(fila.id), contextoCancelacion(fila));
+}
+
+// Alguien entra en la lista de espera: lo saben los que juegan, para que nadie
+// se sienta obligado a ir si le surge algo (Adrian, 2026-12-28). Una vez por
+// persona que espera: salir y volver a entrar no manda otro.
+export async function avisarEnEspera(fila, quien, jugadores) {
+  const contexto = { evento: 'espera', partidoId: fila.id, esperaId: quien.id };
+  const yaLoSaben = await avisadosDe(contexto);
+  const texto = `${quien.nombre} está en lista de espera para el partido del ${partidoDice(fila)}. Si no puedes ir, bórrate sin problema: le avisaremos de que queda plaza.`;
+  await crearAviso(jugadores.filter((id) => !yaLoSaben.includes(id)), texto, enlaceDe(fila.id),
+    { contexto, venceEn: +new Date(fila.empieza_at) });
 }
 
 function contextoCancelacion(fila) {

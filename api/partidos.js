@@ -18,7 +18,7 @@ import {
 import { misPartidos, partidosAbiertos, unPartido } from './_partidos-lista.js';
 import {
   avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado, avisarNuevoOrganizador,
-  avisarCanceladoVacio
+  avisarCanceladoVacio, avisarEnEspera
 } from './_partidos-avisos.js';
 import {
   editarPartido, avisarEdicion, cambios,
@@ -505,7 +505,7 @@ async function esperarme(req, res, user) {
   // plaza que despues `apuntarme` le negaba.
   const falta = await nivelQueFalta(partido, user.player_id);
   if (falta) return error(res, 'bad_level', 403, falta);
-  await entrarEnEspera(partido.id, user.player_id);
+  if (await entrarEnEspera(partido.id, user.player_id)) await avisarEnEspera(partido, quienEs(user), jugadores);
   res.status(200).json({ ok: true });
 }
 

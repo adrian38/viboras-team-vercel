@@ -74,8 +74,19 @@ async function conPlazas(filas, playerId) {
     FROM partido_plazas pl JOIN players j ON j.id = pl.player_id
     WHERE pl.partido_id = ANY(${ids}::int[])
     ORDER BY pl.puesto`;
+  const { rows: esperan } = await sql`
+    SELECT e.partido_id, j.name AS nombre FROM partido_espera e JOIN players j ON j.id = e.player_id
+    WHERE e.partido_id = ANY(${ids}::int[]) ORDER BY e.apuntado_at`;
   const ocupadas = await conFotos(rows, 'player_id');
-  return filas.map((f) => aPartido(f, plazasDe(ocupadas, f.id), playerId));
+  return filas.map((f) => conEspera(aPartido(f, plazasDe(ocupadas, f.id), playerId), esperan));
+}
+
+// Los nombres de la lista de espera, solo para quien juega o lo organiza: es
+// para que sepa que puede irse sin dejar el partido cojo. A los demas les
+// llega vacia. Lo comparte api/_amistosos-lista.js.
+export function conEspera(partido, esperan) {
+  const leToca = partido.admiteCambios && (partido.estoyDentro || partido.soyElCreador);
+  return { ...partido, esperando: leToca ? esperan.filter((e) => e.partido_id === partido.id).map((e) => e.nombre) : [] };
 }
 
 // Mis partidos pendientes: los que he creado, en los que tengo plaza o en cuya

@@ -381,9 +381,10 @@ export async function cancelarPartido(id, empate = false) {
 }
 
 export async function entrarEnEspera(partidoId, playerId) {
-  await sql`
+  const { rows } = await sql`
     INSERT INTO amistoso_espera (partido_id, player_id) VALUES (${partidoId}, ${playerId})
-    ON CONFLICT DO NOTHING`;
+    ON CONFLICT DO NOTHING RETURNING player_id`;
+  return rows.length > 0;
 }
 
 export async function salirDeEspera(partidoId, playerId) {
