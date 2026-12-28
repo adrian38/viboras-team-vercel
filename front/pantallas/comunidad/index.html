@@ -30,7 +30,7 @@
    theme.css, como Avisos y Partidos, y los margenes son los del body: antes
    tenia su titulo blanco de 22 px a la izquierda y 16 px de lateral propios,
    y al cambiar de pestana todo saltaba. */
-.comunidad{max-width:760px;gap:0}
+.comunidad{gap:0}
 .presentacion{position:relative;margin-bottom:var(--vt-sm)}
 /* El contador es .vt-chip--gold (theme.css), sin repintar. */
 .contador{white-space:nowrap}
@@ -100,6 +100,8 @@
    /tournaments: con --vt-faint estas 12 px se quedan en 3,4 de contraste. */
 .dato__clave{display:block;font-family:var(--vt-font-head);font-size:12px;line-height:14px;letter-spacing:0.06em;text-transform:uppercase;color:var(--vt-muted)}
 .dato__valor{display:flex;align-items:center;justify-content:center;gap:2px;font-family:var(--vt-font-head);font-size:14px;line-height:18px;font-weight:700;color:var(--vt-text);overflow-wrap:anywhere}
+/* A 320 px, «Calificación» pedia 2 px mas de los que tiene su casilla. */
+@media(max-width:360px){.dato__clave{letter-spacing:0}}
 .dato--gold .dato__valor{color:var(--vt-gold-soft);text-transform:uppercase}
 .dato--calificacion .dato__valor{color:var(--vt-gold-light)}
 .dato:last-child .dato__valor{font-family:var(--vt-font-body);font-size:12px;line-height:16px;font-weight:500}
@@ -124,7 +126,7 @@
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
 </nav>
-<main class="vt-page comunidad">
+<main class="vt-page vt-page--narrow comunidad">
   <section class="presentacion" aria-labelledby="titulo-comunidad">
     <header class="vt-cabecera">
       <h1 class="vt-gold" id="titulo-comunidad">Comunidad Víboras</h1>

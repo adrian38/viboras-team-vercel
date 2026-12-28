@@ -1336,7 +1336,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  * sus acciones, la de inscritos medía 683 px en los 303 de la tarjeta y la ✕
  * de quitar quedaba fuera de la vista. Lo que no cabe en la fila baja a
  * .vt-orden__detalle, que ocupa la linea entera bajo el nombre. */
-.vt-orden{list-style:none;margin:var(--vt-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.vt-orden{list-style:none;margin:var(--vt-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--vt-sm)}
+/* El hueco es solo el de arriba: el margen que trae todo <li> se le sumaba (12
+ * px, y otros 8 bajo la ultima fila). */
+.vt-orden > li{margin-bottom:0}
 .vt-orden__titulo{
   margin-top:var(--vt-sm);
   font-family:var(--vt-font-head);font-size:12px;font-weight:700;
