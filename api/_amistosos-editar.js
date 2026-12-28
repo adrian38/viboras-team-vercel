@@ -76,7 +76,7 @@ export async function avisarEdicion({ antes, ahora, quedan, ocupadas, quitados }
   const nuevo = antes.creador_player_id !== ahora.creador_player_id ? ahora.creador_player_id : null;
   const anterior = quitados.find((j) => j.id === antes.creador_player_id);
   for (const jugador of quitados) {
-    await avisarQuitado(antes, quien, jugador, quedan, jugador.id === antes.creador_player_id ? nuevo : null);
+    await avisarQuitado(antes, quien, jugador, quedan, jugador.id === antes.creador_player_id ? nuevo : null, 4 - ocupadas + quitados.length);
   }
   if (ahora.cancelado_at) {
     await avisarCanceladoVacio(antes, await enEsperaDe(antes.id));

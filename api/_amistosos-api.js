@@ -174,7 +174,7 @@ async function darmeDeBaja(res, partido, user) {
   }
   const nuevo = partido.creador_player_id === user.player_id
     ? await pasarOrganizacion(partido.id, user.player_id, quedan) : null;
-  await avisarBaja(partido, quienEs(user), quedan, nuevo);
+  await avisarBaja(partido, quienEs(user), quedan, nuevo, 4 - await ocupadasDe(partido.id));
   if (nuevo) await avisarNuevoOrganizador(partido, nuevo, `${quienEs(user).nombre} se ha borrado`);
   if (estaba === 4) await avisarPlazaLibre(partido, await enEsperaDe(partido.id));
   const organiza = nuevo ? await apuntadoEn(partido.id, nuevo) : null;
@@ -206,7 +206,7 @@ async function sacar(req, res, user) {
   }
   const nuevo = jugador.id === partido.creador_player_id
     ? await pasarOrganizacion(partido.id, jugador.id, quedan) : null;
-  await avisarQuitado(partido, quienEs(user), { id: jugador.id, nombre: jugador.name }, quedan, nuevo);
+  await avisarQuitado(partido, quienEs(user), { id: jugador.id, nombre: jugador.name }, quedan, nuevo, 4 - await ocupadasDe(partido.id));
   if (nuevo) await avisarNuevoOrganizador(partido, nuevo, `${quienEs(user).nombre} ha quitado a ${jugador.name}`);
   if (estaba === 4) await avisarPlazaLibre(partido, await enEsperaDe(partido.id));
   res.status(200).json({ ok: true });
