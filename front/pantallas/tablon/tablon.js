@@ -189,6 +189,7 @@ function limpiarFoto() {
   document.getElementById('previa').removeAttribute('src');
   document.getElementById('btnQuitarFoto').hidden = true;
   document.getElementById('estadoFoto').textContent = '';
+  document.getElementById('errorFoto').textContent = '';
   fotoNueva = null;
 }
 
@@ -200,6 +201,7 @@ function abrirAlta() {
   document.getElementById('categoria').value = 'general';
   window.vtControles?.actualizar(document.getElementById('categoria'));
   document.getElementById('estadoForm').textContent = '';
+  document.getElementById('errorForm').textContent = '';
   document.getElementById('btnPublicar').textContent = 'Publicar aviso';
   limpiarFoto();
   verFormulario(true);
@@ -215,6 +217,7 @@ function abrirEdicion(a) {
   document.getElementById('categoria').value = a.categoria;
   window.vtControles?.actualizar(document.getElementById('categoria'));
   document.getElementById('estadoForm').textContent = '';
+  document.getElementById('errorForm').textContent = '';
   document.getElementById('btnPublicar').textContent = 'Guardar cambios';
   limpiarFoto();
   if (a.tieneImagen) {
@@ -265,6 +268,7 @@ async function elegirFoto() {
   const fichero = document.getElementById('foto').files[0];
   const estado = document.getElementById('estadoFoto');
   if (!fichero) return;
+  document.getElementById('errorFoto').textContent = '';
   estado.textContent = 'Preparando la foto…';
   try {
     fotoNueva = await reescalar(fichero);
@@ -275,7 +279,8 @@ async function elegirFoto() {
     estado.textContent = `Lista: ${Math.round(fotoNueva.length / 1024)} KB.`;
   } catch (e) {
     fotoNueva = null;
-    estado.textContent = e.message;
+    estado.textContent = '';
+    document.getElementById('errorFoto').textContent = e.message;
   }
 }
 
@@ -304,10 +309,12 @@ function cuerpoDelAviso() {
 
 async function guardar() {
   const estado = document.getElementById('estadoForm');
+  const error = document.getElementById('errorForm');
+  error.textContent = '';
   const boton = document.getElementById('btnPublicar');
   const cuerpo = cuerpoDelAviso();
-  if (cuerpo.titulo.length < 3) { estado.textContent = 'Pon un título.'; return; }
-  if (cuerpo.texto.length < 5) { estado.textContent = 'Escribe el mensaje.'; return; }
+  if (cuerpo.titulo.length < 3) { error.textContent = 'Pon un título.'; return; }
+  if (cuerpo.texto.length < 5) { error.textContent = 'Escribe el mensaje.'; return; }
   if (editando) cuerpo.id = editando.id;
   boton.disabled = true;
   estado.textContent = editando ? 'Guardando…' : 'Publicando y avisando al grupo…';
@@ -320,8 +327,9 @@ async function guardar() {
     await cargar();
     window.vtToast(editando ? 'Aviso guardado' : 'Aviso publicado');
   } catch (e) {
-    estado.textContent = e.message;
+    error.textContent = e.message;
   } finally {
+    estado.textContent = '';
     boton.disabled = false;
   }
 }

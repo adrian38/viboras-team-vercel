@@ -185,7 +185,7 @@ async function crearInvitado(caja, destino) {
   const r = await pedir('/api/write?action=apocalipsis', {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ op: 'invitado', eventId: estado.id, ...datos })
-  });
+  }).catch(() => ({ ok: false }));
   if (!r.ok) { nota.textContent = (r.cuerpo && r.cuerpo.message) || 'No se ha podido crear. Inténtalo otra vez.'; return; }
   estado.datos.invitados = [...(estado.datos.invitados || []), r.cuerpo.nombre];
   destino.push({ nombre: r.cuerpo.nombre, lado: datos.lado });

@@ -24,10 +24,11 @@ function elegirTipo(boton) {
 
 async function enviar() {
   const estado = document.getElementById('estado');
+  const error = document.getElementById('errorEnviar');
+  error.textContent = '';
   const caja = document.getElementById('texto');
   const texto = caja.value.trim();
-  if (!tipoElegido) { estado.textContent = 'Elige si es una sugerencia o una queja.'; return; }
-  if (texto.length < 5) { estado.textContent = 'Escribe un poco más.'; caja.focus(); return; }
+  if (texto.length < 5) { error.textContent = 'Escribe un poco más.'; caja.focus(); return; }
   const boton = document.getElementById('enviar');
   boton.disabled = true;
   estado.textContent = 'Enviando…';
@@ -38,11 +39,11 @@ async function enviar() {
     });
     caja.value = '';
     contarLetras();
-    estado.textContent = '';
     window.vtToast('Enviado. Gracias, los administradores ya lo tienen.');
   } catch (e) {
-    estado.textContent = e.message;
+    error.textContent = e.message;
   } finally {
+    estado.textContent = '';
     boton.disabled = false;
   }
 }

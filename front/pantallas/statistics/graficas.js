@@ -152,6 +152,8 @@
     const ficheros = [...entrada.files].reverse();
     entrada.value = '';
     if (!ficheros.length) return;
+    const error = document.getElementById('graficasError');
+    error.textContent = '';
     let hechas = 0;
     try {
       for (const fichero of ficheros) {
@@ -163,11 +165,11 @@
         });
         hechas++;
       }
-      estado.textContent = '';
       window.vtToast(hechas === 1 ? 'Gráfica subida' : `${hechas} gráficas subidas`);
     } catch (e) {
-      estado.textContent = hechas ? `Subidas ${hechas} de ${ficheros.length}. ${e.message}` : e.message;
+      error.textContent = hechas ? `Subidas ${hechas} de ${ficheros.length}. ${e.message}` : e.message;
     }
+    estado.textContent = '';
     await cargar();
   }
 
