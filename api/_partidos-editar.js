@@ -129,7 +129,8 @@ export function cambios(antes, ahora) {
 // Solo avisa si cambio algo que afecte a quien va a jugar: tocar el
 // nivel no despierta cuatro moviles.
 // Si estaba completo, pudieron guardarlo en su calendario, que no se entera solo.
-async function avisarCambio(antes, ahora, quien, jugadores, completo) {
+// La misma para un amistoso (`api/_amistosos-editar.js`).
+export async function avisarCambio(antes, ahora, quien, jugadores, completo) {
   const lista = cambios(antes, ahora);
   if (!lista.length) return;
   const texto = `${quien.nombre} ha cambiado el partido del ${partidoDice(antes)}: ${lista.join(', ')}.`;

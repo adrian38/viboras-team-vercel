@@ -1,16 +1,15 @@
 // Editar un amistoso: la misma sentencia que `editarPartido` de
 // `api/_partidos-editar.js`, sobre las tablas de amistosos. Los textos de
-// los avisos y la lista de cambios no dependen de la tabla y se importan de
+// los avisos y el de los cambios no dependen de la tabla y se importan de
 // alli, para que un amistoso y uno de ranking digan lo mismo.
 //
 // El tipo no se cambia aqui: un amistoso que pasa a ranking se muda de tabla
 // (`api/_mudanza.js`, fase 2 de ai_context/amistosos.md) despues de guardar
 // lo demas aqui.
 import { sql } from './_sql.js';
-import { crearAviso } from './_avisos.js';
 import { enEsperaDe } from './_amistosos.js';
-import { avisarCanceladoVacio, avisarNuevoOrganizador, avisarQuitado, partidoDice } from './_partidos-avisos.js';
-import { cambios, avisarPlazaLibre } from './_partidos-editar.js';
+import { avisarCanceladoVacio, avisarNuevoOrganizador, avisarQuitado } from './_partidos-avisos.js';
+import { avisarCambio, avisarPlazaLibre } from './_partidos-editar.js';
 import { sellarVencidos } from './_amistosos-cron.js';
 
 // El solape se mira contra los otros amistosos y contra los de ranking.
@@ -91,19 +90,4 @@ export async function avisarEdicion({ antes, ahora, quedan, ocupadas, quitados }
   if (ahora.duracion_min < 120) await sql`DELETE FROM amistoso_avisos WHERE partido_id = ${antes.id} AND clave = 'reserva:2'`;
   await sellarVencidos(antes.id);
   await avisarCambio(antes, ahora, quien, quedan, ocupadas === 4);
-}
-
-const cambiaHorario = (antes, ahora) => +new Date(antes.empieza_at) !== +new Date(ahora.empieza_at)
-  || antes.duracion_min !== ahora.duracion_min;
-const cambiaSede = (antes, ahora) => antes.sede !== ahora.sede || antes.sede_libre !== ahora.sede_libre;
-
-// Si estaba completo, pudieron guardarlo en su calendario, que no se entera solo.
-async function avisarCambio(antes, ahora, quien, jugadores, completo) {
-  const lista = cambios(antes, ahora);
-  if (!lista.length) return;
-  const texto = `${quien.nombre} ha cambiado el partido del ${partidoDice(antes)}: ${lista.join(', ')}.`;
-  const afectaAlPlan = cambiaHorario(antes, ahora) || cambiaSede(antes, ahora);
-  const calendario = completo && afectaAlPlan ? ' Si lo guardaste en tu calendario, cámbialo también allí.' : '';
-  const contexto = afectaAlPlan ? { evento: 'cambio', partidoId: ahora.id } : undefined;
-  await crearAviso(jugadores.filter((p) => p !== quien.id), texto + calendario, `/partido?id=${ahora.id}`, { contexto, venceEn: +new Date(ahora.empieza_at) });
 }
