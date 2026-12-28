@@ -52,9 +52,8 @@ function contarLetras() {
   document.getElementById('letras').textContent = `${document.getElementById('texto').value.length} / 2000`;
 }
 
-function fecha(cuando) {
-  return new Date(cuando).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
+// front/comun/vt-cuando.js
+const fecha = vtCuando.diaYHora;
 
 function pintarMensaje(m) {
   const fila = el('div', m.nuevo ? 'mensaje mensaje--nuevo' : 'mensaje');

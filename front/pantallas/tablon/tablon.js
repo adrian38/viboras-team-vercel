@@ -36,9 +36,8 @@ function icono(nombre) {
   return n;
 }
 
-function fecha(cuando) {
-  return new Date(cuando).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
+// front/comun/vt-cuando.js
+const fecha = vtCuando.diaYHora;
 
 // ---- Pintar la lista ----
 
@@ -73,7 +72,7 @@ function herramientasDeAviso(a) {
   editar.addEventListener('click', () => abrirEdicion(a));
   const quitar = el('button', 'vt-btn vt-btn--danger vt-btn--sm', 'Borrar');
   quitar.type = 'button';
-  quitar.addEventListener('click', () => borrar(a));
+  quitar.addEventListener('click', () => vtDom.unaVez(quitar, () => borrar(a)));
   caja.appendChild(editar);
   caja.appendChild(quitar);
   return caja;

@@ -213,7 +213,7 @@ function pintarPendientes(filas){
     datos.append(nombre, correo)
     if(f.signup_form) datos.appendChild(respuestasDePendiente(f.signup_form))
     fila.appendChild(datos)
-    fila.appendChild(botonesDePendiente(f.id))
+    fila.appendChild(botonesDePendiente(f.id, f.player_name || f.requested_player_name || f.email))
     caja.appendChild(fila)
   }
 }
@@ -247,7 +247,7 @@ function respuestasDePendiente(r){
   return caja
 }
 
-function botonesDePendiente(id){
+function botonesDePendiente(id, quien){
   const acciones = document.createElement('div')
   acciones.className = 'vt-row pendiente__acciones'
   const rol = document.createElement('select')
@@ -260,17 +260,23 @@ function botonesDePendiente(id){
   aprobar.onclick = () => conBoton(aprobar, 'Aprobando...', async () => {
     limpiarAviso()
     await llamar('approveUser', {id, role: rol.value})
+    window.vtToast('Cuenta aprobada.')
     await cargarPendientes()
   })
   acciones.appendChild(rol)
   const rechazar = document.createElement('button')
   rechazar.className = 'vt-btn vt-btn--danger vt-btn--sm'
   rechazar.textContent = 'Rechazar'
-  rechazar.onclick = () => conBoton(rechazar, 'Rechazando...', async () => {
-    limpiarAviso()
-    await llamar('rejectUser', {id})
-    await cargarPendientes()
-  })
+  // Se pregunta antes: el servidor se lo dice por correo al momento.
+  rechazar.onclick = async () => {
+    if(!await vtDialogo.confirmar({ titulo: `¿Rechazar a ${quien}?`, texto: 'Le mandaremos un correo diciéndoselo.', aceptar: 'Rechazar', peligro: true })) return
+    await conBoton(rechazar, 'Rechazando...', async () => {
+      limpiarAviso()
+      const { rejected } = await llamar('rejectUser', {id})
+      window.vtToast(rejected ? 'Cuenta rechazada.' : 'Esa cuenta ya no estaba pendiente.')
+      await cargarPendientes()
+    })
+  }
   acciones.appendChild(aprobar)
   acciones.appendChild(rechazar)
   return acciones

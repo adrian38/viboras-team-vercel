@@ -14,7 +14,7 @@
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo)
   }, 'Inténtalo otra vez.');
 
-  const fecha = (v) => (v ? new Date(v).toLocaleDateString('es-ES') : '—');
+  const fecha = (v) => (v ? vtCuando.dia(v) : '—');
 
   // Las filas del directorio. Si falla, el directorio sale sin ellos.
   async function filas() {
@@ -55,11 +55,14 @@
   }
 
   // Cada boton pregunta antes con el dialogo comun y, si sale bien, vuelve a
-  // la lista ya cargada de nuevo (`listo`).
+  // la lista ya cargada de nuevo (`listo`). `pregunta.falta()` dice lo que
+  // queda por elegir, si queda algo: se mira antes de preguntar.
   function accion(texto, clase, pregunta, hacer, ctx) {
     return el('button', { type: 'button', class: `vt-btn ${clase}`, texto, onclick: async () => {
-      if (!await vtDialogo.confirmar(pregunta)) return;
-      ctx.error.hidden = true;
+      const falta = pregunta.falta && pregunta.falta();
+      ctx.error.textContent = falta || '';
+      ctx.error.hidden = !falta;
+      if (falta || !await vtDialogo.confirmar(pregunta)) return;
       try {
         await hacer();
         await ctx.listo(pregunta.hecho);
@@ -106,11 +109,8 @@
     if (i.propuestas.length === 1) elegir.value = String(i.propuestas[0].id);
     const boton = accion('Asociar', 'vt-btn--ghost', {
       titulo: '¿Asociarlo a este socio?', texto: `Sus amistosos pasan a la ficha del socio, que recibe un aviso. Se borran su contacto de invitado y su enlace. Se puede deshacer, pero eso no vuelve.`,
-      aceptar: 'Asociar', hecho: 'Invitado asociado'
-    }, () => {
-      if (!elegir.value) throw new Error('Elige a qué socio.');
-      return post('invitado-asociar', { invitadoId: i.id, playerId: Number(elegir.value) });
-    }, ctx);
+      aceptar: 'Asociar', hecho: 'Invitado asociado', falta: () => (elegir.value ? '' : 'Elige a qué socio.')
+    }, () => post('invitado-asociar', { invitadoId: i.id, playerId: Number(elegir.value) }), ctx);
     return tarjeta('Es un socio', el('p', { class: 'vt-small vt-muted vt-mb-0', texto: 'Si se ha dado de alta en el grupo, sus amistosos de invitado pueden pasar a su ficha.' }),
       el('label', { class: 'vt-field' }, ['Socio', elegir]), el('div', { class: 'vt-acciones' }, boton));
   }
