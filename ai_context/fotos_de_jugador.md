@@ -5,7 +5,7 @@ foto de avatar».
 
 ## Qué hace
 
-En Comunidad, tocar el avatar con foto abre el visor compartido con zoom.
+En Comunidad y en la ficha de un jugador, tocar el avatar con foto abre el visor compartido con zoom.
 Tocar el resto de la tarjeta abre la ficha del jugador. Las iniciales sin
 foto siguen la navegación de la tarjeta.
 
