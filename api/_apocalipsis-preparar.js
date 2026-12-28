@@ -252,7 +252,7 @@ export async function generarParejas(body, previa) {
 function mensajeDeConflicto(c, nombres) {
   if (c.tipo === 'lados') {
     const lado = c.lado === 'drive' ? 'drive' : 'revés';
-    return `Hay más jugadores que solo juegan al ${lado} que parejas: sobran ${c.sobran}. Cambia el lado de alguno para este torneo o haz las parejas a mano. Son: ${nombres.join(', ')}.`;
+    return `Hay más jugadores que solo juegan al ${lado} que parejas: ${c.sobran === 1 ? 'sobra 1' : `sobran ${c.sobran}`}. Cambia el lado de alguno para este torneo o haz las parejas a mano. Son: ${nombres.join(', ')}.`;
   }
   if (c.tipo === 'rating') return `Falta el rating de ${nombres.join(', ')}. Usa el sorteo libre o haz las parejas a mano.`;
   return c.mensaje || 'No salen las parejas.';

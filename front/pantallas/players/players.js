@@ -111,7 +111,9 @@
         [match.s11, match.s21],
         [match.s12, match.s22],
         [match.s13, match.s23]
-      ].filter(([a, b]) => {
+        // Por tiempo solo hay un set: el segundo guarda quien gano el
+        // desempate, y saldria como «1-0» (/tournaments tampoco lo pinta).
+      ].slice(0, String(match.format || '').startsWith('timed_games') ? 1 : 3).filter(([a, b]) => {
         if (a === null || a === undefined || b === null || b === undefined) return false;
         const ai = Number.parseInt(String(a).trim(), 10);
         const bi = Number.parseInt(String(b).trim(), 10);

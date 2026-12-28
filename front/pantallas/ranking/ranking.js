@@ -178,7 +178,7 @@ const CATEGORIAS = {
     celdas: (f) => [f.partidos, f.torneos],
     puntos: (f) => f.partidos + f.torneos,
     escribir: (v) => v.toLocaleString('es-ES'),
-    vacio: 'Nadie ha jugado todavia en este periodo'
+    vacio: 'Nadie ha jugado todavía en este periodo'
   },
   fairplay: {
     nombre: 'Fair play',
@@ -196,7 +196,7 @@ const CATEGORIAS = {
     celdas: (f) => [Math.round(f.inicio), Math.round(f.actual)],
     puntos: (f) => f.actual - f.inicio,
     escribir: conSigno,
-    vacio: 'Todavia no hay niveles que comparar'
+    vacio: 'Todavía no hay niveles que comparar'
   }
 };
 
