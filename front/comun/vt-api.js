@@ -10,10 +10,11 @@
   }
 
   // Para decidir segun el codigo HTTP o leer el cuerpo de un rechazo
-  // (/pozo, /apocalipsis). Un fallo de red sigue rechazando la promesa.
+  // (/pozo, /apocalipsis). Un fallo de red rechaza la promesa, con el motivo
+  // en castellano: el del navegador («Failed to fetch») llegaba a la pantalla.
   // `ok` exige una respuesta 2xx y un cuerpo que no diga ok:false.
   async function respuesta(url, opciones) {
-    const res = await fetch(url, opciones);
+    const res = await fetch(url, opciones).catch(() => { throw new Error('No hay conexión. Inténtalo otra vez.'); });
     let cuerpo = null;
     try { cuerpo = await res.json(); } catch { cuerpo = null; }
     return { ok: res.ok && cuerpo && cuerpo.ok !== false, status: res.status, cuerpo };

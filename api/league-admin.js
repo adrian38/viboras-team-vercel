@@ -11,6 +11,8 @@ const MAX_PHASES = 10;
 // la base como "duplicate key value violates unique constraint".
 function motivo(err, porDefecto) {
   if (err && err.code === '23505') return 'Ya hay un torneo o un grupo de liga con ese nombre.';
+  // Con `code` es un error de Postgres, en ingles: se queda en el registro.
+  if (err && err.code) return porDefecto;
   return err && err.message ? err.message : porDefecto;
 }
 
@@ -43,25 +45,25 @@ async function createLeague(req, res) {
     const substitutionGroups = normalizeSubstitutionGroupsInput(data?.substitution_groups);
 
     if (groupCount < 1 || groupCount > MAX_GROUPS) {
-      res.status(400).json({ ok: false, error: `La cantidad de grupos debe estar entre 1 y ${MAX_GROUPS}` });
+      res.status(400).json({ ok: false, error: 'bad_request', message: `La cantidad de grupos debe estar entre 1 y ${MAX_GROUPS}` });
       return;
     }
     if (phaseCount < 1 || phaseCount > MAX_PHASES) {
-      res.status(400).json({ ok: false, error: `La cantidad de fases debe estar entre 1 y ${MAX_PHASES}` });
+      res.status(400).json({ ok: false, error: 'bad_request', message: `La cantidad de fases debe estar entre 1 y ${MAX_PHASES}` });
       return;
     }
     if (groupNames.length !== groupCount) {
-      res.status(400).json({ ok: false, error: 'El número de nombres de grupo no coincide con la cantidad indicada' });
+      res.status(400).json({ ok: false, error: 'bad_request', message: 'El número de nombres de grupo no coincide con la cantidad indicada' });
       return;
     }
     if (phases.length !== phaseCount) {
-      res.status(400).json({ ok: false, error: 'El número de fases no coincide con la cantidad indicada' });
+      res.status(400).json({ ok: false, error: 'bad_request', message: 'El número de fases no coincide con la cantidad indicada' });
       return;
     }
 
     const malNombre = problemaDeLosNombres(name, groupNames);
     if (malNombre) {
-      res.status(400).json({ ok: false, error: malNombre });
+      res.status(400).json({ ok: false, error: 'bad_request', message: malNombre });
       return;
     }
 
@@ -94,10 +96,7 @@ async function createLeague(req, res) {
     res.status(200).json({ ok: true, leagueId: rows[0].id, groupCount, phaseCount, eventCount: rows[0].eventos });
   } catch (error) {
     console.error('league-admin:createLeague error', error);
-    res.status(400).json({
-      ok: false,
-      error: motivo(error, 'Error al crear la liga')
-    });
+    res.status(400).json({ ok: false, error: 'bad_request', message: motivo(error, 'Error al crear la liga') });
   }
 }
 
@@ -107,11 +106,11 @@ async function createLeagueBracket(req, res) {
     const data = await readBody(req);
     const leagueId = data && data.league_id ? Number(data.league_id) : null;
     const csvText = String(data?.csv || '');
-    if (!leagueId) { res.status(400).json({ ok: false, error: 'Falta league_id' }); return; }
+    if (!leagueId) { res.status(400).json({ ok: false, error: 'bad_request', message: 'Falta league_id' }); return; }
     const rows = parseRows(csvText);
 
     const leagueQ = await sql`SELECT id, name FROM leagues WHERE id = ${leagueId}`;
-    if (!leagueQ.rows || leagueQ.rows.length === 0) { res.status(400).json({ ok: false, error: 'Liga no encontrada' }); return; }
+    if (!leagueQ.rows || leagueQ.rows.length === 0) { res.status(400).json({ ok: false, error: 'bad_request', message: 'Liga no encontrada' }); return; }
     const league = leagueQ.rows[0];
 
     const playersQ = await sql`SELECT id, name FROM players WHERE active = TRUE`;
@@ -121,7 +120,7 @@ async function createLeagueBracket(req, res) {
       const r = rows[ri];
       for (const name of [r.p1, r.p2, r.p3, r.p4]) {
         if (!activeNames.has(name)) {
-          res.status(400).json({ ok: false, error: `Línea ${ri + 1}: No existe el jugador con nombre "${name}" o no está activo` });
+          res.status(400).json({ ok: false, error: 'bad_request', message: `Línea ${ri + 1}: No existe el jugador con nombre "${name}" o no está activo` });
           return;
         }
       }
@@ -133,7 +132,7 @@ async function createLeagueBracket(req, res) {
       const eventName = `${league.name}_${r.group}_Fase${r.phase}`;
       const evQ = await sql`SELECT id, start_date FROM events WHERE league_id = ${leagueId} AND name = ${eventName} LIMIT 1`;
       if (!evQ.rows || evQ.rows.length === 0) {
-        res.status(400).json({ ok: false, error: `Línea ${ri + 1}: No existe el grupo ${r.group} y fase ${r.phase} para la liga seleccionada` });
+        res.status(400).json({ ok: false, error: 'bad_request', message: `Línea ${ri + 1}: No existe el grupo ${r.group} y fase ${r.phase} para la liga seleccionada` });
         return;
       }
       const ev = evQ.rows[0];
@@ -151,7 +150,7 @@ async function createLeagueBracket(req, res) {
     res.status(200).json({ ok: true, inserted: partidos.length });
   } catch (err) {
     console.error('league-admin:createLeagueBracket error', err);
-    res.status(400).json({ ok: false, error: motivo(err, 'Error al crear el cuadro') });
+    res.status(400).json({ ok: false, error: 'bad_request', message: motivo(err, 'Error al crear el cuadro') });
   }
 }
 
@@ -207,7 +206,7 @@ async function createPozoTournament(req, res) {
     const csvText = String(data?.csv || '');
 
     const problema = problemaDelTorneo(name, startDate, endDate);
-    if (problema) { res.status(400).json({ ok: false, error: problema }); return; }
+    if (problema) { res.status(400).json({ ok: false, error: 'bad_request', message: problema }); return; }
 
     const rows = parseCsvRows(csvText);
     const ids = await idsDeActivos();
@@ -215,7 +214,7 @@ async function createPozoTournament(req, res) {
     for (const row of rows) {
       for (const playerName of [row.player1, row.player2, row.player3, row.player4]) {
         if (!ids.has(playerName)) {
-          res.status(400).json({ ok: false, error: `El nombre "${playerName}" no existe en la tabla players` });
+          res.status(400).json({ ok: false, error: 'bad_request', message: `El nombre "${playerName}" no está en la lista de jugadores activos` });
           return;
         }
       }
@@ -230,10 +229,7 @@ async function createPozoTournament(req, res) {
     res.status(200).json({ ok: true, eventId });
   } catch (err) {
     console.error('league-admin:createPozoTournament error', err);
-    res.status(400).json({
-      ok: false,
-      error: motivo(err, 'Error al crear el torneo')
-    });
+    res.status(400).json({ ok: false, error: 'bad_request', message: motivo(err, 'Error al crear el torneo') });
   }
 }
 
@@ -247,14 +243,14 @@ async function createCompasTournament(req, res) {
     const csvText = String(data?.csv || '');
 
     const problema = problemaDelTorneo(name, startDate, endDate);
-    if (problema) { res.status(400).json({ ok: false, error: problema }); return; }
+    if (problema) { res.status(400).json({ ok: false, error: 'bad_request', message: problema }); return; }
 
     const rows = parseCompasRows(csvText);
     const ids = await idsDeActivos();
 
     for (const row of rows) {
       for (const playerName of [row.player1, row.player2, row.player3, row.player4]) {
-        if (!ids.has(playerName)) { res.status(400).json({ ok: false, error: `El nombre "${playerName}" no existe en la tabla players` }); return; }
+        if (!ids.has(playerName)) { res.status(400).json({ ok: false, error: 'bad_request', message: `El nombre "${playerName}" no está en la lista de jugadores activos` }); return; }
       }
     }
 
@@ -265,7 +261,7 @@ async function createCompasTournament(req, res) {
     res.status(200).json({ ok: true, eventId });
   } catch (err) {
     console.error('league-admin:createCompasTournament error', err);
-    res.status(400).json({ ok: false, error: motivo(err, 'Error al crear el torneo') });
+    res.status(400).json({ ok: false, error: 'bad_request', message: motivo(err, 'Error al crear el torneo') });
   }
 }
 
@@ -287,18 +283,18 @@ async function deleteTournament(req, res) {
     const data = await readBody(req);
     const eventId = asInt(data?.event_id, 0);
     if (!(eventId > 0)) {
-      res.status(400).json({ ok: false, error: 'Falta el torneo' });
+      res.status(400).json({ ok: false, error: 'bad_request', message: 'Falta el torneo' });
       return;
     }
 
     const { rows: eventos } = await sql`SELECT id, name, type FROM events WHERE id = ${eventId}`;
     if (!eventos.length) {
-      res.status(404).json({ ok: false, error: 'Ese torneo ya no existe.' });
+      res.status(404).json({ ok: false, error: 'not_found', message: 'Ese torneo ya no existe.' });
       return;
     }
     const tipo = String(eventos[0].type || '').toLowerCase();
     if (!EVENTOS_DE_TORNEO.includes(tipo)) {
-      res.status(400).json({ ok: false, error: `"${eventos[0].name}" no es un torneo: es un evento de tipo ${tipo || 'desconocido'}.` });
+      res.status(400).json({ ok: false, error: 'bad_request', message: `"${eventos[0].name}" no es un torneo: es un evento de tipo ${tipo || 'desconocido'}.` });
       return;
     }
 
@@ -312,7 +308,7 @@ async function deleteTournament(req, res) {
     res.status(200).json({ ok: true, name: rows[0].nombre, partidos: rows[0].partidos });
   } catch (err) {
     console.error('league-admin:deleteTournament error', err);
-    res.status(400).json({ ok: false, error: motivo(err, 'Error al borrar el torneo') });
+    res.status(400).json({ ok: false, error: 'bad_request', message: motivo(err, 'Error al borrar el torneo') });
   }
 }
 
@@ -324,7 +320,7 @@ async function updateLeagueSubstitutions(req, res) {
     const groups = normalizeSubstitutionGroupsInput(data?.substitution_groups);
 
     if (!Number.isFinite(leagueId) || leagueId <= 0) {
-      res.status(400).json({ ok: false, error: 'Falta la liga' });
+      res.status(400).json({ ok: false, error: 'bad_request', message: 'Falta la liga' });
       return;
     }
 
@@ -337,10 +333,7 @@ async function updateLeagueSubstitutions(req, res) {
     res.status(200).json({ ok: true, leagueId, substitution_groups: groups });
   } catch (error) {
     console.error('league-admin:updateLeagueSubstitutions error', error);
-    res.status(400).json({
-      ok: false,
-      error: error && error.message ? error.message : 'Error al guardar sustituciones'
-    });
+    res.status(400).json({ ok: false, error: 'bad_request', message: motivo(error, 'Error al guardar sustituciones') });
   }
 }
 

@@ -2,7 +2,7 @@
   "_comentario": "Perdonados: lo que ya pasaba del techo (60 lineas por funcion, 600 de JavaScript por fichero) cuando se puso la guarda. Esta lista solo encoge; --write nunca anade ni sube una entrada.",
   "funciones": {
     "api/_db.js:ensureSchema": 122,
-    "api/league-admin.js:createLeague": 71,
+    "api/league-admin.js:createLeague": 68,
     "front/pantallas/players/players.js:buildDailyHistoricalSeries": 127,
     "front/pantallas/players/players.js:renderChart": 82,
     "front/pantallas/rating-test/rating-test.js:parseTestResults": 115,

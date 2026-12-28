@@ -116,7 +116,6 @@
 
   async function leerNombres({ incluirInactivos = false } = {}) {
     const url = '/api/read?action=getNames&ts=' + Date.now() + (incluirInactivos ? '&includeInactive=1' : '');
-    // Sin red, `respuesta` rechaza con el texto del navegador, en ingles.
     const { ok, cuerpo } = await global.vtApi.respuesta(url).catch(() => ({ ok: false }));
     if (!ok || !Array.isArray(cuerpo.names)) throw new Error('No se pudo cargar la lista de jugadores.');
     return cuerpo.names;

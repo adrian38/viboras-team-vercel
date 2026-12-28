@@ -17,7 +17,7 @@
     const r = await vtApi.respuesta(url, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos)
     });
-    if (!r.ok || !r.cuerpo.ok) throw new Error(r.cuerpo?.message || r.cuerpo?.error || 'No se pudo completar.');
+    if (!r.ok || !r.cuerpo.ok) throw new Error(r.cuerpo?.message || 'No se pudo completar. Inténtalo otra vez.');
     return r.cuerpo;
   }
 
