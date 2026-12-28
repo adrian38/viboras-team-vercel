@@ -185,7 +185,7 @@ function applyFilter(){
     : esPozoSinConfirmar(selectedEvent) ? 'No se pudo cargar la clasificación del Pozo.' : ''
   error.hidden = !texto
   if(texto) vtCargando.fallo(error, texto, loadData)
-  document.getElementById('downloadBtn').disabled = Boolean(texto)
+  document.getElementById('downloadBtn').disabled = Boolean(texto) || !selectedEvent
   if(texto){
     document.getElementById('summary').replaceChildren()
     document.getElementById('tableContainer').replaceChildren()
@@ -223,6 +223,7 @@ function applyFilter(){
   summary.innerHTML = `${dateLine}<div>Total de partidos: ${filtered.length}</div>`
 
   lastFiltered = filtered
+  document.getElementById('downloadBtn').disabled = !filtered.length
   const eventType = (eventFiltered && eventFiltered.length) ? (eventFiltered[0].event_type || '') : ''
   renderTable(filtered, eventType)
   renderRating(eventFiltered, eventType, selectedEvent)

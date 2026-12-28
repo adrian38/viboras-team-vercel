@@ -116,13 +116,14 @@ function anadirJugador() {
   const usados = new Set([...b.jugadores, ...b.reservas].map((j) => j.nombre));
   const select = el('select', { class: 'vt-select', 'data-vt-busqueda': '', id: 'nuevoJugador' }, el('option', { value: '', texto: 'Elige un jugador' }));
   for (const n of candidatos()) if (!usados.has(n)) select.append(el('option', { value: n, texto: n }));
+  const error = el('p', { class: 'vt-nota-aviso vt-nota-aviso--error', role: 'alert' });
   const meter = (destino) => {
     const n = select.vtCombo ? select.vtCombo.valorFirme() : select.value;
-    if (!n) return;
+    if (!n) { error.textContent = 'Elige a alguien de la lista.'; return; }
     destino.push({ nombre: n, lado: null });
     pintarParticipantes();
   };
-  const caja = el('div', { class: 'vt-field vt-mt-md' }, el('label', { for: 'nuevoJugador', texto: 'Añadir jugador' }), select,
+  const caja = el('div', { class: 'vt-field vt-mt-md' }, el('label', { for: 'nuevoJugador', texto: 'Añadir jugador' }), select, error,
     el('div', { class: 'vt-row vt-mt-sm' },
       b.jugadores.length < estado.datos.formato.jugadores ? botonPeque('Inscribir', () => meter(b.jugadores), 'vt-btn--ghost') : null,
       botonPeque('A reservas', () => meter(b.reservas), 'vt-btn--ghost')));
