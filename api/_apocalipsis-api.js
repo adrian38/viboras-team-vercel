@@ -11,7 +11,7 @@
 // por ejemplo, las parejas no se tocan despues de empezar.
 //
 // Detalle: ai_context/torneo_apocalipsis.md
-import { ensureSchema, readBody, toInt } from './_db.js';
+import { ensureSchema, nombreDeTorneoValido, readBody, toInt } from './_db.js';
 import { ensureAuthSchema } from './_auth.js';
 import { ensureRatingSchema } from './_rating.js';
 import { leerMarcadorTorneo } from './_score.js';
@@ -85,7 +85,7 @@ export async function getApocalipsis(req, res, user) {
 async function crear(body, res) {
   const nombre = String(body?.nombre || '').trim();
   const fecha = String(body?.fecha || '').trim();
-  if (!nombre || nombre.length > 120 || /[<>"'`&]/.test(nombre)) {
+  if (!nombreDeTorneoValido(nombre)) {
     res.status(400).json({ ok: false, error: 'datos', message: 'El torneo necesita un nombre, sin símbolos.' });
     return;
   }
@@ -109,10 +109,11 @@ async function crear(body, res) {
 // marcadores ya apuntados, se para y se pregunta. Con `confirmar` se hace.
 async function conDependientes(res, evento, config, partidos, body, escribir) {
   const simulado = simular(config, partidos);
-  if (simulado.plan.perdidos && !body?.confirmar) {
+  const { perdidos } = simulado.plan;
+  if (perdidos && !body?.confirmar) {
     res.status(409).json({
-      ok: false, error: 'dependientes', perdidos: simulado.plan.perdidos,
-      message: `Esto cambia cruces que ya tienen resultado: se perderían ${simulado.plan.perdidos}.`
+      ok: false, error: 'dependientes', perdidos,
+      message: `Esto cambia cruces que ya tienen resultado: ${perdidos === 1 ? 'se perdería 1' : `se perderían ${perdidos}`}.`
     });
     return;
   }

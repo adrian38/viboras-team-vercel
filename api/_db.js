@@ -155,6 +155,11 @@ export function nombreDeJugadorValido(nombre) {
   return nombre.length >= 2 && nombre.length <= 60 && !/[<>"'`&]/.test(nombre);
 }
 
+// Lo mismo para el nombre de un torneo, una liga o un grupo.
+export function nombreDeTorneoValido(nombre) {
+  return nombre.length > 0 && nombre.length <= 120 && !/[<>"'`&]/.test(nombre);
+}
+
 // Dos nombres son el mismo sin mirar mayusculas, tildes ni espacios de mas:
 // "adrian  c" es "Adrián C", y dejarlo pasar pondria a dos personas casi
 // iguales en las tablas. Se compara en JavaScript y no en SQL: LOWER() no quita

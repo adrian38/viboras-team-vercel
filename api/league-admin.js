@@ -1,5 +1,5 @@
 import { sql } from './_sql.js';
-import { ensureSchema, readBody, EVENTOS_DE_TORNEO } from './_db.js';
+import { ensureSchema, nombreDeTorneoValido, readBody, EVENTOS_DE_TORNEO } from './_db.js';
 import { exigirSesion } from './_auth.js';
 import { avisarTorneo } from './_avisos.js';
 import { asInt, ensureValidDateText, normalizeDateToText, validatePhaseSchedule, buildEventName, normalizeSubstitutionGroupsInput, parseRows, parseCsvRows, parseCompasRows } from './_ligas.js';
@@ -11,6 +11,21 @@ const MAX_PHASES = 10;
 function motivo(err, porDefecto) {
   if (err && err.code === '23505') return 'Ya hay un torneo o un grupo de liga con ese nombre.';
   return err && err.message ? err.message : porDefecto;
+}
+
+// El nombre de la liga y los de sus grupos, que no se pueden repetir.
+function problemaDeLosNombres(liga, grupos) {
+  if (!liga) return 'Falta el nombre de la liga';
+  if (!nombreDeTorneoValido(liga)) return 'El nombre de la liga es demasiado largo o lleva símbolos';
+  const vistos = new Set();
+  for (let i = 0; i < grupos.length; i++) {
+    const nombre = String(grupos[i] ?? '').trim();
+    if (!nombre) return `Falta el nombre del grupo ${i + 1}`;
+    if (!nombreDeTorneoValido(nombre)) return `El nombre del grupo ${i + 1} es demasiado largo o lleva símbolos`;
+    if (vistos.has(nombre)) return 'Los nombres de los grupos deben ser únicos';
+    vistos.add(nombre);
+  }
+  return null;
 }
 
 async function createLeague(req, res) {
@@ -26,10 +41,6 @@ async function createLeague(req, res) {
     const phases = Array.isArray(data?.phases) ? data.phases : [];
     const substitutionGroups = normalizeSubstitutionGroupsInput(data?.substitution_groups);
 
-    if (!name) {
-      res.status(400).json({ ok: false, error: 'Falta el nombre de la liga' });
-      return;
-    }
     if (groupCount < 1 || groupCount > MAX_GROUPS) {
       res.status(400).json({ ok: false, error: `La cantidad de grupos debe estar entre 1 y ${MAX_GROUPS}` });
       return;
@@ -47,18 +58,10 @@ async function createLeague(req, res) {
       return;
     }
 
-    const uniqueGroupNames = new Set();
-    for (let i = 0; i < groupNames.length; i++) {
-      const value = String(groupNames[i] ?? '').trim();
-      if (!value) {
-        res.status(400).json({ ok: false, error: `Falta el nombre del grupo ${i + 1}` });
-        return;
-      }
-      if (uniqueGroupNames.has(value)) {
-        res.status(400).json({ ok: false, error: 'Los nombres de los grupos deben ser únicos' });
-        return;
-      }
-      uniqueGroupNames.add(value);
+    const malNombre = problemaDeLosNombres(name, groupNames);
+    if (malNombre) {
+      res.status(400).json({ ok: false, error: malNombre });
+      return;
     }
 
     const phaseRecords = [];
@@ -193,6 +196,10 @@ async function createPozoTournament(req, res) {
       res.status(400).json({ ok: false, error: 'Falta el nombre del torneo' });
       return;
     }
+    if (!nombreDeTorneoValido(name)) {
+      res.status(400).json({ ok: false, error: 'El nombre del torneo es demasiado largo o lleva símbolos' });
+      return;
+    }
     if (!startDate || !endDate) {
       res.status(400).json({ ok: false, error: 'Faltan las fechas del torneo' });
       return;
@@ -236,6 +243,7 @@ async function createCompasTournament(req, res) {
     const csvText = String(data?.csv || '');
 
     if (!name) { res.status(400).json({ ok: false, error: 'Falta el nombre del torneo' }); return; }
+    if (!nombreDeTorneoValido(name)) { res.status(400).json({ ok: false, error: 'El nombre del torneo es demasiado largo o lleva símbolos' }); return; }
     if (!startDate || !endDate) { res.status(400).json({ ok: false, error: 'Faltan las fechas del torneo' }); return; }
 
     const rows = parseCompasRows(csvText);
