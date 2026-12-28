@@ -26,11 +26,23 @@ function mostrarAviso(texto, ok){
 
 function limpiarAviso(){ $('aviso').hidden = true }
 
+// No se pudo preguntar quien eres: ni el formulario de entrar, que haria creer
+// que se cerro la sesion, ni el perfil. Reintentar es volver a la pantalla de
+// la que se venia, que lo pregunta otra vez.
+function sinRespuesta(){
+  const vengoDeOtra = new URLSearchParams(location.search).has('fallo')
+  $('cargando').hidden = false
+  vtCargando.fallo($('cargando'), 'No se pudo comprobar tu sesión. Mira la conexión y vuelve a intentarlo.',
+    () => { location.replace(vengoDeOtra ? destino() : location.href) })
+}
+
 // `async` y todo lo de dentro esperado: esta funcion es la tarea de
 // arranque del velo, asi que la pagina se destapa cuando ella termina. Lo
 // que se lance aqui sin esperar aparece DESPUES, encima de la pagina ya
 // visible, y eso es un flashazo.
 async function pintarSesion(user){
+  if(window.vtMeFallo && !user) return sinRespuesta()
+  if(user && new URLSearchParams(location.search).has('fallo')) return location.replace(destino())
   $('cargando').hidden = true
   $('panelSesion').hidden = !user
   $('panelAcceso').hidden = !!user
@@ -76,9 +88,13 @@ async function conBoton(boton, textoOcupado, tarea){
   finally{ enVuelo = false; boton.disabled = false; boton.innerHTML = original }
 }
 
+let enAlta = false
+const pestanasAcceso = vtSegmentos.montar($('pestanasAcceso'), { entrar: $('formEntrar'), alta: $('formAlta') },
+  'entrar', (cual) => elegirPestana(cual === 'alta'))
+
 function elegirPestana(alta){
-  $('tabEntrar').setAttribute('aria-selected', String(!alta))
-  $('tabAlta').setAttribute('aria-selected', String(alta))
+  enAlta = alta
+  pestanasAcceso.marcar(alta ? 'alta' : 'entrar')
   $('formEntrar').hidden = alta
   $('formAlta').hidden = !alta
   limpiarAviso()
@@ -213,7 +229,7 @@ function pintarPendientes(filas){
     datos.append(nombre, correo)
     if(f.signup_form) datos.appendChild(respuestasDePendiente(f.signup_form))
     fila.appendChild(datos)
-    fila.appendChild(botonesDePendiente(f.id))
+    fila.appendChild(botonesDePendiente(f.id, f.player_name || f.requested_player_name || f.email))
     caja.appendChild(fila)
   }
 }
@@ -247,7 +263,7 @@ function respuestasDePendiente(r){
   return caja
 }
 
-function botonesDePendiente(id){
+function botonesDePendiente(id, quien){
   const acciones = document.createElement('div')
   acciones.className = 'vt-row pendiente__acciones'
   const rol = document.createElement('select')
@@ -257,20 +273,26 @@ function botonesDePendiente(id){
   const aprobar = document.createElement('button')
   aprobar.className = 'vt-btn vt-btn--sm'
   aprobar.textContent = 'Aprobar'
-  aprobar.onclick = () => conBoton(aprobar, 'Aprobando...', async () => {
+  aprobar.onclick = () => conBoton(aprobar, 'Aprobando…', async () => {
     limpiarAviso()
     await llamar('approveUser', {id, role: rol.value})
+    window.vtToast('Cuenta aprobada')
     await cargarPendientes()
   })
   acciones.appendChild(rol)
   const rechazar = document.createElement('button')
   rechazar.className = 'vt-btn vt-btn--danger vt-btn--sm'
   rechazar.textContent = 'Rechazar'
-  rechazar.onclick = () => conBoton(rechazar, 'Rechazando...', async () => {
-    limpiarAviso()
-    await llamar('rejectUser', {id})
-    await cargarPendientes()
-  })
+  // Se pregunta antes: el servidor se lo dice por correo al momento.
+  rechazar.onclick = async () => {
+    if(!await vtDialogo.confirmar({ titulo: `¿Rechazar a ${quien}?`, texto: 'Le mandaremos un correo diciéndoselo.', aceptar: 'Rechazar', peligro: true })) return
+    await conBoton(rechazar, 'Rechazando…', async () => {
+      limpiarAviso()
+      const { rejected } = await llamar('rejectUser', {id})
+      window.vtToast(rejected ? 'Cuenta rechazada' : 'Esa cuenta ya no estaba pendiente')
+      await cargarPendientes()
+    })
+  }
   acciones.appendChild(aprobar)
   acciones.appendChild(rechazar)
   return acciones
@@ -281,7 +303,7 @@ async function cargarPendientes(){
     const json = await llamar('listPending')
     pintarPendientes(json.pending || [])
   }catch(e){
-    $('listaPendientes').innerHTML = '<p class="vt-estado">No se pudo cargar la lista. Recarga para intentarlo otra vez.</p>'
+    vtCargando.fallo($('listaPendientes'), 'No se pudo cargar la lista.', cargarPendientes)
   }
 }
 
@@ -320,12 +342,10 @@ window.addEventListener('storage', (ev) => { if(ev.key === CLAVE_INSCRIPCION) pi
 // Algun movil congela la pestana de fondo: al volver a ella se mira otra vez.
 document.addEventListener('visibilitychange', () => { if(!document.hidden) pintarInscripcion() })
 pintarInscripcion()
-$('tabEntrar').onclick = () => elegirPestana(false)
-$('tabAlta').onclick = () => elegirPestana(true)
 
 $('formEntrar').onsubmit = (ev) => {
   ev.preventDefault()
-  conBoton($('btnEntrar'), 'Entrando...', async () => {
+  conBoton($('btnEntrar'), 'Entrando…', async () => {
     limpiarAviso()
     await llamar('login', {email:$('entrarCorreo').value, password:$('entrarPassword').value})
     window.location.replace(destino())
@@ -334,7 +354,7 @@ $('formEntrar').onsubmit = (ev) => {
 
 $('formAlta').onsubmit = (ev) => {
   ev.preventDefault()
-  conBoton($('btnAlta'), 'Creando...', async () => {
+  conBoton($('btnAlta'), 'Creando…', async () => {
     limpiarAviso()
     await inscripcionLista
     if(!respuestasInscripcion()){ mostrarAviso('Rellena el formulario de inscripción antes de crear la cuenta.'); return }
@@ -347,7 +367,7 @@ $('formAlta').onsubmit = (ev) => {
   })
 }
 
-$('btnSalir').onclick = () => conBoton($('btnSalir'), 'Saliendo...', async () => {
+$('btnSalir').onclick = () => conBoton($('btnSalir'), 'Saliendo…', async () => {
   if (window.vtPush) await window.vtPush.baja()
   await llamar('logout', {})
   window.location.reload()
@@ -370,9 +390,9 @@ function esperarGoogle(){
 // Un solo callback para los dos botones: la libreria no admite uno por boton,
 // asi que se mira que pestana esta abierta.
 function alVolverDeGoogle(respuesta){
-  const esAlta = $('tabAlta').getAttribute('aria-selected') === 'true'
+  const esAlta = enAlta
   const boton = esAlta ? $('btnAlta') : $('btnEntrar')
-  conBoton(boton, 'Entrando...', async () => {
+  conBoton(boton, 'Entrando…', async () => {
     limpiarAviso()
     if(!esAlta){
       await llamar('googleLogin', {credential: respuesta.credential})

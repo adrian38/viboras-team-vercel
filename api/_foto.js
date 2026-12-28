@@ -1,4 +1,4 @@
-// La foto de cada jugador, la del circulo de /cuenta, /jugador y /comunidad.
+// La foto de cada jugador, la de todo circulo de iniciales de la aplicacion.
 // La sube cada uno desde /cuenta y solo la suya; la ve quien tenga sesion.
 // Detalle: ai_context/fotos_de_jugador.md
 //
@@ -35,6 +35,19 @@ export function ensureFotoSchema() {
 export function versionDeFoto(fecha) {
   return fecha ? new Date(fecha).getTime() : null;
 }
+
+// Las mismas filas, cada una con la version de la foto de su jugador en
+// `foto` (null si no tiene). `campo` es donde lleva el id del jugador.
+export async function conFotos(filas, campo = 'id') {
+  const ids = [...new Set(filas.map((f) => f[campo]).filter(Boolean))];
+  if (!ids.length) return filas;
+  await ensureFotoSchema();
+  const { rows } = await sql`SELECT player_id, updated_at FROM player_photos WHERE player_id = ANY(${ids}::int[])`;
+  const versiones = new Map(rows.map((r) => [r.player_id, versionDeFoto(r.updated_at)]));
+  return filas.map((f) => ({ ...f, foto: versiones.get(f[campo]) || null }));
+}
+
+export const fotoDe = async (id) => (await conFotos([{ id }]))[0].foto || null;
 
 // El data URL si vale, null si es «quitarla» y undefined si no sirve.
 function fotoValida(foto) {

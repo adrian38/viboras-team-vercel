@@ -31,7 +31,39 @@
     return calificacionDe(buenRollo, fiabilidadDeRd(rd));
   }
 
+  // Como se escribe: un decimal y con coma, en todas las pantallas.
+  const texto = (nota) => nota.toFixed(1).replace('.', ',');
+
+  // Una estrella, del color del texto: llena (1), media (0.5) o vacia (0). No
+  // sale de la fuente de iconos, que viene con FILL 0 y no la trae llena; la
+  // media es un degradado cortado al 50 %. Hasta el 2026-12-28 /comunidad
+  // tenia otro dibujo y /cuenta y /jugador, el mismo copiado en su HTML.
+  const SVG = 'http://www.w3.org/2000/svg';
+  const RELLENO = { 1: 'currentColor', 0.5: 'url(#mediaEstrella)', 0: 'transparent' };
+
+  function pieza(tag, atributos, ...hijos) {
+    const n = document.createElementNS(SVG, tag);
+    for (const [clave, valor] of Object.entries(atributos)) n.setAttribute(clave, valor);
+    n.append(...hijos);
+    return n;
+  }
+
+  function estrella(llena = 1) {
+    const forma = pieza('path', { d: 'M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z' });
+    const svg = pieza('svg', {
+      viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: RELLENO[llena], stroke: 'currentColor', 'stroke-width': '1'
+    }, forma);
+    if (llena === 0.5) {
+      svg.prepend(pieza('linearGradient', { id: 'mediaEstrella' },
+        pieza('stop', { offset: '50%', 'stop-color': 'currentColor' }),
+        pieza('stop', { offset: '50%', 'stop-color': 'transparent' })));
+    }
+    return svg;
+  }
+
   window.vtCalificacion = {
+    texto: texto,
+    estrella: estrella,
     fiabilidadDeRd: fiabilidadDeRd,
     calificacionDe: calificacionDe,
     deJugador: deJugador

@@ -5,7 +5,7 @@
     let allMatches = [];
     let dailySeries = [];
     let selectedDay = null;
-    let currentMonthDate = new Date();
+    let currentMonthDate = mesDeHoy();
 
     // El motor vive en /front/vt-glicko.js, uno solo para las tres paginas que lo
     // usan. Se traen sus nombres a este ambito para que el resto del fichero
@@ -34,20 +34,15 @@
       updatePeriod
     } = window.vtGlicko;
 
-    function toIsoDate(value) {
-      if (!value) return null;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-      const parts = String(value).split('/');
-      if (parts.length === 3) {
-        const d = String(parts[0]).padStart(2, '0');
-        const m = String(parts[1]).padStart(2, '0');
-        const y = String(parts[2]);
-        return `${y}-${m}-${d}`;
-      }
-      const dt = new Date(value);
-      if (Number.isNaN(dt.getTime())) return null;
-      return dt.toISOString().split('T')[0];
+    // El mes en curso en Madrid, como dia 1 en UTC, que es como se manejan aqui
+    // los meses. Con el UTC del momento, el dia 1 de madrugada seguia siendo el
+    // mes anterior (c8d77d7 lo arreglo en el calculo, no en estos botones).
+    function mesDeHoy() {
+      return new Date(window.vtGlicko.hoyIso().slice(0, 7) + '-01T00:00:00Z');
     }
+
+    // La del motor: con otra, un partido podria caer en otro dia que en /rating.
+    const toIsoDate = window.vtGlicko.toIsoDate;
 
     function formatDisplayDate(iso) {
       if (!iso) return '-';
@@ -111,7 +106,9 @@
         [match.s11, match.s21],
         [match.s12, match.s22],
         [match.s13, match.s23]
-      ].filter(([a, b]) => {
+        // Por tiempo solo hay un set: el segundo guarda quien gano el
+        // desempate, y saldria como «1-0» (/tournaments tampoco lo pinta).
+      ].slice(0, String(match.format || '').startsWith('timed_games') ? 1 : 3).filter(([a, b]) => {
         if (a === null || a === undefined || b === null || b === undefined) return false;
         const ai = Number.parseInt(String(a).trim(), 10);
         const bi = Number.parseInt(String(b).trim(), 10);
@@ -212,11 +209,10 @@
       });
 
       const allDates = [];
-      const lastKnown = allMatches.length ? allMatches.map(m => toIsoDate(m.date) || toIsoDate(m.start_date)).filter(Boolean).sort().slice(-1)[0] || new Date().toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
-      let cursor = MIN_DATE;
-      const end = lastKnown > new Date().toISOString().slice(0, 10) ? new Date().toISOString().slice(0, 10) : lastKnown;
-      const limitDate = new Date(`${end}T00:00:00Z`);
-      const startDate = new Date(`${cursor}T00:00:00Z`);
+      // Hasta hoy, no hasta el ultimo partido: sin jugar la fiabilidad baja, y
+      // parando antes el RD de aqui no era el de /rating ni el de /cuenta.
+      const limitDate = new Date(`${window.vtGlicko.hoyIso()}T00:00:00Z`);
+      const startDate = new Date(`${MIN_DATE}T00:00:00Z`);
       const msPerDay = 24 * 60 * 60 * 1000;
       let counter = 0;
 
@@ -286,21 +282,20 @@
       return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0));
     }
 
-    function clampMonthDate(date) {
-      const minMonth = new Date('2026-09-01T00:00:00Z');
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-      const currentMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
-      if (date < minMonth) return new Date(minMonth);
-      if (date > currentMonth) return new Date(currentMonth);
-      return new Date(date);
-    }
-
     function vaciarGrafica(texto) {
       document.getElementById('ratingChart').replaceChildren();
       document.getElementById('matchList').replaceChildren();
       document.getElementById('summary').textContent = texto;
       selectedDay = null;
+    }
+
+    // El dia que se abre solo: el ultimo del mes en que jugo, que es del que
+    // hay algo que contar. Si no jugo ninguno, el ultimo dia que se ve.
+    function ultimoConPartido(playerName, serie) {
+      const dias = new Set(allMatches
+        .filter((m) => [m.p1a, m.p1b, m.p2a, m.p2b].some((n) => String(n || '').trim() === playerName))
+        .map((m) => toIsoDate(m.date) || toIsoDate(m.start_date)));
+      return serie.filter((punto) => dias.has(punto.date)).pop() || serie[serie.length - 1];
     }
 
     function renderChart() {
@@ -337,13 +332,13 @@
         const y = yForValue(value);
         return `
           <line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke-dasharray="4 4" />
-          <text x="8" y="${y + 4}" font-size="11">${Math.round(value)}</text>
+          <text x="8" y="${y + 4}" font-size="12">${Math.round(value)}</text>
         `;
       }).join('');
 
       const xLabels = visibleSeries.map((point, idx) => {
         const x = xForIndex(idx);
-        return `<text x="${x}" y="${height - 10}" text-anchor="middle" font-size="11">${formatShortDate(point.date)}</text>`;
+        return `<text x="${x}" y="${height - 10}" text-anchor="middle" font-size="12">${formatShortDate(point.date)}</text>`;
       }).join('');
 
       const points = visibleSeries.map((point, idx) => ({
@@ -374,7 +369,7 @@
         </g>
       `;
 
-      const selected = visibleSeries.find((point) => point.date === selectedDay) || visibleSeries[visibleSeries.length - 1];
+      const selected = visibleSeries.find((point) => point.date === selectedDay) || ultimoConPartido(playerName, visibleSeries);
       openDayDetail(playerName, selected.date);
 
       svg.querySelectorAll('[data-day]').forEach((node) => {
@@ -453,9 +448,10 @@
       const prevButton = document.getElementById('prevWindowBtn');
       const nextButton = document.getElementById('nextWindowBtn');
       const minMonth = new Date('2026-09-01T00:00:00Z');
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-      const currentMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+      const currentMonth = mesDeHoy();
+      // Jugador y mes, en la URL: recargar deja la grafica como estaba.
+      const mes = aMes(currentMonthDate);
+      vtEstadoUrl.poner({ player: document.getElementById('playerSelect').value, mes: mes === aMes(currentMonth) ? null : mes });
       prevButton.disabled = currentMonthDate.getTime() <= minMonth.getTime();
       nextButton.disabled = currentMonthDate.getTime() >= currentMonth.getTime();
     }
@@ -464,9 +460,7 @@
       if (!dailySeries.length) return;
       const nextDate = new Date(Date.UTC(currentMonthDate.getUTCFullYear(), currentMonthDate.getUTCMonth() + direction, 1));
       const minMonth = new Date('2026-09-01T00:00:00Z');
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-      const maxMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+      const maxMonth = mesDeHoy();
       if (nextDate < minMonth) return;
       if (nextDate > maxMonth) return;
       currentMonthDate = nextDate;
@@ -479,7 +473,7 @@
         a.localeCompare(b, 'es', { sensitivity: 'base', numeric: true })
       );
 
-      select.innerHTML = '<option value="">Selecciona un jugador</option>';
+      select.innerHTML = '<option value="">Buscar jugador</option>';
       sortedNames.forEach((name) => {
         const option = document.createElement('option');
         option.value = name;
@@ -496,15 +490,14 @@
       const exists = Array.from(select.options).some((option) => option.value === requestedPlayer);
 
       select.value = exists ? requestedPlayer : '';
-      window.vtControles?.actualizar(select);
+      window.vtCombo.montar(select);
     }
 
     const aMes = (d) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 
     async function promptMonthSelection() {
       const minMonth = new Date('2026-09-01T00:00:00Z');
-      const today = new Date();
-      const maxMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+      const maxMonth = mesDeHoy();
       const input = await window.vtControles.elegirMes({ valor: aMes(currentMonthDate), min: aMes(minMonth), max: aMes(maxMonth) });
       if (input === null) return;
       currentMonthDate = new Date(input + '-01T00:00:00Z');
@@ -514,10 +507,18 @@
     function handlePlayerChange() {
       const selected = document.getElementById('playerSelect').value;
       if (!selected || !Array.isArray(dailySeries) || !dailySeries.length) {
+        vtEstadoUrl.poner({ player: selected, mes: null });
         return vaciarGrafica('Selecciona un jugador para ver su evolución.');
       }
-      currentMonthDate = clampMonthDate(new Date());
+      currentMonthDate = mesDeHoy();
       renderChart();
+    }
+
+    // El de la URL (?mes=2026-11) si cae entre el primero y el actual.
+    function mesDeLaUrl() {
+      const pedido = vtEstadoUrl.leer('mes') || '';
+      const valido = /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) && pedido >= MIN_DATE.slice(0, 7) && pedido <= aMes(mesDeHoy());
+      return valido ? new Date(pedido + '-01T00:00:00Z') : mesDeHoy();
     }
 
     function rotulos(rango, resumen) {
@@ -525,14 +526,17 @@
       document.getElementById('summary').textContent = resumen;
     }
 
-    // Si falla, lo dice el resumen en vez de quedarse sin nada (vtApi.leer).
+    // Si falla, lo dice el resumen, con «Reintentar» (vtCargando.fallo).
     async function loadData() {
       const [namesData, matchesData] = await Promise.all([
         vtApi.leer('/api/read?action=getNames&ts=' + Date.now()),
         vtApi.leer('/api/read?action=getResults&eventType=ranked,grupo_liga,pozo,compas,doble_ko,apocalipsis,legacy&ts=' + Date.now()),
         window.vtNivel.listo, window.vtInicial.listo
       ]).catch(() => []);
-      if (!matchesData) return rotulos('Sin datos', 'No se pudieron cargar los partidos. Mira la conexión y vuelve a intentarlo.');
+      if (!matchesData) {
+        rotulos('Sin datos', '');
+        return vtCargando.fallo(document.getElementById('summary'), 'No se pudieron cargar los partidos.', loadData);
+      }
       allNames = (namesData.names || []).map((n) => String(n).trim()).filter(Boolean);
       allMatches = (matchesData.matches || []).filter((m) => {
         const date = toIsoDate(m.date) || toIsoDate(m.start_date);
@@ -546,15 +550,13 @@
       if (!dailySeries.length) return rotulos('Sin datos', 'No hay datos disponibles para mostrar.');
 
       const requestedPlayer = document.getElementById('playerSelect').value;
-      currentMonthDate = clampMonthDate(new Date());
+      currentMonthDate = mesDeLaUrl();
       rotulos(requestedPlayer ? formatMonthLabel(currentMonthDate) : 'Selecciona un jugador',
-        requestedPlayer ? 'Cargando evolución...' : 'Selecciona un punto para ver el detalle del día');
+        requestedPlayer ? '' : 'Selecciona un jugador para ver su evolución.');
       document.getElementById('matchList').innerHTML = '';
       document.getElementById('ratingChart').innerHTML = '';
 
-      if (requestedPlayer) {
-        handlePlayerChange();
-      }
+      if (requestedPlayer) renderChart();
     }
 
     document.addEventListener('DOMContentLoaded', async () => {

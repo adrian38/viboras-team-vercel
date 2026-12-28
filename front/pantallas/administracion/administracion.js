@@ -17,7 +17,7 @@
     const r = await vtApi.respuesta(url, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos)
     });
-    if (!r.ok || !r.cuerpo.ok) throw new Error(r.cuerpo?.message || r.cuerpo?.error || 'No se pudo completar.');
+    if (!r.ok || !r.cuerpo.ok) throw new Error(r.cuerpo?.message || 'No se pudo completar. Inténtalo otra vez.');
     return r.cuerpo;
   }
 
@@ -80,8 +80,7 @@
         el('option', { value: t.id, texto: [t.name, t.start_date, partidos(t.partidos)].filter(Boolean).join(' · ') })));
       select.disabled = false;
     } catch (error) {
-      estado.replaceChildren(document.createTextNode('No se pudo cargar la lista. '),
-        el('button', { type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm', texto: 'Reintentar', onclick: cargarTorneos }));
+      vtCargando.fallo(estado, 'No se pudo cargar la lista.', cargarTorneos);
     }
   }
 

@@ -19,15 +19,23 @@
   var PASO = 0.03;
   var porDia = new Map(); // 'AAAA-MM-DD|Nombre' -> neto
 
-  // Nunca falla: sin votos el rating es exactamente el de antes.
-  var listo = fetch('/api/read?action=getNivelVotos&ts=' + Date.now())
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) {
-      ((j && j.votos) || []).forEach(function (v) {
-        porDia.set(v.fecha + '|' + String(v.jugador).trim(), Number(v.neto) || 0);
+  // Si falla, `listo` falla y la pantalla lo dice. Hasta el 2026-12-28 se
+  // callaba, y la fiabilidad que se ensenaba no era la de verdad. Quien vuelve
+  // a esperar por `listo` tras un fallo («Reintentar») lanza otra peticion.
+  var pedido = null;
+  function pedir() {
+    var este = fetch('/api/read?action=getNivelVotos&ts=' + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        ((j && j.votos) || []).forEach(function (v) {
+          porDia.set(v.fecha + '|' + String(v.jugador).trim(), Number(v.neto) || 0);
+        });
       });
-    })
-    .catch(function (e) { console.warn('Sin votos de nivel', e); });
+    pedido = este;
+    este.catch(function (e) { console.warn('Sin votos de nivel', e); pedido = null; });
+    return este;
+  }
+  pedir();
 
   function ajustar(playerMap, fecha, dayMatches) {
     if (!porDia.size) return;
@@ -47,5 +55,5 @@
     });
   }
 
-  window.vtNivel = { listo: listo, ajustar: ajustar };
+  window.vtNivel = { get listo() { return pedido || pedir(); }, ajustar: ajustar };
 })();

@@ -1,6 +1,6 @@
 (function publicarRatingDatos(global) {
   function getDateBoundsFromMatches(matches) {
-    const isoToday = new Date().toISOString().split('T')[0];
+    const isoToday = global.vtGlicko.hoyIso();
     const dates = Array.from(new Set(
       (matches || []).map((m) => m && m.date).filter(Boolean)
     )).filter((date) => date <= isoToday).sort();
@@ -12,7 +12,7 @@
     let cutoff = cutoffIso;
     if (!cutoff) {
       const dates = allMatches.map((m) => m.date).filter(Boolean).sort();
-      cutoff = dates.length ? dates[dates.length - 1] : new Date().toISOString().split('T')[0];
+      cutoff = dates.length ? dates[dates.length - 1] : global.vtGlicko.hoyIso();
     }
     const threshold = '2026-09-01';
     return allMatches.filter((m) => {
@@ -32,8 +32,7 @@
   function loadNames() {
     return fetch('/api/read?action=getNames')
       .then((res) => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
-      .then((data) => (data && data.names) ? data.names : [])
-      .catch(() => []);
+      .then((data) => (data && data.names) ? data.names : []);
   }
 
   global.vtRatingDatos = Object.freeze({

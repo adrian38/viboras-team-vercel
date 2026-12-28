@@ -4,7 +4,7 @@
 import { sql } from './_sql.js';
 import { ensureAuthSchema } from './_auth.js';
 import { pushAAdmins } from './_push.js';
-import { crearAviso } from './_avisos.js';
+import { crearAviso, ensureAvisosSchema } from './_avisos.js';
 
 export const TIPOS = { queja: 'Queja', sugerencia: 'Sugerencia' };
 export const LARGO_MAXIMO = 2000;
@@ -45,6 +45,10 @@ async function crearTablas() {
   // Desde el 2026-11-30: lo que el administrador le escribio al autor al
   // procesarlo, si escribio algo. NULL si lo marco sin mensaje.
   await sql`ALTER TABLE buzon ADD COLUMN IF NOT EXISTS respuesta TEXT`;
+  // Desde el 2026-12-28: la respuesta se puede corregir, y no siempre lo hace
+  // quien proceso el mensaje.
+  await sql`ALTER TABLE buzon ADD COLUMN IF NOT EXISTS respuesta_editada_at TIMESTAMPTZ`;
+  await sql`ALTER TABLE buzon ADD COLUMN IF NOT EXISTS respuesta_editada_por INTEGER REFERENCES users(id) ON DELETE SET NULL`;
 }
 
 export function ensureBuzonSchema() {
@@ -78,20 +82,39 @@ export async function mensajesParaAdmin(adminId) {
   const { rows } = await sql`
     SELECT b.id, b.tipo, b.texto, b.created_at, b.procesado_at, b.respuesta,
       COALESCE(p.name, u.requested_player_name, u.email, 'Cuenta borrada') AS quien,
-      COALESCE(pp.name, up.email) AS procesado_por,
+      COALESCE(pp.name, up.email) AS procesado_por, u.player_id IS NOT NULL AS recibe_avisos,
+      b.respuesta_editada_at, COALESCE(pe.name, ue.email) AS respuesta_editada_por,
       l.mensaje_id IS NULL AS nuevo
     FROM buzon b
     LEFT JOIN users u ON u.id = b.user_id
     LEFT JOIN players p ON p.id = u.player_id
     LEFT JOIN users up ON up.id = b.procesado_por
     LEFT JOIN players pp ON pp.id = up.player_id
+    LEFT JOIN users ue ON ue.id = b.respuesta_editada_por
+    LEFT JOIN players pe ON pe.id = ue.player_id
     LEFT JOIN buzon_leidos l ON l.mensaje_id = b.id AND l.user_id = ${adminId}
     ORDER BY b.created_at DESC, b.id DESC
     LIMIT 200`;
   return rows.map((r) => ({
     id: r.id, tipo: r.tipo, texto: r.texto, cuando: r.created_at, quien: r.quien, nuevo: r.nuevo,
-    procesado: r.procesado_at, procesadoPor: r.procesado_por, respuesta: r.respuesta
+    recibeAvisos: r.recibe_avisos,
+    procesado: r.procesado_at, procesadoPor: r.procesado_por, respuesta: r.respuesta,
+    respuestaEditada: r.respuesta_editada_at, respuestaEditadaPor: r.respuesta_editada_por
   }));
+}
+
+// «tu queja del 18/10», para que el autor sepa de que mensaje se le habla.
+function cualEra(tipo, cuando) {
+  const dia = new Date(cuando).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Madrid' });
+  return `${tipo === 'queja' ? 'tu queja' : 'tu sugerencia'} del ${dia}`;
+}
+
+function gracias(tipo, cuando) {
+  return `Gracias por ${cualEra(tipo, cuando)}: ya la hemos procesado.`;
+}
+
+function teDice(admin, respuesta) {
+  return `${admin.player_name || 'Un administrador'} te dice: «${respuesta}»`;
 }
 
 // Lo marca procesado y da las gracias al autor: campanita y push. Solo la
@@ -108,11 +131,42 @@ export async function marcarProcesado(admin, mensajeId, respuesta) {
   if (!rows.length) return false;
   const { tipo, created_at: cuando, player_id: playerId } = rows[0];
   if (!playerId) return true;
-  const dia = new Date(cuando).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Madrid' });
-  const cual = tipo === 'queja' ? 'tu queja' : 'tu sugerencia';
-  const gracias = `Gracias por ${cual} del ${dia}: ya la hemos procesado.`;
-  const texto = respuesta ? `${gracias} ${admin.player_name || 'Un administrador'} te dice: «${respuesta}»` : gracias;
-  await crearAviso([playerId], texto, '/buzon', { contexto: { evento: 'buzon-respuesta' } });
+  const texto = respuesta ? `${gracias(tipo, cuando)} ${teDice(admin, respuesta)}` : gracias(tipo, cuando);
+  await crearAviso([playerId], texto, '/buzon', { contexto: { evento: 'buzon-respuesta', mensajeId } });
+  return true;
+}
+
+// El aviso con la respuesta vieja, si el autor aun no lo ha visto, sale de su
+// lista: si no, tendria las dos y no sabria cual vale. Los de antes del
+// 2026-12-28 no llevan mensajeId y se reconocen por su texto.
+async function retirarAvisoAnterior(playerId, mensajeId, inicio, anterior) {
+  await ensureAvisosSchema();
+  await sql`
+    UPDATE avisos SET visto_at = now()
+    WHERE player_id = ${playerId} AND visto_at IS NULL
+      AND contexto->>'evento' = 'buzon-respuesta'
+      AND (contexto->>'mensajeId' = ${String(mensajeId)}
+        OR (contexto->>'mensajeId' IS NULL
+          AND starts_with(texto, ${inicio}) AND strpos(texto, ${`«${anterior}»`}) > 0))`;
+}
+
+// Cambia la respuesta ya enviada y la vuelve a mandar: campanita y push. Solo
+// si sigue siendo la que el administrador tenia delante (`anterior`): dos a la
+// vez, o un doble toque, no mandan dos avisos. Devuelve false si cambio, si no
+// habia respuesta o si el autor ya no tiene ficha a la que avisar.
+export async function editarRespuesta(admin, mensajeId, anterior, respuesta) {
+  await ensureBuzonSchema();
+  const { rows } = await sql`
+    UPDATE buzon b SET respuesta = ${respuesta}, respuesta_editada_at = now(), respuesta_editada_por = ${admin.id}
+    FROM users u
+    WHERE b.id = ${mensajeId} AND b.procesado_at IS NOT NULL AND b.respuesta = ${anterior}
+      AND u.id = b.user_id AND u.player_id IS NOT NULL
+    RETURNING b.tipo, b.created_at, u.player_id`;
+  if (!rows.length) return false;
+  const { tipo, created_at: cuando, player_id: playerId } = rows[0];
+  await retirarAvisoAnterior(playerId, mensajeId, gracias(tipo, cuando), anterior);
+  const texto = `Respuesta corregida a ${cualEra(tipo, cuando)}. ${teDice(admin, respuesta)}`;
+  await crearAviso([playerId], texto, '/buzon', { contexto: { evento: 'buzon-respuesta', mensajeId } });
   return true;
 }
 

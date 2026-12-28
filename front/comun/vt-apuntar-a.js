@@ -49,7 +49,7 @@
         <select class="vt-input" id="${idSelect}">${opcionesHtml(personas)}</select>
       </div>
       ${entre}
-      <p class="vt-nota-aviso vt-nota-aviso--error" id="${idSelect}Nota" hidden>
+      <p class="vt-nota-aviso vt-nota-aviso--error" id="${idSelect}Nota" role="alert" hidden>
         <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
       </p>
       ${botones}`;
@@ -73,6 +73,7 @@
     const nota = document.getElementById(`${idSelect}Nota`);
     if (!nota) return;
     nota.classList.toggle('vt-nota-aviso--error', !informa);
+    nota.setAttribute('role', informa ? 'status' : 'alert');
     nota.firstElementChild.textContent = informa ? 'info' : 'error';
     nota.lastElementChild.textContent = texto || '';
     nota.hidden = !texto;
@@ -212,7 +213,10 @@
 
   async function compartirApuntados(idPartido, nombres) {
     const u = await llamar(`uno&id=${idPartido}`);
-    if (!u.ok) return;
+    if (!u.ok) {
+      window.vtDialogo.avisar(`${nombres.length === 1 ? 'Ya está apuntado' : 'Ya están apuntados'}, pero no se pudo preparar el mensaje. Vuelve a compartirlo.`);
+      return;
+    }
     await window.vtCompartirPartido.compartir(u.datos.partido,
       { tipo: 'incorporado', nombres, por: u.datos.yoSoy });
   }

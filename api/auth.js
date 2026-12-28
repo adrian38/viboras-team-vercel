@@ -13,7 +13,7 @@
 // alta, se quito el 2026-10-17 con la casilla «Soy antiguo pirata»).
 // Detalle: ai_context/cuentas_y_sesiones.md
 import { sql } from './_sql.js';
-import { ensureSchema, getOrCreatePlayerId, readBody, toInt } from './_db.js';
+import { claveDeNombre, ensureSchema, getOrCreatePlayerId, readBody, toInt } from './_db.js';
 import {
   ensureAuthSchema, hashPassword, verifyPassword, gastarTiempoDeHash,
   crearSesion, cerrarSesionDeLaCookie, cerrarSesionesDe, limpiarSesionesCaducadas,
@@ -26,6 +26,8 @@ import { crearEnlace, correoDeVerificacion, correoDeAprobacion, correoDeRechazo,
 import { validarInscripcion, telefonoLibre, mensajeDeSolicitud, fijarRatingDePartida } from './_inscripcion.js';
 import { avisarAltaPendiente } from './_avisos.js';
 import { resumenDeCampana, limpiarCampana } from './_campana.js';
+import { anotarAltaDeInvitado } from './_invitados.js';
+import { sinAcceso } from './_baja.js';
 
 const CREDENCIALES_MAL = {
   ok: false,
@@ -44,13 +46,8 @@ async function filaDeJugador(nombre) {
 // guarda la peticion y la crea approveUser, para que un alta que nadie apruebe
 // no deje un jugador suelto en las tablas.
 //
-// Se compara sin mayusculas, tildes ni espacios de mas: "adrian  c" es
-// "Adrián C", y dejarlo pasar pondria a dos personas casi iguales en las tablas.
-// Por eso se compara en JavaScript y no en SQL: LOWER() no quita tildes y
-// unaccent es una extension que habria que instalar en Neon y en local.
-const claveDeNombre = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase().replace(/\s+/g, ' ').trim();
-
+// Se compara con claveDeNombre (api/_db.js): sin mayusculas, tildes ni espacios
+// de mas.
 async function comprobarNombreNuevo(nombre) {
   const limpio = String(nombre || '').trim().replace(/\s+/g, ' ');
   if (limpio.length < 2 || limpio.length > 60) {
@@ -147,6 +144,7 @@ async function register(req, res) {
     INSERT INTO users (email, password_hash, player_id, requested_player_name, rules_accepted_at, signup_form)
     VALUES (${email}, ${hash}, ${alta.playerId}, ${alta.requestedName}, now(), ${JSON.stringify(alta.form)}::jsonb) RETURNING id
   `;
+  await anotarAltaDeInvitado(req, rows[0].id);
   await correoDeVerificacion(email, await crearEnlace(rows[0].id, 'verify', 60 * 24 * 7));
   await avisarAltaPendiente(rows[0].id);
   res.status(200).json({ ok: true, status: 'pending' });
@@ -392,7 +390,10 @@ async function blockUser(req, res) {
   const hecho = await sql`
     UPDATE users SET status = 'blocked' WHERE id = ${id} RETURNING id
   `;
-  if (hecho.rowCount > 0) await cerrarSesionesDe(id);
+  if (hecho.rowCount > 0) {
+    await cerrarSesionesDe(id);
+    await sinAcceso(id);
+  }
   res.status(200).json({ ok: true, blocked: hecho.rowCount > 0 });
 }
 
@@ -536,6 +537,7 @@ async function crearCuentaDeGoogle(req, res, dato, alta) {
     RETURNING id
   `;
   const userId = rows[0].id;
+  await anotarAltaDeInvitado(req, userId);
   await sql`
     INSERT INTO identities (user_id, provider, subject)
     VALUES (${userId}, 'google', ${dato.sub})

@@ -21,11 +21,12 @@
   } catch (e) { /* sin almacenamiento no hay nada que borrar */ }
 
   window.vtMe = fetch('/api/auth?action=me', { headers: { accept: 'application/json' } })
-    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
     .then(function (j) { return (j && j.user) || null; })
-    // Sin red el service worker sirve la pagina de cache y esto falla. No es
-    // un error: es "no hay sesion".
-    .catch(function () { return null; });
+    // Sin red, o con el servidor caido, no se sabe quien eres. No es lo mismo
+    // que no tener sesion, que contesta 200 y {user: null}: hasta el
+    // 2026-12-28 se confundian y /cuenta pedia entrar a quien ya estaba dentro.
+    .catch(function () { window.vtMeFallo = true; return null; });
 
   // Pone tu nombre en un <select> de jugadores. Se llama DESPUES de rellenarlo:
   // loadNames() es asincrona y hace sel.innerHTML = '', asi que cualquier valor
@@ -66,7 +67,10 @@
     if (donde === '/group-normativa' || donde === '/group-normativa.html') return;
     // El formulario de inscripcion tambien: se rellena antes de tener cuenta.
     if (donde === '/inscripcion' || donde === '/inscripcion.html') return;
-    location.replace('/cuenta?volver=' + encodeURIComponent(donde + location.search));
+    // El enlace para invitados de un amistoso: se apunta quien no tiene cuenta.
+    if (donde === '/amistoso') return;
+    // Con `fallo=1`, /cuenta vuelve a preguntar y, si hay sesion, trae de vuelta.
+    location.replace('/cuenta?volver=' + encodeURIComponent(donde + location.search) + (window.vtMeFallo ? '&fallo=1' : ''));
   }
 
   // Tus avisos: solo en las paginas que tengan #vtAvisos (hoy /tablon), y solo
@@ -186,8 +190,11 @@
     b.addEventListener('click', function () {
       b.disabled = true;
       fetch('/api/auth?action=clearNotifications', { method: 'POST', headers: { accept: 'application/json' } })
-        .then(function (r) { b.disabled = false; if (r.ok) recargar(); })
-        .catch(function () { b.disabled = false; });
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); recargar(); })
+        .catch(function () {
+          if (window.vtDialogo) window.vtDialogo.avisar('No se pudieron limpiar los avisos. Inténtalo otra vez.');
+        })
+        .then(function () { b.disabled = false; });
     });
     return b;
   }
@@ -209,9 +216,10 @@
   }
 
   // Una sola peticion para las dos cosas: la lista, donde haya un #vtAvisos, y
-  // el numero de la pestana, que esta en las veinte paginas. Si falla, la
-  // pestana se queda sin numero —que es lo honrado— y la lista dice que no
-  // hay avisos.
+  // el numero de la pestana, que esta en las veinte paginas. Si falla no se
+  // toca nada de lo pintado: ni el numero ni la lista. «No tienes avisos»
+  // solo se dice si el servidor lo ha dicho; sin lista aun, sale el fallo con
+  // «Reintentar».
   var cargaAvisos = 0;
   var relojAvisos;
   var huellaAvisos;
@@ -237,14 +245,19 @@
     var carga = ++cargaAvisos;
     clearTimeout(relojAvisos);
     var caja = document.getElementById('vtAvisos');
-    fetch('/api/auth?action=notifications', { headers: { accept: 'application/json' } })
+    var recargar = function () { return cargarAvisos(user); };
+    return fetch('/api/auth?action=notifications', { headers: { accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { return j || {}; })
-      .catch(function () { return {}; })
+      .catch(function () { return null; })
       .then(function (j) {
         if (carga !== cargaAvisos) return;
+        if (!j) {
+          if (!caja || huellaAvisos !== undefined) return;
+          caja.hidden = false;
+          window.vtCargando.fallo(caja.querySelector('.vt-avisos__lista'), 'No se pudieron cargar tus avisos.', recargar);
+          return;
+        }
         var items = j.items || [];
-        var recargar = function () { cargarAvisos(user); };
         if (caja) actualizarBandeja(caja, items, j.actualizarEn, recargar);
         pintarNumero(items, j.partidosSemana);
       });
@@ -271,7 +284,7 @@
   window.vtMe.then(function (user) {
     exigirEntrar(user);
     // Sin sesion no hay avisos de nadie: al cerrar sesion el icono se limpia.
-    if (!user) pintarBadgeDelIcono(0);
+    if (!user && !window.vtMeFallo) pintarBadgeDelIcono(0);
     cargarAvisos(user);
     escucharCambiosDeAvisos(user);
     cargarPush(user);

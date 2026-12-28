@@ -80,8 +80,19 @@ dentro de la fila y era incómodo), con todos los datos, y guarda con
 
 - **Jugador** (si hay ficha): el nombre en las tablas y «En activo» o «Dado
   de baja». Al renombrar se rechaza un nombre que choque con otro jugador sin
-  mayúsculas, tildes ni espacios de más. `claveDeNombre` está copiada de
-  `auth.js` a `write.js`: si cambia una, cambia la otra.
+  mayúsculas, tildes ni espacios de más. `claveDeNombre` y
+  `jugadorConEseNombre` viven en `api/_db.js` desde el 2026-12-28 y las usan
+  los cuatro sitios que crean o renombran una ficha: el alta de una cuenta,
+  esta edición, el alta de Administración y el invitado del Apocalipsis. Los
+  dos últimos comparaban letra a letra y dejaban crear «Adrian C» junto a
+  «Adrián C».
+  **Al darlo de baja** (`api/_baja.js`, Adrián, 2026-12-28) sale de los
+  partidos que no han empezado, de las listas de espera y de los Apocalipsis
+  sin empezar. Ver [[partidos_previstos]]. Reactivarlo no se lo devuelve.
+  **La ficha y la cuenta se comprueban las dos antes de guardar ninguna**
+  (`fichaEditada` y `cuentaEditada`, 2026-12-28): un teléfono repetido dejaba
+  al jugador de baja con sus plazas puestas y la pantalla en «No se pudo
+  guardar».
 - **Cuenta**: **estado** y **tipo de usuario** editables; correo, nombre que
   pidió (si no tiene ficha), correo confirmado y fechas, sólo para ver.
   Nadie cambia el estado ni el tipo de su propia cuenta: un admin podría
@@ -117,8 +128,8 @@ Los textos de las opciones están en tres sitios: `inscripcion.html`,
 ## Es un Excel, y lo escribe `excel-export.js`
 
 Desde el 2026-10-17 las dos descargas de la app son `.xlsx`: esta y
-«Descargar resultados» de `history.html`. Las dos fueron CSV con `;` y BOM.
-Las dos usan `vtExcel.descargar(fichero, hoja, filas)` de `excel-export.js`.
+«Descargar resultados» de `/history` y, desde el 2026-12-28, el de
+`/tournaments`. Las tres fueron CSV con `;` y BOM. Las tres usan `vtExcel.descargar(fichero, hoja, filas)` de `excel-export.js`.
 
 **Sin librerías.** Un `.xlsx` es un zip con seis XML. `excel-export.js` lo
 escribe a mano, sin comprimir (zip *store*, con su CRC32). Una librería como

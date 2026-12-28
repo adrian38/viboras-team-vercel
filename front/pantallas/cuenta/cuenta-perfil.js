@@ -27,13 +27,15 @@ function ver(id, visible){
 }
 
 // 2026-10-31 -> "31 oct 2026". Las fechas llegan como ISO (timestamptz de
-// Postgres) o como AAAA-MM-DD; las dos las entiende Date.
+// Postgres) o como AAAA-MM-DD; las dos las entiende Date. El dia, el de Madrid
+// (vtCuando), no el del movil.
 const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
 function fecha(valor){
   if(!valor) return null
   const d = new Date(valor)
   if(isNaN(d)) return null
-  return d.getDate() + ' ' + MESES[d.getMonth()] + ' ' + d.getFullYear()
+  const [dia, mes, ano] = vtCuando.dia(d).split('/').map(Number)
+  return dia + ' ' + MESES[mes - 1] + ' ' + ano
 }
 
 /* ------------------------------------------------------------- cuenta -- */
@@ -75,7 +77,7 @@ function pintarFoto(c){
     try{
       version = await window.vtFoto.guardar(await sacarFoto())
       window.vtFoto.pintar(circulo, c.jugador, version)
-      window.vtToast(version ? 'Foto guardada.' : 'Foto quitada.')
+      window.vtToast(version ? 'Foto guardada' : 'Foto quitada')
     }catch(err){
       texto('pFotoError', err.message)
     }finally{
@@ -248,8 +250,8 @@ let editando = false
 
 function modoEdicion(valor){
   editando = valor
-  const boton = $('pEditarFicha')
-  if(boton) boton.innerText = valor ? 'Listo' : 'Editar'
+  // Solo el texto: con innerText sobre el boton se perdia el icono.
+  texto('pEditarFichaTexto', valor ? 'Listo' : 'Editar')
   if(ultimaCuenta) pintarFicha(ultimaCuenta)
 }
 
@@ -297,7 +299,7 @@ async function elegirLado(lado, anterior){
       body:JSON.stringify({lado})
     })
     $('pLadoPie').hidden = true
-    window.vtToast('Guardado.')
+    window.vtToast('Guardado')
     return true
   }catch(err){
     marcarLado(anterior)
@@ -334,11 +336,12 @@ function pintarPersona(id, dato, sufijo){
   ver(id, Boolean(dato))
   if(!dato) return
   texto(id + 'Nombre', dato.nombre)
+  const cuantos = dato.veces + (Number(dato.veces) === 1 ? ' partido' : ' partidos')
   // El porcentaje es de partidos GANADOS juntos, no de partidos jugados
   // juntos: «25% juntos» se leia como lo segundo y era lo primero.
   texto(id + 'Dato', sufijo === '%'
-    ? dato.veces + ' partidos · ' + dato.porcentaje + '% ganados'
-    : dato.veces + ' partidos')
+    ? cuantos + ' · ' + dato.porcentaje + '% ganados'
+    : cuantos)
   const ini = $(id + 'Ini')
   if(ini) ini.innerText = window.vtFoto.iniciales(dato.nombre)
   window.vtFoto.pintar(ini, dato.id, dato.foto)
@@ -375,28 +378,16 @@ function signo(neto){
   return '0'
 }
 
-// Cinco estrellas: llena, media o vacia segun la calificacion. La media se dibuja con
-// el degradado que define la pagina, porque la fuente de iconos viene con
-// FILL 0 y no trae estrella llena.
+// Cinco estrellas: llena, media o vacia segun la calificacion.
 function pintarEstrellas(nota){
   const caja = $('pEstrellas')
   if(!caja) return
   caja.innerHTML = ''
   for(let i = 1; i <= 5; i++){
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    const uso = document.createElementNS('http://www.w3.org/2000/svg', 'use')
-    uso.setAttribute('href', '#estrella')
-    const lleno = nota >= i ? 'currentColor' : (nota >= i - 0.5 ? 'url(#mediaEstrella)' : 'transparent')
-    svg.setAttribute('fill', lleno)
-    svg.setAttribute('stroke', 'currentColor')
-    svg.setAttribute('stroke-width', '1')
-    svg.appendChild(uso)
-    caja.appendChild(svg)
+    caja.appendChild(window.vtCalificacion.estrella(nota >= i ? 1 : (nota >= i - 0.5 ? 0.5 : 0)))
   }
-  caja.setAttribute('aria-label', nota.toFixed(1).replace('.', ',') + ' sobre 5')
+  caja.setAttribute('aria-label', window.vtCalificacion.texto(nota) + ' sobre 5')
 }
-
-const coma = (n) => n.toFixed(1).replace('.', ',')
 
 // La fiabilidad es la del ranking: el RD de Glicko, el mismo numero que la
 // tarjeta de rating enseña como «Media» o «Alta». No hay otra fiabilidad en
@@ -430,7 +421,7 @@ function pintarCalificacion(rd){
   const fiabilidad = fiabilidadDeRd(rd)
   const calificacion = calificacionDe(v.buenRollo, fiabilidad)
   pintarEstrellas(calificacion)
-  texto('pNota', coma(calificacion))
+  texto('pNota', window.vtCalificacion.texto(calificacion))
   texto('pVotos', v.votos + (v.votos === 1 ? ' opinión' : ' opiniones'))
   const barra = $('pBarraFiab')
   if(barra) barra.style.width = Math.round(fiabilidad * 100) + '%'
@@ -482,7 +473,9 @@ function pintarDisponibilidad(d){
     celda.className = 'semana__celda' + (si ? ' semana__celda--si' : '')
     celda.href = enlaceDeDia(iso)
     celda.innerText = si ? '✓' : '·'
-    celda.title = (si ? 'Votado el ' : 'Votar el ') + iso
+    // «✓» y «·» no dicen nada a un lector de pantalla.
+    celda.title = `${si ? 'Horas apuntadas' : 'Apuntar horas'}: ${dia.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}`
+    celda.setAttribute('aria-label', celda.title)
     col.appendChild(et)
     col.appendChild(celda)
     caja.appendChild(col)
@@ -508,7 +501,7 @@ function pintarDispositivos(d){
 // Un fallo aqui no puede tumbar la pagina: lo importante de /cuenta es entrar
 // y salir, y eso no depende de esto. Las tarjetas se quedan escondidas.
 async function pedirPerfil(){
-  return vtApi.pedir('/api/perfil', {headers:{accept:'application/json'}})
+  return vtApi.pedir('/api/perfil', {headers:{accept:'application/json'}}, 'No se pudieron cargar tus datos.')
 }
 
 // La llama pintarSesion() y la espera, con el velo de arranque puesto: aqui
@@ -520,12 +513,15 @@ async function pintarPerfil(){
   }catch(err){
     console.error('perfil', err)
     ver('pErrorPerfil', true)
+    vtCargando.fallo($('pErrorPerfil'), err, pintarPerfil)
     return
   }
+  ver('pErrorPerfil', false)
   pintarCuenta(datos.cuenta)
   pintarFicha(datos.cuenta)
   const editar = $('pEditarFicha')
-  if(editar) editar.addEventListener('click', () => modoEdicion(!editando))
+  // onclick y no addEventListener: «Reintentar» vuelve a pasar por aqui.
+  if(editar) editar.onclick = () => modoEdicion(!editando)
   const conJugador = Boolean(datos.partidos)
   // Sin ficha de jugador no hay donde guardar el lado, asi que la tarjeta no
   // se ensena: seria un boton que no hace nada.
@@ -543,11 +539,8 @@ async function pintarPerfil(){
   // El rating lo calcula el navegador (cuenta-rating.js) y tarda mas que
   // todo lo demas junto, pero SE ESPERA: su tarjeta, su grafica y la
   // calificacion de estrellas tienen que estar pintadas antes de que la
-  // pagina se vea. Si falla, la pagina sale igual y sin su tarjeta.
-  if(conJugador && window.pintarRating){
-    await window.pintarRating(datos.cuenta.nombre, datos.cuenta.salida)
-      .catch((err) => console.error('rating', err))
-  }
+  // pagina se vea. Si falla, lo dice ella misma donde iria la tarjeta.
+  if(conJugador && window.pintarRating) await window.pintarRating(datos.cuenta.nombre, datos.cuenta.salida)
 }
 
 window.pintarPerfil = pintarPerfil

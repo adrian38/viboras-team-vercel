@@ -12,6 +12,14 @@ que hay.
 
 `AGENTS.md`, en la raíz, contiene el flujo de trabajo y de verificación.
 
+## Leer siempre
+
+- `reglas_de_trabajo.md`: **antes de empezar cualquier tarea**. Las reglas de
+  lógica (dónde va cada cosa, el patrón del API, la base, fechas de Madrid, las
+  copias que hay que cambiar a la vez) y las visuales (los cinco estados de una
+  pantalla, medidas, textos, accesibilidad, añadir una pantalla), y la lista de
+  repaso de antes de entregar.
+
 ## El código
 
 - `pantalla_de_administracion.md`: rutas de jugadores, torneos y buzón, y
@@ -23,11 +31,13 @@ que hay.
   la guarda.
 
 - `catalogo_de_componentes.md`: **leer antes de cualquier cambio que se vea**,
-  también un mensaje, un aviso o un estado, no sólo al maquetar. Qué
-  clase de `theme.css` usar para cada cosa (botones, segmentos, tarjetas,
-  campos, diálogo, visor…), la regla de que la misma pregunta lleva el mismo
-  control en toda la app, la sustitución de controles con aspecto nativo y
-  lo que queda pendiente de unificar.
+  también un mensaje, un aviso o un estado, no sólo al maquetar. Un índice
+  por necesidad, las parejas que se confunden (toast o nota, segmentos o
+  filtros, badge o chip…), y por cada pieza para qué se usa, para qué no y una
+  pantalla de ejemplo; qué fichero cargar, marcado para copiar y lo que queda
+  pendiente de unificar.
+- `catalogo_historial.md`: por qué cada pieza del catálogo es como es, con sus
+  fechas y medidas. Se lee antes de cambiar o quitar una pieza, no para elegirla.
 
 - `sistema_visual_viper_strike.md`: `theme.css` es la única copia de los
   tokens del tema oscuro y por qué no se tomaron de las maquetas, que se
@@ -234,7 +244,8 @@ que hay.
 
 - `buzon_de_quejas.md`: el buzón de quejas y sugerencias de `/buzon`; por qué
   no es anónimo, por qué «leído» es de cada administrador, por qué el push no
-  lleva el texto y el límite de cinco por hora.
+  lleva el texto, el límite de cinco por hora y cómo se corrige y reenvía una
+  respuesta.
 - `borrado_de_partidos.md`: por qué pueden eliminar un partido sus cuatro
   participantes y los administradores, y cómo la API comprueba la sesión y la
   identidad exacta de la fila antes de borrarla. Cómo se reabre la convocatoria
@@ -262,6 +273,18 @@ que hay.
   arbitra el índice y no el código. Edición y bajas en una sola sentencia y
   cierre desde el guardado por lotes. Cómo Historial conserva el vínculo, cómo
   se recuperan las plazas inactivas y qué acciones comparten las vistas.
+- `deuda_empates.md`: **deuda técnica**. «Terminó en empate» hace hoy lo mismo
+  que «No se jugó»; qué queda guardado, qué hay que decidir y qué sitios
+  tocar el día que un empate tenga valor.
+- `anadir_al_calendario.md`: el botón de un partido completo en `/partido`;
+  Google Calendar o `.ics` según el móvil, por qué el evento no lleva nombres
+  ni se actualiza solo, qué avisos lo recuerdan, y lo que falta por probar en
+  un iPhone.
+- `amistosos.md`: por qué un amistoso vive entero en sus propias tablas y no
+  en `partidos_previstos` ni `matches` (los invitados y el rating que calcula
+  el navegador); cambio de tipo en las cuatro situaciones, marcador a medias,
+  Historial, subida a mano, invitados con token, contacto y asociación a un
+  socio. Por fases, con cuál está hecha.
 
 ## Lo que lee el grupo
 

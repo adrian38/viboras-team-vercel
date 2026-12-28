@@ -23,31 +23,11 @@ const PREGUNTAS = [
 // front/comun/vt-dom.js
 const el = vtDom.nodo;
 
-function iconoCandado() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'privacidad__candado');
-  svg.setAttribute('viewBox', '0 0 20 20');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('fill-rule', 'evenodd');
-  path.setAttribute('clip-rule', 'evenodd');
-  path.setAttribute('d', 'M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z');
-  svg.appendChild(path);
-  return svg;
-}
-
-function iconoFlecha(d, ancho) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'boton__flecha');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', d);
-  path.setAttribute('stroke-width', ancho);
-  path.setAttribute('stroke-linecap', 'round');
-  path.setAttribute('stroke-linejoin', 'round');
-  svg.appendChild(path);
-  return svg;
+function icono(nombre, clase = '') {
+  const n = el('span', `ms ms--sm notranslate ${clase}`.trim(), nombre);
+  n.setAttribute('translate', 'no');
+  n.setAttribute('aria-hidden', 'true');
+  return n;
 }
 
 function diaYMes(fecha) {
@@ -66,12 +46,16 @@ function pintarLista(caja, partidos) {
   partidos.forEach((p) => {
     // Con las parejas: dos partidos el mismo dia se distinguen.
     const j = p.jugadores || [];
-    const a = el('a', '', `Partido del ${diaYMes(p.fecha)} · ${j[0]} / ${j[1]} vs ${j[2]} / ${j[3]} `);
+    const a = el('a', 'vt-fila-enlace');
+    const cuerpo = el('span', 'vt-fila-enlace__cuerpo');
+    cuerpo.appendChild(el('span', 'vt-fila-enlace__titulo', `Partido del ${diaYMes(p.fecha)}`));
+    cuerpo.appendChild(el('span', '', `${j[0]} / ${j[1]} vs ${j[2]} / ${j[3]}`));
     // Con el ?volver= de esta lista: desde el detalle, «Atrás» es la lista, y
     // desde la lista es quien trajo aquí (/cuenta).
     a.href = `/valorar?partido=${p.id}&volver=${encodeURIComponent(location.pathname + location.search)}`;
     const falta = p.faltanActitud + p.faltanNivel;
-    a.appendChild(el('span', '', falta ? `· te faltan ${falta} respuestas` : '· valorado'));
+    cuerpo.appendChild(el('span', 'vt-small', !falta ? 'Valorado' : falta === 1 ? 'Te falta 1 respuesta' : `Te faltan ${falta} respuestas`));
+    a.append(cuerpo, icono('chevron_right', 'vt-fila-enlace__flecha'));
     lista.appendChild(a);
   });
   caja.appendChild(lista);
@@ -103,13 +87,17 @@ function pintarVoto(pregunta, jugador, elegidos) {
   return fila;
 }
 
-async function enviar(ids, pregunta, elegidos) {
-  const votos = [...elegidos].filter(([, v]) => v).map(([playerId, v]) => ({ playerId, [pregunta.campo]: v }));
+// Lo desmarcado va en null solo si estaba guardado: es lo que lo borra. Un
+// hueco de siempre no se manda.
+async function enviar(ids, { pregunta, elegidos, guardados }) {
+  const votos = [...elegidos].filter(([id, v]) => v || guardados.get(id))
+    .map(([playerId, v]) => ({ playerId, [pregunta.campo]: v || null }));
   if (!votos.length) return 0;
   await vtApi.pedir('/api/avisos?action=valorar', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ partido: ids.join(','), votos })
-  }, 'No se pudo cargar.');
+  }, 'No se pudo enviar. Inténtalo otra vez.');
+  elegidos.forEach((v, id) => guardados.set(id, v));
   return votos.length;
 }
 
@@ -121,7 +109,7 @@ function pintarPregunta(ids, pregunta, otros) {
   caja.appendChild(el('p', '', pregunta.texto));
   const elegidos = new Map(otros.map((j) => [j.id, j[pregunta.campo]]));
   otros.forEach((j) => caja.appendChild(pintarVoto(pregunta, j, elegidos)));
-  return { caja, pregunta, elegidos };
+  return { caja, pregunta, elegidos, guardados: new Map(elegidos) };
 }
 
 // Lo que hay que leer antes de seguir (no haber elegido nada, un rechazo del
@@ -134,10 +122,10 @@ async function enviarTodo(ids, controles, envio) {
   aviso.textContent = '';
   estado.hidden = false;
   try {
-    const cantidades = await Promise.all(controles.map((c) => enviar(ids, c.pregunta, c.elegidos)));
-    const total = cantidades.reduce((suma, n) => suma + n, 0);
-    if (!total) aviso.textContent = 'Elige al menos una respuesta.';
-    else window.vtToast(total < 6 ? 'Guardado. Te quedan respuestas por completar.' : 'Guardado. ¡Gracias!');
+    const cantidades = await Promise.all(controles.map((c) => enviar(ids, c)));
+    const falta = controles.some((c) => [...c.elegidos.values()].some((v) => !v));
+    if (!cantidades.some(Boolean)) aviso.textContent = 'Elige al menos una respuesta.';
+    else window.vtToast(falta ? 'Guardado. Te quedan respuestas por completar.' : 'Guardado. ¡Gracias!');
   } catch (e) {
     aviso.textContent = e.message;
   } finally {
@@ -148,10 +136,13 @@ async function enviarTodo(ids, controles, envio) {
 
 async function ponerCategorias(datos) {
   const nombres = datos.otros.map((j) => j.name);
-  const [, , partidos] = await Promise.all([
-    window.vtNivel.listo, window.vtInicial.listo, window.vtGlicko.leerPartidos()
-  ]);
-  const ratings = new Map(window.vtGlicko.calcularRatings(nombres, partidos).map((r) => [r.name, r.rating]));
+  const partidos = await Promise.all([
+    window.vtGlicko.leerPartidos(), window.vtNivel.listo, window.vtInicial.listo
+  ]).then(([p]) => p).catch(() => null);
+  // Sin los partidos o sin los ratings de partida no se sabe el nivel de nadie: se valora igual, sin la
+  // etiqueta, en vez de con el de partida.
+  if (!partidos) return datos;
+  const ratings = new Map(window.vtGlicko.calcularRatings(nombres, partidos, window.vtGlicko.hoyIso()).map((r) => [r.name, r.rating]));
   datos.otros.forEach((j) => { j.categoria = window.categoriaDeRating(ratings.get(j.name)); });
   return datos;
 }
@@ -186,10 +177,10 @@ function pintarResumen(partidos, total) {
   });
   const privacidad = el('div', 'privacidad');
   const texto = el('span', 'privacidad__texto');
-  texto.appendChild(iconoCandado());
+  texto.appendChild(icono('lock'));
   texto.appendChild(el('span', '', 'Las respuestas son 100% anónimas'));
   privacidad.appendChild(texto);
-  privacidad.appendChild(el('span', 'privacidad__total', `${total} evaluados`));
+  privacidad.appendChild(el('span', 'privacidad__total', total === 1 ? '1 evaluado' : `${total} evaluados`));
   resumen.appendChild(privacidad);
   return resumen;
 }
@@ -206,7 +197,7 @@ function pintarPartido(caja, datos) {
   const boton = el('button', 'vt-btn vt-btn--ancho enviar-valoracion');
   boton.type = 'button';
   boton.appendChild(el('span', '', 'Enviar valoración'));
-  boton.appendChild(iconoFlecha('M14 5l7 7m0 0l-7 7m7-7H3', '2.5'));
+  boton.appendChild(icono('arrow_forward'));
   const aviso = el('p', 'vt-nota-aviso vt-nota-aviso--error');
   aviso.setAttribute('role', 'alert');
   const estado = el('p', 'vt-estado', 'Enviando…');
@@ -226,7 +217,7 @@ async function iniciar() {
         const cargados = await vtApi.pedir(
           id ? `/api/avisos?action=partido&id=${encodeURIComponent(id)}` : '/api/avisos?action=pendientes',
           undefined,
-          'No se pudo cargar.'
+          id ? 'No se pudo cargar el partido.' : 'No se pudieron cargar tus partidos.'
         );
         return id ? ponerCategorias(cargados) : cargados;
       },
@@ -235,8 +226,7 @@ async function iniciar() {
     if (id) pintarPartido(caja, datos);
     else pintarLista(caja, datos.partidos);
   } catch (e) {
-    caja.textContent = '';
-    caja.appendChild(el('p', 'vt-estado', e.message));
+    vtCargando.fallo(caja, e, iniciar);
   }
 }
 

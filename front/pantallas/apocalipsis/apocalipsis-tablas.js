@@ -122,7 +122,7 @@ function pintarCuadro() {
     if (j.formada) { for (const p of j.partidos) caja.append(filaDePartido(p, false)); continue; }
     for (let pista = 1; pista <= d.formato.pistas; pista++) {
       caja.append(el('div', { class: 'partido' },
-        el('span', { class: 'partido__pista', texto: String(pista) }),
+        el('span', { class: 'vt-pista', texto: String(pista) }),
         el('span', { class: 'partido__equipo', texto: cruceSinFormar(j.fase, pista, d.formato.porGrupo) })));
     }
   }

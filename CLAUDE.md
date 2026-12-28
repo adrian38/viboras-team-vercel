@@ -2,8 +2,10 @@
 
 @AGENTS.md
 
-Las reglas de trabajo están en `AGENTS.md`. Aquí se recuerdan las de interfaz y
-se documenta cómo usar el entorno y la memoria de código en este equipo.
+Las reglas de trabajo están en `AGENTS.md`, y resumidas para el día a día, con
+su lista de repaso, en `ai_context/reglas_de_trabajo.md`: lógica y visual, se
+lee antes de empezar. Aquí se recuerdan las de interfaz y se documenta cómo
+usar el entorno y la memoria de código en este equipo.
 
 ## Antes de tocar algo que se vea: el catálogo
 
@@ -22,6 +24,9 @@ dice qué filas se usaron. Es regla siempre, no sólo al maquetar. Detalle en
   Avisos, Partidos, Comunidad y Perfil, que tienen enlace directo en la
   barra inferior. Compruébalo con `node tools/barra-navegacion.mjs` y al
   probar la pantalla por URL y desde sus enlaces.
+- Única excepción a las dos reglas, barra y «Atrás»: `/amistoso`, la página
+  del invitado sin sesión, que no lleva ninguna de las dos (Adrián,
+  2026-12-10; `SUELTAS` en la guarda).
 
 ## Nombre del índice en este equipo
 
@@ -37,7 +42,7 @@ La herramienta lo deriva de la ruta, así que cambia de equipo: confirmar con
 ```bash
 docker compose up -d --build        # entorno local -> http://localhost:3001
 docker compose logs -f app          # ver las peticiones al API
-npm run check                       # las seis guardas y las pruebas del Apocalipsis
+npm run check                       # las guardas y las pruebas del Apocalipsis
 ```
 
 `/health` del entorno local dice contra qué base está hablando y cuántos

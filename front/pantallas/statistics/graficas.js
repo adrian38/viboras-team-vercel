@@ -26,9 +26,7 @@
   // front/comun/vt-dom.js
   const el = vtDom.nodo;
 
-  function fecha(cuando) {
-    return new Date(cuando).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  }
+  const fecha = vtCuando.dia;
 
   // ---- La lista ----
 
@@ -42,14 +40,8 @@
     }
   }, { rootMargin: '300px' });
 
-  async function cargarImagen(img) {
-    try {
-      const { imagen } = await vtApi.pedir(`/api/tablon?action=grafica&id=${img.dataset.grafica}`);
-      img.src = imagen;
-    } catch {
-      img.closest('.grafica').remove();
-    }
-  }
+  const cargarImagen = (img) => vtCargando.imagen(img,
+    async () => (await vtApi.pedir(`/api/tablon?action=grafica&id=${img.dataset.grafica}`)).imagen, 'No se pudo cargar la gráfica.');
 
   async function borrar(g) {
     if (!await vtDialogo.confirmar({ titulo: `¿Borrar la gráfica subida el ${fecha(g.cuando)}?`, texto: 'No se puede deshacer.', aceptar: 'Borrar', peligro: true })) return;
@@ -77,7 +69,7 @@
     if (soyAdmin) {
       const quitar = el('button', 'vt-btn vt-btn--danger vt-btn--sm', 'Borrar');
       quitar.type = 'button';
-      quitar.addEventListener('click', () => borrar(g));
+      quitar.addEventListener('click', () => vtDom.unaVez(quitar, () => borrar(g)));
       pie.appendChild(quitar);
     }
     caja.appendChild(pie);
@@ -87,7 +79,7 @@
   async function cargar() {
     const lista = document.getElementById('graficasLista');
     try {
-      const { graficas } = await vtApi.pedir('/api/tablon?action=graficas');
+      const { graficas } = await vtApi.pedir('/api/tablon?action=graficas', undefined, 'No se pudieron cargar las gráficas.');
       cargadas = true;
       lista.textContent = '';
       if (!graficas.length) {
@@ -98,10 +90,7 @@
       lista.querySelectorAll('.grafica__img').forEach((img) => observador.observe(img));
     } catch (e) {
       cargadas = false;
-      const estado = vtDom.el('div', { class: 'vt-estado' },
-        vtDom.el('p', { class: 'vt-mt-0', role: 'status', texto: e.message }),
-        vtDom.el('button', { type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', texto: 'Reintentar', onclick: mostrar }));
-      lista.replaceChildren(estado);
+      vtCargando.fallo(lista, e, mostrar);
     }
   }
 
@@ -155,6 +144,8 @@
     const ficheros = [...entrada.files].reverse();
     entrada.value = '';
     if (!ficheros.length) return;
+    const error = document.getElementById('graficasError');
+    error.textContent = '';
     let hechas = 0;
     try {
       for (const fichero of ficheros) {
@@ -166,11 +157,11 @@
         });
         hechas++;
       }
-      estado.textContent = '';
       window.vtToast(hechas === 1 ? 'Gráfica subida' : `${hechas} gráficas subidas`);
     } catch (e) {
-      estado.textContent = hechas ? `Subidas ${hechas} de ${ficheros.length}. ${e.message}` : e.message;
+      error.textContent = hechas ? `Subidas ${hechas} de ${ficheros.length}. ${e.message}` : e.message;
     }
+    estado.textContent = '';
     await cargar();
   }
 
@@ -202,6 +193,6 @@
   // /statistics?vista=graficas abre directamente la pestana: es el enlace
   // que se puede pasar por WhatsApp.
   if (new URLSearchParams(location.search).get('vista') === 'graficas') {
-    document.querySelector('.view-btn[data-view="graficas"]').click();
+    document.querySelector('#vistaEstadisticas [data-filtro="graficas"]').click();
   }
 })();

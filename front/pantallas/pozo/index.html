@@ -36,7 +36,6 @@
 /* El nombre del torneo, pegado a su etiqueta, y la nota del desempate. */
 .pozo__titulo{margin-top:2px}
 .pozo__nota{margin-top:var(--vt-sm)}
-.pozo__tipos{margin-bottom:var(--vt-md)}
 .pozo__acciones{gap:var(--vt-sm);justify-content:center}
 .pozo__resumen{margin:0;display:inline}
 
@@ -65,15 +64,16 @@
     <span class="vt-label">Torneo en marcha</span>
   </header>
   <script src="/front/comun/vt-volver.js"></script>
+  <script src="/front/comun/vt-estado-url.js"></script>
   <!-- Los dos tipos de torneo con pantalla propia. El Apocalipsis vive en
        /apocalipsis; aqui solo se salta a el. -->
-  <div class="vt-segmentos vt-segmentos--pantallas pozo__tipos" role="tablist" aria-label="Tipo de torneo">
+  <div class="vt-segmentos vt-segmentos--pantallas" role="tablist" aria-label="Tipo de torneo">
     <button class="vt-segmentos__opcion" type="button" role="tab" aria-selected="true">Pozo</button>
-    <button class="vt-segmentos__opcion" type="button" role="tab" aria-selected="false" onclick="window.location.href='/apocalipsis'">Apocalipsis</button>
+    <a class="vt-segmentos__opcion" role="tab" aria-selected="false" href="/apocalipsis">Apocalipsis</a>
   </div>
   <div class="vt-row pozo__acciones">
-      <button class="vt-btn vt-btn--sm" id="crear" hidden onclick="window.location.href='/pozo-nuevo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">publish</span>Crear pozo</button>
-      <button class="vt-btn vt-btn--quiet vt-btn--sm" onclick="window.location.href='/pozo-info'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">info</span>Cómo funciona</button>
+      <a class="vt-btn vt-btn--sm" id="crear" hidden href="/pozo-nuevo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">publish</span>Crear pozo</a>
+      <a class="vt-btn vt-btn--quiet vt-btn--sm" href="/pozo-info"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">info</span>Cómo funciona</a>
   </div>
 
   <div class="vt-field" id="selectorCaja" hidden>
@@ -85,9 +85,11 @@
     <div class="vt-sec-title"><h3>Todavía no hay ningún pozo</h3></div>
     <p class="vt-muted">Cuando un administrador cree uno, aquí verás tu pista de cada ronda, los resultados de todas y la clasificación en directo.</p>
     <div class="vt-acciones">
-      <button class="vt-btn vt-btn--ghost" onclick="window.location.href='/pozo-info'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">info</span>Cómo funciona un pozo</button>
+      <a class="vt-btn vt-btn--ghost" href="/pozo-info"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">info</span>Cómo funciona un pozo</a>
     </div>
   </div>
+
+  <div id="fallo" hidden></div>
 
   <div id="cabecera" class="vt-card vt-card--accent"></div>
   <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert"></div>

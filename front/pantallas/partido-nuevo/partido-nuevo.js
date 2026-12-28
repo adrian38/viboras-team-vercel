@@ -8,6 +8,9 @@
 const $ = (id) => document.getElementById(id);
 const parametros = new URLSearchParams(location.search);
 const editando = Number(parametros.get('id')) || null;
+// De donde se vino: al guardar pasa a /partido, para que su «Atrás» siga
+// llevando a la lista de la que se salio, con su filtro.
+const regreso = window.vtVolver.poner(document.querySelector('.vt-volver'));
 
 // La misma regla que el servidor, con el mismo numero y el mismo mensaje. El
 // que manda es el servidor: esta pagina es estatica y se puede descargar.
@@ -72,10 +75,11 @@ function marcarNiveles(niveles) {
 
 // Ranking o amistoso, con los tipos que manda el servidor. El primero va
 // marcado: es el de por defecto y el de todos los partidos de antes.
-// Debajo, lo que de verdad cambia: de un amistoso no se sube el resultado.
+// Debajo, lo que de verdad cambia: un amistoso no cuenta para el ranking, y
+// su resultado, si se apunta, se queda en los amistosos (fase 4).
 const NOTA_TIPO = {
   ranking: 'Al terminar se mete el resultado.',
-  amistoso: 'De un amistoso no se sube el resultado.'
+  amistoso: 'No cuenta para el ranking. Al terminar, si queréis, apuntáis cómo quedó.'
 };
 
 function pintarTipos(lista) {
@@ -227,9 +231,13 @@ async function apartar(id) {
 // Al editar, lo normal es contarselo al grupo: «Guardar cambios y compartir»
 // manda el partido como ha quedado (pedido al servidor DESPUES de guardar),
 // encabezado por lo que cambio y a quien se quito.
-async function compartirEditado({ cambios, quitados }) {
-  const u = await window.vtPartido.llamar(`uno&id=${editando}`);
-  if (!u.ok) return;
+// Al cambiar de tipo el partido se muda y su id cambia: `id` es el nuevo.
+async function compartirEditado({ id, cambios, quitados }) {
+  const u = await window.vtPartido.llamar(`uno&id=${id || editando}`);
+  if (!u.ok) {
+    await window.vtDialogo.avisar('El partido está guardado, pero no se pudo preparar el mensaje. Compártelo desde su pantalla.');
+    return;
+  }
   await window.vtCompartirPartido.compartir(u.datos.partido,
     { tipo: 'editado', por: u.datos.yoSoy, cambios, quitados });
 }
@@ -249,11 +257,11 @@ async function guardar(compartir) {
   if (!r.ok) { ocupado(false); mostrarError(r.mensaje); return; }
   if (r.datos.cancelado) {
     await window.vtDialogo.avisar('No queda nadie apuntado, así que el partido se ha cancelado.');
-    window.location = '/partidos';
+    window.location = regreso;
     return;
   }
   if (editando && compartir) await compartirEditado(r.datos);
-  window.location = `/partido?id=${editando || r.datos.id}`;
+  window.location = `/partido?id=${r.datos.id || editando}&volver=${encodeURIComponent(regreso)}`;
 }
 
 // Al editar, los campos llegan con lo que hay guardado. La fecha y la hora
@@ -289,19 +297,15 @@ function modoEdicion() {
 }
 
 async function cargar() {
+  if (editando) modoEdicion();
   const r = await window.vtPartido.llamar(editando ? `uno&id=${editando}` : 'mios');
-  if (!r.ok) { mostrarError(r.mensaje); return; }
+  if (!r.ok) throw r;
+  if (editando && !r.datos.puedoQuitar) throw { mensaje: 'Este partido ya no lo puedes editar.', status: 403 };
   pintarSedes(r.datos.sedes);
   pintarNiveles(r.datos.niveles);
   pintarTipos(r.datos.tipos);
   pintarHoras(null);
-  if (editando && r.datos.partido) {
-    modoEdicion();
-    if (!r.datos.puedoQuitar) {
-      ocupado(true);
-      mostrarError('Este partido ya no lo puedes editar.');
-      return;
-    }
+  if (editando) {
     rellenarCon(r.datos.partido);
     prepararJugadores(r.datos);
   }
@@ -327,4 +331,4 @@ $('jugadores').addEventListener('click', (ev) => {
   if (chip) apartar(Number(chip.dataset.quitar));
 });
 
-window.vtCargando.arranque(cargar, editando ? 'Cargando el partido' : 'Preparando');
+window.vtCargando.arranque(() => window.vtCargando.formulario($('form'), cargar), editando ? 'Cargando el partido' : 'Preparando');

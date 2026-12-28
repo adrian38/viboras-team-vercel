@@ -25,12 +25,9 @@ function accionesDe(partido) {
   return `${nota}<div class="vt-partido__acciones">${window.vtPartido.botonEspera(partido)}${compartir}</div>`;
 }
 
-function enlaceEditar(partido) {
-  if (!soyAdmin || !partido.admiteCambios) return '';
-  const volver = encodeURIComponent(vtEstadoUrl.aqui());
-  return `<div class="vt-partido__menores">
-    <a class="vt-enlace-accion" href="/partido-nuevo?id=${partido.id}&amp;volver=${volver}">Editar</a>
-  </div>`;
+// «Ver partido», como en /partidos, y «Editar» para los administradores.
+function enlacesMenores(partido) {
+  return `<div class="vt-partido__menores">${window.vtPartido.enlaceVer(partido)}${window.vtPartido.enlaceEditar(partido, soyAdmin)}</div>`;
 }
 
 // Las mismas pestanas que /partidos (`.vt-segmentos`), con la misma regla:
@@ -68,7 +65,7 @@ function pintar() {
     <article class="vt-card vt-partido" data-partido="${p.id}">
       ${window.vtPartido.cuerpo(p, { miId })}
       ${accionesDe(p)}
-      ${enlaceEditar(p)}
+      ${enlacesMenores(p)}
       ${window.vtPartido.cajaError(p.id)}
     </article>`).join('');
 }
@@ -78,7 +75,7 @@ const errorEn = (id, texto) => window.vtPartido.errorEn(lista, id, texto);
 async function cargar() {
   const r = await window.vtPartido.llamar('abiertos');
   if (!r.ok) {
-    lista.innerHTML = `<p class="vt-estado">${window.vtPartido.escapar(r.mensaje)}</p>`;
+    window.vtCargando.fallo(lista, r, cargar);
     return;
   }
   miId = r.datos.yo;
@@ -115,11 +112,6 @@ const ACCIONES = {
   'no-esperarme': (id) => window.vtPartido.cambiarEspera('no-esperarme', id, cargar, (texto) => errorEn(id, texto))
 };
 
-lista.addEventListener('click', (ev) => {
-  const boton = ev.target.closest('[data-accion]');
-  if (!boton) return;
-  const fn = ACCIONES[boton.dataset.accion];
-  if (fn) fn(boton.dataset.id);
-});
+window.vtPartido.escuchar(lista, ACCIONES, (boton) => boton.dataset.id);
 
 window.vtCargando.arranque(cargar, 'Buscando partidos');

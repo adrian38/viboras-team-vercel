@@ -24,7 +24,7 @@
  * de 400 caracteres dieciseis veces: cambiar la lista es una linea. Cuesta un
  * viaje extra, que con font-display:block solo retrasa los iconos.
  */
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,admin_panel_settings,arrow_back,arrow_forward,calendar_month,campaign,chevron_right,close,cloud_upload,delete,download,edit_note,emoji_events,emoji_symbols,error,fact_check,feedback,filter_alt,format_list_bulleted,gavel,group,history,home,hourglass_empty,info,install_mobile,leaderboard,lightbulb,location_on,lock,login,logout,menu_book,military_tech,monitoring,notifications,person,person_add,photo_camera,photo_library,publish,query_stats,save,schedule,scoreboard,search,share,sort,shield_person,speed,sports_tennis,swap_vert,sync_alt,trending_up,trophy,tune,verified,verified_user,visibility,visibility_off,workspace_premium,zoom_in,zoom_out&display=block');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,admin_panel_settings,arrow_back,arrow_forward,calendar_month,campaign,chevron_right,close,cloud_upload,delete,download,edit_note,emoji_events,emoji_symbols,error,fact_check,feedback,filter_alt,format_list_bulleted,gavel,group,history,home,hourglass_empty,info,install_mobile,leaderboard,lightbulb,location_on,lock,login,logout,menu_book,military_tech,monitoring,notifications,person,person_add,photo_camera,photo_library,publish,query_stats,save,schedule,scoreboard,search,share,sort,shield_person,speed,sports_tennis,swap_vert,sync_alt,trending_down,trending_up,trophy,tune,verified,verified_user,visibility,visibility_off,workspace_premium,zoom_in,zoom_out&display=block');
 
 :root{
   /* Superficies: negro carbono y sus elevaciones. */
@@ -52,6 +52,8 @@
   --vt-text-strong:#ffffff;
   --vt-muted:#9ca3af;
   --vt-badge-color:var(--vt-muted);
+  /* No llega a 4,5 de contraste en ningun fondo: solo para iconos y huecos
+   * vacios. El texto secundario es --vt-muted. */
   --vt-faint:#64748b;
 
   /* Verde de WhatsApp. No es de la paleta y no se usa como color de la app:
@@ -177,6 +179,9 @@ body::selection,::selection{background:var(--vt-gold);color:var(--vt-bg)}
  * Va aqui y no en vt-nav.js porque el script corre con la pagina ya pintada:
  * el hueco llegaria despues y daria un salto. */
 body::after{content:'';display:block;height:calc(var(--vt-nav-alto) + env(safe-area-inset-bottom,0px))}
+/* La pagina sin barra (hoy solo /amistoso, la del invitado sin sesion) no
+ * reserva su hueco: ni el pie, ni el velo de carga, ni los avisos flotantes. */
+body:not(:has(> .vt-nav)){--vt-nav-alto:0px;--vt-nav-saliente:0px}
 
 /* El hueco de la barra de estado arriba, por el `viewport-fit=cover` de las
  * veinte cabeceras: con el recorte la pagina llega al borde de la pantalla y
@@ -196,7 +201,7 @@ a{color:var(--vt-gold-soft);text-decoration-color:var(--vt-border-gold);text-und
 @media (hover:hover){a:hover:not(.vt-btn){color:var(--vt-gold-light)}}
 a:active:not(.vt-btn){color:var(--vt-gold-light);transition-duration:0s}
 
-hr,.vt-divider{border:0;border-top:1px solid var(--vt-border);margin:var(--vt-lg) 0}
+hr{border:0;border-top:1px solid var(--vt-border);margin:var(--vt-lg) 0}
 
 /* -------------------------------------------------------------- iconos -- */
 
@@ -233,20 +238,9 @@ hr,.vt-divider{border:0;border-top:1px solid var(--vt-border);margin:var(--vt-lg
 .ms--sm{font-size:17px}
 .ms--lg{font-size:26px}
 
-/* Los botones de las paginas son <button> sueltos con sus propias clases, no
-   .vt-btn. Para que el icono no quede pegado al texto tienen que ser flex.
-   Se declara aqui y no dieciseis veces; si una pagina necesita otra cosa,
-   su <style> va despues y gana. */
-.btn,.back-btn,.admin-bottom,.update-btn,.info-btn,.nav-btn,.small-btn,.edit-btn,.organize-btn,.calculate-btn{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:var(--vt-sm);
-}
-
 /* --------------------------------------------------------- tipografia -- */
 
-h1,h2,h3,h4,.vt-head{
+h1,h2,h3,h4{
   font-family:var(--vt-font-head);
   text-transform:uppercase;
   color:var(--vt-text-strong);
@@ -278,13 +272,16 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 
 /* Etiqueta de seccion: Inter, versalitas, muy espaciada. */
 .vt-label{
-  font-size:10px;
+  font-size:11px;
   line-height:14px;
   font-weight:700;
   letter-spacing:0.08em;
   text-transform:uppercase;
   color:var(--vt-muted);
 }
+
+/* Con un icono delante. */
+.vt-label:has(> .ms){display:inline-flex;align-items:center;gap:var(--vt-xs)}
 
 /* Texto en degradado dorado, para la palabra destacada de un titular. */
 .vt-gold-grad{
@@ -305,6 +302,10 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 /* Una pagina de texto largo: la normativa y las tres «Como funciona». Lineas
    comodas de leer (72ch) y sus h2 con la marca de seccion. */
 .vt-doc{line-height:1.65}
+/* El primero de un documento no baja del borde de su tarjeta, y su titular
+ * respira igual en todos: cada pagina lo separaba (o no) por su cuenta. */
+.vt-doc > :first-child{margin-top:0}
+.vt-doc > h1{margin-bottom:var(--vt-md)}
 .vt-doc > p,.vt-doc > ul,.vt-doc > ol{max-width:72ch}
 .vt-doc h2{display:flex;align-items:center;gap:var(--vt-sm);margin:var(--vt-xl) 0 var(--vt-md)}
 .vt-doc h2::before{content:'';flex:0 0 auto;width:5px;height:1.1em;border-radius:var(--vt-r-sm);background:var(--vt-gold)}
@@ -327,9 +328,9 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 
 /* -------------------------------------------------------------- layout -- */
 
-.vt-page{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:var(--vt-lg)}
-.vt-page--narrow{max-width:850px}
-.vt-page--wide{max-width:1200px}
+/* Un solo ancho para todas: con dos, el contenido saltaba 65 px de lado al
+ * pasar de /partidos a /history en un ordenador (2026-12-28). */
+.vt-page{max-width:850px;margin:0 auto;display:flex;flex-direction:column;gap:var(--vt-lg)}
 
 /* ------------------------------------------------------------- tarjeta -- */
 
@@ -408,7 +409,7 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
   background:rgba(245,158,11,0.10);
   border:1px solid var(--vt-border-gold);
   color:var(--vt-gold-light);
-  font-size:10px;
+  font-size:11px;
   line-height:14px;
   font-weight:700;
   letter-spacing:0.08em;
@@ -445,10 +446,12 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 .vt-chip--quitar{
   border-radius:var(--vt-r);background:var(--vt-surface-3);
   border-color:var(--vt-border-gold);color:var(--vt-gold-light);
-  font-family:inherit;cursor:pointer;min-height:32px;padding:4px 6px 4px 10px;
+  font-family:inherit;cursor:pointer;min-height:34px;padding:4px 6px 4px 10px;
 }
 .vt-chip--quitar .ms{font-size:16px}
-.vt-chip--quitar:hover,.vt-chip--quitar:focus-visible{background:var(--vt-surface-4);color:var(--vt-text-strong)}
+.vt-chip--quitar:focus-visible{background:var(--vt-surface-4);color:var(--vt-text-strong)}
+@media (hover:hover){.vt-chip--quitar:hover{background:var(--vt-surface-4);color:var(--vt-text-strong)}}
+.vt-chip--quitar:active{background:var(--vt-surface-4);color:var(--vt-text-strong);transition-duration:0s}
 /* Ganado, perdido, empate (los nombres de /history y /tournaments) y «al
    dia» (/cuenta): el color es el dato. El verde y el rojo son los de las
    victorias y derrotas de toda la app. */
@@ -457,7 +460,7 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 .vt-chip--apagado{border-color:var(--vt-border-strong);color:var(--vt-muted)}
 
 /* El puesto en una clasificacion: oro, plata y bronce en el podio y gris el
-   resto. Lo ponen /ranking y /tournaments; con empates hay dos segundos y
+   resto. Lo ponen /ranking, /tournaments, /pozo y /apocalipsis; con empates hay dos segundos y
    ningun tercero, asi que la clase sale del puesto, no de contar filas. */
 .vt-puesto{
   display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
@@ -548,6 +551,7 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
 .vt-dialogo::backdrop{background:rgba(0,0,0,0.7)}
 .vt-dialogo h2{margin:0 0 var(--vt-sm);font-size:20px;line-height:26px}
 .vt-dialogo p{margin:0;color:var(--vt-muted);font-size:14px;line-height:21px}
+.vt-dialogo .vt-nota-aviso{margin-top:var(--vt-md)}
 .vt-dialogo .vt-input{margin-top:var(--vt-md)}
 .vt-dialogo .vt-textarea{margin-top:var(--vt-md);min-height:96px}
 /* En escritorio, el cuadro en el que se escribe es mas ancho y alto: a 380 px
@@ -646,8 +650,22 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
 
 /* -------------------------------------------------- foto de jugador -- */
 
-/* La foto encima del circulo de iniciales, sea cual sea el circulo (.inicial
-   de vt-perfil.css, .jugador__iniciales de /comunidad). La pone
+/* El circulo con las iniciales de una persona. Uno solo desde el 2026-12-28:
+   antes eran tres (/cuenta y /jugador, /comunidad y la plaza de un partido),
+   cada uno con su CSS. La plaza lo ajusta con .vt-plaza__ficha. */
+.vt-inicial{
+  flex:0 0 auto;width:48px;height:48px;border-radius:var(--vt-r-full);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--vt-surface-3);color:var(--vt-gold-soft);
+  font-family:var(--vt-font-head);font-size:18px;font-weight:700;letter-spacing:0.02em;
+}
+/* La cabecera de un perfil. */
+.vt-inicial--lg{width:56px;height:56px;border:2px solid var(--vt-gold);font-size:24px;font-weight:800;color:var(--vt-gold)}
+/* Al lado de un nombre, en una fila. `--gris` si no es de los tuyos. */
+.vt-inicial--sm{width:28px;height:28px;border:1px solid var(--vt-gold);font-size:12px;font-weight:800;color:var(--vt-gold)}
+.vt-inicial--gris{border-color:var(--vt-border-strong);color:var(--vt-muted)}
+
+/* La foto encima del circulo de iniciales (.vt-inicial). La pone
    `vtFoto.pintar()` (vt-foto.js); las iniciales quedan debajo y se ven si la
    imagen no llega. El circulo pone el tamano y el borde; esto solo recorta. */
 .vt-foto{position:relative;overflow:hidden}
@@ -719,7 +737,7 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
 .vt-instalar__accion{flex:0 0 auto}
 .vt-instalar__cerrar{
   display:flex;align-items:center;justify-content:center;
-  width:28px;height:28px;flex:0 0 auto;padding:0;
+  width:34px;height:34px;flex:0 0 auto;padding:0;
   background:transparent;border:0;border-radius:var(--vt-r-full);
   color:var(--vt-muted);cursor:pointer;
 }
@@ -732,12 +750,12 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
  * Con solo flex-wrap no bajaba nada: el texto lleva min-width:0 y se encogia
  * hasta 113 px —seis lineas de 12 px, medido— para dejar sitio al boton. El
  * flex-basis le reserva la linea entera menos el icono, el aspa y los tres
- * huecos (32 + 28 + 8*3 = 84 px), y entonces el boton ya no cabe. El `order`
+ * huecos (32 + 34 + 8*3 = 90 px), y entonces el boton ya no cabe. El `order`
  * es lo que lo manda a la segunda linea en vez de arrastrar al aspa con el:
  * el reparto en lineas sigue el orden visual, no el del DOM. */
 @media(max-width:480px){
   .vt-instalar{flex-wrap:wrap}
-  .vt-instalar__texto{flex-basis:calc(100% - 84px)}
+  .vt-instalar__texto{flex-basis:calc(100% - 90px)}
   .vt-instalar__accion{order:1;margin-left:40px}
 }
 
@@ -819,8 +837,9 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
  * 160 ms de retardo a cada clic antes de empezar a cargarla.
  *
  * Y vale para TODA la navegacion de la aplicacion, no solo para los enlaces:
- * la mayoria de los botones de estas paginas saltan con
- * `onclick="window.location=..."`, que aquel script no podia interceptar.
+ * la mayoria de los botones de estas paginas saltaban entonces con
+ * `onclick="window.location=..."`, que aquel script no podia interceptar
+ * (desde el 2026-12-28 son enlaces).
  *
  * Firefox todavia no la entiende: alli la navegacion se queda como estaba,
  * sin fundido y sin romperse. Lo decidio Adrian el 2026-11-02.
@@ -876,6 +895,8 @@ html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visi
   display:inline-flex;
   align-items:center;
   justify-content:center;
+  /* Un <button> centra su texto; un <a> no, y al partir en dos lineas se notaba. */
+  text-align:center;
   gap:var(--vt-sm);
   /* 11 + 20 de linea + 11 + 1 de borde por cada lado: 44 px de alto, lo
      mismo que un campo y que «Atras». Con 10 (hasta el 2026-12-07) media 42
@@ -918,8 +939,7 @@ html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visi
  * `transition-duration:0s` no es un adorno, es la razon de que se vea. La
  * transicion de arriba animaba tambien la IDA, asi que un toque de movil
  * —unos 80 ms— acababa antes de que el boton llegara a encogerse; y como casi
- * todos estos botones saltan de pantalla con `onclick="window.location=..."`,
- * la instantanea que congela la transicion de vista se tomaba con el boton
+ * todos estos botones saltan de pantalla, la instantanea que congela la transicion de vista se tomaba con el boton
  * todavia a medio camino. Resultado: no se veia nada. Con 0s el estado se
  * pinta en el primer fotograma, con el dedo aun encima, y entra entero en esa
  * instantanea; la vuelta sigue siendo suave, que es la de `.vt-btn`.
@@ -995,6 +1015,8 @@ html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visi
   color:var(--vt-muted);
   font-family:var(--vt-font-body);font-size:14px;line-height:17px;font-weight:600;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  /* Un <a> cuando es otra pantalla (.vt-segmentos--pantallas). */
+  text-decoration:none;
   cursor:pointer;
   transition:background .15s ease,color .15s ease;
 }
@@ -1011,8 +1033,9 @@ html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visi
 .vt-segmentos > input:checked + .vt-segmentos__opcion{background:var(--vt-gold);color:var(--vt-bg);font-weight:700}
 .vt-segmentos > input:focus-visible + .vt-segmentos__opcion{outline:2px solid var(--vt-gold-light);outline-offset:2px}
 /* En 375 px cada parte de tres deja 92 px y «Por parejas» mide 76 a 14 px;
- * por debajo de 360 baja un punto para no cortarse. */
-@media(max-width:360px){.vt-segmentos__opcion{font-size:13px}}
+ * hasta 360 baja un punto y pega los lados para no cortarse: a 320 le
+ * faltaban 2 px, a ella y a «Los dos» de /cuenta. */
+@media(max-width:360px){.vt-segmentos__opcion{font-size:13px;padding-inline:2px}}
 /* Apilado: icono encima del texto, y el texto puede partir en dos lineas.
  * Para opciones que llevan icono y no caben en una fila, como las de
  * /valorar («👍 Buen rollo» pide 99 px y cada parte deja 89). */
@@ -1062,8 +1085,9 @@ html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visi
  * ocupa sitio. */
 .vt-filtros{display:flex;flex-wrap:wrap;gap:6px}
 .vt-filtros:empty{display:none}
+/* 34 px de alto, el minimo de lo que se toca dentro de una fila. */
 .vt-filtro{
-  flex:1 0 auto;padding:7px 10px;
+  flex:1 0 auto;padding:8px 10px;
   background:var(--vt-surface-3);color:var(--vt-muted);
   border:0;border-radius:var(--vt-r-full);
   font-family:var(--vt-font-head);font-size:13px;line-height:18px;font-weight:700;
@@ -1111,7 +1135,7 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
   font-size:16px;
   line-height:22px;
 }
-.vt-input::placeholder,.vt-textarea::placeholder{color:var(--vt-faint)}
+.vt-input::placeholder,.vt-textarea::placeholder{color:var(--vt-muted)}
 /* Mantiene los límites y el teclado numérico del campo. */
 .vt-input--numero{appearance:textfield}
 .vt-input--numero::-webkit-inner-spin-button,
@@ -1159,7 +1183,7 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
   gap:var(--vt-xs);align-items:center;text-align:center;margin-bottom:var(--vt-sm);
 }
 .vt-fecha__navegacion>span{text-transform:capitalize}
-.vt-fecha__flecha{padding:0;width:32px;min-height:40px;font-size:20px}
+.vt-fecha__flecha{padding:0;width:34px;min-height:40px;font-size:20px}
 .vt-fecha__dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--vt-xs);text-align:center}
 .vt-fecha__dias abbr{color:var(--vt-muted);font-size:12px;text-decoration:none}
 .vt-fecha__dia{padding:0;min-width:0;min-height:36px;font-size:14px}
@@ -1192,7 +1216,8 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
 }
 
 /* El resumen conserva la apertura y el teclado de <details>. */
-.vt-plegable > summary{list-style:none;cursor:pointer}
+/* El relleno es para el dedo: sin el, un titulo de una linea media 22 px. */
+.vt-plegable > summary{list-style:none;cursor:pointer;padding:6px 0}
 .vt-plegable > summary::-webkit-details-marker{display:none}
 .vt-plegable > summary::after{content:'▾';float:right;color:var(--vt-muted)}
 .vt-plegable[open] > summary::after{content:'▴'}
@@ -1333,7 +1358,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  * sus acciones, la de inscritos medía 683 px en los 303 de la tarjeta y la ✕
  * de quitar quedaba fuera de la vista. Lo que no cabe en la fila baja a
  * .vt-orden__detalle, que ocupa la linea entera bajo el nombre. */
-.vt-orden{list-style:none;margin:var(--vt-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.vt-orden{list-style:none;margin:var(--vt-sm) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--vt-sm)}
+/* El hueco es solo el de arriba: el margen que trae todo <li> se le sumaba (12
+ * px, y otros 8 bajo la ultima fila). */
+.vt-orden > li{margin-bottom:0}
 .vt-orden__titulo{
   margin-top:var(--vt-sm);
   font-family:var(--vt-font-head);font-size:12px;font-weight:700;
@@ -1359,24 +1387,24 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* Dos desplegables uno encima de otro (el drive y el reves de una pareja). */
 .vt-orden__cuerpo--pila{display:flex;flex-direction:column;gap:4px}
 .vt-orden__nombre{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vt-orden__nota{flex:0 0 auto;font-size:11px;color:var(--vt-muted);white-space:nowrap}
+.vt-orden__nota{flex:0 0 auto;font-size:12px;color:var(--vt-muted);white-space:nowrap}
 /* El lado que alguien tiene en su perfil, en pequeno junto a su nombre: en
  * la fila y en los botones de elegir jugador de /pozo-nuevo. */
-.vt-lado-perfil{flex:0 0 auto;margin-left:2px;font-size:11px;color:var(--vt-faint)}
+.vt-lado-perfil{flex:0 0 auto;margin-left:2px;font-size:12px;color:var(--vt-muted)}
 /* El lado con el que juega, cuando tocarlo lo cambia. En naranja si no es el
  * de su perfil. */
 .vt-orden__lado{
   flex:0 0 auto;
-  padding:2px 8px;
+  min-height:34px;padding:2px 10px;
   border:1px solid var(--vt-border-strong);
   border-radius:var(--vt-r-full);
   background:var(--vt-surface-3);
   color:var(--vt-text);
-  font-family:var(--vt-font-body);font-size:11px;
+  font-family:var(--vt-font-body);font-size:12px;
   cursor:pointer;
 }
 .vt-orden__lado--choca{color:var(--vt-orange);border-color:var(--vt-orange)}
-.vt-orden__accion{flex:0 0 auto;padding:4px 7px;min-width:0}
+.vt-orden__accion{flex:0 0 auto;padding:4px 7px;min-width:34px;min-height:34px}
 /* La linea de debajo, alineada con el nombre (26 px del numero y 6 de hueco).
  * min-width:0 para que un desplegable con una opcion larga se acorte con la
  * fila y no la empuje fuera de la tarjeta (a 320 px pasaba). */
@@ -1437,6 +1465,27 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
    respecto a los que llevan signo. Es tambien lo que hace /ranking. Las
    columnas que llevan `width:1%` siguen encogiendo a su contenido. */
 .vt-table .vt-num{font-variant-numeric:tabular-nums;text-align:center}
+/* La cifra por la que se lee la tabla: los puntos, el rating, el marcador. No
+   dice nada de la alineacion: eso es de .vt-num. */
+td.vt-cifra{
+  font-family:var(--vt-font-head);
+  font-size:19px;font-weight:700;letter-spacing:0.02em;
+  color:var(--vt-gold);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+@media(max-width:720px){td.vt-cifra{font-size:17px}}
+/* El numero de una pista: en los partidos de un torneo y en sus
+   instrucciones. --alta es la de arriba del Pozo. */
+.vt-pista{
+  flex:0 0 auto;width:30px;height:30px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:var(--vt-r-full);
+  background:var(--vt-surface-4);color:var(--vt-muted);
+  font-family:var(--vt-font-head);font-size:16px;font-weight:700;
+}
+.vt-pista--alta{background:var(--vt-gold);color:var(--vt-bg)}
+/* Una lista de tarjetas o de fichas, una debajo de otra. */
+.vt-lista{display:flex;flex-direction:column;gap:var(--vt-md)}
 
 /* En el movil, la misma tabla mas apretada. /ranking, /tournaments y
  * /statistics lo hacian cada una en su pagina (8px 6px, 8px 6px y 8px 8px);
@@ -1461,11 +1510,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   .vt-table .vt-solo-ancho{display:none}
 }
 
-/* Podio: oro, plata, bronce en las tres primeras posiciones. */
-.vt-rank-1{color:var(--vt-gold);font-weight:700}
-.vt-rank-2{color:var(--vt-silver);font-weight:700}
-.vt-rank-3{color:var(--vt-bronze);font-weight:700}
-
 /* Fila de acciones al pie de una tarjeta.
  *
  * Existe porque esas filas eran flex sin envolver, y en el historial los tres
@@ -1482,6 +1526,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   gap:var(--vt-sm);
   margin-top:var(--vt-md);
 }
+/* Dentro de .vt-campos el hueco ya lo pone la columna: con los dos salian 32 px
+   en /submit-result y en los formularios de Administracion, y 16 en el resto. */
+:where(.vt-campos) > .vt-acciones{margin-top:0}
 .vt-acciones > *{min-width:0}
 @media(max-width:560px){
   .vt-acciones{flex-direction:column;align-items:stretch}
@@ -1631,7 +1678,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   border-radius:var(--vt-r);
   color:var(--vt-muted);
   text-decoration:none;
-  font-size:10px;font-weight:600;line-height:12px;text-align:center;
+  font-size:11px;font-weight:600;line-height:12px;text-align:center;
   transition:color .15s ease;
 }
 /* Sin el recuadro gris del navegador al tocar.
@@ -1661,7 +1708,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   min-width:16px;height:16px;padding:0 4px;border-radius:var(--vt-r-full);
   background:var(--vt-gold);color:var(--vt-surface-deep);
   border:2px solid var(--vt-bg);
-  font-size:10px;line-height:12px;font-weight:800;text-align:center;
+  font-size:11px;line-height:12px;font-weight:800;text-align:center;
 }
 .vt-nav__num[hidden]{display:none}
 /* El punto bajo el icono de la pestana activa, como en la maqueta. */
@@ -1717,20 +1764,16 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* El numero vuelve al borde del circulo, que es mas grande que un icono. */
 .vt-nav__item--destacado .vt-nav__num{top:-2px;right:-2px;border-color:var(--vt-bg)}
 
-/* "Rendimiento" es la palabra larga y a 320 px no entra: medido, pide 60 px y
-   le quedaban 57, asi que salia con puntos suspensivos. A 9 px pide 54 y
-   entra; los puntos suspensivos se quedan de red. */
+/* A 320 px las cinco pestanas necesitan todo el ancho: «Comunidad» pide 61. */
 @media(max-width:360px){
   .vt-nav{padding-inline:0}
-  .vt-nav__texto{font-size:9px}
+  .vt-nav__item{padding-inline:0}
 }
 
 /* ----------------------------------------------------------- utilidades -- */
 
 .vt-row{display:flex;gap:var(--vt-md);align-items:center;flex-wrap:wrap}
-.vt-stack{display:flex;flex-direction:column;gap:var(--vt-md)}
 .vt-between{display:flex;gap:var(--vt-md);align-items:center;justify-content:space-between;flex-wrap:wrap}
-.vt-end{display:flex;justify-content:flex-end}
 .vt-grow{flex:1;min-width:0}
 
 /* Separacion vertical con los pasos de los tokens, en vez de
@@ -1743,7 +1786,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-mt-sm{margin-top:var(--vt-sm)}
 .vt-mt-md{margin-top:var(--vt-md)}
 .vt-mt-lg{margin-top:var(--vt-lg)}
-.vt-mt-xl{margin-top:var(--vt-xl)}
 .vt-mb-0{margin-bottom:0}
 .vt-mb-xs{margin-bottom:var(--vt-xs)}
 .vt-mb-sm{margin-bottom:var(--vt-sm)}
@@ -1769,9 +1811,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   font-size:22px;line-height:26px;font-weight:700;letter-spacing:0.02em;
   color:var(--vt-text-strong);text-transform:uppercase;margin:0;
 }
+/* El partido solo en su pantalla (/partido, /amistoso): la fecha manda mas que
+ * en una tarjeta de la lista. */
+.vt-partido--unico .vt-partido__cuando{font-size:28px;line-height:32px}
+.vt-partido__hora{white-space:nowrap}
+.vt-partido__cabeza > .vt-chip{flex:none;white-space:nowrap}
 .vt-partido__donde{display:flex;align-items:center;gap:var(--vt-xs);color:var(--vt-muted);font-size:14px}
 .vt-partido__donde .ms{font-size:18px;color:var(--vt-gold-soft)}
-.vt-partido__pistas{color:var(--vt-faint)}
+.vt-partido__pistas{color:var(--vt-muted)}
 
 /* Las cuatro plazas en fila. No se envuelven, que partiria la pareja en dos
  * lineas.
@@ -1791,11 +1838,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   background:var(--vt-surface-2);
   border:1px solid var(--vt-border);
 }
+/* El circulo es .vt-inicial; aqui, su tamano y su color dentro de la plaza. */
 .vt-plaza__ficha{
-  width:44px;height:44px;border-radius:var(--vt-r-full);
-  display:flex;align-items:center;justify-content:center;
+  width:44px;height:44px;font-size:16px;letter-spacing:0.04em;
   background:var(--vt-surface-4);color:var(--vt-text);
-  font-family:var(--vt-font-head);font-size:16px;font-weight:700;letter-spacing:0.04em;
 }
 .vt-partido__plazas--rejilla .vt-plaza{padding:var(--vt-md)}
 .vt-partido__plazas--rejilla .vt-plaza__ficha{width:60px;height:60px;font-size:20px}
@@ -1805,15 +1851,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  * plaza, que si puede encoger, el nombre se recorta en vez de empujar.
  * Recortado en una linea, «Alvaro G» y «Alvaro» o «Jorge R» y «Jorge S»
  * salian iguales a 320 px («Adriá…»): desde el 2026-12-07 salta a una
- * segunda linea y solo se recorta a partir de la tercera. */
+ * segunda linea, y desde el 2026-12-28 a las que pida. */
 .vt-plaza__nombre{
   font-size:12px;line-height:16px;font-weight:600;color:var(--vt-text);
   width:100%;min-width:0;text-align:center;
-  overflow:hidden;overflow-wrap:anywhere;
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;
+  overflow-wrap:anywhere;
 }
 .vt-plaza__pie{
-  font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--vt-faint);
+  font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--vt-muted);
   width:100%;min-width:0;text-align:center;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
@@ -1831,21 +1876,22 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 /* El lado de pista: arriba de la plaza y en el tono mas apagado que hay, para
  * que se lea como el rotulo de la posicion y no como un dato de la persona. */
 .vt-plaza__lado{
-  font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--vt-faint);
+  font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--vt-muted);
   width:100%;min-width:0;text-align:center;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 
 /* El nivel del apuntado. Pegado al nombre, que es de quien habla. */
 .vt-plaza__nivel{
-  font-size:10px;font-weight:600;color:var(--vt-gold-light);
+  font-size:11px;font-weight:600;color:var(--vt-gold-light);
   width:100%;min-width:0;text-align:center;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 
 /* Quien convoco. Un punto de oro sobre su ficha, no una corona de otro
- * tamano: sale de creador_player_id y no es un rango. */
-.vt-plaza--organiza .vt-plaza__ficha{background:var(--vt-gold);color:var(--vt-bg)}
+ * tamano: sale de creador_player_id y no es un rango. Con foto, el oro es el
+ * aro: el borde queda fuera de la imagen. */
+.vt-plaza--organiza .vt-plaza__ficha{background:var(--vt-gold);color:var(--vt-bg);border:2px solid var(--vt-gold)}
 .vt-plaza--yo{border-color:var(--vt-border-gold)}
 
 /* Plaza libre: el hueco se ve como hueco. */
@@ -1858,10 +1904,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   font:inherit;color:inherit;text-align:center;width:100%;
   cursor:pointer;transition:border-color .15s ease,background .15s ease;
 }
-.vt-plaza--mover:hover,.vt-plaza--mover:focus-visible{
-  border-color:var(--vt-border-gold);background:var(--vt-surface-3);
+.vt-plaza--mover:focus-visible{border-color:var(--vt-border-gold);background:var(--vt-surface-3)}
+.vt-plaza--mover:focus-visible .vt-plaza__pie{color:var(--vt-gold-light)}
+@media (hover:hover){
+  .vt-plaza--mover:hover{border-color:var(--vt-border-gold);background:var(--vt-surface-3)}
+  .vt-plaza--mover:hover .vt-plaza__pie{color:var(--vt-gold-light)}
 }
-.vt-plaza--mover:hover .vt-plaza__pie,.vt-plaza--mover:focus-visible .vt-plaza__pie{color:var(--vt-gold-light)}
+.vt-plaza--mover:active{border-color:var(--vt-border-gold);background:var(--vt-surface-3);transition-duration:0s}
+.vt-plaza--mover:active .vt-plaza__pie{color:var(--vt-gold-light);transition-duration:0s}
 .vt-plaza__ficha .ms{font-size:22px}
 .vt-plaza--libre .vt-plaza__nombre{color:var(--vt-muted)}
 
@@ -1892,7 +1942,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-partido__acciones{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
 .vt-partido__acciones .vt-btn{flex:1 1 10rem}
 /* La segunda fila de acciones: lo que no es la accion principal. */
-.vt-partido__menores{display:flex;flex-wrap:wrap;gap:var(--vt-md);align-items:center}
+.vt-partido__menores{display:flex;flex-wrap:wrap;gap:var(--vt-md);align-items:center;justify-content:center;text-align:center}
 .vt-enlace-accion{
   position:relative;
   background:none;border:0;padding:0;cursor:pointer;
@@ -1917,6 +1967,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   background:rgba(245,158,11,0.08);border:1px solid var(--vt-border-gold);
   color:var(--vt-text);font-size:14px;line-height:20px;
 }
+/* En un <p> no arrastra el margen de los parrafos: se sumaba al hueco de la
+ * columna y dejaba 40 px donde las demas tienen 24. */
+p:where(.vt-nota-aviso){margin:0}
 .vt-nota-aviso .ms{flex:0 0 auto;font-size:20px;color:var(--vt-gold-light)}
 .vt-nota-aviso[hidden]{display:none}
 .vt-nota-aviso--error{background:var(--vt-error-bg);border-color:rgba(255,180,171,0.3)}
@@ -1928,6 +1981,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  * de pasar («Enviando…», «No se pudo cargar»): gris, sin caja. Si es un error
  * que hay que leer antes de seguir, es .vt-nota-aviso--error. */
 .vt-estado{margin:0;font-size:14px;line-height:20px;color:var(--vt-muted)}
+.vt-estado:empty{display:none}
+/* Una carga que fallo: el motivo y «Reintentar», donde iba el contenido. Lo
+ * monta vtCargando.fallo (vt-cargando.js). Ocupa la fila entera si la caja es
+ * una rejilla. */
+.vt-fallo{
+  display:grid;justify-items:center;gap:var(--vt-md);
+  grid-column:1/-1;padding:var(--vt-lg) 0;text-align:center;
+}
 /* Una lista que no tiene nada que ensenar: centrado y con aire. */
 .vt-vacio{margin:0;padding:var(--vt-lg) 0;text-align:center;font-size:15px;line-height:22px;color:var(--vt-muted)}
 
@@ -1937,13 +1998,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   .vt-plaza__ficha{width:38px;height:38px;font-size:14px}
   .vt-plaza__pie{letter-spacing:0}
 }
-/* A 320 px cada plaza deja 50 px de texto y «ORGANIZA» pide 52: con 4 px
- * entre plazas en vez de 8 cabe entero. Desde que la pagina tiene 16 px de
- * lado en el movil (2026-12-07) se quedaba en 51 y salia «ORGANI…»: con 2 px
- * de relleno lateral en vez de 4 quedan 55. */
+/* A 320 px cuatro plazas en fila dejan 50 px de texto a cada una y ni
+ * «ORGANIZA» cabe: van de dos en dos. */
 @media(max-width:360px){
-  .vt-partido__plazas{gap:var(--vt-xs)}
-  .vt-plaza{padding-inline:2px}
+  .vt-partido__plazas{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* La barra de scroll clara desentona sobre el carbono. */

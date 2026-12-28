@@ -163,7 +163,7 @@ export function faltaEnClasificatoria(t, partidos) {
   const deLaFase = partidos.filter((p) => !esEliminatoria(t, p.round));
   if (deLaFase.length !== esperados) return 'Faltan partidos de la fase clasificatoria.';
   const pendientes = pendientesClasificatoria(t, partidos).length;
-  if (pendientes) return `Faltan ${pendientes} resultados de la fase clasificatoria.`;
+  if (pendientes) return `${pendientes === 1 ? 'Falta 1 resultado' : `Faltan ${pendientes} resultados`} de la fase clasificatoria.`;
   return null;
 }
 

@@ -11,7 +11,7 @@ const JUGADORES_POR_PISTA = 4;
 
 // `lista` son los nombres de los puestos mientras se editan, antes de
 // guardarlos; `nombres`, los del grupo, para los desplegables.
-const estado = { pozos: [], id: null, datos: null, editando: null, lista: null, nombres: [] };
+const estado = { pozos: [], id: null, datos: null, editando: null, lista: null, nombres: [], fallo: false };
 
 // front/comun/vt-dom.js
 const el = vtDom.el;
@@ -44,7 +44,8 @@ function soyDe(partido) {
 const pedir = vtApi.respuesta;
 
 async function cargarLista() {
-  const { cuerpo } = await pedir('/api/read?action=getPozos&ts=' + Date.now());
+  const { ok, cuerpo } = await pedir('/api/read?action=getPozos&ts=' + Date.now()).catch(() => ({ ok: false }));
+  estado.fallo = !ok;
   estado.pozos = (cuerpo && cuerpo.pozos) || [];
   const select = document.getElementById('pozoSelect');
   select.textContent = '';
@@ -55,10 +56,13 @@ async function cargarLista() {
 }
 
 async function cargarPozo(id) {
-  const { ok, cuerpo } = await pedir(`/api/read?action=getPozo&id=${id}&ts=${Date.now()}`);
+  const { ok, cuerpo } = await pedir(`/api/read?action=getPozo&id=${id}&ts=${Date.now()}`).catch(() => ({ ok: false }));
+  estado.pedido = id;
+  estado.fallo = !ok;
   if (!ok) { estado.datos = null; return false; }
   estado.datos = cuerpo;
   estado.id = id;
+  vtEstadoUrl.poner({ id });
   // Lo que viene de la base manda: una lista a medio editar de otro pozo —o
   // del mismo antes de guardar— no se arrastra.
   estado.lista = null;
@@ -114,7 +118,7 @@ async function enviar(partido, datos) {
   if (!respuesta) return;
   estado.editando = null;
   const { perdidos } = respuesta;
-  window.vtToast(perdidos ? `Guardado. Se han borrado ${perdidos} resultado(s) de rondas posteriores.` : 'Resultado guardado',
+  window.vtToast(perdidos ? `Guardado. Se han borrado ${perdidos} ${perdidos === 1 ? 'resultado' : 'resultados'} de rondas posteriores.` : 'Resultado guardado',
     perdidos ? 6000 : undefined);
   await cargarPozo(estado.id);
   pintar();
@@ -186,7 +190,7 @@ function filaDePartido(partido) {
   const clase = (gano) => 'partido__equipo' + (gano ? ' partido__equipo--gana' : '');
 
   const fila = el('div', { class: 'partido' + (soyDe(partido) ? ' partido--mio' : '') },
-    el('span', { class: 'partido__pista', texto: String(partido.pista) }),
+    el('span', { class: 'vt-pista', texto: String(partido.pista) }),
     el('div', { class: 'partido__equipos' },
       el('span', { class: clase(gana1), texto: nombresDe(partido.team1) }),
       marcadorDe(partido),
@@ -224,9 +228,9 @@ function pintarRondas() {
 }
 
 function filaDeClasificacion(fila, yo) {
-  const medalla = fila.puesto <= 3 ? ' vt-rank-' + fila.puesto : '';
+  const medalla = fila.puesto <= 3 ? ' vt-puesto--' + fila.puesto : '';
   return el('tr', { class: fila.playerId === yo ? 'tabla__yo' : null },
-    el('td', { class: 'vt-num' + medalla, texto: String(fila.puesto) }),
+    el('td', { class: 'vt-num' }, el('span', { class: 'vt-puesto' + medalla, texto: String(fila.puesto) })),
     el('td', { texto: fila.nombre }),
     el('td', { class: 'vt-num', texto: String(fila.ganados) }),
     el('td', { class: 'vt-num', texto: String(fila.puntos) }),
@@ -364,7 +368,7 @@ async function guardarJugadores() {
     return;
   }
   window.vtToast(cuerpo.perdidos
-    ? `Jugadores cambiados. Se han borrado ${cuerpo.perdidos} resultado(s).`
+    ? `Jugadores cambiados. Se han borrado ${cuerpo.perdidos} ${cuerpo.perdidos === 1 ? 'resultado' : 'resultados'}.`
     : 'Jugadores cambiados', cuerpo.perdidos ? 6000 : undefined);
   await cargarPozo(estado.id);
   pintar();
@@ -373,8 +377,11 @@ async function guardarJugadores() {
 
 function pintar() {
   document.getElementById('aviso').textContent = '';
+  document.getElementById('fallo').hidden = !estado.fallo;
   if (!estado.datos) {
-    document.getElementById('vacio').hidden = false;
+    // «Todavía no hay ningún pozo» solo si el servidor dijo que no los hay.
+    document.getElementById('vacio').hidden = estado.fallo;
+    if (estado.fallo) window.vtCargando.fallo(document.getElementById('fallo'), 'No se pudo cargar el pozo.', arrancar);
     document.getElementById('jugadores').hidden = true;
     for (const id of ['cabecera', 'tuPista', 'rondas', 'clasificacion']) vaciar(id).hidden = true;
     return;
@@ -410,7 +417,7 @@ async function arrancar() {
   const esAdmin = Boolean(user && user.role === 'admin');
   if (esAdmin) document.getElementById('crear').hidden = false;
   await cargarLista();
-  const id = idPedido();
+  const id = estado.pedido || idPedido();
   if (id) await cargarPozo(id);
   if (esAdmin) await cargarNombres().catch(() => { estado.nombres = []; });
   pintar();

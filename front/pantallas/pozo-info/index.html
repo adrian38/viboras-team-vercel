@@ -38,14 +38,6 @@
   border:1px solid var(--vt-border);
   border-radius:var(--vt-r);
 }
-.pista__num{
-  flex:0 0 auto;width:34px;height:34px;
-  display:inline-flex;align-items:center;justify-content:center;
-  border-radius:var(--vt-r-full);
-  background:var(--vt-surface-4);
-  font-family:var(--vt-font-head);font-size:17px;font-weight:700;
-}
-.pista--alta .pista__num{background:var(--vt-gold);color:var(--vt-bg)}
 .pista__texto{font-size:14px;line-height:1.4}
 .sube{color:var(--vt-win);font-weight:600}
 .baja{color:var(--vt-loss);font-weight:600}
@@ -62,7 +54,7 @@
 </div>
 </nav>
 
-<div class="vt-page vt-page--narrow">
+<div class="vt-page">
 
   <header class="vt-cabecera">
     <button class="vt-volver" type="button" data-volver="/pozo" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
@@ -99,19 +91,19 @@
     <p>La <strong>pista 1 es la de arriba</strong>. Hacia ella suben los que ganan.</p>
     <div class="pistas">
       <div class="pista pista--alta">
-        <span class="pista__num">1</span>
+        <span class="vt-pista vt-pista--alta">1</span>
         <span class="pista__texto">Juegan los que <span class="sube">ganan en la 1</span> y los que <span class="sube">ganan en la 2</span>.</span>
       </div>
       <div class="pista">
-        <span class="pista__num">2</span>
+        <span class="vt-pista">2</span>
         <span class="pista__texto">Los que <span class="baja">pierden en la 1</span> contra los que <span class="sube">ganan en la 3</span>.</span>
       </div>
       <div class="pista">
-        <span class="pista__num">3</span>
+        <span class="vt-pista">3</span>
         <span class="pista__texto">Los que <span class="baja">pierden en la 2</span> contra los que <span class="sube">ganan en la 4</span>.</span>
       </div>
       <div class="pista">
-        <span class="pista__num">4</span>
+        <span class="vt-pista">4</span>
         <span class="pista__texto">Los que <span class="baja">pierden en la 3</span> y los que <span class="baja">pierden en la 4</span>.</span>
       </div>
     </div>
@@ -158,8 +150,8 @@
     </ul>
 
     <div class="vt-acciones">
-      <button class="vt-btn" onclick="window.location.href='/pozo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Ir al pozo</button>
-      <button class="vt-btn vt-btn--ghost" onclick="window.location.href='/'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">home</span>Inicio</button>
+      <a class="vt-btn" href="/pozo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Ir al pozo</a>
+      <a class="vt-btn vt-btn--ghost" href="/"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">home</span>Inicio</a>
     </div>
   </div>
 </div>

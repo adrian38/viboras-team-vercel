@@ -8,7 +8,7 @@
 //
 // Detalle: ai_context/torneo_apocalipsis.md
 
-const estado = { torneos: [], id: null, datos: null, editando: null, nombres: [], borrador: {} };
+const estado = { torneos: [], id: null, datos: null, editando: null, nombres: [], borrador: {}, fallo: false };
 
 // front/comun/vt-dom.js
 const el = vtDom.el;
@@ -56,13 +56,19 @@ function avisar(texto) {
 // Toda escritura pasa por aqui. Si el servidor contesta que el cambio borra
 // resultados de jornadas posteriores, se pregunta antes de hacerlo: nunca se
 // pierde un marcador sin que el administrador lo haya visto.
+//
+// Lo que se guarda entero —la lista de inscritos, las parejas, los grupos— va
+// con la revision que se estaba viendo: si otra persona guardo despues, el
+// servidor contesta «conflicto» en vez de pisar lo suyo.
+const LISTAS_ENTERAS = ['jugadores', 'guardarParejas', 'guardarGrupos'];
+
 async function escribir(op, datos = {}) {
   avisar('');
   const mandar = (extra) => pedir('/api/write?action=apocalipsis', {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ op, eventId: estado.id, ...datos, ...extra })
   }).catch(() => ({ ok: false }));
-  const extra = {};
+  const extra = LISTAS_ENTERAS.includes(op) ? { rev: estado.datos.evento.rev } : {};
   let r = await mandar(extra);
   // Una correccion que deja un empate en un grupo pide antes su orden; puede
   // pasar en los dos grupos a la vez, de ahi las dos vueltas.
@@ -75,7 +81,7 @@ async function escribir(op, datos = {}) {
   if (r.status === 409 && r.cuerpo && r.cuerpo.error === 'dependientes') {
     const si = await vtMarcadorTorneo.confirmarPerdida(r.cuerpo);
     if (!si) return null;
-    r = await mandar({ ...extra, confirmar: true });
+    r = await mandar({ ...extra, confirmar: true, rev: r.cuerpo.rev });
   }
   if (r.status === 409 && r.cuerpo && r.cuerpo.error === 'conflicto') {
     await recargar();
@@ -97,7 +103,8 @@ async function recargar() {
 // --- Carga -----------------------------------------------------------------
 
 async function cargarLista() {
-  const { cuerpo } = await pedir('/api/read?action=getApocalipsisLista&ts=' + Date.now());
+  const { ok, cuerpo } = await pedir('/api/read?action=getApocalipsisLista&ts=' + Date.now()).catch(() => ({ ok: false }));
+  estado.fallo = !ok;
   estado.torneos = (cuerpo && cuerpo.torneos) || [];
   const select = document.getElementById('torneoSelect');
   select.textContent = '';
@@ -106,10 +113,13 @@ async function cargarLista() {
 }
 
 async function cargarTorneo(id) {
-  const { ok, cuerpo } = await pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`);
+  const { ok, cuerpo } = await pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`).catch(() => ({ ok: false }));
+  estado.pedido = id;
+  estado.fallo = !ok;
   estado.datos = ok ? cuerpo : null;
   estado.id = ok ? id : null;
   estado.borrador = {};
+  if (ok) vtEstadoUrl.poner({ id });
   if (ok) document.getElementById('torneoSelect').value = String(id);
   if (ok) window.vtControles?.actualizar(document.getElementById('torneoSelect'));
   return ok;
@@ -140,7 +150,7 @@ function pintarCabecera() {
       el('span', { class: 'vt-chip', texto: 'No cuenta para el rating' })));
   if (puede('configurar')) {
     caja.append(el('div', { class: 'vt-acciones' },
-      el('button', { type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', onclick: () => { window.location.href = '/apocalipsis-nuevo?id=' + estado.id; } },
+      el('a', { class: 'vt-btn vt-btn--ghost vt-btn--sm', href: '/apocalipsis-nuevo?id=' + estado.id },
         icono('tune'), 'Configurar')));
   }
 }
@@ -207,7 +217,7 @@ function filaDePartido(partido, editable = true) {
   const encima = [partido.cruce, club ? club + ' del club' : null].filter(Boolean).join(' · ');
   const arriba = encima.charAt(0).toUpperCase() + encima.slice(1);
   const fila = el('div', { class: 'partido' + (soyDe(partido) ? ' partido--mio' : '') },
-    el('span', { class: 'partido__pista', texto: String(partido.pista) }),
+    el('span', { class: 'vt-pista', texto: String(partido.pista) }),
     el('div', { class: 'vt-grow' },
       encima ? el('span', { class: 'partido__cruce', texto: arriba }) : null,
       el('div', { class: 'partido__equipos' },
@@ -269,7 +279,7 @@ async function enviarMarcador(partido, datos) {
   const r = await escribir('resultado', { matchId: partido.id, ...datos });
   if (!r) return;
   estado.editando = null;
-  window.vtToast(r.perdidos ? `Guardado. Se han rehecho cruces y se han borrado ${r.perdidos} resultado(s).` : (r.cambios ? 'Guardado. Los cruces siguientes se han puesto al día.' : 'Resultado guardado'), r.perdidos ? 6000 : undefined);
+  window.vtToast(r.perdidos ? `Guardado. Se han rehecho cruces y se han borrado ${r.perdidos} ${r.perdidos === 1 ? 'resultado' : 'resultados'}.` : (r.cambios ? 'Guardado. Los cruces siguientes se han puesto al día.' : 'Resultado guardado'), r.perdidos ? 6000 : undefined);
   await recargar();
 }
 
@@ -308,7 +318,10 @@ function pintar() {
   avisar('');
   const d = estado.datos;
   const todas = ['cabecera', 'participantes', 'parejas', 'grupos', 'empezar', 'final', 'tuPartido', 'siguiente', 'clasificaciones', 'cuadro', 'jornadas', 'reglas'];
-  document.getElementById('vacio').hidden = Boolean(d);
+  // «Todavía no hay ninguno» solo si el servidor dijo que no los hay.
+  document.getElementById('vacio').hidden = Boolean(d) || estado.fallo;
+  document.getElementById('fallo').hidden = !estado.fallo;
+  if (estado.fallo) window.vtCargando.fallo(document.getElementById('fallo'), 'No se pudo cargar el Apocalipsis.', arrancar);
   if (!d) { for (const id of todas) vaciar(id).hidden = true; return; }
   pintarCabecera();
   pintarPreparacion();
@@ -332,10 +345,10 @@ async function arrancar() {
   const admin = Boolean(user && user.role === 'admin');
   document.getElementById('crear').hidden = !admin;
   await cargarLista();
-  const id = idPedido();
+  const id = estado.pedido || idPedido();
   if (id) await cargarTorneo(id);
   if (admin) {
-    const { cuerpo } = await pedir('/api/read?action=getNames&ts=' + Date.now());
+    const { cuerpo } = await pedir('/api/read?action=getNames&ts=' + Date.now()).catch(() => ({}));
     estado.nombres = (cuerpo && cuerpo.names) || [];
   }
   pintar();

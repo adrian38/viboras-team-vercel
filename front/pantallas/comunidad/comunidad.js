@@ -29,15 +29,10 @@ function dato(clave, valor) {
 }
 
 function datoValoracion(nota) {
-  const caja = dato('Calificación', nota.toFixed(1));
+  const caja = dato('Calificación', window.vtCalificacion.texto(nota));
   caja.classList.add('dato--calificacion');
-  const icono = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const icono = window.vtCalificacion.estrella();
   icono.setAttribute('class', 'estrella');
-  icono.setAttribute('viewBox', '0 0 24 24');
-  icono.setAttribute('aria-hidden', 'true');
-  const forma = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  forma.setAttribute('d', 'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z');
-  icono.appendChild(forma);
   caja.querySelector('.dato__valor').appendChild(icono);
   return caja;
 }
@@ -48,7 +43,7 @@ function calificacion(j) {
 
 function cabezaDeJugador(j) {
   const cabeza = el('div', 'jugador__cabeza');
-  const circulo = el('div', 'jugador__iniciales', window.vtFoto.iniciales(j.nombre));
+  const circulo = el('div', 'vt-inicial', window.vtFoto.iniciales(j.nombre));
   window.vtFoto.pintar(circulo, j.id, j.foto, j.nombre);
   cabeza.appendChild(circulo);
   const identidad = el('div', 'jugador__id');
@@ -92,7 +87,7 @@ function pintarJugador(j) {
   if (j.horarios) datos.appendChild(dato('Horarios', j.horarios));
   caja.appendChild(datos);
   const pie = el('div', 'jugador__pie');
-  pie.appendChild(el('span', 'jugador__resumen', j.partidos ? `${j.ganados} ganados de ${j.partidos}` : 'Aún sin partidos'));
+  pie.appendChild(el('span', 'jugador__resumen', j.partidos ? `${j.ganados} ${j.ganados === 1 ? 'ganado' : 'ganados'} de ${j.partidos}` : 'Aún sin partidos'));
   // Al perfil publico del jugador (/jugador). Desde el 2026-11-27 la tarjeta
   // entera lleva alli, no solo el boton: el boton queda para el teclado y
   // como pista de que se puede tocar. «Ver evolución» (/players) se fue
@@ -167,9 +162,10 @@ function aplicar() {
 async function cargar() {
   const lista = document.getElementById('lista');
   try {
-    const json = await vtApi.pedir('/api/read?action=getComunidad&ts=' + Date.now(), undefined, 'No se pudo cargar la comunidad. Inténtalo otra vez.');
+    const json = await vtApi.pedir('/api/read?action=getComunidad&ts=' + Date.now(), undefined, 'No se pudo cargar la comunidad.');
     const nombres = json.jugadores.map((j) => j.nombre);
-    const [, , partidos] = await Promise.all([window.vtNivel.listo, window.vtInicial.listo, window.vtGlicko.leerPartidos()]);
+    const [, , partidos] = await Promise.all([window.vtNivel.listo, window.vtInicial.listo, window.vtGlicko.leerPartidos()])
+      .catch(() => { throw new Error('No se pudo cargar el nivel de los jugadores.'); });
     // Con la fecha de hoy, no la del ultimo partido: si no, la fiabilidad y
     // la calificacion que se ven aqui no son las de /cuenta ni las de
     // /ranking (ai_context/calificacion_de_estrellas.md).
@@ -182,8 +178,7 @@ async function cargar() {
     pintarFiltros();
     aplicar();
   } catch (e) {
-    lista.textContent = '';
-    lista.appendChild(el('p', 'vt-estado', e.message));
+    vtCargando.fallo(lista, e, cargar);
   }
 }
 

@@ -182,6 +182,12 @@ cuanto termina, `misPartidos` deja de devolverlo (no queda nada que hacer con
 mandarlo. Si alguien lo sube a mano por `/submit-result`, entra como un
 resultado más: esa pantalla no sabe de tipos.
 
+**Desde el 2026-12-10 los amistosos nuevos ya no viven aquí**, sino en sus
+propias tablas, con ids desde 1.000.000, y la regla de arriba cambia: el
+marcador se podrá apuntar, fuera de todo lo que cuenta. Lo de esta sección
+vale para los amistosos que ya estaban en `partidos_previstos`. Ver
+[[amistosos]].
+
 ## La hora es en punto, y por eso es una lista
 
 Las pistas se reservan **por franja horaria**, así que las y veinte no son una
@@ -376,7 +382,9 @@ para no copiar la regla del lado en la pantalla. `apuntar-a` recibe
 `playerIds` (hasta cuatro: si quien organiza no tiene plaza, caben los cuatro) y los apunta de uno en uno en ese orden, con las
 reglas de siempre: si uno no entra, los demás sí, y la pantalla avisa de
 quién faltó y por qué. Avisos: cada incorporado, su «te ha apuntado»; los que
-ya estaban, **uno** con todos los nombres («ha apuntado a Oti y a Dani»).
+ya estaban, **uno** con todos los nombres («ha apuntado a Oti y a Dani»). Si
+con ellos se llena, quien los apuntó recibe además su «¡Partido completo!»
+([[anadir_al_calendario]]).
 
 Se ofrece sólo a quien tiene cuenta activa: sin cuenta no hay a quién avisar,
 y apuntar a alguien que no se va a enterar es peor que no apuntarlo.
@@ -419,9 +427,14 @@ hace un administrador.
   «Cancelar partido» de «Mis partidos» salen a quien lo creó **y a los
   administradores**, la misma regla que ya aplicaban `editar`, `sacar` y
   `cancelar` en el servidor. Hasta entonces solo salían al creador, y un
-  administrador no podía quitar a nadie desde un partido de otro.
+  administrador no podía quitar a nadie desde un partido de otro. Desde el
+  2026-12-28 salen también en `/partido`, que es donde llevan los avisos y el
+  enlace de WhatsApp: los tres sitios usan `vtPartido.enlaceEditar` y
+  `enlaceCancelar`.
 - «Mis partidos» sigue limitado a las convocatorias que creaste, a las que
-  estás apuntado y a aquellas en las que esperas plaza. Para editar una
+  estás apuntado y a aquellas en las que esperas plaza, que desaparecen al
+  empezar (desde el 2026-12-28; antes salían en «Jugados», sin ninguna
+  acción, hasta que alguien metía el resultado). Para editar una
   convocatoria ajena, el administrador tiene «Editar» en las tarjetas de
   «Partidos abiertos del grupo». El enlace pasa el filtro en `volver`, de
   modo que «Atrás» conserva «Con sitio» o «Completos».
@@ -448,6 +461,17 @@ dos y se fue del grupo: el partido se quedaba sin nadie que lo llevara.
   esperaba plaza recibe «se ha cancelado: no queda nadie apuntado», sin
   decir que nadie lo canceló. La respuesta lleva `cancelado: true` y las
   pantallas lo dicen; antes de irse, el organizador lo ve en la confirmación.
+- **Dar de baja a un jugador le saca de todo lo que no ha empezado**
+  (`api/_baja.js`, Adrián, 2026-12-28): plazas y esperas, de ranking y de
+  amistosos, y los Apocalipsis en preparación (con sus parejas deshechas, como
+  al quitarlo de la lista). Su ficha, su rating y lo ya jugado se conservan.
+  Cada partido se trata como al quitar a alguien: otro organizador, cancelado
+  si queda vacío, aviso a la espera si estaba lleno. A los demás les llega «X
+  ya no juega el partido…», sin decir el motivo. Hasta ese día seguía ocupando
+  la plaza y recibiendo recordatorios. Una cuenta que vuelve a pendiente o se
+  bloquea deja también los partidos, pero no los torneos: a un torneo se apunta
+  a gente sin cuenta. Dado de baja y con la cuenta abierta no puede crear,
+  apuntarse ni esperar plaza (`estaDeBaja`).
 - **Un administrador puede quitar al organizador**, y pasa lo mismo. Nadie
   más puede: los que no lo crearon no quitan a nadie, y el organizador
   quitándose a sí mismo es una baja.
@@ -510,6 +534,10 @@ un administrador o cualquiera de los apuntados), sin aviso a nadie y sin
 tocar `matches`. Para eso `partidoPasadoIncompleto` pasó a ser
 `partidoPasado` y ya no mira cuántos hay. Al quedar con `cancelado_at`, el
 cron no manda el recordatorio de resultado y la campanita lo oculta.
+
+Desde el 2026-12-26, al lado sale **«Terminó en empate»**. Hace lo mismo y
+además deja `empate = true` en la convocatoria. Lo que falta para que un
+empate valga algo está en [[deuda_empates]].
 
 No hay borrado automático de estos: decisión de Adrián, que prefirió el
 botón a ocultarlos solos a los X días.
@@ -595,6 +623,16 @@ llegaba, porque «ha quedado una plaza» solo sale al vaciarse una de un
 partido completo; y sin el filtro de nivel se avisaba de una plaza que
 luego `apuntarme` negaba. Ahora contesta `not_full` («apúntate») o
 `bad_level` con el mismo texto que al apuntarse.
+
+Desde el 2026-12-28 **los que juegan saben quién espera**, para que nadie se
+sienta obligado a ir si le surge algo (Adrián). Al entrar alguien en la lista
+les llega un aviso con su push (`avisarEnEspera`, evento `espera`), una vez
+por persona: salir y volver a entrar no manda otro. Y la tarjeta dice «En
+lista de espera: …» con los nombres por orden de llegada. Los nombres
+(`esperando`, `conEspera` en `api/_partidos-lista.js`) solo salen del servidor
+para quien juega o lo organiza; quien espera lo sabe, se lo dice la nota. Se
+llama «lista de espera» y no «reserva» porque en la app la reserva es la de la
+pista. Igual en los amistosos.
 
 Entrar o salir de la espera comparte `vtPartido.cambiarEspera` en las tres
 pantallas. Después de recargar se muestra un rechazo en la nota de la

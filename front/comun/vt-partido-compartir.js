@@ -28,10 +28,11 @@
   const EMOJI = { fecha: '\u{1F4C5}', sitio: '\u{1F3DF}\u{FE0F}', hora: '\u{23F0}', nivel: '\u{1F4CA}', jugador: '\u{1F40D}', libre: '\u{26AA}', ranking: '\u{1F3C6}', amistoso: '\u{1F91D}' };
 
   // Si cuenta para el ranking o es amistoso. Lo echo en falta Dani al
-  // compartir uno (2026-12-01). Del amistoso se dice tambien lo que cambia,
-  // que es la regla de Adrian: no se sube el resultado.
+  // compartir uno (2026-12-01). Del amistoso se dice tambien lo que cambia:
+  // no cuenta para el ranking. Hasta la fase 4 de los amistosos decia «no se
+  // sube el resultado»; desde entonces se puede apuntar, aparte.
   const tipoTexto = (partido) => (partido.tipo === 'amistoso'
-    ? `${EMOJI.amistoso}Amistoso, no se sube el resultado`
+    ? `${EMOJI.amistoso}Amistoso, no cuenta para el ranking`
     : `${EMOJI.ranking}Partido de ranking`);
 
   function enHoraLocal(iso, opciones) {
@@ -118,6 +119,11 @@
       lineas.push(plaza.nombre ? `${EMOJI.jugador}${plaza.nombre}` : `${EMOJI.libre}Libre`);
     }
     lineas.push('', `${location.origin}/partido?id=${partido.id}`);
+    // Un amistoso con sitio lleva tambien el enlace para invitados: quien no
+    // tiene cuenta y pulsa el de arriba acaba en /cuenta (ai_context/amistosos.md).
+    if (partido.enlaceInvitados && partido.libres > 0) {
+      lineas.push('', 'Sin cuenta en la app, apúntate como invitado aquí:', `${location.origin}${partido.enlaceInvitados}`);
+    }
     const cabecera = avisoTexto(partido, aviso);
     return (cabecera ? [cabecera, ''] : []).concat(lineas).join('\n');
   }
@@ -162,15 +168,19 @@
     return bien;
   }
 
-  async function enEscritorio(mensaje) {
-    let copiado = false;
+  // Al portapapeles. True si se copio. Tambien para el enlace de invitados
+  // de /partido.
+  async function copiar(mensaje) {
     try {
       await navigator.clipboard.writeText(mensaje);
-      copiado = true;
+      return true;
     } catch (err) {
-      copiado = copiarALaVieja(mensaje);
+      return copiarALaVieja(mensaje);
     }
-    if (copiado) {
+  }
+
+  async function enEscritorio(mensaje) {
+    if (await copiar(mensaje)) {
       if (window.vtToast) window.vtToast('Mensaje copiado. Pégalo en el grupo de WhatsApp.', 5000);
       return true;
     }
@@ -229,5 +239,5 @@
   const boton = (id) => `<button type="button" class="vt-btn vt-btn--whatsapp vt-btn--ancho" data-accion="compartir" data-id="${id}">
       <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">share</span>${etiqueta()}</button>`;
 
-  window.vtCompartirPartido = { texto, compartir, esMovil, etiqueta, boton };
+  window.vtCompartirPartido = { texto, compartir, esMovil, etiqueta, boton, copiar };
 })();

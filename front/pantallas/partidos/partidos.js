@@ -10,41 +10,33 @@ let soyAdmin = false;
 let partidos = [];
 
 function accionesDe(partido) {
-  // Esperando plaza: lo mismo que en /partido y /partidos-abiertos, la nota,
-  // el boton de salir y el de compartir debajo (piezas de vtPartido y
-  // vtCompartirPartido, para que no vuelvan a separarse).
-  if (partido.admiteCambios && partido.enEspera && !partido.estoyDentro) {
-    return `${window.vtPartido.notaEspera()}<div class="vt-partido__acciones">
-      ${window.vtPartido.botonEspera(partido)}${window.vtCompartirPartido.boton(partido.id)}</div>`;
+  const ver = window.vtPartido.enlaceVer(partido);
+  if (partido.jugado) return window.vtPartido.accionesTerminadas(partido, soyAdmin, ver);
+  if (!partido.admiteCambios) return `<div class="vt-partido__menores">${ver}</div>`;
+  const propias = window.vtPartido.enlaceEditar(partido, soyAdmin) + window.vtPartido.enlaceCancelar(partido, soyAdmin);
+  // Completo y sin plaza mia: lo mismo que en /partido y /partidos-abiertos,
+  // la nota si ya espero, el boton de esperar o salir y el de compartir
+  // debajo (piezas de vtPartido y vtCompartirPartido, para que no vuelvan a
+  // separarse). Si se libera una plaza, abajo sale «Apuntarme»: hasta el
+  // 2026-12-28 quien esperaba solo veia «Salir de la lista de espera».
+  if (!partido.estoyDentro && partido.libres <= 0) {
+    return `${partido.enEspera ? window.vtPartido.notaEspera() : ''}<div class="vt-partido__acciones">
+      ${window.vtPartido.botonEspera(partido)}${window.vtCompartirPartido.boton(partido.id)}</div>
+      <div class="vt-partido__menores">${ver}${propias}</div>`;
   }
-  if (partido.jugado) return window.vtPartido.accionesTerminadas(partido, soyAdmin);
-  if (!partido.admiteCambios) return '';
-  // Editar (y con el, quitar jugadores) y cancelar: quien lo creo y los
-  // administradores, la misma regla que aplican `editar`, `sacar` y
-  // `cancelar` en el servidor. El administrador esta por encima (Adrian,
-  // 2026-11-30): hasta entonces aqui solo salia al creador y un admin no
-  // podia quitar a nadie desde un partido de otro.
-  const propias = partido.soyElCreador || soyAdmin
-    ? `<button type="button" class="vt-enlace-accion" data-accion="editar" data-id="${partido.id}">Editar</button>
-       <button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">Cancelar partido</button>`
-    : '';
   // Quien organiza puede no estar dentro: en partidos de antes del
   // 2026-11-30 el creador podia borrarse y seguir organizandolo (hoy, al
   // borrarse, organiza otro o el partido se cancela). Ofrecerle «Borrarme»
   // seria ofrecer algo que ya hizo.
-  let mia = '<button type="button" class="vt-btn vt-btn--ghost" data-accion="borrarme" data-id="' + partido.id + '">Borrarme</button>';
-  if (!partido.estoyDentro) {
-    mia = partido.libres > 0
-      ? `<button type="button" class="vt-btn vt-btn--ghost" data-accion="apuntarme" data-id="${partido.id}">Apuntarme</button>`
-      : '';
-  }
+  const [accion, texto] = partido.estoyDentro ? ['borrarme', 'Borrarme'] : ['apuntarme', 'Apuntarme'];
   return `<div class="vt-partido__acciones">
       <button type="button" class="vt-btn vt-btn--whatsapp" data-accion="compartir" data-id="${partido.id}">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">share</span>${window.vtCompartirPartido.etiqueta()}
       </button>
-      ${mia}
+      ${window.vtCalendario.boton(partido)}
+      <button type="button" class="vt-btn vt-btn--ghost" data-accion="${accion}" data-id="${partido.id}">${texto}</button>
     </div>
-    <div class="vt-partido__menores">${enlaceApuntar(partido)}${propias}</div>
+    <div class="vt-partido__menores">${ver}${enlaceApuntar(partido)}${propias}</div>
     <div class="vt-card vt-partido__incorporar" data-incorporar="${partido.id}" hidden></div>`;
 }
 
@@ -85,7 +77,7 @@ async function abrirApuntar(id) {
     c.hidden = true; c.innerHTML = '';
   });
   const fallo = await window.vtApuntarA.abrir(cajaApuntar(id), Number(id), (e) => previsualizar(id, e));
-  if (fallo) window.vtDialogo.avisar(fallo);
+  errorEn(id, fallo);
 }
 
 // Con `compartir`, el mensaje sale ya con los nuevos dentro (vt-apuntar-a.js).
@@ -118,6 +110,15 @@ const FILTROS = [
 // El elegido vive en la URL (?filtro=jugados, front/comun/vt-estado-url.js):
 // al volver de /submit-result o /partido-nuevo sigue marcado.
 let filtro = FILTROS.some(([clave]) => clave === vtEstadoUrl.leer('filtro')) ? vtEstadoUrl.leer('filtro') : 'por-jugar';
+
+// «Mis amistosos»: el Historial en Amistosos con tu nombre en el filtro de
+// jugador. Al pulsar, y no antes: vtMe llega con auth-client.js, en defer.
+document.getElementById('misAmistosos').addEventListener('click', async () => {
+  const me = await window.vtMe;
+  const url = new URLSearchParams({ tipo: 'amistosos', volver: '/partidos' });
+  if (me?.playerName) url.set('jugador', me.playerName);
+  window.location = `/history?${url}`;
+});
 
 const segmentos = vtSegmentos.montar(document.getElementById('filtros'), lista, filtro, (clave) => {
   filtro = clave;
@@ -154,7 +155,7 @@ const buscar = (id) => partidos.find((p) => p.id === Number(id));
 async function cargar() {
   const r = await window.vtPartido.llamar('mios');
   if (!r.ok) {
-    lista.innerHTML = `<p class="vt-estado">${window.vtPartido.escapar(r.mensaje)}</p>`;
+    window.vtCargando.fallo(lista, r, cargar);
     return;
   }
   miId = r.datos.yo || miId;
@@ -174,23 +175,13 @@ async function compartir(id) {
 async function borrarme(id) {
   const partido = buscar(id);
   if (!partido) return;
-  // Si organizo y queda alguien mas, la organizacion pasa a uno de ellos al
-  // azar (`pasarOrganizacion` en el servidor): se dice antes de borrarse.
-  const otros = 4 - partido.libres - 1;
-  let texto = 'Se lo diremos a los demás.';
-  if (partido.soyElCreador) {
-    texto = otros > 0
-      ? 'Organizas tú: organizará otro de los apuntados, elegido al azar. Se lo diremos.'
-      : 'No queda nadie más apuntado, así que el partido se cancelará.';
-  }
-  if (!await vtDialogo.confirmar({ titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true })) return;
+  // Aqui se pregunta siempre: «Borrarme» es un boton de la tarjeta. Lo que
+  // pasa si organizo lo dice vtPartido, igual que en /partido.
+  if (!await window.vtPartido.confirmarBaja(window.vtPartido.alIrmeTexto(partido, miId) || 'Se lo diremos a los demás.')) return;
   const r = await window.vtPartido.llamar('borrarme', { id: partido.id });
   await cargar();
   if (!r.ok) { errorEn(id, r.mensaje); return; }
-  let hecho = 'Te has borrado.';
-  if (r.datos.cancelado) hecho = 'Te has borrado. Como no quedaba nadie, el partido se ha cancelado.';
-  else if (r.datos.nuevoOrganizador) hecho = `Te has borrado. Ahora organiza ${r.datos.nuevoOrganizador}.`;
-  window.vtToast(hecho);
+  window.vtToast(window.vtPartido.hechoDeBaja(r.datos));
 }
 
 async function cancelar(id) {
@@ -200,7 +191,7 @@ async function cancelar(id) {
   if (!r) return;
   await cargar();
   if (!r.ok) { errorEn(id, r.mensaje); return; }
-  window.vtToast(partido.jugado ? 'Quitado.' : 'Partido cancelado.');
+  window.vtToast(partido.jugado ? 'Quitado' : 'Partido cancelado');
 }
 
 function meterResultado(id) {
@@ -212,7 +203,7 @@ async function apuntarme(id) {
   const r = await window.vtPartido.llamar('apuntarme', { id: Number(id) });
   await cargar();
   if (!r.ok) { errorEn(id, r.mensaje); return; }
-  window.vtToast('Apuntado.');
+  window.vtToast('Apuntado');
 }
 
 const ACCIONES = {
@@ -221,19 +212,32 @@ const ACCIONES = {
   borrarme,
   cancelar,
   resultado: meterResultado,
+  'sin-marcador': async (id) => {
+    const partido = buscar(id);
+    if (!partido) return;
+    const r = await window.vtPartido.confirmarSinMarcador(partido);
+    if (!r) return;
+    await cargar();
+    if (!r.ok) { errorEn(id, r.mensaje); return; }
+    window.vtToast('Apuntado: se jugó sin marcador');
+  },
+  empate: async (id) => {
+    const partido = buscar(id);
+    if (!partido) return;
+    const r = await window.vtPartido.confirmarEmpate(partido);
+    if (!r) return;
+    await cargar();
+    if (!r.ok) { errorEn(id, r.mensaje); return; }
+    window.vtToast('Quitado: terminó en empate');
+  },
   incorporar: abrirApuntar,
   'confirmar-incorporar': (id) => confirmarApuntar(id, true),
   'incorporar-sin-compartir': (id) => confirmarApuntar(id, false),
   'cerrar-incorporar': cerrarApuntar,
-  editar: (id) => { window.location = `/partido-nuevo?id=${id}`; },
+  esperarme: (id) => window.vtPartido.cambiarEspera('esperarme', id, cargar, (texto) => errorEn(id, texto)),
   'no-esperarme': (id) => window.vtPartido.cambiarEspera('no-esperarme', id, cargar, (texto) => errorEn(id, texto))
 };
 
-lista.addEventListener('click', (ev) => {
-  const boton = ev.target.closest('[data-accion]');
-  if (!boton) return;
-  const fn = ACCIONES[boton.dataset.accion];
-  if (fn) fn(boton.dataset.id);
-});
+window.vtPartido.escuchar(lista, ACCIONES, (boton) => boton.dataset.id);
 
 window.vtCargando.arranque(cargar, 'Cargando tus partidos');

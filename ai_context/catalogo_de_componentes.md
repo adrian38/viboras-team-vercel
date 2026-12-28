@@ -1,174 +1,401 @@
 # Catálogo de componentes: qué usar para cada cosa
 
-Fecha: 2026-11-30. **Leer antes de cualquier cambio que se vea**: un control,
+Fecha: 2026-12-28. **Leer antes de cualquier cambio que se vea**: un control,
 pero también un mensaje de error, un aviso, un estado de carga o un texto que
-pinta el JavaScript. Es regla siempre, no sólo al maquetar (Adrián,
-2026-11-30), y la entrega dice qué filas se usaron.
+pinta el JavaScript. La entrega dice qué filas se usaron.
+
+Cómo se usa: buscar la necesidad en «Elegir en diez segundos», ir a su sección
+y copiar el marcado de la pantalla de ejemplo. Los motivos y las fechas de cada
+pieza están en [[catalogo_historial]]; las reglas de trabajo, en
+[[reglas_de_trabajo]].
 
 ## La regla
 
-La app tiene que verse igual en todas las pantallas: **la misma pregunta, el
-mismo control**. Adrián lo pidió así el 2026-11-30, después de que las tres
-pestañas de `/statistics` salieran distintas de las de `/ranking`, que a su
-vez eran distintas de las de `/cuenta`. Había seis aspectos para «elige una
-de estas opciones».
+**La misma pregunta, el mismo control**, en todas las pantallas (Adrián,
+2026-11-30).
 
-1. Antes de escribir CSS para un control, buscarlo en la tabla de abajo.
-2. Si está, se usa su clase de `front/comun/theme.css`. En la página solo
-   queda su sitio (márgenes), nunca su aspecto.
-3. Si no está, **no se inventa en la página**: se añade a `theme.css`, con su
-   comentario, y a esta tabla. Que un control lo use hoy una sola pantalla no
-   es motivo para que viva en ella.
-4. Al encontrar un control de página que duplica uno del catálogo, se migra
-   o se apunta en «Pendiente de unificar».
+1. Antes de escribir CSS para algo, buscarlo aquí.
+2. Si está, se usa su clase. En la página sólo queda su sitio (márgenes),
+   nunca su aspecto.
+3. Si no está, nace en `front/comun/theme.css` (y su JavaScript en
+   `front/comun/`), con su fila aquí **en el mismo commit**. Que hoy la use una
+   sola pantalla no es motivo para que viva en ella.
+4. Si aparece un control de página que duplica uno de aquí, se migra o se
+   apunta en «Pendiente de unificar».
 5. En el `<style>` de una página, ningún selector de etiqueta suelto
-   (`label{}`, `svg{}`): alcanza también a las piezas comunes que se montan
-   encima. Hasta el 2026-12-07 el `label{}` de `/players` ponía en columna y
-   en mayúsculas la casilla del diálogo de avisos push. Se acota a su sitio
-   (`.toolbar label`).
+   (`label{}`, `svg{}`): alcanza a las piezas comunes que se montan encima.
 
-La app pone su propia presentación a los controles que dibuja. Se conserva
-el HTML semántico y reutilizamos los componentes comunes para desplegables,
-calendarios, adjuntos y diálogos. Las ventanas que gestionan archivos,
-cámara y permisos pertenecen al sistema.
+Clases como `cat-tab`, `view-btn` o `pestana` junto a una `.vt-*` son ganchos
+del JavaScript, sin estilo. No volver a dárselo.
 
-Las clases de página que se quedan junto a las de `theme.css`
-(`class="vt-segmentos__opcion cat-tab"`) son **ganchos del JavaScript**, no
-estilo: `cat-tab`, `view-btn`, `lado__op`, `tipo`, `pestana` ya no tienen
-reglas. Los `#filtros` de las tres pantallas, igual: el `id` es del
-JavaScript, el aspecto es de `.vt-filtros`. No volver a darles aspecto.
+## Elegir en diez segundos
 
-Un filtro, pestaña o desplegable que elige **qué se ve** en una pantalla que
-enlaza a otra guarda lo elegido en su URL con `front/comun/vt-estado-url.js`
-(`vtEstadoUrl.leer` al entrar, `vtEstadoUrl.poner` al cambiar). Si no,
-«Atrás» la devuelve limpia. Detalle en [[boton_atras_y_parametro_volver]].
-
-## Tabla
-
-En `/day`, las franjas usan `.vt-casilla` y la disponibilidad usa
-`.vt-nota-aviso` para el aviso de pistas y `.vt-nota-aviso--error` para
-los errores. En `/history`, el editor usa `.vt-panel`, `.vt-campos`,
-`.vt-field` con `legend`, el calendario y `vtCombo`. Comparte el montaje
-del buscador con `/submit-result` mediante `vtResultados.montarJugador`.
-El alta de Administración usa el mismo formulario de Historial. En
-`/statistics`, `/history` y `/tournaments`, un fallo al cargar se
-muestra con `.vt-estado` y la lista vacía con `.vt-vacio`.
-En Gráficas, el estado de error incluye «Reintentar» con `.vt-btn--ghost`.
-
-| Para… | Clase o pieza | Dónde se ve |
+| Necesito… | Uso | Sección |
 | --- | --- | --- |
-| Acción principal | `.vt-btn` (dorado) | todas; desde el 2026-11-30 no queda ningún botón pintado en su página (eran `.btn`, `.back-btn`, `.small-btn`, `.update-btn`, `.info-btn`, `.nav-btn`… en nueve pantallas) |
-| Acción secundaria | `.vt-btn--ghost` | todas; los métodos de generar parejas del Apocalipsis usan también `.vt-btn--sm` y la fila compartida `.vt-row` |
-| Acción discreta, enlace con forma de botón | `.vt-btn--quiet` | portada, partido, pozo, páginas de info |
-| Borrar, quitar | `.vt-btn--danger` | tablón, gráficas; desde el 2026-12-07 también «Eliminar» de `/history` (era `--ghost`) y «Quitar y avisarle» de `/partido` (era el dorado de acción principal). Solo lo que borra: «Administración» de `/history` iba en rojo y pasó a `--ghost` el 2026-12-07, y desde entonces solo lo ve un administrador |
-| Mandar al grupo de WhatsApp | `.vt-btn--whatsapp`; el botón dice lo que hace y lo comparte en el mismo gesto («Guardar y compartir», «Apuntar y compartir», «Guardar cambios y compartir»), con la etiqueta de `vtCompartirPartido.etiqueta()` (en escritorio, «copiar»). Compartir solo, sin nada que guardar, dice «Compartir por WhatsApp» | partidos, partido, editar partido; en partidos abiertos, debajo de la acción de cada tarjeta y para cualquiera |
-| **La misma acción sin compartir**, debajo de la principal («Apuntarme sin compartir», «Apuntar sin compartir») | `.vt-enlace-accion`: texto pequeño subrayado, sin caja. «Editar partido» no la tiene, a propósito: un cambio sin mandar deja en el grupo un mensaje desactualizado (Adrián y Silvia, 2026-11-30). También los enlaces de texto bajo un formulario («¿Has olvidado la contraseña?», «Volver a entrar»), que hasta el 2026-12-04 eran un `.enlace` dorado pintado en `/cuenta`. El texto mide 22 px de alto, pero la zona que se toca llega a 38 con un `::before` que no mueve nada (2026-12-07). No a 44: en `/partidos` dos filas de enlaces quedan a 16 px y se pisarían | partido, partidos, cuenta |
-| Tamaños | `.vt-btn` mide 44 px de alto, lo mismo que un campo y que «Atrás» (42 hasta el 2026-12-07); `.vt-btn--sm` 34; `.vt-btn--icon` 40×40; `.vt-btn--ancho` a todo el ancho | El ojo de la contraseña y, desde el 2026-12-06, el lápiz de cada fila de la ficha de `/cuenta` usan `.vt-btn--quiet.vt-btn--icon` (el lápiz era un `<button>` sin caja pintado en la página). «Ver perfil» de `/comunidad` es `.vt-btn--sm` y «Enviar valoración» de `/valorar` `.vt-btn--ancho`: las dos se repintaban enteras en su página hasta el 2026-12-06 |
-| Botón que se esconde | atributo `hidden` en el `.vt-btn` (`.vt-btn[hidden]` lo oculta; hasta el 2026-11-30 el `inline-flex` le ganaba y se seguía viendo) | tablón, rating |
-| **Elegir una de 2 a 4 opciones fijas** | `.vt-segmentos` + `.vt-segmentos__opcion`; la elegida con `aria-selected` (pestañas) o `aria-pressed` (valor que se guarda). **Siempre sale con una elegida, y la elegida por defecto va la primera por la izquierda** (Adrián, 2026-11-30: en `/buzon` «Sugerencia» estaba elegida y a la derecha); si no, lo primero que se ve es un error (en `/buzon` se entraba sin tipo y «Enviar» fallaba; ahora sale «Sugerencia»). Excepción: `/valorar`, donde no elegir es no votar. Con `<input type=radio>` de verdad: el radio escondido y su `<label class="vt-segmentos__opcion">` detrás. **Si cada opción es otra pantalla**, además `.vt-segmentos--pantallas`: entra en el fundido entre pantallas, con el oro deslizándose de una opción a otra, y después el cargado queda encima (una por pantalla; [[transicion_entre_pantallas]]) | `/statistics`, `/tournaments`, `/ranking`, `/cuenta` (Entrar/Crear cuenta y lado de pista), `/buzon`, `/partidos` (Por jugar/Jugados) y `/partidos-abiertos` (Con sitio/Completos), estas dos con su cuenta y `vtSegmentos` (`vt-segmentos.js`) para conservar el foco al actualizar el texto y cambiar con flechas; con icono encima, `.vt-segmentos--apilado`: `/valorar`; con radios, la duración y el tipo (Ranking/Amistoso) de `/partido-nuevo`; con `--pantallas`, Pozo / Apocalipsis en `/pozo` y `/apocalipsis` |
-| **Filtrar una lista, con su cuenta** («Todos (12)», «Drive») | `.vt-filtros` + `.vt-filtro` con `aria-pressed`; cuántos salen depende de los datos, se reparten la fila y saltan de línea si no caben | `/comunidad`, `/tablon`. No para dos opciones fijas: «Por jugar / Jugados» y «Con sitio / Completos» eran `.vt-filtros` y pasaron a `.vt-segmentos` el 2026-12-03 (Adrián: no se parecían a las demás) |
-| **Marcar o desmarcar cosas sueltas** | `<label class="vt-casilla">` con su `<input type=checkbox|radio>` dentro; casilla y radio dibujados con los colores de la app y borde exterior en oro al marcar. Las respuestas Sí/No de `/inscripcion` son casillas y no segmentos a propósito: no tienen respuesta por defecto, porque marcar una sería inventarse lo que contesta quien se apunta. Varias seguidas van en `.vt-casillas`: en fila, saltan de línea y centradas en alto si va algo más con ellas | `/statistics`, `/cuenta` (normativa), `/partido-nuevo` (niveles), `/inscripcion`, `/history` (stb), `/apocalipsis` (nivel y posición de un invitado, sin ninguno marcado por la misma razón) |
-| **Un grupo de opciones con su título** («Nivel», «Posición») | `<fieldset class="vt-field">` con su `<legend>`, que lleva el aspecto de la etiqueta de un campo (12 px), y las casillas dentro de `.vt-casillas` (en fila, saltan de línea). No un `<span class="vt-label">`: mide 10 px y no agrupa las opciones para un lector de pantalla. Una casilla suelta dentro del grupo («Todos los niveles») sigue siendo casilla: la regla de la etiqueta salta `.vt-casilla` | `/apocalipsis` (invitado), `/partido-nuevo` (tipo, duración, niveles, jugadores) e `/inscripcion` (las cuatro preguntas de Sí/No y de partidos por semana), desde el 2026-12-03. Hasta entonces `/partido-nuevo` pintaba su `legend` en la página, pegado a sus opciones, e `/inscripcion` usaba `.vt-label` |
-| **Los campos de un formulario, uno debajo de otro** | `.vt-campos`: columna con `--vt-md` entre campo y campo. Un `<p>` dentro lleva `.vt-mb-0`, o su margen se suma al hueco | `/apocalipsis` (invitado), `/cuenta`, `/inscripcion`, `/partido-nuevo`, `/tablon` y `/administracion` |
-| **Campos cortos en rejilla** (nombre y día, puntos, pistas) | `.vt-rejilla`: dos o más por fila donde caben (170 px de mínimo) y uno debajo de otro a 375 px, para que un desplegable no corte su texto | `/pozo-nuevo` y `/apocalipsis-nuevo`, desde el 2026-12-04; cada una tenía su `.rejilla` (la del Apocalipsis, a 150 px, partía la de 375 en dos columnas y cortaba «Equilibradas p…») |
-| **Cabecera de pantalla** | `<header class="vt-cabecera">` con `h1.vt-gold` (el nombre de la pantalla) y `.vt-label` opcional. Sin logo: sólo lo lleva la portada. El título ocupa una fila de 44 px, lo que mide «Atrás», y el subtítulo va debajo: título y flecha caen a la misma altura en todas las pantallas (hasta el 2026-12-07 la flecha se centraba en la cabecera entera y saltaba de 16 a 35 px según el subtítulo) | todas menos `/portada` y `/cuenta`; `/comunidad` desde el 2026-12-07, con su contador `.vt-chip--gold` debajo (tenía su título blanco de 22 px a la izquierda) |
-| **Volver atrás** | `.vt-volver` dentro de la cabecera, con flecha, `aria-label="Atrás"`, `data-volver` y `front/comun/vt-volver.js`. Tiene un área táctil de 44 × 44 px y comparte fila con el título. Solo se omite en las cinco pantallas enlazadas directamente desde la barra inferior. En el fundido entre pantallas se queda quieto, y después el cargado queda encima (2026-12-07). Si la pantalla de antes es su destino, vuelve a su URL entera, con los filtros que llevaba (2026-12-07) | Todas las pantallas secundarias. Ver [[boton_atras_y_parametro_volver]] |
-| **Título de una sección** | `.vt-sec-title`, con la barrita dorada como única marca (antes había punto, cuadrado y barrita) | pozo, crear pozo, enviar resultado, valorar, las categorías de rating |
-| **Página de texto largo** | `.vt-doc` sobre la tarjeta: líneas de 72ch, `h2` con la marca, `h3` en oro suave | normativa, `/pozo-info`, `/ranking-info`, `/rating-info` |
-| **Bloque de fórmulas** | `.vt-formula` dentro del documento. Las igualdades largas se pueden dividir con `aligned` de MathJax. El bloque permite desplazarse si una expresión aún no cabe. | `/rating-info` |
-| **El perfil de un jugador** (cabecera, cifras, medidores, estrellas) | `front/comun/vt-perfil.css`, enlazada detrás de `theme.css` | `/cuenta`, `/jugador` |
-| **La lista de resultados** (filtros, sets, fecha larga y corta, escritorio y móvil) | `front/comun/vt-resultados.css`, enlazada detrás de `theme.css` | `/history`, `/tournaments` |
-| **Un torneo por pistas**: el partido con su pista, sus dos parejas y su marcador (`.partido`, `.partido__pista`, `.partido__equipos`, `.resultado`, `.pendiente`), qué se juega en esa pista encima de las parejas (`.partido__cruce`: «Semifinal 1», «Puestos 5.º y 6.º»), el botón de apuntar o corregir su marcador (`.partido__accion` sobre `.vt-btn--ghost.vt-btn--sm`, con icono y texto: a la derecha en pantalla ancha y en su línea bajo los nombres por debajo de 620 px; hasta el 2026-12-04 era solo el icono, al lado, y una pareja ocupaba tres líneas a 320 px), la jornada plegable (`.ronda`, `.ronda--futura`) y el editor del marcador (`.marcador` y `.juegos`), compartido en `vt-marcador-torneo.js`. Valida las dos cantidades, avisa del empate con `.vt-nota-aviso--error` y comparte la confirmación de los cruces | `front/comun/vt-torneo.css`, enlazada detrás de `theme.css`. Salió del `<style>` de `/pozo` el 2026-12-03, tal cual, al llegar el Apocalipsis. `.partido__cruce` nació después, con el Apocalipsis | `/pozo`, `/apocalipsis` |
-| **Una lista en la que el orden manda y cada puesto se toca** (los jugadores de un pozo, los inscritos, parejas y grupos de un Apocalipsis) | `ol.vt-orden` con `li.vt-orden__fila` (y `--aparte` para separar un bloque) y `li.vt-orden__titulo` para las cabeceras («Pista 4»). Dentro: `.vt-orden__num` (el círculo), `.vt-orden__nombre` o un `.vt-select` en `.vt-orden__cuerpo` (`--pila` para dos uno encima de otro), `.vt-orden__nota`, `.vt-orden__lado` (el lado como botón que se toca, `--choca` en naranja), `.vt-orden__accion` en los `.vt-btn--sm` (por debajo de 420 px, el buscador de un puesto va sin lupa hasta que se toca, para que quepa el nombre entero), y `.vt-orden__detalle` para lo que no cabe en la fila, en la línea de debajo. **No una tabla**: con un desplegable y acciones por fila, la de inscritos del Apocalipsis medía 683 px en 303 y la ✕ quedaba fuera de la vista. El lado del perfil junto a un nombre es `.vt-lado-perfil`, también en los botones de elegir jugador | `/pozo` (cambiar jugadores) y `/pozo-nuevo`, que eran la misma copia (`.puesto`, `.elegido`) hasta el 2026-12-04; los inscritos, reservas, parejas (`.vt-orden__linea`: el drive y el revés con su rótulo delante) y grupos de `/apocalipsis`, que eran tablas, desde el mismo día |
-| Bloque de contenido | `.vt-card`, `.vt-card--accent` (filo dorado arriba), `.vt-card--glow` | todas; desde el 2026-11-30 también las tarjetas de la portada, `/players`, `/rating-test` y `/valorar`, que eran copias con otro nombre. El resumen de `/valorar` lleva `.vt-card--accent` desde el 2026-12-07 (tenía su propio filo dorado, con otro degradado) |
-| **Caja dentro de una tarjeta** (filtros de arriba de una lista, el equipo de un marcador, el resultado de un cálculo) | `.vt-panel`; para una barra de filtros baja, la página le pone `padding:var(--vt-sm) var(--vt-md)` | historial, torneos, ranking, rating, enviar resultado (una tarjeta por partido, con sus propios equipos y marcador), jugadores, rating-test; desde el 2026-12-07 cada partido del día en `/players` (era `.match-item`, una caja con filo izquierdo) y cada aviso de `/tablon` (era `.aviso`, con el fondo de la tarjeta) |
-| **Estado con una acción al lado** | `.vt-panel.vt-panel--estado`. `.vt-panel--completo` marca el estado completado en dorado y `.vt-enlace-accion` pinta el enlace. | Inscripción en el alta de Cuenta |
-| **Abrir un destino desde una fila** | `.vt-fila-enlace` en un enlace o botón con `__cuerpo`, `__titulo` y `__flecha`. `__icono` es opcional. Se puede pulsar toda la fila | Accesos de Administración, importaciones y fichas del directorio; «Normativa del grupo» de la portada desde el 2026-12-07 (era `.normativa`, una copia entera en su `<style>`); «Avisos push» y «Buzón de sugerencias» de `/cuenta` desde el 2026-12-07 (eran un `.ajuste` de la página con un icono en caja de botón que no hacía nada y, en el buzón, solo la flecha se podía tocar) |
-| **Caja hundida de datos o gráficas** | `.vt-well` | cuenta, jugador, la gráfica de `/players`, los jugadores por elegir de `/pozo-nuevo` (la página le pone su altura y un padding menor) |
-| Etiqueta de categoría o estado | `.vt-badge` (con `.vt-badge__dot` si lleva punto). La categoría de nivel es siempre esta, en `/cuenta`, `/jugador`, `/comunidad` y `/valorar`; los niveles de fiabilidad de `/rating-info` son `.vt-badge` con el color de su nivel. La variante `.vt-badge--estado` toma su color de `--vt-badge-color` para los estados de Administración → Jugadores | tablón, buzón, cuenta, jugador, comunidad, valorar, ranking (periodo), rating-info |
-| Dato corto al lado de un título | `.vt-chip`, `.vt-chip--gold`: píldora sin relleno, porque **no se toca**. Hasta el 2026-12-07 llevaba el fondo, el borde y las esquinas de `.vt-btn--ghost` y parecía un botón («No cuenta para el rating» encima de «Configurar», en `/apocalipsis`). Lo que no se toca no lleva caja de botón; con el resultado como color, `.vt-chip--verde`, `--rojo` y `--apagado` (ganado, perdido, empate; «Miembro activo») | cuenta, jugador, comunidad, pozo, los nombres de historial y torneos; el evento de un partido en `/valorar` (`--apagado`) y el tipo de partido en la lista de `/players` (partido `--apagado`, liga normal, torneo `--gold`), que eran píldoras propias hasta el 2026-12-06 |
-| **Algo elegido que se quita tocándolo** (una persona en una lista de elegidos) | `<button class="vt-chip vt-chip--quitar">` con el nombre y el icono `close` detrás, dentro de `.vt-chips` (fila que salta de línea) | «Apuntar a alguien» en partido y partidos; los jugadores de «Editar partido» |
-| **Puesto en una clasificación** | `.vt-puesto` y `.vt-puesto--1/2/3` (oro, plata, bronce) | ranking, torneos |
-| Campo de formulario | `.vt-input`, `.vt-select`, `.vt-textarea`, con su `<label>` en `.vt-field` cuando lo lleva. **Letra de 16 px, nunca menos**: por debajo, el iPhone amplía la página al tocar el campo y la deja ampliada (2026-11-30); ninguna página le baja el `font-size`. Ocupan todo el ancho: un campo en línea con su rótulo pide `width:auto` en la página (`/rating`), y una variante como las cifras del marcador es `.vt-input` más su clase (`.vt-marcador__juegos`) | todas desde el 2026-11-30 |
-| **El marcador de un partido al mejor de tres** (los sets de cada pareja y el super tie-break) | `vtMarcador.crear({ valores, stb, alAvisar })` y `vtMarcador.leer(nodo)` (`front/comun/vt-marcador.js`), que pintan `.vt-marcador`: una fila de rótulos «Set 1/2/3», una por pareja con un `.vt-input.vt-marcador__juegos` grande por set, y la `.vt-casilla` del super tie-break debajo. Frena al escribir un set de más de 7 juegos (99 en un super tie-break) y pasa el motivo a `alAvisar`, para que la pantalla lo ponga en su `.vt-nota-aviso--error`. Con `stb: null` no hay casilla ni tope: un partido viejo de otro formato se edita sin tocarle el formato. El de un torneo, a juegos y con una casilla por pareja, es otra pieza (`vtMarcadorTorneo`, con `.marcador` de `vt-torneo.css`) | `/submit-result` (cada tarjeta) y el editor de `/history`, también «Agregar partido», desde el 2026-12-07. Hasta entonces cada una tenía el suyo: la rejilla `.score-grid` de `/submit-result` y tres campos con etiqueta dentro de cada equipo en `/history`, que además no frenaba un set de 9 juegos |
-| **Introducir una cantidad** | `input.vt-input.vt-input--numero[type=number]` con `inputmode="numeric"` o `"decimal"`. Conserva `min`, `max`, `step` y el teclado numérico, con el aspecto del campo de la app. | Configuración y marcadores de Pozo y Apocalipsis |
-| **Elegir una fecha o un mes** | `input.vt-input.vt-fecha-campo[type=date]` con `vt-controles.js`. Abre el calendario de la app, respeta `min`, `max` y `required`, y conserva la fecha ISO. En la gráfica de Jugadores, `vtControles.elegirMes({ valor, min, max })` lista los meses admitidos y se abre desde `.vt-btn--ghost`, entre las mismas flechas de calendario `.vt-fecha__flecha`. | Jugadores, crear y editar partido, crear Pozo y Apocalipsis, enviar resultado, rating, rating-test, historial y las importaciones |
-| **Adjuntar un fichero** | `input.vt-fichero[type=file]` cuando se muestra el campo con el nombre del archivo. Para una acción que abre directamente la galería o la cámara, botón de la app y campo oculto. La ventana de archivos y los permisos los gestiona el sistema. | Tablón y los dos CSV de la portada; botón propio en Cuenta y Estadísticas |
-| **Abrir y cerrar una sección** | `details.vt-plegable` con `summary`. El icono y el foco son de la app y la apertura por teclado se conserva. | Jornadas, resultados por pareja, cambiar jugadores del Pozo y leer una inscripción en Cuenta |
-| **Desplegar una lista de selección única** | `select.vt-select` con `vt-controles.js`. Usa su etiqueta o `aria-label`, pinta la opción elegida en dorado y conserva el formulario original con sus eventos y la validación de `required`. Detecta listas que se rellenan después de cargar y controles añadidos por JavaScript. Después de asignar solo `.value` por código, llamar a `vtControles.actualizar(campo)`. Para un buscador que ya usa `vtCombo`, marcar `data-vt-busqueda` si lleva la clase `.vt-select`. La opción sin valor dice lo que se pide, sin adornos («Selecciona un torneo», «Elige»): con «-- … --» partía en dos líneas a 320 px (2026-12-07) | Torneos, filtros, formularios y administración |
-| **Elegir una hora** | `<select class="vt-select">` con las horas en punto del horario de las pistas para esa fecha (`vtHorario.horas`, de `front/comun/vt-horario.js`: de lunes a sábado de 8:00 a 22:00, el domingo de 9:00 a 19:00; ver `horario_de_pistas.md`), que se repinta al cambiar la fecha, y la guardada si no está en la lista. **Nunca `<input type="time">`**: en Android abre el reloj del sistema como un diálogo que la página no maqueta y al que se le salía el botón | `/partido-nuevo` y `/apocalipsis-nuevo` con el selector común (en Apocalipsis también «Sin hora») |
-| Elegir un jugador de una lista larga | `vtCombo.montar(select)` (`vt-combo.js`); al pulsar un botón, leer con `select.vtCombo.valorFirme()`, no `select.value`: en iPhone el campo no pierde el foco y lo escrito no se ha elegido. El select va dentro de su propia caja: vtCombo le pone el campo al lado | subir resultado, partido, partidos; `/apocalipsis` («Añadir jugador» y, desde el 2026-12-04, el nombre de cada inscrito) |
-| **Buscar en una lista** | `input.vt-input[type=search][data-vt-busqueda]` con `vt-busqueda.js`. Para campos creados por código, `vtBusqueda.montar(campo)` después de insertarlos en su contenedor. Pone lupa y botón para limpiar. `vtBusqueda.normalizar(texto)` permite buscar con o sin tildes | Comunidad, Pozo nuevo, Administración → Jugadores y cuentas y el diálogo del selector con más de 20 opciones |
-| **Preguntar, avisar o pedir un dato** | `vtDialogo.confirmar({ titulo, texto, aceptar, peligro })`, `vtDialogo.avisar(texto)`, `vtDialogo.pedir({ titulo, tipo, valor, min, max })` y, para varias salidas de una misma cosa, `vtDialogo.elegir({ titulo, opciones })` (`front/comun/vt-dialogo.js`), que pintan `.vt-dialogo`. Nunca `alert()`, `confirm()` ni `prompt()`, que salen con la pinta del navegador. Con `peligro` el botón va en rojo y el foco arranca en «Cancelar». Por debajo de 420 px los botones llenan su fila: dos que no caben saltan a lo ancho y no en escalera (2026-12-07) | las 11 pantallas que los usaban, desde el 2026-11-30 |
-| **Respuesta de varias líneas o diálogo que cambia durante una acción** | `vtDialogo.pedir` acepta `multilinea` y `longitudMaxima`. Por encima de 720 px, el cuadro con `.vt-textarea` mide 600 px de ancho y su campo 240 de alto, en vez de 380 y 96 (2026-12-12). `vtDialogo.montar` comparte el cuadro, el texto de estado, las acciones y el cierre. | Buzón (respuesta opcional al procesar) y activación de avisos push (casilla común `.vt-casilla`) |
-| Ver una foto o gráfica a pantalla completa con zoom | `vtVisor.enlazar(img)` (`vt-visor.js`). Un trozo de página que no es una foto (el cartel) se abre con `vtVisor.abrir(nodo)`: el visor enseña una copia, ajustada al tamaño de la pantalla incluso al girarla (`.vt-visor__lienzo`, `.vt-visor__copia`), y el pellizco la agranda igual. «Ampliar cartel» usa `.vt-btn--ghost.vt-btn--sm` y se puede activar por teclado. Con acciones de edición, `.vt-visor__acciones` agrupa botones con icono y texto en una fila. La cabecera añade un botón de zoom a 2× y el pellizco sigue disponible hasta 4×. | Cuenta, tablón, gráficas; `/apocalipsis-cartel` desde el 2026-12-04 |
-| Confirmar que algo se hizo | `vtToast('…')` (`pwa.js`) | |
-| Compartir algo después de hablar con el servidor | `vtCompartirPartido.compartir()`: si Safari ya no deja abrir la hoja (`NotAllowedError`, el toque caducó durante las peticiones), pide un toque nuevo con `vtDialogo.confirmar` y comparte desde él. La pantalla tiene que cargar `vt-dialogo.js` | partido, partidos, partidos abiertos, editar partido |
-| Esperar mientras carga | `vtCargando.arranque(fn, 'texto')` | ver [[pantalla_de_carga]] |
-| Pedir algo al API | `vtApi.pedir(url, opciones, 'mensaje')` (`front/comun/vt-api.js`): devuelve el JSON o lanza un `Error`, también si falla la red, con su `message`, para pintarlo en la nota o el estado. Para una lectura cuyo cuerpo no trae `ok`, `vtApi.leer`. Si la pantalla decide según el código HTTP o lee el cuerpo de un rechazo, `vtApi.respuesta(url, opciones)`, que devuelve `{ ok, status, cuerpo }`. Ni un `fetch` suelto ni otra copia de `pedir()` en la página | buzón, tablón, estadísticas, valorar, el cartel del Apocalipsis, Administración → Jugadores y `vt-foto.js` (`pedir`); pozo y apocalipsis (`respuesta`, desde el 2026-12-04; hasta entonces cada una tenía su copia). Desde el 2026-12-06, todas las pantallas: `/cuenta`, `/comunidad`, `/history`, `/jugador`, `/players`, `/pozo-nuevo`, `/apocalipsis-nuevo` y la exportación de `/rating` tenían su `fetch` suelto, y varias se quedaban mudas o en «Cargando» al fallar la red. **`getNames` y `getResults` no llevan `ok` en el cuerpo**: con ellas, `vtApi.leer(url, opciones, 'mensaje')`, que devuelve el cuerpo o lanza el `Error` como `pedir`, porque `pedir` las daría por fallidas. Solo quedan `fetch` en `front/comun/`, que es donde se monta lo demás |
-| Crear nodos desde el JavaScript | `vtDom.nodo(tag, clase, texto)` o, con atributos, eventos e hijos, `vtDom.el(tag, props, ...hijos)` (`front/comun/vt-dom.js`); en la página, `const el = vtDom.nodo` (o `.el`). Nunca `innerHTML` con datos ni otra copia de `el()` | buzón, comunidad, tablón, valorar y gráficas (`nodo`); pozo, crear pozo, apocalipsis, crear apocalipsis, el cartel y Administración → Jugadores (`el`). Hasta el 2026-12-04 cada una tenía su copia |
-| **Ordenar por una columna** | Botón `.vt-btn.vt-btn--quiet.vt-table__orden` dentro de `th[scope=col]`, con `aria-sort` en la cabecera activa. Al ordenar, cambiar solo el cuerpo conserva el foco del botón. | Estadísticas |
-| **Foto de un jugador** en su círculo de iniciales | `vtFoto.pintar(circulo, id, version)` (`vt-foto.js`), que pone la imagen sobre las iniciales. Con el nombre como cuarto argumento, la foto abre `vtVisor` al tocarla. **Foto propia**: `.vt-foto-editar` con su lápiz abre el visor con las acciones de cámara, galería y quitar. Si falta la imagen, esas acciones se abren en `vtDialogo`. Subirla: `vtFoto.preparar(fichero)` y `vtFoto.guardar(dataUrl)`. Ver [[fotos_de_jugador]] | Comunidad, Cuenta y ficha del jugador |
-| Tabla de datos | `.vt-table` (y `.vt-table-wrap` si va en su caja con borde). Sus reglas van en `:where()`: son la base y la página ajusta sus columnas (`.rank-col{text-align:center}`) sin `!important`. En la página, solo columnas, anchos y su sitio; ver [[tabla_de_rating_en_movil]]. **En el móvil tiene que caber en su caja**: por debajo de 720 px las celdas van a `8px 6px` desde `theme.css` (cada pantalla lo hacía a su manera), por debajo de 360 px a `8px 4px`, y por debajo de 560 px la columna que no hace falta para entender la fila lleva `.vt-solo-ancho` y se esconde. La única que se desliza de lado es `/statistics`, a propósito: todas sus columnas son datos que se ordenan, y el nombre se queda fijo. Se mide a 320 px, no solo a 375: el 2026-12-04 los grupos del Apocalipsis cabían a 375 y se salían de la tarjeta a 320. Una rejilla que las ponga lado a lado pide su mínimo con `minmax(min(300px,100%),1fr)`, o no encoge por debajo de él | todas las tablas desde el 2026-11-30: pozo, ranking, rating, estadísticas, historial, torneos, ranking-info, rating-test; las clasificaciones de `/apocalipsis` esconden JF y JC en el móvil |
-| Tarjeta de un partido | `vtPartido` (`vt-partido-tarjeta.js`). Un hueco «Sin guardar» (`.vt-plaza--propuesta`, con el rótulo en dos líneas si no cabe) se pinta con `propuestaEn` (yo al apuntarme) o con `propuestas: [{ puesto, nombre }]` (los elegidos en «Apuntar a alguien»). Las condiciones del partido (ranking o amistoso, y los niveles) van en su `.vt-partido__nota`, cada una en un `.vt-partido__condicion` con su icono; el del tipo sale de `vtPartido.iconoDeTipo`. El nombre de cada plaza salta a una segunda línea antes de recortarse: en una, «Alvaro G» y «Alvaro» salían iguales a 320 px (2026-12-07) | partido, partidos, partidos abiertos, partido nuevo |
-| **Partido completo y sin plaza mía** (esperar plaza, salir de la espera, compartirlo) | `vtPartido.botonEspera(partido)` («Avísame si queda plaza» o «Salir de la lista de espera», `.vt-btn--ghost`) y debajo `vtCompartirPartido.boton(id)` (`.vt-btn--whatsapp`), los dos en el mismo `.vt-partido__acciones`; si ya espero, encima `vtPartido.notaEspera()`, que es una `.vt-nota-aviso` con `vtPartido.ESPERA_NOTA`. Antes del 2026-12-03 cada pantalla lo pintaba a su manera (enlace, fila de texto, botón); Adrián lo quiso igual en las tres | partido, partidos, partidos abiertos |
-| Nota de aviso o error dentro de una tarjeta | `.vt-nota-aviso` (dorada, para un «hecho» o lo que hay que saber) y `.vt-nota-aviso--error` (un rechazo que hay que leer antes de seguir). Se esconde con `hidden`, o sola si se queda sin texto | partido, partidos abiertos, partidos (desde el 2026-12-07: hasta entonces era la única de las tres que mandaba los rechazos a un toast), cuenta (también el rechazo al cambiar un dato de la ficha, antes un texto rojo suelto), enviar resultado, pozo, crear pozo, inscripción (y su «Falta terminar el alta», que era una caja propia, desde el 2026-12-06), valorar (antes un toast que se iba solo, hasta el 2026-12-04) |
-| **Error asociado a un campo o grupo** | `errorDeCampo(control, ancla)` (`front/comun/vt-validacion.js`) monta `.vt-nota-aviso--error`, enlaza el aviso mediante `aria-describedby` y marca `aria-invalid`. `form[data-vt-validar]` delega el evento `invalid` en esa misma pieza y mantiene el foco en el primer campo que falla. Un grupo de radios obligatorio da una sola nota («Elige una opción.») detrás de sus `.vt-casillas`; hasta el 2026-12-10 salía una por radio, en medio de las opciones. Un control dentro de un grupo puede indicar su ancla con `data-vt-error-ancla`. Los selectores y calendarios trasladan el error al botón visible. | Inscripción, Cuenta, Administración, selectores y calendarios comunes |
-| **Acciones de una convocatoria de ranking terminada** | `vtPartido.accionesTerminadas` usa `.vt-partido__acciones` con `.vt-btn` para «Meter resultado» y `.vt-partido__menores` con `.vt-enlace-accion` para «No se jugó» o «Quitarlo de aquí». `vtPartido.confirmarCancelacion` utiliza el diálogo común. | Lista de Partidos y detalle de Partido |
-| **Editar una convocatoria** | «Editar», con `.vt-enlace-accion` dentro de `.vt-partido__menores`, debajo de las acciones principales de la tarjeta | Mis partidos para quien lo creó y administradores, y Partidos abiertos para administradores |
-| **Texto de estado** («Cargando…», «Enviando…», «No se pudo cargar») | `.vt-estado`: gris, sin caja | todas las que cargan o envían algo; en `/valorar`, «Enviando…» bajo el botón en vez de un toast |
-| **Lista vacía** («Todavía no hay avisos», «No hay resultados para los filtros») | `.vt-vacio`: centrado y con aire; en una tabla, en el `<td colspan>` | todas las listas y tablas, desde el 2026-11-30; las altas pendientes de `/cuenta` desde el 2026-12-07 (eran `.vt-small.vt-muted`, igual que su error de carga, que ahora es `.vt-estado`) |
-| **Bandeja de avisos personales** | `.vt-avisos__lista` con `.vt-avisos__grupo`, su encabezado `.vt-avisos__titulo` y enlaces `.vt-avisos__item`. Sólo el grupo «Ahora» lleva `--ahora`. `.vt-avisos__estado` aloja el estado del dispositivo, junto a las acciones comunes `.vt-btn--sm.vt-btn--quiet` | `/tablon` |
-| **Separación puntual en el marcado** | `.vt-mt-0/xs/sm/md/lg/xl`, `.vt-mb-0/xs/sm`, `.vt-raya` (separación con filo), `.vt-centro` y `.vt-solo-lector`. Si el dibujo pertenece a una pieza concreta, lleva una clase de esa página en vez de sumar utilidades | las 19 pantallas que tenían `style="…"` en el marcado; desde el 2026-11-30 no queda ninguno |
-| **El cartel del Apocalipsis** (el cuadro pintado sobre el fondo de Navidad que dio Adrián) | Sus piezas (`.cartel__caja`, `__hueco`, `__medalla`, `__clasificacion`…) viven en el `<style>` de `/apocalipsis-cartel`, **a propósito**: no es un control sino una imagen compuesta, medida en `cqw` para que escale entera, y no la usa ninguna otra pantalla. Los colores son `--vt-*`. Si otra pantalla quisiera una caja de cruce o una medalla, se sacan a `theme.css` entonces. Se entra con «Ver cartel» en el título de la tarjeta «Cuadro» de `/apocalipsis`: `.vt-btn--quiet.vt-btn--sm` con su icono, que se lleva el `?volver=`. Se abre en el visor al tocarlo o activar «Ampliar cartel» | `/apocalipsis-cartel`, desde el 2026-12-04 |
+| Que se haga lo principal de la pantalla | `.vt-btn` | Botones |
+| Una acción secundaria | `.vt-btn--ghost` | Botones |
+| Una acción discreta o un enlace con forma de botón | `.vt-btn--quiet` | Botones |
+| Borrar o quitar | `.vt-btn--danger` + `vtDialogo.confirmar({ peligro: true })` | Botones, Diálogos |
+| Mandar algo al WhatsApp del grupo | `.vt-btn--whatsapp` + `vtCompartirPartido` | Botones |
+| Una acción menor en texto | `.vt-enlace-accion` | Botones |
+| Llevar a otra pantalla desde una fila | `.vt-fila-enlace` | Navegación |
+| Elegir **una** de 2 a 4 opciones cortas y fijas | `.vt-segmentos` | Elegir |
+| Filtrar una lista, con cuántos hay de cada | `.vt-filtros` | Elegir |
+| Marcar **varias** cosas, o contestar sin respuesta puesta | `.vt-casilla` | Elegir |
+| Elegir una de una lista media | `select.vt-select` | Elegir |
+| Elegir un jugador | `vtCombo` | Elegir |
+| Escribir un dato | `.vt-field` + `.vt-input` | Campos |
+| Una fecha, una hora, un número, un fichero | filas propias | Campos |
+| Buscar en una lista | `input[type=search][data-vt-busqueda]` | Campos |
+| Decir que algo **salió bien** | `vtToast` | Mensajes |
+| Decir que algo **se rechazó** | `.vt-nota-aviso--error` | Mensajes |
+| Decir algo que **hay que saber** | `.vt-nota-aviso` | Mensajes |
+| Decir que **está en ello** | `.vt-estado`, `vtCargando` | Mensajes |
+| Decir que **no hay nada** | `.vt-vacio` | Mensajes |
+| Decir que **no se pudo cargar** | `vtCargando.fallo` | Mensajes |
+| Preguntar, avisar o pedir un dato | `vtDialogo` | Diálogos |
+| Ver una foto en grande | `vtVisor` | Diálogos |
+| Agrupar contenido | `.vt-card` → `.vt-panel` → `.vt-well` | Cajas |
+| Un estado o una categoría | `.vt-badge` | Etiquetas |
+| Un dato corto | `.vt-chip` | Etiquetas |
+| Datos en filas y columnas | `.vt-table` | Tablas y listas |
+| Una lista donde el orden manda | `.vt-orden` | Tablas y listas |
+| Un partido | `vtPartido` | Partidos |
+| Apuntar un marcador | `vtMarcador` o `vtMarcadorTorneo` | Partidos |
 
-Colores, tipografía y radios: siempre los `--vt-*` del `:root` de
-`theme.css` ([[sistema_visual_viper_strike]]); lo vigila `tools/palette.mjs`.
-Iconos: solo los de la lista de glifos (`tools/iconos.mjs`).
+### Parejas que se confunden
 
-El selector de rol en las cuentas pendientes de `/cuenta` usa la altura
-común de 44 px y el formulario de inscripción usa el aspecto de
-`.vt-plegable`. En la ficha, los valores largos parten dentro de su fila
-y dejan espacio al candado. La tabla de ejemplo de `/ranking-info` conserva
-las cuatro columnas a 320 px y deja partir el texto. El marcador común usa
-`.vt-marcador--un-set` al editar un resultado histórico a un set.
+| ¿Esto o lo otro? | Cómo decidir |
+| --- | --- |
+| Segmentos o filtros | Opciones fijas → segmentos. Las opciones salen de los datos → filtros |
+| Segmentos o casillas | Hay una respuesta por defecto y se elige una → segmentos. Se eligen varias, no caben, o preseleccionar sería inventarse la respuesta → casillas |
+| Segmentos o desplegable | Hasta 4 y cortas → segmentos. Más, o largas → `select.vt-select` |
+| Desplegable o buscador | Personas → siempre `vtCombo`. Lo demás → `select.vt-select` |
+| Toast o nota | Salió bien y no hay que hacer nada → toast. Hay que leerlo para seguir → nota. **Un rechazo nunca va en un toast: se va solo** |
+| Nota o diálogo | Hay un sitio en pantalla donde ponerlo → nota. Hay que contestar, o ya no queda dónde → diálogo |
+| Vacío o fallo | El servidor contestó «cero» → `.vt-vacio`. No contestó → `vtCargando.fallo`. Un fallo nunca se pinta como lista vacía |
+| Badge o chip | Clasifica (categoría, estado, tipo) → badge. Es un dato suelto → chip |
+| Chip o botón | Si no se toca, no lleva caja de botón. El único chip que se toca es `.vt-chip--quitar` |
+| Card, panel o well | Bloque de la página → card. Caja dentro de una card → panel. Datos o gráfica hundidos → well |
+| Tabla u orden | Sólo se lee → tabla. Cada fila tiene controles → `.vt-orden` |
+| Ghost o quiet | Alternativa real a la principal → ghost. Prescindible → quiet |
+| Danger o ghost | Sólo es danger lo que borra o quita. «Administración» o el «Cancelar» de un formulario son ghost |
 
-Las dos listas de partidos comparten la nota de error de la tarjeta y
-abren `vtDialogo.avisar` si la tarjeta desaparece durante la recarga.
+## Pantalla y navegación
+
+| Elemento | Pieza | Úsala para | No la uses para / ojo | Ejemplo |
+| --- | --- | --- | --- | --- |
+| Contenedor | `.vt-page` | Envolver todo el contenido; pone el ancho, el mismo en todas, y el hueco entre bloques | No separar los bloques con márgenes: el hueco es suyo. Ni un ancho propio | todas |
+| Cabecera | `<header class="vt-cabecera">` con `h1.vt-gold` y `.vt-label` opcional | El nombre de la pantalla | Sin logo: sólo lo lleva la portada | `/buzon` |
+| Atrás | `button.vt-volver` dentro de la cabecera, con `data-volver="/…"`, `aria-label="Atrás"` y `vt-volver.js` | Toda pantalla secundaria, aunque vuelva a una pestaña | No en Inicio, Avisos, Partidos, Comunidad, Perfil ni `/amistoso`. Ver [[boton_atras_y_parametro_volver]] | `/buzon` |
+| Barra de pestañas | `<nav class="vt-nav">` | Copiarla igual en cada página, con su `aria-current` | No montarla por script. Ver [[barra_de_navegacion]] | todas menos `/amistoso` |
+| Fila que lleva a otro sitio | `.vt-fila-enlace` con `__cuerpo`, `__titulo`, `__flecha` e `__icono` opcional | Accesos y fichas: se pulsa la fila entera | No para una acción que ocurre aquí: eso es un botón | `/valorar`, `/cuenta`, `/administracion` |
+| Título de sección | `.vt-sec-title` | El título de una parte dentro de una tarjeta; pone la barrita dorada | No añadir otra marca | `/administracion` |
+| Texto pequeño en mayúsculas | `.vt-label` | Subtítulo de cabecera, rótulo de una cifra | No como etiqueta de un grupo de opciones: eso es un `<legend>` | `/cuenta` |
+| Página de texto largo | `.vt-doc` sobre una `.vt-card` | Normativa y «Cómo funciona» | | `/group-normativa` |
+| Palabra destacada de un titular | `.vt-gold-grad` | Sólo en las páginas de texto largo | No en títulos de pantalla: esos llevan `.vt-gold` | `/rating-info` |
+| Fórmulas | `.vt-formula` | Bloques de MathJax | | `/rating-info` |
+| Filtro que sobrevive a «Atrás» | `vtEstadoUrl.leer(clave)`, `vtEstadoUrl.poner({ clave: valor })`, `vtEstadoUrl.aqui()` | Cualquier filtro, pestaña o desplegable que elija **qué se ve** en una pantalla con enlaces a otras | El valor por defecto se pasa como `null`: no se escribe en la URL | `/history` |
+
+## Botones
+
+Todos son `.vt-btn` más una variante. Miden 44 px de alto, como un campo; el
+pequeño 34 y el de sólo icono 40.
+
+| Elemento | Pieza | Úsala para | No la uses para / ojo | Ejemplo |
+| --- | --- | --- | --- | --- |
+| Principal | `.vt-btn` | Lo que se viene a hacer. Una por bloque | Dos doradas juntas: una sobra | `/buzon` |
+| Secundaria | `.vt-btn--ghost` | Alternativa a la principal, «Cancelar» de un formulario, «Reintentar» | Dentro de un diálogo, «Cancelar» es `.vt-btn--quiet` y lo pone `vtDialogo` | `/history` |
+| Discreta | `.vt-btn--quiet` | Enlaces con forma de botón, botones de sólo icono | | portada |
+| Peligro | `.vt-btn--danger` | Sólo lo que borra o quita | Siempre pregunta antes con `peligro: true` | `/tablon` |
+| WhatsApp | `.vt-btn--whatsapp` | Guardar y compartir en el mismo gesto. El texto dice lo que hace y termina en `vtCompartirPartido.etiqueta()` | El verde no se usa para nada más | `/partido` |
+| Acción en texto | `.vt-enlace-accion` | La misma acción sin compartir, «No se jugó», «Editar», «¿Has olvidado la contraseña?». Si lleva a otra pantalla («Ver partido»), es un `<a>` | No para la acción principal | `/partido` |
+| Pequeño | `.vt-btn--sm` | Dentro de una fila, una tabla o una tarjeta | No como botón final de un formulario | `/history` |
+| Sólo icono | `.vt-btn--quiet.vt-btn--icon` con `aria-label` | Lápiz de una fila, ojo de la contraseña | Si el icono no se entiende solo, lleva texto | `/cuenta` |
+| A todo el ancho | `.vt-btn--ancho` | La única acción de una tarjeta estrecha | | `/valorar` |
+| Fila de botones de un bloque | `.vt-acciones` | El pie de un formulario o tarjeta; por debajo de 560 px los apila a lo ancho. Dentro de `.vt-campos` no suma su margen: el hueco es el de la columna | En una tarjeta de partido es `.vt-partido__acciones` | `/submit-result` |
+| Botón que habla con el servidor | `vtDom.unaVez(boton, tarea)`; en un formulario, `disabled` mientras envía | Que no se mande dos veces | Los `onclick` de `vtDom.el` y los `data-accion` de `vtPartido.escuchar` ya lo hacen | `/tablon` |
+
+Para esconder un botón, o cualquier otra cosa, se usa el atributo `hidden`,
+nunca `style.display`.
+
+## Elegir
+
+| Elemento | Pieza | Úsala para | No la uses para / ojo | Ejemplo |
+| --- | --- | --- | --- | --- |
+| Segmentos | `.vt-segmentos` > `.vt-segmentos__opcion` | Una de 2 a 4 opciones fijas. `aria-selected` si son pestañas, `aria-pressed` si es un valor que se guarda | **Siempre sale con una elegida, y es la primera por la izquierda.** Excepción: `/valorar`, donde no elegir es no votar | `/buzon`, `/statistics` |
+| Segmentos con teclado y cuenta | `vtSegmentos.montar(caja, panel, inicial, alElegir)`; botones con `data-filtro` | Pestañas que cambian un panel. `.contar(mapa)` pone la cuenta sin perder el foco; `.marcar(filtro)` enciende una desde la pantalla. Si cada pestaña tiene su panel, `panel` es `{ filtro: panel }` | Pestañas a mano: sin esto no van con las flechas | `/partidos`, `/history`, `/tournaments`, `/statistics`, `/ranking`, `/cuenta` |
+| Segmentos que son pantallas | además `.vt-segmentos--pantallas` | Cada opción es otra URL | Una por pantalla | `/pozo` ↔ `/apocalipsis` |
+| Segmentos con icono encima | `.vt-segmentos--apilado` | Opciones con icono | | `/valorar` |
+| Filtros con cuenta | `.vt-filtros` > `.vt-filtro[aria-pressed]` | Filtrar por lo que haya en los datos («Todos (12)») | Dos opciones fijas: son segmentos | `/comunidad`, `/tablon` |
+| Casillas | `label.vt-casilla` con su `<input>`; varias, en `.vt-casillas` (`--compactas` si aprietan en móvil) | Marcar varias, un consentimiento, o radios **sin** respuesta puesta | Un sí/no con valor por defecto claro: segmentos | `/inscripcion`, `/partido-nuevo` |
+| Desplegable | `select.vt-select` + `vt-controles.js` | Una de una lista media | Jugadores: `vtCombo`. Tras asignar `.value` por código, `vtControles.actualizar(campo)`. La opción vacía dice qué se pide («Elige»), sin guiones | `/tournaments` |
+| Buscador de jugador | `vtCombo.montar(select)` (el `select` con `data-vt-busqueda`, en su propia caja); en resultados, `vtResultados.montarJugador` | Elegir una persona | Al pulsar el botón se lee `select.vtCombo.valorFirme()`, no `select.value`. Se ve el texto de la opción y vale su `value`. Con `data-vt-vacio`, la opción vacía («Todos») se puede elegir: un filtro | `/apocalipsis`, `/players`; con «Todos», `/history`; con `vtResultados`, `/submit-result` |
+| Preseleccionarme | `vtPreseleccionarJugador(select)` | Que un selector de jugador salga conmigo | | `/day` |
+| Elegidos que se quitan | `button.vt-chip.vt-chip--quitar` en `.vt-chips` | Personas ya elegidas | | `/partido-nuevo` |
+
+## Campos y formularios
+
+| Elemento | Pieza | Úsala para | No la uses para / ojo | Ejemplo |
+| --- | --- | --- | --- | --- |
+| Campo con etiqueta | `.vt-field` > `label` + `.vt-input` / `.vt-textarea` | Cualquier dato escrito | **Nunca por debajo de 16 px**: el iPhone amplía la página | `/buzon` |
+| Grupo de opciones con título | `fieldset.vt-field` > `legend` + `.vt-casillas` | «Nivel», «Posición» | Un `<span class="vt-label">` como título | `/partido-nuevo` |
+| Columna de campos | `.vt-campos` | Los campos, uno debajo de otro | Un `<p>` dentro lleva `.vt-mb-0` | `/cuenta` |
+| Campos cortos en rejilla | `.vt-rejilla` | Nombre y día, puntos, pistas | Textos largos | `/pozo-nuevo` |
+| Número | `input.vt-input.vt-input--numero[type=number]` con `inputmode`, `min`, `max` | Puntos, pistas, juegos | | `/pozo-nuevo` |
+| Fecha | `input.vt-input.vt-fecha-campo[type=date]` + `vt-controles.js` | Elegir un día. Conserva `min`, `max`, `required` y el valor ISO | El calendario del navegador | `/partido-nuevo` |
+| Mes | `vtControles.elegirMes({ valor, min, max })` desde un `.vt-btn--ghost` | Cambiar el mes de una gráfica | | `/players` |
+| Hora | `select.vt-select` con `vtHorario.horas` | Horas en punto del horario de pistas | **Nunca `input[type=time]`.** Ver [[horario_de_pistas]] | `/partido-nuevo` |
+| Fichero | `input.vt-fichero[type=file]`, o botón de la app y campo oculto | Con nombre de archivo a la vista, o abrir galería o cámara | | `/tablon`; con botón, `/cuenta` |
+| Búsqueda | `input.vt-input[type=search][data-vt-busqueda]` + `vt-busqueda.js` | Filtrar escribiendo. Comparar con `vtBusqueda.normalizar`. Creado por código: `vtBusqueda.montar(campo)` | | `/comunidad` |
+| Sección que se abre | `details.vt-plegable` > `summary` | Lo opcional o largo | Lo que hace falta para seguir | `/amistoso` |
+| Error de un campo | `form[data-vt-validar]`, o `errorDeCampo(control, ancla)` de `vt-validacion.js` | Un dato concreto que falta o está mal | El rechazo del envío entero: `.vt-nota-aviso--error` junto al botón | `/inscripcion` |
+
+`vt-controles.js` se carga con `type="module"`: `window.vtControles` no existe
+hasta que termina de parsearse la página. Sin él, `.vt-select`,
+`.vt-fecha-campo` y `data-vt-validar` se quedan con la pinta del navegador.
+
+## Mensajes y estados
+
+| Elemento | Pieza | Úsala para | No la uses para / ojo | Ejemplo |
+| --- | --- | --- | --- | --- |
+| Hecho | `vtToast('Guardado')` (`pwa.js`) | Confirmar un guardado. Una frase, sin punto final; con dos o más, todas con punto | Errores | `/tablon` |
+| Aviso | `.vt-nota-aviso` | Lo que hay que saber antes de seguir | Texto de relleno | `/partido` |
+| Rechazo | `.vt-nota-aviso.vt-nota-aviso--error` con `role="alert"` | El `message` del servidor, junto a lo que lo provocó. Vacía se esconde sola | Una carga que falla: `vtCargando.fallo` | `/buzon` |
+| Estado | `.vt-estado` con `role="status"` | «Enviando…», «Cargando…», una línea explicativa en gris | Errores | `/buzon` |
+| Vacío | `.vt-vacio`; en una tabla, en el `td[colspan]` | «Todavía no hay avisos» | Un fallo de red | todas las listas |
+| Primera carga | `vtCargando.arranque(tarea, 'texto')` | Tapar la página hasta que **todo** esté pintado | Lo que la tarea no espera sale después, como un flashazo. Ver [[pantalla_de_carga]] | todas las que cargan |
+| Carga posterior | `vtCargando.mientras(tarea, 'texto')` | Recargar con la página delante | Dentro de un `arranque` | `/pozo` |
+| Carga que falla | `vtCargando.fallo(caja, error, cargar)` | El motivo y «Reintentar» donde iba el contenido | «Recarga la página»: la app instalada no tiene ese botón | `/administracion` |
+| Foto que se pide aparte | `vtCargando.imagen(img, pedirla, 'No se pudo cargar la foto.')` | Si no llega, el motivo y «Reintentar» en su sitio | Quitar la foto sin decirlo | `/tablon` |
+| Formulario que necesita datos | `vtCargando.formulario(form, cargar)` | Esconderlo si no llegan | Dejarlo a medio cargar: guardaría otra cosa | `/partido-nuevo` |
+| Estado con su acción al lado | `.vt-panel.vt-panel--estado`, `--completo` | Cómo va algo y el enlace para seguirlo: «Formulario de inscripción: sin rellenar · Rellenar» | | `/cuenta` |
+
+## Diálogos y capas
+
+Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
+
+| Elemento | Pieza | Úsala para | Ojo |
+| --- | --- | --- | --- |
+| Preguntar | `vtDialogo.confirmar({ titulo, texto, aceptar, peligro })` → `true`/`false` | Antes de borrar o de algo sin vuelta | `aceptar` dice la acción («Borrar torneo»), no «Aceptar» |
+| Avisar | `vtDialogo.avisar(texto, { titulo })` | Algo que hay que leer y ya no tiene sitio en pantalla | Si hay sitio, nota |
+| Pedir un dato | `vtDialogo.pedir({ titulo, tipo, valor, min, max })`; con `multilinea` y `longitudMaxima`, texto largo; con `error`, el rechazo encima del campo al volver a abrirlo con lo escrito en `valor` | Un dato suelto | Dos o más: formulario. Cancelar devuelve `null` |
+| Elegir una salida | `vtDialogo.elegir({ titulo, texto, opciones })` | Varias salidas de una misma cosa | |
+| Diálogo que cambia por dentro | `vtDialogo.montar` | Procesos con pasos | |
+| Foto en grande | `vtVisor.enlazar(img, titulo)`; un trozo de página, `vtVisor.abrir(nodo, titulo)` | Fotos, gráficas, el cartel | |
+| Capas | `--vt-z-contenido`, `-flotante`, `-velo`, `-modal`, `-toast`, `-splash` | Cualquier `z-index` | Nunca un número suelto |
+
+## Cajas
+
+| Elemento | Pieza | Úsala para | No la uses para / ojo |
+| --- | --- | --- | --- |
+| Tarjeta | `.vt-card` | Un bloque de la página | Una card dentro de otra: es un panel |
+| Tarjeta con filo dorado | `.vt-card--accent` | El bloque principal de la pantalla | Ponérselo a todas |
+| Tarjeta con resplandor | `.vt-card--glow` | Destacar **una** | |
+| Panel | `.vt-panel` | Filtros de encima de una lista (cada uno, un `.vt-field` o una `.vt-casilla`, sin retocar el relleno), un elemento de una lista, el resultado de un cálculo | |
+| Hueco hundido | `.vt-well` | Cifras y gráficas | Contenido que se toca |
+
+## Etiquetas y datos cortos
+
+| Elemento | Pieza | Úsala para | No la uses para / ojo | Ejemplo |
+| --- | --- | --- | --- | --- |
+| Categoría o estado | `.vt-badge`, con `.vt-badge__dot` si lleva punto; `--estado` toma el color de `--vt-badge-color` | Nivel, tipo de aviso, periodo | | `/comunidad` |
+| Dato corto | `.vt-chip`; `--gold`, `--verde` (ganado), `--rojo` (perdido), `--apagado` (empate, neutro) | Un dato junto a un título, el resultado de un partido | Algo que se toque | `/history` |
+| Puesto | `.vt-puesto`, `--1`, `--2`, `--3` | La posición en una clasificación | Un número de pista o de orden | `/ranking` |
+| Cifra grande | `.vt-score` | El número protagonista | Más de una por tarjeta | `/cuenta` |
+| Iniciales de una persona | `.vt-inicial` (`--lg`, `--sm`, `--gris`) con `vtFoto.iniciales(nombre)` | El círculo de quien sea, con o sin foto. En la plaza de un partido, además `.vt-plaza__ficha` | Un número de orden: `.vt-puesto` o `.vt-orden__num` | `/comunidad`, `/cuenta` |
+| Foto de jugador | `vtFoto.pintar(circulo, id, version, nombre?)`; con `nombre`, se amplía al tocarla. En una plantilla de texto, `vtFoto.html(nombre, id, version, clases)`, que da el círculo entero | Todo círculo de iniciales. Propia: `.vt-foto-editar` | Ver [[fotos_de_jugador]] | `/comunidad` |
+| Nombre de la categoría | `categoriaDeRating(rating)` (`vt-categorias.js`) | Pasar de rating a «Avanzado» | Escribir los cortes a mano. Ver [[categorias_de_rating]] | `/comunidad` |
+| Barras de fiabilidad | `getFiabilidadConfig(rd)` (`vt-categorias.js`) | Color, barras y texto | | `/rating` |
+| Estrellas | `vtCalificacion` (`vt-calificacion.js`): `deJugador`, `texto(nota)` («4,5») y `estrella(1, 0.5 o 0)` | La calificación de 1 a 5 | Ver [[calificacion_de_estrellas]] | `/comunidad` |
+| Icono | `<span class="ms notranslate" translate="no" aria-hidden="true">nombre</span>`; `.ms--sm`, `.ms--lg` | Acompañar a un texto | El nombre tiene que estar en `icon_names=` de `theme.css`, o sale escrito | todas |
+
+## Tablas y listas
+
+| Elemento | Pieza | Úsala para | No la uses para / ojo | Ejemplo |
+| --- | --- | --- | --- | --- |
+| Tabla | `.vt-table`, dentro de `.vt-table-wrap` si lleva borde | Datos que se leen en columnas | **Tiene que caber a 320 px**: la columna prescindible lleva `.vt-solo-ancho`. Sólo `/statistics` se desliza de lado | `/ranking` |
+| Columna de números | `.vt-num` | Cifras: van centradas y con ancho fijo | No alinearlas a la derecha | `/pozo` |
+| La cifra que manda en la tabla | `td.vt-cifra` | Los puntos, el rating o el marcador: dorada y condensada. Una columna por tabla | No alinea: eso lo pone `.vt-num` o la página | `/ranking`, `/history` |
+| Lista de tarjetas o fichas | `.vt-lista` | Una debajo de otra, con el hueco común | Los bloques de la página: su hueco es de `.vt-page` | `/comunidad`, `/tablon` |
+| Ordenar por columna | `.vt-btn.vt-btn--quiet.vt-table__orden` en `th[scope=col]`, con `aria-sort` | Cabeceras que ordenan. Se repinta sólo el cuerpo | | `/statistics` |
+| Lista ordenada con controles | `ol.vt-orden` > `li.vt-orden__fila` (`--aparte`), `li.vt-orden__titulo`; dentro `__num`, `__cuerpo` (`--pila`), `__nombre`, `__nota`, `__lado` (`--choca`), `__accion`, `__detalle`, `__linea`; `.vt-lado-perfil` | Jugadores de un pozo, parejas, grupos, desempates | Una tabla con botones: se sale en el móvil | `/pozo-nuevo` |
+| Lista de resultados | `vt-resultados.css` + `vtResultados` (`celdas(m)`: jugadores y marcador; `conFecha(partidos)`) | Historial y torneos | | `/history` |
+| Avisos personales | `.vt-avisos__lista`, `__grupo` (`--ahora`), `__titulo`, `__item`, `__estado` | La bandeja de la campanita, y sólo ella | | `/tablon` |
+| Descargar Excel | `vtExcel.descargar(nombre, hoja, filas)` (`excel-export.js`) | Exportar | Otra librería. Ver [[exportar_jugadores]] | `/history` |
+
+## Partidos y torneos
+
+| Elemento | Pieza | Úsala para | Ejemplo |
+| --- | --- | --- | --- |
+| Tarjeta de un partido convocado | `vtPartido.cuerpo(partido, opciones)`; sola en su pantalla, `.vt-partido--unico` | Cualquier partido con sus cuatro plazas. Pinta `.vt-plaza` y sus variantes (`--libre`, `--yo`, `--organiza`, `--mover`, `--propuesta`): no escribirlas a mano. Con `esperando`, dice quién está en lista de espera | `/partidos` |
+| Acciones de la tarjeta | `.vt-partido__acciones` (botones) y `.vt-partido__menores` (enlaces, debajo); en una lista, `vtPartido.enlaceVer(partido)` el primero de los enlaces, y `enlaceEditar(partido, soyAdmin)` y `enlaceCancelar(partido, soyAdmin)` los últimos | Lo principal arriba, lo menor abajo. Toda tarjeta de una lista lleva «Ver partido» | `/partido`, `/partidos` |
+| Partido completo sin mí | `vtPartido.botonEspera`, `vtPartido.notaEspera` | Lista de espera | `/partidos-abiertos` |
+| Partido terminado | `vtPartido.accionesTerminadas`, `confirmarCancelacion`, `confirmarSinMarcador`, `confirmarEmpate` | Meter resultado o cerrarlo | `/partidos` |
+| Apuntar a otros | `vtApuntarA.panel`, `.abrir`, `.confirmar` | Elegir a una o varias personas para un partido | `/partido` |
+| Compartir | `vtCompartirPartido.compartir`, `.boton(id)`, `.etiqueta()` | El mensaje de WhatsApp. La pantalla carga también `vt-dialogo.js` | `/partido` |
+| Añadir al calendario | `vtCalendario.boton(partido)` | Partido completo en el que juego. El servidor manda `partido.calendario`; sin él no pinta nada | `/partido`, `/partidos` |
+| Marcador al mejor de tres | `vtMarcador.crear({ valores, stb, alAvisar })`, `vtMarcador.leer(nodo)` | Sets de ranking y amistosos. `.vt-marcador--un-set` para los históricos a un set | `/submit-result` |
+| Marcador a juegos | `vtMarcadorTorneo.crear` | Pozo y Apocalipsis | `/pozo` |
+| Resultado de un amistoso | `vtResultadoAmistoso.abrir` | Apuntarlo o corregirlo | `/partido` |
+| Torneo por pistas | `vt-torneo.css`: `.partido`, `.partido__cruce`, `.ronda`, `.marcador` | Jornadas y cuadros | `/apocalipsis` |
+| Número de una pista | `.vt-pista` (`--alta`, la de arriba del Pozo) | El círculo con el número de pista. Un puesto es `.vt-puesto`; el orden de una lista, `.vt-orden__num` | `/pozo`, `/pozo-info` |
+| Perfil de un jugador | `vt-perfil.css`: `.trio`, `.cifras`, `.medidor`, `.estrellas`, `.persona` | La ficha propia y la ajena | `/jugador` |
+| Cartel del Apocalipsis | `.cartel__*`, en su propia página a propósito | Es una imagen compuesta, no un control | `/apocalipsis-cartel` |
+
+Las hojas `vt-perfil.css`, `vt-resultados.css` y `vt-torneo.css` se enlazan
+detrás de `theme.css`. Sus clases no llevan prefijo `vt-`: sólo existen en las
+pantallas que cargan la hoja.
+
+## Colocar las cosas
+
+| Necesito… | Uso |
+| --- | --- |
+| Hueco entre bloques de la página, o entre campos | Lo ponen `.vt-page` y `.vt-campos`: nada que añadir |
+| Un ajuste suelto | `.vt-mt-0/xs/sm/md/lg`, `.vt-mb-0/xs/sm` |
+| Una fila | `.vt-row`; con los extremos separados, `.vt-between`; lo que crece, `.vt-grow` |
+| Separar con una línea | `.vt-raya` |
+| Centrar texto | `.vt-centro` |
+| Texto secundario | `.vt-muted`, `.vt-small`; en oro, `.vt-gold` |
+| Texto sólo para lector de pantalla | `.vt-solo-lector` |
+| Colores, radios, espacios, sombras | `var(--vt-*)`, siempre. Ver [[sistema_visual_viper_strike]] |
+
+Ningún `style="…"` en el marcado. Desde el JavaScript sólo se escribe el estilo
+que **sale de un dato** (el ancho de una barra, `--vt-badge-color`).
+
+## JavaScript común que no pinta
+
+| Necesito… | Uso | Ojo |
+| --- | --- | --- |
+| Pedir algo al API | `vtApi.pedir(url, opciones, 'mensaje')`: devuelve el JSON o lanza un `Error` con su `message` | `getNames` y `getResults` no llevan `ok`: `vtApi.leer`. Si se decide según el código HTTP, `vtApi.respuesta`. Ningún `fetch` en una pantalla |
+| Crear nodos | `vtDom.nodo(tag, clase, texto)` o `vtDom.el(tag, props, ...hijos)` | En código nuevo, nunca `innerHTML` con datos |
+| Saber quién soy | `await window.vtMe` (`null` sin sesión; con `window.vtMeFallo`, no se pudo preguntar) | El permiso lo comprueba el servidor |
+| Decir un día o una hora de la base | `vtCuando.dia`, `vtCuando.diaYHora` | Siempre en hora de Madrid. Para ordenar por una fecha «DD/MM/AAAA», `vtCuando.isoDe`. `vt-fecha.js` es otra cosa: el calendario |
+| Saber qué día es hoy | `vtHorario.hoy()`, `vtResultados.hoy()` | |
+| Calcular el rating | `vtGlicko`, con `vtInicial` y `vtNivel` cargados antes | No escribir otro motor. Ver [[motor_de_rating_duplicado]] |
+| Fechas y cortes de rating | `vtRatingDatos` | `/rating` y `/rating-test` |
+| Saber quién ganó un partido guardado | `vtResultados.ganador(m)` | |
+| Enviar resultados sin duplicar al reintentar | `vtResultados.prepararLote` | |
+| Avisos push | `vtPush`: lo carga solo `auth-client.js` | Ver [[avisos_push]] |
+
+Piezas de una sola función que montan otras y no se usan a mano: `vt-campo.js`,
+`vt-selector.js` (`.vt-selector`) y `vt-fecha.js` (`.vt-fecha__*`), que carga
+`vt-controles.js`; `vt-inscripcion.js`, los valores del alta que comparten la
+página y el API; `splash.js` (`.vt-splash`), la bienvenida; `instalar.js`
+(`.vt-instalar`), la fila de instalar de la portada.
+
+## Qué fichero cargar
+
+El nombre del fichero no siempre se deduce del de la pieza. Todos están en
+`front/comun/`. `theme.css`, `pwa.js`, `auth-client.js` y `splash.js` ya van en
+todas las páginas.
+
+| Pieza | Fichero | Necesita además |
+| --- | --- | --- |
+| `vtApi` | `vt-api.js` | |
+| `vtApuntarA` | `vt-apuntar-a.js` | `vt-combo.js`, `vt-dialogo.js`, `vt-partido-tarjeta.js`, `vt-partido-compartir.js` |
+| `vtBusqueda` | `vt-busqueda.js` | `vt-dom.js` |
+| `vtCalendario` | `vt-calendario.js` | |
+| `vtCalificacion` | `vt-calificacion.js` | `vt-glicko.js` |
+| `vtCargando` | `vt-cargando.js` | |
+| `vtCombo` | `vt-combo.js` | |
+| `vtCompartirPartido` | `vt-partido-compartir.js` | `vt-dialogo.js` |
+| `vtControles`, `.vt-select`, `.vt-fecha-campo`, `data-vt-validar` | `vt-controles.js` (`type="module"`) | trae lo suyo |
+| `vtCuando` | `vt-cuando.js` | |
+| `vtDialogo` | `vt-dialogo.js` | |
+| `vtDom` | `vt-dom.js` | |
+| `vtEstadoUrl` | `vt-estado-url.js` | |
+| `vtExcel` | `excel-export.js` | |
+| `vtFoto` | `vt-foto.js` | `vt-api.js`; `vt-visor.js` si se amplía |
+| `vtGlicko` | `vt-glicko.js`, sin `defer` | |
+| `vtHorario` | `vt-horario.js` | |
+| `vtInicial`, `vtNivel` | `rating-inicial.js`, `nivel-votos.js`, antes del script de la página | |
+| `vtMarcador` | `vt-marcador.js` | |
+| `vtMarcadorTorneo` | `vt-marcador-torneo.js` y `vt-torneo.css` | `vt-dialogo.js`, `vt-dom.js` |
+| `vtMe`, `vtPreseleccionarJugador`, `vtPush` | `auth-client.js`, que carga `avisos-push.js` | |
+| `vtPartido` | `vt-partido-tarjeta.js` | `vt-dialogo.js`, `vt-dom.js`, `vt-foto.js`; `vt-estado-url.js` para `enlaceVer` |
+| `vtRatingDatos` | `vt-rating-datos.js` | `vt-glicko.js` |
+| `vtResultadoAmistoso` | `vt-resultado-amistoso.js` | `vt-dom.js`, `vt-marcador.js`, `vt-partido-tarjeta.js` |
+| `vtResultados` | `vt-resultados.js` y `vt-resultados.css` | `vt-api.js`, `vt-combo.js` |
+| `vtSegmentos` | `vt-segmentos.js` | |
+| `vtToast` | `pwa.js` | |
+| `vtVisor` | `vt-visor.js` | |
+| `.vt-volver` | `vt-volver.js` | |
+| `errorDeCampo` | `vt-validacion.js`, con `import` | |
+| `categoriaDeRating`, `getFiabilidadConfig` | `vt-categorias.js` | |
+
+Lo que pinta el propio script (`.vt-toast`, `.vt-dialogo__*`, `.vt-visor__*`,
+`.vt-combo__*`, `.vt-busqueda`, `.vt-cargando`, `.vt-marcador__*`, `.vt-fallo`, `.vt-foto`,
+`.vt-equipo__titulo`) no se escribe a mano en una página.
+
+## Marcado para copiar
+
+Formulario con su rechazo y su botón:
+
+```html
+<form class="vt-card vt-card--accent" data-vt-validar>
+  <div class="vt-campos">
+    <div class="vt-field">
+      <label for="nombre">Nombre</label>
+      <input class="vt-input" id="nombre" required>
+    </div>
+    <fieldset class="vt-field">
+      <legend>Nivel</legend>
+      <div class="vt-casillas">
+        <label class="vt-casilla"><input type="radio" name="nivel" value="avanzado"> Avanzado</label>
+      </div>
+    </fieldset>
+    <p class="vt-nota-aviso vt-nota-aviso--error" id="error" role="alert"></p>
+  </div>
+  <div class="vt-acciones"><button class="vt-btn" type="submit">Guardar</button></div>
+</form>
+```
+
+Elegir una opción que se guarda:
+
+```html
+<div class="vt-segmentos" role="group" aria-label="Tipo de mensaje">
+  <button class="vt-segmentos__opcion" type="button" aria-pressed="true">Sugerencia</button>
+  <button class="vt-segmentos__opcion" type="button" aria-pressed="false">Queja</button>
+</div>
+```
+
+Cargar una lista con sus tres finales posibles:
+
+```js
+async function cargar() {
+  try {
+    const { mensajes } = await vtApi.pedir('/api/buzon?action=lista', undefined, 'No se pudieron cargar los mensajes.');
+    caja.replaceChildren(...(mensajes.length ? mensajes.map(fila) : [vtDom.nodo('p', 'vt-vacio', 'Todavía no hay mensajes.')]));
+  } catch (error) {
+    vtCargando.fallo(caja, error, cargar);
+  }
+}
+vtCargando.arranque(cargar, 'Cargando mensajes');
+```
+
+Borrar:
+
+```js
+if (!await vtDialogo.confirmar({ titulo: 'Borrar aviso', texto: 'No se puede deshacer.', aceptar: 'Borrar', peligro: true })) return;
+```
+
+## Añadir o cambiar una pieza
+
+1. Confirmar que no sirve ninguna de las de arriba, ni con una variante.
+2. Crearla en `theme.css` con prefijo `vt-` y sólo con `var(--vt-*)`. Sus
+   estados: reposo, `:hover` dentro de `@media (hover:hover)`, `:active`,
+   `:focus-visible` y desactivado.
+3. Buscar quién la usa antes de cambiarla: `rg -l "vt-lo-que-sea" front/`.
+4. Medir a 320, 375 y en escritorio.
+5. Su fila aquí, con para qué sirve **y para qué no**, en el mismo commit. Lo
+   exige `node tools/catalogo.mjs`, dentro de `npm run check`: mira que la pieza
+   esté nombrada, no que la explicación sea buena.
 
 ## Pendiente de unificar
 
-El inventario del 2026-11-30 leyó el `<style>` de las 27 pantallas regla a
-regla (unas 920 reglas propias) y lo agrupó en trece filas: botones, cabecera y
-«Atrás», avisos del navegador, tablas, campos, mensajes, tarjetas, etiquetas,
-casillas, títulos de sección, CSS copiado entre dos pantallas y estilos escritos
-desde el JavaScript; la última eran los 98 atributos `style="…"` del marcado.
-Las trece se migraron ese día, cada una en su commit (la mayoría con
-`interfaz:` en el mensaje).
+Nada apuntado a 2026-12-28. Al encontrar una pieza pintada en su página, se
+apunta aquí antes de migrarla, y se quita en el commit que la migra.
 
-Lo que **sí queda escrito desde el JavaScript, a propósito**, es lo que sale de
-un dato: el ancho y el color calculado de las barras de porcentaje
-(`/statistics`, `/cuenta`), el color de estado del panel de jugadores
-(`--vt-badge-color`), el zoom del visor y el texto escondido con el que se copia un
-partido. Los estilos estáticos que todavía generaban `rating`, `players`,
-`partido` y las dos listas de partidos pasaron a clases el 2026-11-30. Y **el
-atributo `hidden` esconde
-siempre**: `theme.css` lleva `[hidden]{display:none !important}`, así que para
-mostrar y esconder se usa `hidden`, nunca `style.display`.
-
-Estadísticas usa `.vt-casillas--compactas` en la fila de tipos. La variante
-compacta el grupo por debajo de 720 px y también está disponible para otras
-pantallas.
-
-Cuenta y el perfil público de jugador usan también `hidden` en los
-formularios, chips y paneles que se muestran al tener datos.
-
-Al encontrar una pieza nueva pintada en su página, se apunta aquí antes de
-migrarla.
-
-Para migrar una fila: crear la pieza en `theme.css` si falta, cambiar las
-pantallas, dejar en ellas solo márgenes, medir en el navegador cada una y
-quitar la fila de aquí en el mismo commit.
-
-Relacionado: [[sistema_visual_viper_strike]], [[tablon_de_avisos]],
-[[graficas_de_estadisticas]].
+Relacionado: [[reglas_de_trabajo]], [[catalogo_historial]],
+[[sistema_visual_viper_strike]].

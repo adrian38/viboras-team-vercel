@@ -176,7 +176,7 @@ export function construirVista(evento, partidos, fichas, user) {
   const mia = t.parejas.find((p) => user.player_id && (p.drive === user.player_id || p.reves === user.player_id));
   return {
     ok: true,
-    evento: { id: evento.id, nombre: evento.nombre, fecha: evento.fecha },
+    evento: { id: evento.id, nombre: evento.nombre, fecha: evento.fecha, rev: Number(config.rev || 0) },
     config: configPublica(config),
     formato: t.formato,
     criterios: (config.desempates || []).map((c) => CRITERIOS[c]?.texto || c),

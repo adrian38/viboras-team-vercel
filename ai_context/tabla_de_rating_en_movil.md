@@ -11,8 +11,8 @@ Arreglado el 2026-10-08 con tres cosas:
 1. **`table-layout: fixed`** en `table`. Es lo que de verdad lo resuelve: con
    layout automático una tabla no baja de su ancho mínimo de contenido y
    desborda al contenedor pase lo que pase con los anchos declarados.
-2. **Media query por debajo de 560 px**: columnas a 30 / 66 / 74 px, padding de
-   celda de 10 px a `8px 4px`, cabeceras a 0,72rem y las barras de fiabilidad a
+2. **Media query por debajo de 560 px**: columnas a 30 / 66 / 84 px (62 y 78 en las dos últimas por debajo de 360), padding de
+   celda de 10 px a `8px 4px`, cabeceras a 11 px, el mínimo de la app y las barras de fiabilidad a
    5×10 px en vez de 7×11.
 3. **El título de categoría se apila** (`flex-direction: column`): compitiendo
    por la misma línea con el rango, «Avanzado medio» partía en dos líneas y el

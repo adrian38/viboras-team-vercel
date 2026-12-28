@@ -297,9 +297,11 @@ de `/tournaments`.
 
 **`--vt-faint` no llega a 4,5 en ningún fondo** y eso es de siempre, no de este
 cambio: 3,90 sobre `--vt-bg`, 3,69 sobre `--vt-surface`, 3,45 sobre
-`--vt-surface-2` y 3,02 sobre `--vt-surface-3`. Lo usan el contador de letras
-de `/buzon`, tres marcadores de posición, dos cosas de `/cuenta` y el estado
-«De baja» de la administración de jugadores. Para que llegara a 4,5 en el peor
+`--vt-surface-2` y 3,02 sobre `--vt-surface-3`. **Desde el 2026-12-28 ningún
+texto lo usa**: el contador de `/buzon`, los marcadores de posición, lo de
+`/cuenta`, el estado «De baja» y las letras de 9 y 10 px de las plazas de un
+partido pasaron a `--vt-muted`. Queda para el candado de `/cuenta`, la plaza
+libre y el hueco vacío del cartel del Apocalipsis. Para que el tono llegara a 4,5 en el peor
 fondo habría que subirlo hasta `#8592ab`, y ahí ya casi no se distingue de
 `--vt-silver` (`#94a3b8`) ni de `--vt-muted` (`#9ca3af`): es una decisión de
 diseño, no de normalización, y se dejó sin tocar.
@@ -670,3 +672,14 @@ leyendo el estilo calculado en el `mousedown`: el botón fantasma se iba a
 `--vt-gold-light` (251,191,36) en vez de quedarse en `--vt-text`
 (227,226,230). Por eso las dos reglas del enlace genérico llevan
 `:not(.vt-btn)`.
+
+## La letra más pequeña es de 11 px, y un solo ancho de página
+
+Desde el 2026-12-28 nada que se lea baja de 11 px (había de 9 y 10 en las
+etiquetas, la barra, las plazas y la cabecera de `/rating`). Fuera quedan los
+subíndices de las fórmulas.
+
+`.vt-page` mide 850 px en todas. Hasta ese día había otra de 980 y
+`.vt-page--narrow`: en un ordenador el contenido saltaba 65 px de lado al
+cambiar de pantalla. La portada y el cartel del Apocalipsis tienen su
+propio dibujo.

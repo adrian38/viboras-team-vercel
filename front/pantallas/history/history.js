@@ -6,6 +6,8 @@
 
 const monthsNames = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
 
+vtCombo.montar(document.getElementById('player'))
+
 let parsedMatches = []
 let lastFiltered = []
 let isAdmin = false
@@ -18,7 +20,7 @@ const altaResultado = document.getElementById('adminAddBtn')
 // quitar un partido subido dos veces (ai_context/borrado_de_partidos.md). El
 // API lo comprueba igual (write.js, updateExistingMatch y deleteResult).
 let miNombre = ''
-const juegaEn = (m) => !!miNombre && [m.p1a, m.p1b, m.p2a, m.p2b].includes(miNombre)
+const juegaEn = (m) => m.amistoso ? m.puedeTocar : !!miNombre && [m.p1a, m.p1b, m.p2a, m.p2b].includes(miNombre)
 // Partidos propios de los ultimos 14 dias que aun se pueden valorar, por su
 // id (getResults lo manda desde el 2026-10-17; antes era por fecha y
 // jugadores, y una revancha del mismo dia se confundia). Llevan un boton
@@ -27,12 +29,12 @@ const valorables = new Set()
 function anadirValorar(td, m){
   const id = m.id
   if(!valorables.has(id)) return
-  const b = document.createElement('button')
+  const b = document.createElement('a')
   b.className = 'vt-btn vt-btn--ghost vt-btn--sm'
   b.innerText = 'Valorar'
   // Con ?volver=: el «Atrás» de /valorar vuelve aqui, no a la portada.
   // Con la URL entera: vuelve con el mes y el jugador que estaban elegidos.
-  b.addEventListener('click', ()=>{ location.href = '/valorar?partido=' + id + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui()) })
+  b.href = '/valorar?partido=' + id + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui())
   td.appendChild(b)
 }
 async function cargarValorables(){
@@ -49,37 +51,38 @@ document.addEventListener('DOMContentLoaded', ()=>{
   })
 })
 
-function parseMatches(raw){
-  return (raw || []).map(m=>{
-    const parts = (m.date||'').split('/')
-    const d = new Date(parseInt(parts[2]||0,10), (parseInt(parts[1]||0,10)-1), parseInt(parts[0]||0,10))
-    return Object.assign({}, m, {__date:d})
-  }).filter(x=>x.__date && !isNaN(x.__date.getTime()))
-}
-
+// Gana la ultima carga pedida: al cambiar de Ranking a Amistosos con la otra
+// todavia en camino, la que llega tarde se tira. Hasta el 2026-12-28 se
+// ignoraba la segunda y quedaba la lista de una bajo la pestana de la otra.
+let turnoDeCarga = 0
 async function loadData(){
-  const reintentar = document.getElementById('reintentarHistorial')
-  if(reintentar.disabled) return
-  reintentar.disabled = true
+  const turno = ++turnoDeCarga
   try{
+    // Amistosos: history-amistosos.js, con la misma forma.
     const url = `/api/read?action=getResults&eventType=ranked,legacy&ts=${Date.now()}`
-    const { ok, cuerpo } = await vtApi.respuesta(url)
+    const { ok, cuerpo } = vtHistorialAmistosos.activo()
+      ? { ok: true, cuerpo: { matches: await vtHistorialAmistosos.cargar() } }
+      : await vtApi.respuesta(url)
     if(!ok || !Array.isArray(cuerpo.matches)) throw new Error('Respuesta de resultados incompleta.')
+    if(turno !== turnoDeCarga) return
     await vtResultados.cargarNombres(document.getElementById('player'))
+    if(turno !== turnoDeCarga) return
     elegirDeLaUrl(document.getElementById('player'), 'jugador')
-    parsedMatches = parseMatches(cuerpo.matches)
+    parsedMatches = vtResultados.conFecha(cuerpo.matches)
     setupSelectors(parsedMatches)
     cargaFallida = false
+    document.getElementById('errorHistorial').hidden = true
     applyFilter()
   }catch(e){
+    if(turno !== turnoDeCarga) return
     console.error('Could not load results',e)
     cargaFallida = true
     lastFiltered = []
     document.getElementById('summary').replaceChildren()
     tablaResultados.replaceChildren()
-  }finally{
-    document.getElementById('errorHistorial').hidden = !cargaFallida
-    reintentar.disabled = false
+    const caja = document.getElementById('errorHistorial')
+    vtCargando.fallo(caja, 'No se pudo cargar el historial.', loadData)
+    caja.hidden = false
   }
 }
 
@@ -90,22 +93,24 @@ function elegirDeLaUrl(select, clave){
   const valor = vtEstadoUrl.leer(clave)
   if(!valor || select.value || ![...select.options].some(o=>o.value===valor)) return
   select.value = valor
-  window.vtControles?.actualizar(select)
+  if(select.vtCombo) select.vtCombo.refrescar()
+  else window.vtControles?.actualizar(select)
 }
 
 function setupSelectors(matches){
-  const now = new Date()
+  // «2026-12-28», en hora de Madrid
+  const [esteAnio, esteMes] = vtResultados.hoy().split('-').map(Number)
   const years = [...new Set(matches.map(m=>m.__date.getFullYear()))].sort((a,b)=>b-a)
-  if(!years.length) years.push(now.getFullYear())
+  if(!years.length) years.push(esteAnio)
   const yearSel = document.getElementById('year')
   const year = Number(yearSel.value || vtEstadoUrl.leer('anio'))
   const monthSel = document.getElementById('month')
   const mesUrl = Number(vtEstadoUrl.leer('mes'))
   const month = monthSel.value || (mesUrl >= 1 && mesUrl <= 12 ? mesUrl : '')
   yearSel.replaceChildren(...years.map(y=>new Option(y,y)))
-  yearSel.value = years.includes(year) ? year : years.includes(now.getFullYear()) ? now.getFullYear() : years[0]
+  yearSel.value = years.includes(year) ? year : years.includes(esteAnio) ? esteAnio : years[0]
   monthSel.replaceChildren(...monthsNames.map((name,i)=>new Option(name,i+1)))
-  monthSel.value = month || now.getMonth()+1
+  monthSel.value = month || esteMes
   window.vtControles?.actualizar(yearSel)
   window.vtControles?.actualizar(monthSel)
 }
@@ -122,7 +127,7 @@ function applyFilter(){
 
   if(player){
     filtered = filtered.filter(x=>{
-      return [x.p1a,x.p1b,x.p2a,x.p2b].some(n=> (n||'').toLowerCase().includes(player))
+      return (x.socios || [x.p1a,x.p1b,x.p2a,x.p2b]).some(n=> (n||'').trim().toLowerCase() === player)
     })
   }
 
@@ -159,84 +164,9 @@ function renderTable(matches){
     tdDate.appendChild(spanFull)
     tdDate.appendChild(spanDay)
 
-    const tdPlayers = document.createElement('td')
+    tr.append(tdDate, ...vtResultados.celdas(m))
 
-    // compute set wins
-    let team1Sets = 0
-    let team2Sets = 0
-    for(let i=1;i<=3;i++){
-      const aRaw = m['s1'+i]
-      const bRaw = m['s2'+i]
-      const a = (aRaw!==undefined && aRaw!=='') ? parseInt(aRaw,10) : NaN
-      const b = (bRaw!==undefined && bRaw!=='') ? parseInt(bRaw,10) : NaN
-      if(!isNaN(a) && !isNaN(b)){
-        if(a>b) team1Sets++
-        else if(b>a) team2Sets++
-      }
-    }
-
-    let resultType = 'tie'
-    if(team1Sets>=2 && team1Sets>team2Sets) resultType = 'team1'
-    else if(team2Sets>=2 && team2Sets>team1Sets) resultType = 'team2'
-
-    // Desktop: individual tags and VS
-    const p1aTag = vtResultados.crearChip(m.p1a || '', 1, resultType, 'desktop-only')
-    const p1bTag = vtResultados.crearChip(m.p1b || '', 1, resultType, 'desktop-only')
-    const vs = document.createElement('strong'); vs.className = 'desktop-only vs'; vs.innerText = 'VS'
-    const p2aTag = vtResultados.crearChip(m.p2a || '', 2, resultType, 'desktop-only')
-    const p2bTag = vtResultados.crearChip(m.p2b || '', 2, resultType, 'desktop-only')
-    tdPlayers.appendChild(p1aTag)
-    tdPlayers.appendChild(p1bTag)
-    tdPlayers.appendChild(vs)
-    tdPlayers.appendChild(p2aTag)
-    tdPlayers.appendChild(p2bTag)
-
-    // Mobile: single tag per pair with slash, stacked
-    const mobileTeam1 = vtResultados.crearChip(`${(m.p1a||'').trim()} / ${(m.p1b||'').trim()}`, 1, resultType, 'mobile-only')
-    const mobileTeam2 = vtResultados.crearChip(`${(m.p2a||'').trim()} / ${(m.p2b||'').trim()}`, 2, resultType, 'mobile-only')
-    tdPlayers.appendChild(mobileTeam1)
-    tdPlayers.appendChild(mobileTeam2)
-
-    const sets = []
-    for(let i=1;i<=3;i++){
-      const a = m['s1'+i] || ''
-      const b = m['s2'+i] || ''
-      if(a === '' && b === '') continue
-      const score = String(a) + '-' + String(b)
-      const display = (String(m.format) === 'bo3_stb' && i === 3) ? `[${score}]` : score
-      sets.push(display)
-    }
-    const tdScore = document.createElement('td')
-    const list = document.createElement('div')
-    list.className = 'set-list'
-    sets.forEach(s=>{
-      const it = document.createElement('span')
-      it.className = 'set-item'
-      it.innerText = String(s).replace(/-/g, '\u2011')
-      list.appendChild(it)
-    })
-    tdScore.appendChild(list)
-
-    tr.appendChild(tdDate)
-    tr.appendChild(tdPlayers)
-    tr.appendChild(tdScore)
-
-    if(isAdmin || juegaEn(m)){
-      const tdAct = document.createElement('td')
-      const editBtn = document.createElement('button')
-      editBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
-      editBtn.innerText = 'Editar'
-      editBtn.addEventListener('click',()=> abrirEditor(m, editBtn))
-
-      const delBtn = document.createElement('button')
-      delBtn.className = 'vt-btn vt-btn--danger vt-btn--sm'
-      delBtn.innerText = 'Eliminar'
-      delBtn.addEventListener('click',()=> deleteMatch(m))
-
-      tdAct.appendChild(editBtn); anadirValorar(tdAct, m)
-      tdAct.appendChild(delBtn)
-      tr.appendChild(tdAct)
-    }
+    if(isAdmin || juegaEn(m)) tr.appendChild(celdaAcciones(m))
 
     tbody.appendChild(tr)
   })
@@ -246,11 +176,31 @@ function renderTable(matches){
   container.appendChild(table)
 }
 
+// Un amistoso solo lleva lo suyo (history-amistosos.js); uno de ranking,
+// ademas, «Pasar a amistoso» si puede.
+function celdaAcciones(m){
+  const tdAct = document.createElement('td')
+  if(m.amistoso){ vtHistorialAmistosos.acciones(tdAct, m); return tdAct }
+  const editBtn = document.createElement('button')
+  editBtn.className = 'vt-btn vt-btn--ghost vt-btn--sm'
+  editBtn.innerText = 'Editar'
+  editBtn.addEventListener('click',()=> abrirEditor(m, editBtn))
+
+  const delBtn = document.createElement('button')
+  delBtn.className = 'vt-btn vt-btn--danger vt-btn--sm'
+  delBtn.innerText = 'Eliminar'
+  delBtn.addEventListener('click',()=> vtDom.unaVez(delBtn, ()=> deleteMatch(m)))
+
+  tdAct.appendChild(editBtn); anadirValorar(tdAct, m)
+  tdAct.appendChild(delBtn)
+  vtHistorialAmistosos.acciones(tdAct, m)
+  return tdAct
+}
+
 // also apply filter when selectors change or player selection changes
 document.getElementById('year').addEventListener('change', applyFilter)
 document.getElementById('month').addEventListener('change', applyFilter)
 document.getElementById('player').addEventListener('change', applyFilter)
-document.getElementById('reintentarHistorial').addEventListener('click', loadData)
 
 vtCargando.arranque(loadData, 'Cargando el historial')
 
@@ -273,7 +223,7 @@ function normalizeDateInput(value){
 // Al cargar y no antes: auth-client.js va con defer y window.vtMe no existe
 // todavia cuando se ejecuta este fichero.
 document.addEventListener('DOMContentLoaded', ()=>window.vtMe.then(me=>{
-  document.getElementById('adminBtn').hidden = !(me && me.role === 'admin')
+  document.getElementById('adminBtn').hidden = !(me && me.role === 'admin') || vtHistorialAmistosos.activo()
 }))
 document.getElementById('adminBtn').addEventListener('click', ()=>{
   if(isAdmin){
@@ -289,18 +239,21 @@ document.getElementById('adminBtn').addEventListener('click', ()=>{
 altaResultado.addEventListener('click', ()=>abrirEditor(null,altaResultado))
 
 async function deleteMatch(m){
-  if(!await vtDialogo.confirmar({ titulo: '¿Eliminar este partido?', aceptar: 'Eliminar', peligro: true })) return
+  if(!await vtDialogo.confirmar({ titulo: '¿Eliminar este partido?',
+    texto: 'Se borran el marcador y sus valoraciones, y se recalcula el rating de los cuatro. Si venía de un partido convocado, vuelve a «Jugados».',
+    aceptar: 'Eliminar', peligro: true })) return
   // vtApi.pedir: el rechazo del servidor y un fallo de red llegan igual, con
   // su texto. Se recarga en los dos casos: el partido puede haber cambiado.
   try{
     await vtApi.pedir('/api/write?action=deleteResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,date:m.date,p1a:m.p1a,p1b:m.p1b,p2a:m.p2a,p2b:m.p2b})}, 'No se pudo eliminar. Mira la conexión y vuelve a intentarlo.')
+    window.vtToast('Partido eliminado')
   }catch(e){ vtDialogo.avisar(e.message) }
-  loadData()
+  await loadData()
 }
 
 // Descargar Excel de resultados (botón central); el .xlsx lo hace excel-export.js
-document.getElementById('downloadBtn').addEventListener('click', ()=>{
-  downloadCSV()
+document.getElementById('downloadBtn').addEventListener('click', (ev)=>{
+  vtDom.unaVez(ev.currentTarget, downloadCSV)
 })
 
 // vtApi.leer: antes un fallo de red rechazaba la promesa y el boton no decia
@@ -320,20 +273,7 @@ async function downloadCSV(){
     return
   }
 
-  function parseDateStr(s){
-    if(!s) return new Date(0)
-    if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s)
-    const parts = String(s).split('/')
-    if(parts.length===3){
-      const d = parseInt(parts[0],10)||1
-      const m = (parseInt(parts[1],10)||1)-1
-      const y = parseInt(parts[2],10)||0
-      return new Date(y,m,d)
-    }
-    return new Date(s)
-  }
-
-  const matches = (db.matches || []).slice().sort((a,b)=> parseDateStr(a.date) - parseDateStr(b.date))
+  const matches = (db.matches || []).slice().sort((a,b)=> vtCuando.isoDe(a.date).localeCompare(vtCuando.isoDe(b.date)))
 
   const header = [
     "fecha",
@@ -344,16 +284,6 @@ async function downloadCSV(){
     "equipo1_set3","equipo2_set3",
     "formato"
   ]
-
-  const rows = matches.map(m=>[
-    m.date,
-    m.p1a,m.p1b,
-    m.p2a,m.p2b,
-    m.s11,m.s21,
-    m.s12||"",m.s22||"",
-    m.s13||"",m.s23||""
-  ].map(r => r)
-  )
 
   // append formato column value per match
   const rowsWithFormat = matches.map(m=>[
@@ -460,7 +390,7 @@ async function abrirEditor(partido, origen){
   const form = el('form', { class: 'vt-panel vt-campos', novalidate: '' }, titulo,
     el('div', { class: 'vt-field' }, el('label', { for: fecha.id, texto: 'Fecha' }), fecha),
     camposEquipo(1), camposEquipo(2), campoMarcador(partido, aviso), aviso,
-    el('div', { class: 'vt-row' }, guardar,cancelar))
+    el('div', { class: 'vt-acciones' }, guardar,cancelar))
   editorResultado.replaceChildren(form)
   tablaResultados.hidden = true
   altaResultado.hidden = true

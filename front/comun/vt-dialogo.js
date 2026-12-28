@@ -11,6 +11,7 @@
 //   await vtDialogo.confirmar({ titulo, texto, aceptar, peligro })  -> true / false
 //   await vtDialogo.avisar(texto, { titulo })                       -> nada
 //   await vtDialogo.pedir({ titulo, texto, tipo, valor, min, max }) -> el valor / null
+//     con `error`, el rechazo de lo que se acaba de enviar, encima del campo
 //   await vtDialogo.elegir({ titulo, texto, opciones })             -> el valor / null
 //
 // Esc o «Cancelar» es que no. Con `peligro`, el boton de aceptar va en rojo y
@@ -96,7 +97,7 @@
   }
 
   function pedir({ titulo, texto, tipo = 'text', valor = '', min, max, aceptar = 'Aceptar',
-    multilinea = false, longitudMaxima, etiqueta, placeholder }) {
+    multilinea = false, longitudMaxima, etiqueta, placeholder, error }) {
     const campo = multilinea ? crear('textarea', 'vt-textarea') : crear('input', 'vt-input');
     if (!multilinea) campo.type = tipo;
     campo.value = valor;
@@ -105,10 +106,16 @@
     if (longitudMaxima != null) campo.maxLength = longitudMaxima;
     if (placeholder) campo.placeholder = placeholder;
     if (etiqueta || titulo) campo.setAttribute('aria-label', etiqueta || titulo);
+    const contenido = [campo];
+    if (error) {
+      const nota = crear('div', 'vt-nota-aviso vt-nota-aviso--error', error);
+      nota.setAttribute('role', 'alert');
+      contenido.unshift(nota);
+    }
     const no = boton('vt-btn vt-btn--quiet', 'Cancelar');
     const si = boton('vt-btn', aceptar);
     if (!multilinea) campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') si.click(); });
-    return abrir({ titulo, texto, contenido: [campo], botones: [[no, null], [si, () => campo.value]], alCancelar: null, foco: campo });
+    return abrir({ titulo, texto, contenido, botones: [[no, null], [si, () => campo.value]], alCancelar: null, foco: campo });
   }
 
   // Varias salidas para una misma cosa (la foto de perfil: cambiarla o

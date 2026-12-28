@@ -11,7 +11,7 @@
   const pedir = vtApi.pedir;
   var COLORES = {
     'Activo': 'var(--vt-win)', 'Pendiente': 'var(--vt-yellow)', 'Rechazado': 'var(--vt-loss)',
-    'Bloqueado': 'var(--vt-muted)', 'De baja': 'var(--vt-faint)',
+    'Bloqueado': 'var(--vt-muted)', 'De baja': 'var(--vt-muted)',
     'Invitado': 'var(--vt-gold-light)', 'Sin cuenta': 'var(--vt-silver)'
   };
   var ROLES = { member: 'Jugador', admin: 'Admin' };
@@ -32,8 +32,30 @@
     return s;
   }
 
+  // Un campo con su etiqueta. Con el texto suelto dentro de un <label> la
+  // etiqueta salia sin el aspecto de las demas: .vt-field pinta a su <label>.
+  var campoN = 0;
+  function campo(texto, control) {
+    control.id = control.id || 'fichaCampo' + (campoN += 1);
+    return el('div', { class: 'vt-field' }, el('label', { for: control.id, texto: texto }), control);
+  }
+
+  // Lo que va a pasar al guardar con la opcion elegida: { valor: texto }.
+  function notaSiElige(select, textos) {
+    const nota = el('p', { class: 'vt-small vt-muted vt-mb-0', role: 'status', hidden: true });
+    select.addEventListener('change', () => { nota.textContent = textos[select.value] || ''; nota.hidden = !nota.textContent; });
+    return nota;
+  }
+
+  // «Sale de 2 partidos y de 1 torneo.»
+  function deDondeSale({ partidos, torneos }) {
+    const partes = [[partidos, 'partido'], [torneos, 'torneo']].filter(([n]) => n)
+      .map(([n, que]) => `de ${n} ${que}${n === 1 ? '' : 's'}`);
+    return partes.length ? `. Sale ${partes.join(' y ')}.` : '';
+  }
+
   function fecha(v) {
-    return v ? new Date(v).toLocaleDateString('es-ES') : '—';
+    return v ? vtCuando.dia(v) : '—';
   }
 
   // ---- Lista ----
@@ -113,16 +135,17 @@
   async function cargar() {
     var yo = await window.vtMe;
     estado.yo = yo && yo.email;
-    var [datos] = await Promise.all([
-      pedir('/api/read?action=exportPlayers', undefined, 'Inténtalo otra vez.'), cargarAmbiente()
+    var [datos, invitados] = await Promise.all([
+      pedir('/api/read?action=exportPlayers', undefined, 'Inténtalo otra vez.'), window.vtAdminInvitados.filas().catch(() => null), cargarAmbiente()
     ]);
+    estado.sinInvitados = !invitados;
     estado.inscripcion = datos.inscripcion || [];
-    estado.filas = (datos.players || []).sort(function (a, b) {
+    estado.filas = (datos.players || []).concat(invitados || []).sort(function (a, b) {
       return String(a.name).localeCompare(String(b.name), 'es', { sensitivity: 'base' });
     });
   }
 
-  const clave = (f) => f.userId ? 'u' + f.userId : 'p' + f.playerId;
+  const clave = (f) => (f.invitadoId ? 'i' + f.invitadoId : f.userId ? 'u' + f.userId : 'p' + f.playerId);
 
   function mostrarLista() {
     document.getElementById('adminFicha').hidden = true;
@@ -138,13 +161,13 @@
     const aviso = el('p', { class: 'vt-estado', role: 'status', texto: 'Cargando jugadores…' });
     caja.replaceChildren(aviso);
     try { await cargar(); }
-    catch (err) {
-      aviso.className = 'vt-nota-aviso vt-nota-aviso--error';
-      aviso.textContent = 'No se pudo cargar la lista. ' + err.message;
-      caja.append(el('button', { type: 'button', class: 'vt-btn vt-btn--ghost', texto: 'Reintentar', onclick: abrir }));
+    catch {
+      vtCargando.fallo(caja, 'No se pudo cargar la lista de jugadores.', abrir);
       return;
     }
-    caja.replaceChildren(filtros(), el('ul', { class: 'admin-resultados', 'aria-label': 'Jugadores y cuentas' }),
+    const falta = el('div', { hidden: !estado.sinInvitados });
+    vtCargando.fallo(falta, 'No se pudieron cargar los invitados de los amistosos: la lista sale sin ellos.', () => abrir(false));
+    caja.replaceChildren(filtros(), falta, el('ul', { class: 'admin-resultados', 'aria-label': 'Jugadores y cuentas' }),
       el('p', { class: 'vt-vacio', texto: 'No hay jugadores ni cuentas para esta búsqueda.' }));
     pintarLista();
     const ficha = recuperarFicha && estado.filas.find((f) => clave(f) === history.state?.fichaAdministracion);
@@ -172,8 +195,10 @@
     if (!f.playerId) return;
     campos.name = el('input', { class: 'vt-input', type: 'text', value: f.name, maxlength: 60 });
     campos.active = selector([['si', 'En activo'], ['no', 'Dado de baja']], f.playerActive === false ? 'no' : 'si');
-    form.appendChild(el('label', { class: 'vt-field' }, ['Nombre en las tablas', campos.name]));
-    form.appendChild(el('label', { class: 'vt-field' }, ['Situación', campos.active]));
+    form.appendChild(campo('Nombre en las tablas', campos.name));
+    form.appendChild(campo('Situación', campos.active));
+    if (f.playerActive === false) return;
+    return notaSiElige(campos.active, { no: 'Al guardar sale de los partidos y del Apocalipsis que no han empezado y de las listas de espera, y se avisa a los demás del partido. Su ficha y sus resultados se conservan.' });
   }
 
   // A qué estado se puede pasar desde cada uno (desde el 2026-10-18).
@@ -183,6 +208,14 @@
   function estadosDesde(status) {
     var a = status === 'active' ? ['active', 'pending'] : ['pending', 'active', 'rejected'];
     return a.map(function (s) { return [s, ESTADOS[s]]; });
+  }
+
+  // Lo que pasa al guardar cada cambio de estado. Aprobar y rechazar mandan un
+  // correo, y en /cuenta se dice antes de hacerlo.
+  function avisosDeEstado(actual) {
+    if (actual === 'active') return { pending: 'Al guardar deja de poder entrar, sale de los partidos que no han empezado y de las listas de espera, y se avisa a los demás del partido.' };
+    const correo = 'Al guardar se le manda un correo diciéndoselo.';
+    return actual === 'rejected' ? { active: correo } : { active: correo, rejected: correo };
   }
 
   // El estado y el tipo se cambian aquí, salvo los de tu propia cuenta: un
@@ -196,7 +229,7 @@
     var propia = estado.yo && estado.yo === f.email;
     if (ESTADOS[f.status] && !propia) {
       campos.status = selector(estadosDesde(f.status), f.status);
-      form.appendChild(el('label', { class: 'vt-field' }, ['Estado de la cuenta', campos.status]));
+      form.appendChild(campo('Estado de la cuenta', campos.status));
     } else {
       form.appendChild(dato('Estado de la cuenta', ESTADOS[f.status] || f.estado));
     }
@@ -204,7 +237,7 @@
     form.appendChild(dato('Correo', f.email));
     if (!propia) {
       campos.role = selector([['member', 'Jugador'], ['admin', 'Admin']], f.role || 'member');
-      form.appendChild(el('label', { class: 'vt-field' }, ['Tipo de usuario', campos.role]));
+      form.appendChild(campo('Tipo de usuario', campos.role));
     } else {
       form.appendChild(dato('Tipo de usuario', ROLES[f.role]));
     }
@@ -212,6 +245,7 @@
     if (f.createdAt) form.appendChild(dato('Alta', fecha(f.createdAt)));
     if (f.status === 'rejected' && f.rejectedAt) form.appendChild(dato('Rechazada', fecha(f.rejectedAt)));
     if (f.approvedAt && f.status !== 'rejected') form.appendChild(dato('Aprobada', fecha(f.approvedAt)));
+    if (campos.status) return notaSiElige(campos.status, avisosDeEstado(f.status));
   }
 
   // Solo lectura: lo votan los compañeros, no se edita.
@@ -237,16 +271,18 @@
         ? selector([['', '—']].concat(p.opciones), valor)
         : el('input', { class: 'vt-input', type: p.campo === 'phone' ? 'tel' : 'text', value: valor, maxlength: 100 });
       campos.form[p.campo] = control;
-      form.appendChild(el('label', { class: 'vt-field' }, [p.titulo, control]));
+      form.appendChild(campo(p.titulo, control));
     });
   }
 
   function tarjeta(titulo, f, pintar, campos) {
     const grupo = el('div', { class: 'vt-rejilla admin-ficha-grid' });
-    pintar(f, grupo, campos);
+    // Lo que devuelve va debajo, fuera de la rejilla: dentro, una nota a lo
+    // ancho impide que se plieguen sus columnas vacias y encoge los campos.
+    const nota = pintar(f, grupo, campos) || null;
     if (!grupo.childElementCount) return null;
     return el('section', { class: 'vt-card vt-campos' },
-      el('div', { class: 'vt-sec-title' }, el('h2', { texto: titulo })), grupo);
+      el('div', { class: 'vt-sec-title' }, el('h2', { texto: titulo })), grupo, nota);
   }
 
   function pantallaEditar(f) {
@@ -263,6 +299,13 @@
     const campos = {};
     const guardar = el('button', { type: 'button', class: 'vt-btn', texto: 'Guardar cambios' });
     const volver = el('button', { type: 'button', class: 'vt-btn vt-btn--ghost', texto: 'Volver a la lista', onclick: () => history.back() });
+    if (f.invitadoId) {
+      caja.replaceChildren(el('div', { class: 'vt-campos' }, el('div', {}, distintivo(f)),
+        ...window.vtAdminInvitados.ficha(f, estado.filas, hechoEnInvitado, volver)));
+      titulo.focus();
+      window.scrollTo(0, 0);
+      return;
+    }
     const error = el('p', { class: 'vt-nota-aviso vt-nota-aviso--error', role: 'alert', hidden: true });
     guardar.onclick = () => enviar(f, campos, guardar, error);
     caja.replaceChildren(el('div', { class: 'vt-campos' },
@@ -274,6 +317,12 @@
       error, el('div', { class: 'vt-acciones' }, volver, guardar)));
     titulo.focus();
     window.scrollTo(0, 0);
+  }
+
+  async function hechoEnInvitado(texto) {
+    if (history.state?.fichaAdministracion) history.back();
+    await abrir(false);
+    window.vtToast(texto);
   }
 
   // La inscripción sólo se manda si tiene algo: las cuentas anteriores al
@@ -314,11 +363,11 @@
     error.hidden = true;
     boton.disabled = true;
     try {
-      await post('/api/write?action=updatePlayer', cuerpoDe(f, campos));
+      const salidas = await post('/api/write?action=updatePlayer', cuerpoDe(f, campos));
       await cambiarEstado(f, campos);
       if (history.state?.fichaAdministracion) history.back();
       await abrir(false);
-      window.vtToast('Jugador guardado');
+      window.vtToast('Jugador guardado' + deDondeSale(salidas));
     } catch (err) {
       error.textContent = 'No se pudo guardar: ' + err.message;
       error.hidden = false;

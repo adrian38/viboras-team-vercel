@@ -134,6 +134,62 @@ window.vtCargando = (function () {
     return Promise.resolve().then(tarea).finally(ocultar);
   }
 
+  // Lo que se pinta donde iba el contenido cuando la carga falla: el motivo y
+  // «Reintentar», que vuelve a llamar a `cargar`. El mismo en todas las
+  // pantallas (catalogo_de_componentes.md); la app instalada no tiene boton de
+  // recargar, asi que «recarga la pagina» no era una salida.
+  //
+  // `error` es un texto, un Error de vtApi o la respuesta de vtPartido.llamar.
+  // Si el servidor contesto que no (4xx: no existe, no es tuyo), pedir lo
+  // mismo daria lo mismo: sale el motivo solo.
+  function fallo(caja, error, cargar) {
+    var texto = typeof error === 'string' ? error : error.message || error.mensaje;
+    var status = Number(error.status) || 0;
+    var fila = document.createElement('div');
+    fila.className = 'vt-fallo';
+    var motivo = document.createElement('p');
+    motivo.className = 'vt-estado';
+    motivo.setAttribute('role', 'status');
+    motivo.textContent = texto;
+    fila.appendChild(motivo);
+    if (cargar && !(status >= 400 && status < 500)) {
+      var boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'vt-btn vt-btn--ghost vt-btn--sm';
+      boton.textContent = 'Reintentar';
+      boton.addEventListener('click', function () {
+        boton.disabled = true;
+        mientras(function () { return cargar(); }, 'Cargando').finally(function () { boton.disabled = false; });
+      });
+      fila.appendChild(boton);
+    }
+    caja.replaceChildren(fila);
+  }
+
+  // Lo mismo para un formulario que necesita datos antes de poder usarse (la
+  // lista de jugadores, el partido que se edita): si `cargar` lanza, el
+  // formulario se esconde y en su sitio sale el fallo; al reintentar con
+  // exito, vuelve. A medio cargar no se deja: guardaria otra cosa.
+  function formulario(form, cargar) {
+    var caja = null;
+    function intentar() {
+      return Promise.resolve().then(cargar).then(function () {
+        form.hidden = false;
+        if (caja) caja.hidden = true;
+      }, function (error) {
+        if (!caja) {
+          caja = document.createElement('div');
+          if (!form.closest('.vt-card')) caja.className = 'vt-card';
+          form.before(caja);
+        }
+        form.hidden = true;
+        caja.hidden = false;
+        fallo(caja, error, intentar);
+      });
+    }
+    return intentar();
+  }
+
   tapar();
   // Red de seguridad: si la pagina incluye el fichero y no llama a `arranque`
   // —o se rompe antes de llegar—, la pagina se destapa sola. Nunca se queda
@@ -142,5 +198,27 @@ window.vtCargando = (function () {
     setTimeout(function () { if (!reclamada) destapar(); }, RESCATE);
   });
 
-  return { mostrar: mostrar, ocultar: ocultar, mientras: mientras, arranque: arranque };
+  // Una foto que se pide aparte de su ficha. `pedirla` devuelve la direccion;
+  // si falla, en su sitio sale el motivo con «Reintentar».
+  function imagen(img, pedirla, texto) {
+    var caja = null;
+    function intentar() {
+      return Promise.resolve().then(pedirla).then(function (src) {
+        img.src = src;
+        img.hidden = false;
+        if (caja) caja.hidden = true;
+      }, function () {
+        if (!caja) {
+          caja = document.createElement('div');
+          img.after(caja);
+        }
+        img.hidden = true;
+        caja.hidden = false;
+        fallo(caja, texto, intentar);
+      });
+    }
+    return intentar();
+  }
+
+  return { mostrar: mostrar, ocultar: ocultar, mientras: mientras, arranque: arranque, fallo: fallo, formulario: formulario, imagen: imagen };
 })();

@@ -33,7 +33,7 @@ async function cargar(){
   try{
     json = await vtApi.pedir('/api/perfil?action=jugador&id=' + encodeURIComponent(id), {headers:{accept:'application/json'}}, 'No se pudo cargar este jugador.')
   }catch(err){
-    $('estado').innerText = err.message
+    vtCargando.fallo($('estado'), err, cargar)
     return
   }
   pintarIdentidad(json.jugador)
@@ -42,9 +42,8 @@ async function cargar(){
   $('estado').hidden = true
   $('perfil').hidden = false
   // Se espera, como en /cuenta: la tarjeta de rating y las estrellas tienen
-  // que estar antes de quitar el velo. Si falla, sale el resto sin ella.
+  // que estar antes de quitar el velo. Si falla, lo dice ella misma.
   await window.pintarRating(json.jugador.nombre, json.jugador.salida)
-    .catch((err) => console.error('rating', err))
 }
 
 document.addEventListener('DOMContentLoaded', () => {

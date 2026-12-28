@@ -44,8 +44,8 @@ las leen, y a los administradores les llega aviso de cada una.
   `auth.js` había llegado al techo de 600 líneas.
 - **Es la octava función de Vercel.** El plan Hobby admite 12.
 
-No se puede borrar ni responder desde la app. Para borrar, un `DELETE` a
-mano.
+No se puede borrar desde la app: un `DELETE` a mano. Responder, al procesar
+(abajo).
 
 ## Marcar como procesado (desde el 2026-10-19)
 
@@ -95,6 +95,34 @@ Probado en local: el miembro recibe 403 y un `GET` 405; repetir da 409, igual
 que un id inexistente, no numérico o enorme; la campanita del autor muestra
 el agradecimiento; un mensaje de cuenta borrada se marca sin crear aviso; a
 375 px no desborda. **No probado**: que el push llegue a un móvil real.
+
+### Editar la respuesta y volver a enviarla (desde el 2026-12-28)
+
+Lo pidió Adrián. Bajo cada respuesta ya enviada, «Editar respuesta» abre el
+mismo cuadro con el texto puesto; «Guardar y enviar» la cambia y manda otro
+aviso con su push: «Respuesta corregida a tu queja del 18/10. Adrián te dice:
+«…»». `editar` (POST, sólo admin) → `editarRespuesta` en `_buzon.js`.
+
+- **El aviso viejo sin ver sale de la lista del autor** (`visto_at`), o
+  tendría las dos respuestas sin saber cuál vale. El push que ya le llegó al
+  móvil no se puede retirar. Los avisos llevan `mensajeId` en su `contexto`;
+  los de antes de este día no, y se reconocen por el texto. Esa rama sobra a
+  partir de los 30 días, que es lo que dura un aviso.
+- **La página manda `anterior`**, la respuesta que tenía delante, y el
+  `UPDATE` la compara. Con dos administradores a la vez, uno recibe 409 y el
+  autor un solo aviso.
+- **La misma respuesta no se reenvía** (400), ni se puede dejar vacía.
+- Edita cualquier administrador, no sólo quien procesó. Por eso
+  `respuesta_editada_at` y `respuesta_editada_por`, y «Editada por X el …» en
+  «Recibidos»: sin eso el texto parecería de quien lo procesó.
+- **Sólo si ya había respuesta** y el autor sigue teniendo ficha. A un mensaje
+  procesado sin escribir nada no se le puede añadir una después.
+- Un rechazo o un corte de red vuelve a abrir el cuadro con el motivo y lo
+  escrito (`error` de `vtDialogo.pedir`). El 409 no: enseña la respuesta nueva.
+
+Probado en local: 401, 403, 405, los 400 y los 409; dos administradores a la
+vez dan un 200 y un 409; el aviso viejo se retira, también uno sin `mensajeId`;
+a 320, 375 y 1280 px no desborda. **No probado**: el push en un móvil real.
 
 ## Cómo se probó (2026-10-18, en local)
 

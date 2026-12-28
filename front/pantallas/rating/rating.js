@@ -157,7 +157,7 @@ function renderTable(rows) {
       }
 
       const progressHtml = `
-        <div class="progress-segmented" title="${label}">
+        <div class="progress-segmented" role="img" aria-label="${label}" title="${label}">
           ${segmentsHtml}
         </div>
       `;
@@ -176,7 +176,7 @@ function renderTable(rows) {
       html.push(`<tr>
         <td class="rank-col">${r.rank}</td>
         <td class="name-col"><a href="${playerLink}">${escapeHtml(r.name)}</a></td>
-        <td class="rating-col">${ratingFormatted}</td>
+        <td class="rating-col vt-cifra">${ratingFormatted}</td>
         <td class="fiabilidad-col">${reliabilityHtml}</td>
       </tr>`);
     }
@@ -220,10 +220,15 @@ function escapeHtml(s) {
 }
 
 async function init() {
-  const [names, matches] = await Promise.all([
+  const cargado = await Promise.all([
     loadNames(),
     fetchMatches(), window.vtNivel.listo, window.vtInicial.listo
-  ]);
+  ]).catch((e) => { console.error('Could not load ratings', e); return null; });
+  if (!cargado) {
+    vtCargando.fallo(document.getElementById('ratingContainer'), 'No se pudo cargar el rating.', init);
+    return;
+  }
+  const [names, matches] = cargado;
 
   window._registeredNames = new Set((names || []).map(n => String(n).trim()).filter(Boolean));
   window._allNames = names || [];

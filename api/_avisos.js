@@ -8,6 +8,7 @@ import { sql } from './_sql.js';
 import { ensurePartidosSchema } from './_partidos.js';
 import { pushAJugadores, pushAAdmins } from './_push.js';
 import { avisosGuardados } from './_avisos-prioridad.js';
+import { avisosDeAmistosos } from './_amistosos-avisos.js';
 
 let listo = null;
 
@@ -135,7 +136,10 @@ export async function partidosParaValorar(playerId) {
     JOIN players p2a ON p2a.id = m.player2a_id JOIN players p2b ON p2b.id = m.player2b_id
     LEFT JOIN match_feedback f ON f.match_id = m.id AND f.rater_player_id = ${playerId}
       AND f.rated_player_id IN (m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id)
-    WHERE m.dia BETWEEN current_date - ${DIAS_PARA_VALORAR}::int AND current_date
+    -- El dia de Madrid: el de la base va en UTC y hasta las dos de la
+    -- madrugada todavia es ayer.
+    WHERE m.dia BETWEEN (now() AT TIME ZONE 'Europe/Madrid')::date - ${DIAS_PARA_VALORAR}::int
+      AND (now() AT TIME ZONE 'Europe/Madrid')::date
     GROUP BY m.id, m.date, m.dia, m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id,
       p1a.name, p1b.name, p2a.name, p2b.name
     ORDER BY m.dia DESC, m.id DESC`;
@@ -177,7 +181,10 @@ function agruparPorDiaYJugadores(pendientes) {
 export async function avisosDeJugador(playerId) {
   if (!playerId) return [];
   await ensureAvisosSchema();
-  const items = await avisosGuardados(playerId);
+  // Los de amistosos se juzgan aparte (ai_context/amistosos.md). Un fallo ahí
+  // no deja sin campanita.
+  const amistosos = await avisosDeAmistosos(playerId).catch((err) => { console.error('avisos: amistosos', err); return []; });
+  const items = [...await avisosGuardados(playerId), ...amistosos];
   // Se filtra antes de cortar: cinco partidos ya valorados no tapan uno viejo.
   const pendientes = (await partidosParaValorar(playerId)).filter((p) => p.faltanActitud > 0 || p.faltanNivel > 0);
   for (const grupo of agruparPorDiaYJugadores(pendientes).slice(0, 5)) {
@@ -202,14 +209,24 @@ export async function marcarAvisoVisto(playerId, avisoId) {
 // de aqui no se sale sin mandar tambien el push, a la vez. Adrian: toda
 // entrada de la campanita tiene que nacer con su push, no por convencion de
 // cada sitio que la crea, sino porque no hay otra forma de crearla.
-export async function crearAviso(playerIds, texto, enlace, { partidoCanceladoId, contexto, venceEn } = {}) {
+// `evento` pone el titulo del push; por defecto, el del `contexto`.
+export async function crearAviso(playerIds, texto, enlace,
+  { partidoCanceladoId, contexto, venceEn, evento = contexto?.evento } = {}) {
   await ensureAvisosSchema();
   const destinos = [...new Set(playerIds.filter(Boolean))];
   for (const id of destinos) {
     await sql`INSERT INTO avisos (player_id, texto, enlace, contexto)
       VALUES (${id}, ${texto}, ${enlace}, ${contexto ? JSON.stringify(contexto) : null}::jsonb)`;
   }
-  return pushAJugadores(destinos, { texto, enlace, partidoCanceladoId, evento: contexto?.evento, matchId: contexto?.matchId, venceEn });
+  return pushAJugadores(destinos, { texto, enlace, partidoCanceladoId, evento, matchId: contexto?.matchId, venceEn });
+}
+
+// A quien se le conto ya este mismo hecho, aunque lo haya visto.
+export async function avisadosDe(contexto) {
+  await ensureAvisosSchema();
+  const { rows } = await sql`
+    SELECT DISTINCT player_id FROM avisos WHERE contexto @> ${JSON.stringify(contexto)}::jsonb`;
+  return rows.map((r) => r.player_id);
 }
 
 // La convocatoria se comprueba al insertar. El cron pudo haberla leído

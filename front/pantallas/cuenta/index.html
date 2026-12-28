@@ -31,16 +31,18 @@
 .separador{
   display:flex;align-items:center;gap:var(--vt-md);
   margin:var(--vt-lg) 0 var(--vt-md);
-  color:var(--vt-faint);
+  color:var(--vt-muted);
   font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
 }
 .separador::before,.separador::after{content:"";flex:1;height:1px;background:var(--vt-border)}
-.google{display:flex;justify-content:center;min-height:44px}
+/* El boton lo pinta Google en un iframe claro: con el `color-scheme:dark` de la
+   pagina, el navegador le ponia un recuadro blanco alrededor. */
+.google{display:flex;justify-content:center;min-height:44px;color-scheme:light}
 
 .pendiente{
   display:flex;align-items:center;justify-content:space-between;
   gap:var(--vt-md);flex-wrap:wrap;
-  padding:12px 0;
+  padding:var(--vt-md) 0;
   border-bottom:1px solid var(--vt-border);
 }
 .pendiente:last-child{border-bottom:0}
@@ -58,7 +60,7 @@
 .google-alta.bloqueado .google{opacity:0.45;filter:grayscale(0.6)}
 .tapa-google{display:none;position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:not-allowed}
 .google-alta.bloqueado .tapa-google{display:block}
-.pendiente__form{margin-top:6px;font-size:13px;line-height:20px;color:var(--vt-text)}
+.pendiente__form{margin-top:var(--vt-sm);font-size:13px;line-height:20px;color:var(--vt-text)}
 /* «¿Has olvidado la contraseña?» y «Volver a entrar» son .vt-enlace-accion
    (theme.css); aqui solo su sitio. */
 .enlace{align-self:center;padding:4px 0}
@@ -83,7 +85,7 @@
 
 .ficha__fila{
   display:flex;align-items:center;justify-content:space-between;gap:var(--vt-md);
-  padding:10px 0;border-bottom:1px solid var(--vt-border);font-size:13px;
+  padding:var(--vt-sm) 0;border-bottom:1px solid var(--vt-border);font-size:13px;
 }
 .ficha__fila:last-child{border-bottom:0}
 .ficha__et{color:var(--vt-muted)}
@@ -109,7 +111,12 @@
   display:flex;align-items:center;justify-content:center;
   aspect-ratio:1;margin-top:4px;border-radius:var(--vt-r);
   background:var(--vt-surface-deep);border:1px solid var(--vt-border);
-  color:var(--vt-faint);font-size:13px;text-decoration:none;
+  color:var(--vt-muted);font-size:13px;text-decoration:none;
+}
+/* A 320 px los siete dias se quedaban en 32 px: se tocan mal. */
+@media(max-width:360px){
+  .semana{gap:1px}
+  .semana__celda{aspect-ratio:auto;height:34px}
 }
 @media (hover:hover){.semana__celda:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
 .semana__celda:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
@@ -132,27 +139,12 @@
 </div>
 </nav>
 
-<!-- Las estrellas de la valoracion no salen de la fuente de iconos: el
-     @import de theme.css pide FILL 0, asi que no hay estrella llena ni media.
-     Un simbolo y un degradado cortado al 50% resuelven las tres formas. -->
-<svg class="vt-solo-lector" width="0" height="0" aria-hidden="true">
-  <defs>
-    <linearGradient id="mediaEstrella">
-      <stop offset="50%" stop-color="currentColor"></stop>
-      <stop offset="50%" stop-color="transparent"></stop>
-    </linearGradient>
-    <symbol id="estrella" viewBox="0 0 24 24">
-      <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"></path>
-    </symbol>
-  </defs>
-</svg>
-
-<div class="vt-page vt-page--narrow">
+<div class="vt-page">
 
   <!-- Sin cabecera desde el 2026-11-27: Perfil es una pestana de la barra de
        abajo, y el logo, el «Tu cuenta» y el «Volver» repetian lo que ella ya
        dice. -->
-  <p id="cargando" class="vt-estado">Cargando…</p>
+  <div id="cargando" class="vt-estado">Cargando…</div>
 
   <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert" aria-live="assertive" hidden>
     <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">error</span>
@@ -168,7 +160,7 @@
       <div class="identidad">
         <!-- El círculo abre la foto y sus acciones; sin jugador queda inerte. -->
         <button type="button" class="vt-foto-editar" id="btnFoto" aria-label="Foto de perfil" aria-haspopup="dialog" disabled>
-          <span class="inicial" id="pInicial"></span>
+          <span class="vt-inicial vt-inicial--lg" id="pInicial"></span>
           <span class="vt-foto-editar__lapiz" id="pFotoLapiz" hidden>
             <span class="ms notranslate" translate="no" aria-hidden="true">edit_note</span>
           </span>
@@ -193,7 +185,7 @@
           </div>
         </div>
       </div>
-      <div class="vt-nota-aviso vt-nota-aviso--error vt-mt-sm" id="pFotoError"></div>
+      <div class="vt-nota-aviso vt-nota-aviso--error vt-mt-sm" id="pFotoError" role="alert"></div>
       <!-- La fecha es la del alta de la CUENTA (users.created_at), no la
            de entrada al grupo: el grupo es anterior a que hubiera cuentas
            y esa fecha no esta guardada en ninguna parte. -->
@@ -203,10 +195,7 @@
           Cuenta creada el <span id="pAlta"></span>
         </span>
       </p>
-      <div class="vt-nota-aviso vt-nota-aviso--error" hidden id="pErrorPerfil">
-        <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">error</span>
-        <span>No se pudieron cargar tus datos. Prueba a recargar la página.</span>
-      </div>
+      <div hidden id="pErrorPerfil"></div>
       <div class="vt-acciones">
         <button class="vt-btn vt-btn--quiet" id="btnSalir">
           <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">logout</span>Cerrar sesión
@@ -290,14 +279,14 @@
       <div class="vt-raya">
         <div class="persona" hidden id="pCompa">
           <span class="persona__id">
-            <span class="inicial inicial--sm" id="pCompaIni"></span>
+            <span class="vt-inicial vt-inicial--sm" id="pCompaIni"></span>
             <span><b id="pCompaNombre"></b><span class="vt-label">Con quien más juegas</span></span>
           </span>
           <b class="vt-gold" id="pCompaDato"></b>
         </div>
         <div class="persona" hidden id="pRival">
           <span class="persona__id">
-            <span class="inicial inicial--sm inicial--gris" id="pRivalIni"></span>
+            <span class="vt-inicial vt-inicial--sm vt-inicial--gris" id="pRivalIni"></span>
             <span><b id="pRivalNombre"></b><span class="vt-label">Rival más frecuente</span></span>
           </span>
           <b class="vt-muted" id="pRivalDato"></b>
@@ -338,7 +327,7 @@
       </div>
       <div class="vt-acciones">
         <small id="pPendientes"></small>
-        <button class="vt-btn vt-btn--sm" hidden id="pValorar" onclick="window.location.href='/valorar?volver=%2Fcuenta'">Valorar ahora</button>
+        <a class="vt-btn vt-btn--sm" hidden id="pValorar" href="/valorar?volver=%2Fcuenta">Valorar ahora</a>
       </div>
     </section>
 
@@ -361,7 +350,7 @@
           <p class="vt-small vt-muted vt-mt-xs vt-mb-0">Datos registrados de tu inscripción</p>
         </div>
         <button class="vt-btn vt-btn--ghost vt-btn--sm" hidden id="pEditarFicha" type="button">
-          <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">edit_note</span>Editar
+          <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">edit_note</span><span id="pEditarFichaTexto">Editar</span>
         </button>
       </div>
       <div class="ficha vt-mt-sm" id="pFicha"></div>
@@ -413,9 +402,9 @@
   </div>
 
   <section id="panelAcceso" class="vt-card vt-card--accent" hidden>
-    <div class="vt-segmentos pestanas" role="tablist">
-      <button class="vt-segmentos__opcion pestana" type="button" id="tabEntrar" role="tab" aria-selected="true" aria-controls="formEntrar">Entrar</button>
-      <button class="vt-segmentos__opcion pestana" type="button" id="tabAlta" role="tab" aria-selected="false" aria-controls="formAlta">Crear cuenta</button>
+    <div class="vt-segmentos pestanas" id="pestanasAcceso" role="tablist" aria-label="Entrar o crear cuenta">
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="true" data-filtro="entrar">Entrar</button>
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="alta" tabindex="-1">Crear cuenta</button>
     </div>
 
     <form id="formEntrar" class="vt-campos" autocomplete="on" data-vt-validar>
@@ -514,9 +503,11 @@
 <script src="/front/comun/vt-calificacion.js"></script>
 <script src="/front/comun/vt-categorias.js"></script>
 <script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-cuando.js"></script>
 <script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-visor.js"></script>
 <script src="/front/comun/vt-foto.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
 <script src="/front/comun/vt-horario.js"></script>
 <script src="/front/pantallas/cuenta/cuenta-perfil.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta-rating.js" defer></script>

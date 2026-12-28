@@ -22,12 +22,7 @@
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 <style>
-:root{
-  --card:var(--vt-surface-2);
-  --muted:var(--vt-muted);
-}
-
-.site{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:var(--vt-md)}
+.site{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:var(--vt-lg)}
 
 /* Portada: el logo, que ya lleva dentro el nombre del club. */
 .hero{max-width:1100px;margin:0 auto var(--vt-lg);text-align:center}
@@ -133,11 +128,10 @@ p.small{
 .admin-enlace{display:flex;width:max-content;margin:var(--vt-lg) auto}
 
 @media(min-width:900px){
-  .site{gap:20px}
   .block-row{align-items:center}
 
   /* Desktop-only 2-column layout for main blocks */
-  .site{ display:grid; grid-template-columns: 1fr 1fr; grid-template-areas: "upload consult" "performance performance" "buzon buzon" "normativa normativa"; gap:18px }
+  .site{ display:grid; grid-template-columns: 1fr 1fr; grid-template-areas: "upload consult" "performance performance" "buzon buzon" "normativa normativa" }
   .block--upload{ grid-area: upload }
   .block--consult{ grid-area: consult }
   .block--performance{ grid-area: performance }
@@ -182,9 +176,9 @@ p.small{
   <div class="vt-card block block--upload">
     <div class="block-head">
       <div>
-        <span class="ms block-icon notranslate" translate="no">cloud_upload</span>
+        <span class="ms block-icon notranslate" translate="no" aria-hidden="true">cloud_upload</span>
         <div>
-          <div class="block-title">Sube resultados</div>
+          <h2 class="block-title">Sube resultados</h2>
         </div>
       </div>
       <span class="ms ms--lg block-marca notranslate" translate="no" aria-hidden="true">publish</span>
@@ -193,8 +187,8 @@ p.small{
         <div class="vt-grow">
           <p class="small">Publica los resultados de tus partidos</p>
           <div class="controls">
-            <button onclick="window.location='submit-result.html'" class="vt-btn vt-btn--ghost"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">sports_tennis</span>Partidos individuales</button>
-            <button class="vt-btn vt-btn--ghost" onclick="window.location='/pozo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Torneos</button>
+            <a class="vt-btn vt-btn--ghost" href="/submit-result"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">sports_tennis</span>Partidos individuales</a>
+            <a class="vt-btn vt-btn--ghost" href="/pozo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Torneos</a>
           </div>
         </div>
       </div>
@@ -203,9 +197,9 @@ p.small{
   <div class="vt-card block block--consult">
     <div class="block-head">
       <div>
-        <span class="ms block-icon notranslate" translate="no">history</span>
+        <span class="ms block-icon notranslate" translate="no" aria-hidden="true">history</span>
         <div>
-          <div class="block-title">Consulta resultados</div>
+          <h2 class="block-title">Consulta resultados</h2>
         </div>
       </div>
       <span class="ms ms--lg block-marca notranslate" translate="no" aria-hidden="true">fact_check</span>
@@ -214,8 +208,8 @@ p.small{
       <div class="vt-grow">
         <p class="small">Consulta resultados de partidos y torneos</p>
         <div class="controls">
-          <button class="vt-btn vt-btn--ghost" onclick="window.location='history.html'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">calendar_month</span>Partidos individuales</button>
-          <button class="vt-btn vt-btn--ghost" onclick="window.location='tournaments.html'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">emoji_symbols</span>Torneos</button>
+          <a class="vt-btn vt-btn--ghost" href="/history"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">calendar_month</span>Partidos individuales</a>
+          <a class="vt-btn vt-btn--ghost" href="/tournaments"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">emoji_symbols</span>Torneos</a>
         </div>
       </div>
     </div>
@@ -224,9 +218,9 @@ p.small{
   <div class="vt-card block block--performance">
     <div class="block-head">
       <div>
-        <span class="ms block-icon notranslate" translate="no">query_stats</span>
+        <span class="ms block-icon notranslate" translate="no" aria-hidden="true">query_stats</span>
         <div>
-          <div class="block-title">Rendimiento</div>
+          <h2 class="block-title">Rendimiento</h2>
         </div>
       </div>
       <span class="ms ms--lg block-marca notranslate" translate="no" aria-hidden="true">trending_up</span>
@@ -235,10 +229,10 @@ p.small{
       <div class="vt-grow">
         <p class="small">Analiza tu rendimiento de juego y el del grupo</p>
         <div class="controls">
-          <button class="vt-btn vt-btn--ghost" onclick="window.location='ranking.html'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">leaderboard</span>Actividad</button>
-          <button class="vt-btn vt-btn--ghost" onclick="window.location='rating.html'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">speed</span>Rating de nivel</button>
-          <button class="vt-btn vt-btn--ghost" onclick="window.location='players.html'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">group</span>Jugadores</button>
-          <button class="vt-btn vt-btn--ghost" onclick="window.location='statistics.html'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">monitoring</span>Estadísticas</button>
+          <a class="vt-btn vt-btn--ghost" href="/ranking"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">leaderboard</span>Actividad</a>
+          <a class="vt-btn vt-btn--ghost" href="/rating"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">speed</span>Rating de nivel</a>
+          <a class="vt-btn vt-btn--ghost" href="/players"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">group</span>Jugadores</a>
+          <a class="vt-btn vt-btn--ghost" href="/statistics"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">monitoring</span>Estadísticas</a>
         </div>
       </div>
     </div>
@@ -247,9 +241,9 @@ p.small{
   <div class="vt-card block block--buzon">
     <div class="block-head">
       <div>
-        <span class="ms block-icon notranslate" translate="no">feedback</span>
+        <span class="ms block-icon notranslate" translate="no" aria-hidden="true">feedback</span>
         <div>
-          <div class="block-title">Buzón</div>
+          <h2 class="block-title">Buzón</h2>
         </div>
       </div>
       <span class="ms ms--lg block-marca notranslate" translate="no" aria-hidden="true">lightbulb</span>
@@ -258,7 +252,7 @@ p.small{
       <div class="vt-grow">
         <p class="small">Sugerencias y quejas para los administradores</p>
         <div class="controls">
-          <button class="vt-btn vt-btn--ghost" onclick="window.location='/buzon'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">feedback</span>Escribir al buzón</button>
+          <a class="vt-btn vt-btn--ghost" href="/buzon"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">feedback</span>Escribir al buzón</a>
         </div>
       </div>
     </div>

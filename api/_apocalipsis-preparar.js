@@ -7,7 +7,7 @@
 //
 // Detalle: ai_context/torneo_apocalipsis.md
 import { sql } from './_sql.js';
-import { getPlayerId, nombreDeJugadorValido, toInt } from './_db.js';
+import { getPlayerId, jugadorConEseNombre, nombreDeJugadorValido, toInt } from './_db.js';
 import { RATING_DE_PARTIDA } from './_inscripcion.js';
 import { recalcularSinRuido } from './_rating.js';
 import {
@@ -192,12 +192,11 @@ export async function crearInvitado(body) {
   const lado = String(body?.lado || '');
   const problema = problemaDelInvitado(nombre, nivel, lado);
   if (problema) return mal(problema);
-  const { rows } = await sql`SELECT active, invitado FROM players WHERE name = ${nombre}`;
-  if (rows.length) {
-    const ya = rows[0];
-    if (ya.active) return mal(`${nombre} ya es del grupo: búscalo en «Añadir jugador».`);
-    if (ya.invitado) return mal(`${nombre} ya vino de invitado: búscalo en «Añadir jugador».`);
-    return mal(`Hay un jugador dado de baja que se llama ${nombre}. Si es otra persona, ponle un nombre distinto.`);
+  const ya = await jugadorConEseNombre(nombre);
+  if (ya) {
+    if (ya.active) return mal(`${ya.name} ya es del grupo: búscalo en «Añadir jugador».`);
+    if (ya.invitado) return mal(`${ya.name} ya vino de invitado: búscalo en «Añadir jugador».`);
+    return mal(`Hay un jugador dado de baja que se llama ${ya.name}. Si es otra persona, ponle un nombre distinto.`);
   }
   await sql`
     INSERT INTO players (name, active, invitado, initial_rating, court_side)
@@ -220,6 +219,16 @@ export async function cambiarJugadores(body, previa) {
   if (jugadores.lista.length > plazas) return mal(`Caben ${plazas} jugadores; el resto, a reservas.`);
   const { cambio, deshechas } = parejasTrasElCambio(previa, jugadores.lista);
   return { config: { ...previa, jugadores: jugadores.lista, reservas: reservas.lista, ...cambio }, deshechas };
+}
+
+// La configuracion sin el, o null si no estaba apuntado ni en reserva. Si
+// jugaba, sus parejas se deshacen, como al quitarlo de la lista.
+export function sinJugador(previa, playerId) {
+  const sin = (lista) => (lista || []).filter((j) => j.id !== playerId);
+  const jugadores = sin(previa.jugadores);
+  const reservas = sin(previa.reservas);
+  if (jugadores.length === previa.jugadores.length && reservas.length === (previa.reservas || []).length) return null;
+  return { ...previa, jugadores, reservas, ...parejasTrasElCambio(previa, jugadores).cambio };
 }
 
 // --- Parejas ---------------------------------------------------------------
@@ -253,7 +262,7 @@ export async function generarParejas(body, previa) {
 function mensajeDeConflicto(c, nombres) {
   if (c.tipo === 'lados') {
     const lado = c.lado === 'drive' ? 'drive' : 'revés';
-    return `Hay más jugadores que solo juegan al ${lado} que parejas: sobran ${c.sobran}. Cambia el lado de alguno para este torneo o haz las parejas a mano. Son: ${nombres.join(', ')}.`;
+    return `Hay más jugadores que solo juegan al ${lado} que parejas: ${c.sobran === 1 ? 'sobra 1' : `sobran ${c.sobran}`}. Cambia el lado de alguno para este torneo o haz las parejas a mano. Son: ${nombres.join(', ')}.`;
   }
   if (c.tipo === 'rating') return `Falta el rating de ${nombres.join(', ')}. Usa el sorteo libre o haz las parejas a mano.`;
   return c.mensaje || 'No salen las parejas.';

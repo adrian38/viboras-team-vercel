@@ -155,6 +155,29 @@ export function nombreDeJugadorValido(nombre) {
   return nombre.length >= 2 && nombre.length <= 60 && !/[<>"'`&]/.test(nombre);
 }
 
+// Lo mismo para el nombre de un torneo, una liga o un grupo.
+export function nombreDeTorneoValido(nombre) {
+  return nombre.length > 0 && nombre.length <= 120 && !/[<>"'`&]/.test(nombre);
+}
+
+// Dos nombres son el mismo sin mirar mayusculas, tildes ni espacios de mas:
+// "adrian  c" es "Adrián C", y dejarlo pasar pondria a dos personas casi
+// iguales en las tablas. Se compara en JavaScript y no en SQL: LOWER() no quita
+// tildes y unaccent es una extension que habria que instalar en cada base.
+export const claveDeNombre = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/\s+/g, ' ').trim();
+
+// La ficha que ya lleva ese nombre, o null. La usan todos los sitios que crean
+// o renombran una; hasta el 2026-12-28 el alta de Administracion y el invitado
+// del Apocalipsis comparaban letra a letra y dejaban crear la repetida.
+// SELECT * a proposito: `invitado` la crea el esquema del Apocalipsis y puede
+// no existir todavia.
+export async function jugadorConEseNombre(nombre, salvoId = 0) {
+  const clave = claveDeNombre(nombre);
+  const { rows } = await sql`SELECT * FROM players WHERE id <> ${salvoId} ORDER BY id`;
+  return rows.find((r) => r.name === nombre) || rows.find((r) => claveDeNombre(r.name) === clave) || null;
+}
+
 // Un jugador que ya existe se devuelve aunque su nombre no cumpla la regla,
 // que es de 2026-10-17: las fichas anteriores siguen sirviendo.
 export async function getOrCreatePlayerId(name) {

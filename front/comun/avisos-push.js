@@ -35,18 +35,39 @@
     return out;
   }
 
-  // Null si el servidor no tiene claves: entonces no se ofrece nada.
-  var clave = api('clave').then(function (j) { return (j && j.clave) || null; });
+  // Null si el servidor no tiene claves: entonces no se ofrece nada. Undefined
+  // si no contesto: hasta el 2026-12-28 un corte de red salia como «faltan las
+  // claves en Vercel».
+  function pedirClave() {
+    return api('clave').then(function (j) { return j ? j.clave || null : undefined; });
+  }
+  var clave = pedirClave();
 
   // 'activo', 'pendiente' (se puede pedir), 'bloqueado' (dijo que no en el
   // navegador), 'instalar' (iPhone sin instalar), 'sinClaves' (el servidor no
-  // tiene VAPID: solo se lo dice a los administradores) o null.
-  var estado = clave.then(function (k) {
-    if (!k) return 'sinClaves';
+  // tiene VAPID: solo se lo dice a los administradores), 'sinRespuesta' (no se
+  // pudo preguntar) o null.
+  function estadoInicial(k) {
+    if (k === null) return 'sinClaves';
     if (!soporta) return esIOS && !instalada ? 'instalar' : 'noSoportado';
+    if (k === undefined) return 'sinRespuesta';
     if (Notification.permission === 'denied') return 'bloqueado';
     return Notification.permission === 'granted' ? 'comprobando' : 'pendiente';
-  });
+  }
+  var estado = clave.then(estadoInicial);
+
+  // Con el permiso dado, si este dispositivo esta registrado y verificado.
+  function comprobar() {
+    return suscribir(false).then(function (j) {
+      return j && j.ok ? (j.verificado ? 'activo' : 'sinProbar') : 'fallo';
+    });
+  }
+
+  function volverAPreguntar() {
+    clave = pedirClave();
+    estado = clave.then(estadoInicial).then(function (e) { return e === 'comprobando' ? comprobar() : e; });
+    return estado;
+  }
 
   // La suscripcion que ya tiene el navegador puede estar firmada con otra
   // clave VAPID (el servidor cambio de par, o la creo otro despliegue): el
@@ -141,6 +162,7 @@
     instalar: 'Para recibir avisos en el iPhone, instala la app: Compartir → «Añadir a pantalla de inicio».',
     noSoportado: 'Este navegador no admite avisos push. Los avisos siguen disponibles en la pestaña Avisos.',
     bloqueado: 'Los avisos están bloqueados en este navegador. Actívalos en sus ajustes para esta web.',
+    sinRespuesta: 'No se pudo comprobar si este dispositivo tiene los avisos activados. Reintentar.',
     sinClaves: 'Avisos al móvil sin configurar: faltan VAPID_PUBLIC_KEY y VAPID_PRIVATE_KEY en Vercel.'
   };
 
@@ -263,13 +285,18 @@
       if (e === 'sinClaves' && !(r[1] && r[1].role === 'admin')) return;
       if (!TEXTOS[e]) return;
       var interactivo = e === 'pendiente' || e === 'fallo' || e === 'sinProbar' ||
-        e === 'falloEntrega' || e === 'bloqueado';
+        e === 'falloEntrega' || e === 'bloqueado' || e === 'sinRespuesta';
       var el = document.createElement(interactivo ? 'button' : 'div');
       el.className = 'vt-avisos__item vt-avisos__push';
       el.textContent = TEXTOS[e];
       if (interactivo) {
         el.type = 'button';
         el.addEventListener('click', function () {
+          if (e === 'sinRespuesta') {
+            el.textContent = TEXTOS.comprobando;
+            volverAPreguntar().then(function () { pintarEnLista(panel); });
+            return;
+          }
           activar(e === 'fallo' || e === 'falloEntrega', function (texto) {
             el.textContent = texto;
           }).then(function (ok) {
@@ -296,7 +323,7 @@
   function refrescarPermiso() {
     if (!soporta) return Promise.resolve();
     return estado.then(function (e) {
-      if (e === 'sinClaves' || e === 'noSoportado' || e === 'instalar') return;
+      if (e === 'sinClaves' || e === 'noSoportado' || e === 'instalar' || e === 'sinRespuesta') return;
       var p = Notification.permission;
       if (p === 'denied') {
         if (e !== 'bloqueado') { estado = Promise.resolve('bloqueado'); repintarTarjeta(); }
@@ -312,8 +339,8 @@
       if (e !== 'bloqueado' && e !== 'pendiente') return;
       estado = Promise.resolve('comprobando');
       repintarTarjeta();
-      return suscribir(false).then(function (j) {
-        estado = Promise.resolve(j && j.ok ? (j.verificado ? 'activo' : 'sinProbar') : 'fallo');
+      return comprobar().then(function (siguiente) {
+        estado = Promise.resolve(siguiente);
         repintarTarjeta();
       });
     });
@@ -346,8 +373,7 @@
     if (!user) return;
     estado.then(function (e) {
       if (e === 'comprobando') {
-        suscribir(false).then(function (j) {
-          var siguiente = j && j.ok ? (j.verificado ? 'activo' : 'sinProbar') : 'fallo';
+        comprobar().then(function (siguiente) {
           estado = Promise.resolve(siguiente);
           if (panel) pintarEnLista(panel);
           if (siguiente === 'sinProbar' || siguiente === 'fallo') preguntarAlAbrir(user, siguiente);

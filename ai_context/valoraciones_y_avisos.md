@@ -20,6 +20,12 @@ Desde el 2026-10-17. Tres piezas que comparten tabla de avisos y campanita.
    iguales, y en la campanita. La lista de `/valorar` enseña también las dos
    parejas, para distinguir dos partidos del mismo día.
 
+   **Desmarcar una respuesta guardada la borra** (2026-12-28). La pantalla la
+   manda en `null` sólo si estaba guardada, y `guardarVoto` la quita; un campo
+   que no viene se sigue conservando. Antes se quedaba en la base mientras
+   salía «Guardado». Como un voto que ya no está no lo ve `RATING_VIEJO`,
+   quitar uno de nivel recalcula el rating en el momento.
+
    **Desde el 2026-11-01 el ambiente tiene tres estados:** buen rollo, neutro y
    no tan bien. `ensureAvisosSchema()` migra el `CHECK` de `match_feedback`
    porque `CREATE TABLE IF NOT EXISTS` no modifica la tabla existente. El

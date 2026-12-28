@@ -36,9 +36,8 @@ function icono(nombre) {
   return n;
 }
 
-function fecha(cuando) {
-  return new Date(cuando).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
+// front/comun/vt-cuando.js
+const fecha = vtCuando.diaYHora;
 
 // ---- Pintar la lista ----
 
@@ -73,7 +72,7 @@ function herramientasDeAviso(a) {
   editar.addEventListener('click', () => abrirEdicion(a));
   const quitar = el('button', 'vt-btn vt-btn--danger vt-btn--sm', 'Borrar');
   quitar.type = 'button';
-  quitar.addEventListener('click', () => borrar(a));
+  quitar.addEventListener('click', () => vtDom.unaVez(quitar, () => borrar(a)));
   caja.appendChild(editar);
   caja.appendChild(quitar);
   return caja;
@@ -82,11 +81,11 @@ function herramientasDeAviso(a) {
 function cabezaDeAviso(a, esAdmin) {
   const cabeza = el('div', 'aviso__cabeza');
   cabeza.appendChild(el('span', 'vt-badge', CATEGORIAS[a.categoria] || a.categoria));
-  const cuando = el('span', 'aviso__cuando');
+  const cuando = el('span', 'vt-small');
   cuando.appendChild(icono('schedule'));
   cuando.appendChild(document.createTextNode(` ${fecha(a.cuando)}`));
   cabeza.appendChild(cuando);
-  if (a.editado) cabeza.appendChild(el('span', 'aviso__cuando', `· editado el ${fecha(a.editado)}`));
+  if (a.editado) cabeza.appendChild(el('span', 'vt-small', `· editado el ${fecha(a.editado)}`));
   if (esAdmin) cabeza.appendChild(herramientasDeAviso(a));
   return cabeza;
 }
@@ -113,14 +112,8 @@ const observador = new IntersectionObserver((entradas) => {
   }
 }, { rootMargin: '200px' });
 
-async function cargarFoto(img) {
-  try {
-    const { imagen } = await vtApi.pedir(`/api/tablon?action=imagen&id=${img.dataset.aviso}`);
-    img.src = imagen;
-  } catch {
-    img.remove();
-  }
-}
+const cargarFoto = (img) => vtCargando.imagen(img,
+  async () => (await vtApi.pedir(`/api/tablon?action=imagen&id=${img.dataset.aviso}`)).imagen, 'No se pudo cargar la foto.');
 
 function pintarAviso(a, esAdmin) {
   const caja = el('article', a.categoria === 'importante' ? 'vt-panel aviso aviso--importante' : 'vt-panel aviso');
@@ -157,13 +150,15 @@ function pintar() {
 async function cargar() {
   const lista = document.getElementById('lista');
   try {
-    const datos = await vtApi.pedir('/api/tablon?action=lista');
+    const datos = await vtApi.pedir('/api/tablon?action=lista', undefined, 'No se pudo cargar el tablón.');
     CATEGORIAS = datos.categorias;
     avisos = datos.avisos;
+    // Aqui y no antes: sin las categorias, «Nuevo aviso» abriria un
+    // formulario con el desplegable vacio.
+    document.getElementById('panel').hidden = !soyAdmin;
     pintar();
   } catch (e) {
-    lista.textContent = '';
-    lista.appendChild(el('p', 'vt-estado', e.message));
+    vtCargando.fallo(lista, e, cargar);
   }
 }
 
@@ -190,6 +185,7 @@ function limpiarFoto() {
   document.getElementById('previa').removeAttribute('src');
   document.getElementById('btnQuitarFoto').hidden = true;
   document.getElementById('estadoFoto').textContent = '';
+  document.getElementById('errorFoto').textContent = '';
   fotoNueva = null;
 }
 
@@ -201,9 +197,11 @@ function abrirAlta() {
   document.getElementById('categoria').value = 'general';
   window.vtControles?.actualizar(document.getElementById('categoria'));
   document.getElementById('estadoForm').textContent = '';
+  document.getElementById('errorForm').textContent = '';
   document.getElementById('btnPublicar').textContent = 'Publicar aviso';
   limpiarFoto();
   verFormulario(true);
+  document.getElementById('titulo').focus();
 }
 
 // Editar no reenvia el aviso a nadie (api/_tablon.js, editar): corregir una
@@ -216,6 +214,7 @@ function abrirEdicion(a) {
   document.getElementById('categoria').value = a.categoria;
   window.vtControles?.actualizar(document.getElementById('categoria'));
   document.getElementById('estadoForm').textContent = '';
+  document.getElementById('errorForm').textContent = '';
   document.getElementById('btnPublicar').textContent = 'Guardar cambios';
   limpiarFoto();
   if (a.tieneImagen) {
@@ -266,6 +265,7 @@ async function elegirFoto() {
   const fichero = document.getElementById('foto').files[0];
   const estado = document.getElementById('estadoFoto');
   if (!fichero) return;
+  document.getElementById('errorFoto').textContent = '';
   estado.textContent = 'Preparando la foto…';
   try {
     fotoNueva = await reescalar(fichero);
@@ -276,7 +276,8 @@ async function elegirFoto() {
     estado.textContent = `Lista: ${Math.round(fotoNueva.length / 1024)} KB.`;
   } catch (e) {
     fotoNueva = null;
-    estado.textContent = e.message;
+    estado.textContent = '';
+    document.getElementById('errorFoto').textContent = e.message;
   }
 }
 
@@ -305,10 +306,12 @@ function cuerpoDelAviso() {
 
 async function guardar() {
   const estado = document.getElementById('estadoForm');
+  const error = document.getElementById('errorForm');
+  error.textContent = '';
   const boton = document.getElementById('btnPublicar');
   const cuerpo = cuerpoDelAviso();
-  if (cuerpo.titulo.length < 3) { estado.textContent = 'Pon un título.'; return; }
-  if (cuerpo.texto.length < 5) { estado.textContent = 'Escribe el mensaje.'; return; }
+  if (cuerpo.titulo.length < 3) { error.textContent = 'Pon un título.'; return; }
+  if (cuerpo.texto.length < 5) { error.textContent = 'Escribe el mensaje.'; return; }
   if (editando) cuerpo.id = editando.id;
   boton.disabled = true;
   estado.textContent = editando ? 'Guardando…' : 'Publicando y avisando al grupo…';
@@ -321,8 +324,9 @@ async function guardar() {
     await cargar();
     window.vtToast(editando ? 'Aviso guardado' : 'Aviso publicado');
   } catch (e) {
-    estado.textContent = e.message;
+    error.textContent = e.message;
   } finally {
+    estado.textContent = '';
     boton.disabled = false;
   }
 }
@@ -334,6 +338,7 @@ async function borrar(a) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: a.id })
     });
+    window.vtToast('Aviso borrado');
   } catch (e) {
     vtDialogo.avisar(e.message);
   }
@@ -351,7 +356,6 @@ document.addEventListener('DOMContentLoaded', () => {
   vtCargando.arranque(async () => {
     const me = await window.vtMe;
     soyAdmin = Boolean(me && me.role === 'admin');
-    document.getElementById('panel').hidden = !soyAdmin;
     await cargar();
   }, 'Cargando el tablón');
 });

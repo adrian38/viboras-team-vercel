@@ -12,6 +12,7 @@
 <script src="/front/comun/auth-client.js" defer></script>
 <script src="/front/comun/vt-cargando.js"></script>
 <script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-horario.js"></script>
 <script src="/front/comun/vt-dom.js"></script>
 <!-- El motor del rating, para ordenar la lista por ranking. El mismo fichero
      que /rating y /players, con sus dos acompanantes y en el mismo orden: si
@@ -61,7 +62,7 @@
 </div>
 </nav>
 
-<div class="vt-page vt-page--narrow">
+<div class="vt-page">
 
   <header class="vt-cabecera">
     <button class="vt-volver" type="button" data-volver="/pozo" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
@@ -72,9 +73,9 @@
 
   <div id="soloAdmin" class="vt-card" hidden>
     <div class="vt-sec-title"><h3>Esto es cosa de administradores</h3></div>
-    <p class="vt-muted">Crear un torneo lo hace un administrador. Tú puedes ver el pozo y apuntar el resultado de tu pista.</p>
+    <p class="vt-muted">Crear un torneo lo hace un administrador. Tú puedes ver el pozo y su clasificación; los resultados también los apunta un administrador.</p>
     <div class="vt-acciones">
-      <button class="vt-btn" onclick="window.location.href='/pozo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Ir al pozo</button>
+      <a class="vt-btn" href="/pozo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Ir al pozo</a>
     </div>
   </div>
 
@@ -155,7 +156,7 @@
       </p>
       <div class="vt-table-wrap tabla-puntos">
         <table class="vt-table">
-          <thead><tr><th>Pista</th><th>Si ganas</th><th>Si pierdes</th></tr></thead>
+          <thead><tr><th class="vt-num">Pista</th><th class="vt-num">Si ganas</th><th class="vt-num">Si pierdes</th></tr></thead>
           <tbody id="puntosCuerpo"></tbody>
         </table>
       </div>
@@ -165,7 +166,7 @@
 
     <div class="vt-acciones">
       <button class="vt-btn" id="crearBtn" type="button"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">military_tech</span>Crear el pozo</button>
-      <button class="vt-btn vt-btn--ghost" type="button" onclick="window.location.href='/pozo-info'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">info</span>Cómo funciona</button>
+      <a class="vt-btn vt-btn--ghost" href="/pozo-info"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">info</span>Cómo funciona</a>
     </div>
   </div>
 </div>

@@ -12,6 +12,7 @@
 // Detalle: ai_context/lanzador_del_cron.md
 import { sql } from './_sql.js';
 import { vencidosDe } from './_partidos-cron.js';
+import { ensureAmistososSchema } from './_amistosos.js';
 import { ensureAvisosSchema } from './_avisos.js';
 import { ensureLotes, CONVOCATORIAS_YA_JUGADAS } from './_resultados-lote.js';
 import { ensureRatingSchema, RATING_VIEJO } from './_rating.js';
@@ -21,6 +22,9 @@ let listo = null;
 const VISTA = `
   SELECT 'avisos_partidos'::text AS tipo, p.id, x.clave
   ${vencidosDe('partidos_previstos', 'partido_avisos')}
+  UNION ALL
+  SELECT 'avisos_amistosos', p.id, x.clave
+  ${vencidosDe('amistosos', 'amistoso_avisos')}
   UNION ALL
   SELECT 'convocatorias', c.id, NULL
   FROM (WITH ${CONVOCATORIAS_YA_JUGADAS} SELECT id FROM parejas) c
@@ -33,6 +37,7 @@ const VISTA = `
 // instante en que la vista exista abierta. En local esos roles no existen.
 async function crearVista() {
   await ensureAvisosSchema();
+  await ensureAmistososSchema();
   await ensureLotes();
   await ensureRatingSchema();
   await sql.query(`

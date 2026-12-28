@@ -4,16 +4,17 @@
     const res = await fetch(url, opciones).catch(() => { throw new Error(mensaje); });
     const json = await res.json().catch(() => null);
     if (!res.ok || !json?.ok) {
-      throw new Error(json?.message || mensaje);
+      throw Object.assign(new Error(json?.message || mensaje), { status: res.status });
     }
     return json;
   }
 
   // Para decidir segun el codigo HTTP o leer el cuerpo de un rechazo
-  // (/pozo, /apocalipsis). Un fallo de red sigue rechazando la promesa.
+  // (/pozo, /apocalipsis). Un fallo de red rechaza la promesa, con el motivo
+  // en castellano: el del navegador («Failed to fetch») llegaba a la pantalla.
   // `ok` exige una respuesta 2xx y un cuerpo que no diga ok:false.
   async function respuesta(url, opciones) {
-    const res = await fetch(url, opciones);
+    const res = await fetch(url, opciones).catch(() => { throw new Error('No hay conexión. Inténtalo otra vez.'); });
     let cuerpo = null;
     try { cuerpo = await res.json(); } catch { cuerpo = null; }
     return { ok: res.ok && cuerpo && cuerpo.ok !== false, status: res.status, cuerpo };
@@ -25,7 +26,7 @@
   async function leer(url, opciones, mensajePorDefecto) {
     const mensaje = mensajePorDefecto || 'No se pudo cargar. Inténtalo otra vez.';
     const r = await respuesta(url, opciones).catch(() => { throw new Error(mensaje); });
-    if (!r.ok) throw new Error((r.cuerpo && r.cuerpo.message) || mensaje);
+    if (!r.ok) throw Object.assign(new Error((r.cuerpo && r.cuerpo.message) || mensaje), { status: r.status });
     return r.cuerpo;
   }
 

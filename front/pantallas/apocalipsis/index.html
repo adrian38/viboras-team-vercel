@@ -26,7 +26,6 @@
 
 <style>
 /* Solo el sitio de cada cosa: el aspecto es de theme.css y vt-torneo.css. */
-.apo__tipos{margin-bottom:var(--vt-md)}
 .apo__acciones{gap:var(--vt-sm);justify-content:center}
 /* «Ver cartel», a la derecha del titulo del cuadro. */
 .apo__cartel{margin-left:auto}
@@ -57,14 +56,15 @@
     <span class="vt-label">Parejas fijas, grupos y cuadro</span>
   </header>
   <script src="/front/comun/vt-volver.js"></script>
+  <script src="/front/comun/vt-estado-url.js"></script>
 
-  <div class="vt-segmentos vt-segmentos--pantallas apo__tipos" role="tablist" aria-label="Tipo de torneo">
-    <button class="vt-segmentos__opcion" type="button" role="tab" aria-selected="false" onclick="window.location.href='/pozo'">Pozo</button>
+  <div class="vt-segmentos vt-segmentos--pantallas" role="tablist" aria-label="Tipo de torneo">
+    <a class="vt-segmentos__opcion" role="tab" aria-selected="false" href="/pozo">Pozo</a>
     <button class="vt-segmentos__opcion" type="button" role="tab" aria-selected="true">Apocalipsis</button>
   </div>
 
   <div class="vt-row apo__acciones">
-    <button class="vt-btn vt-btn--sm" id="crear" type="button" hidden onclick="window.location.href='/apocalipsis-nuevo'"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">publish</span>Crear Apocalipsis</button>
+    <a class="vt-btn vt-btn--sm" id="crear" hidden href="/apocalipsis-nuevo"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">publish</span>Crear Apocalipsis</a>
   </div>
 
   <div class="vt-field" id="selectorCaja" hidden>
@@ -76,6 +76,8 @@
     <div class="vt-sec-title"><h3>Todavía no hay ningún Apocalipsis</h3></div>
     <p class="vt-muted">Cuando un administrador cree uno, aquí verás las parejas, los grupos, tus partidos y el cuadro.</p>
   </div>
+
+  <div id="fallo" hidden></div>
 
   <div id="cabecera" class="vt-card vt-card--accent" hidden></div>
   <div id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert"></div>

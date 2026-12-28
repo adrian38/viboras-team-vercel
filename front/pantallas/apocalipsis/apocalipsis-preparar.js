@@ -73,7 +73,7 @@ function detalleDeInscrito(fila, f, editable, esReserva) {
     : el('span', { texto: 'Lado: ' + (LADO[fila.lado] || 'el del perfil') });
   const pareja = !esReserva && f && (f.codigo || f.pareja) ? 'pareja ' + (f.codigo || f.pareja) : null;
   const datos = [
-    !f ? null : (f.ladoPerfil ? `perfil: ${LADO[f.ladoPerfil]}` : 'sin lado en el perfil'),
+    f && f.ladoPerfil ? `perfil: ${LADO[f.ladoPerfil]}` : null,
     f && Number.isFinite(f.rating) ? `rating ${rating(f)}` : null,
     f && f.categoria ? f.categoria : null,
     pareja
@@ -146,7 +146,7 @@ function pintarParticipantes() {
   const b = editable ? borradorDeJugadores() : { jugadores: d.jugadores, reservas: d.reservas };
   const libres = d.formato.jugadores - b.jugadores.length;
   caja.append(titulo('Participantes'),
-    el('p', { class: 'vt-muted', texto: `${b.jugadores.length} de ${d.formato.jugadores} · ${libres > 0 ? libres + ' plazas libres' : 'completo'} · ${b.reservas.length} en reserva` }),
+    el('p', { class: 'vt-muted', texto: `${b.jugadores.length} de ${d.formato.jugadores} · ${libres > 0 ? (libres === 1 ? '1 plaza libre' : libres + ' plazas libres') : 'completo'} · ${b.reservas.length} en reserva` }),
     listaDeInscritos(b.jugadores, editable, false));
   if (b.reservas.length || editable) caja.append(el('h4', { class: 'apo__sub', texto: 'Reservas' }), listaDeInscritos(b.reservas, editable, true));
   if (!editable) return;
@@ -185,7 +185,7 @@ async function crearInvitado(caja, destino) {
   const r = await pedir('/api/write?action=apocalipsis', {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ op: 'invitado', eventId: estado.id, ...datos })
-  });
+  }).catch(() => ({ ok: false }));
   if (!r.ok) { nota.textContent = (r.cuerpo && r.cuerpo.message) || 'No se ha podido crear. Inténtalo otra vez.'; return; }
   estado.datos.invitados = [...(estado.datos.invitados || []), r.cuerpo.nombre];
   destino.push({ nombre: r.cuerpo.nombre, lado: datos.lado });
@@ -200,7 +200,7 @@ function formularioDeInvitado() {
       el('input', { class: 'vt-input', id: 'invitadoNombre', type: 'text', maxlength: '60', autocomplete: 'off' })),
     casillas('invitadoNivel', NIVEL, 'Nivel'),
     casillas('invitadoLado', LADO, 'Posición'),
-    el('p', { class: 'vt-nota-aviso vt-nota-aviso--error vt-mb-0' }),
+    el('p', { class: 'vt-nota-aviso vt-nota-aviso--error vt-mb-0', role: 'alert' }),
     el('p', { class: 'vt-small vt-mb-0', texto: 'Entra como invitado: no sale en las listas del grupo, ni en el rating ni en el ranking. El nivel le da el rating de salida de la prueba de BK, que es con el que se equilibran parejas y grupos. Para sustituir a alguien, créalo aquí y luego elígelo en su fila.' }),
     el('div', { class: 'vt-row' },
       b.jugadores.length < estado.datos.formato.jugadores ? botonPeque('Crear e inscribir', () => crearInvitado(caja, b.jugadores), 'vt-btn--ghost') : null,
@@ -270,7 +270,7 @@ function avisoDeLados() {
   const c = estado.datos.conflictoLados;
   if (!c) return null;
   const nombres = c.jugadores.map((id) => (jugadorPorId(id) || {}).nombre).join(', ');
-  return el('p', { class: 'vt-nota-aviso vt-nota-aviso--error', texto: `Solo juegan al ${c.lado === 'drive' ? 'drive' : 'revés'} ${c.jugadores.length} jugadores y caben ${c.jugadores.length - c.sobran}, uno por pareja: sobran ${c.sobran}. Son ${nombres}. Cambia el lado de ${c.sobran === 1 ? 'uno' : c.sobran} para este torneo o haz las parejas a mano.` });
+  return el('p', { class: 'vt-nota-aviso vt-nota-aviso--error', texto: `Solo juegan al ${c.lado === 'drive' ? 'drive' : 'revés'} ${c.jugadores.length} jugadores y caben ${c.jugadores.length - c.sobran}, uno por pareja: ${c.sobran === 1 ? 'sobra 1' : 'sobran ' + c.sobran}. Son ${nombres}. Cambia el lado de ${c.sobran === 1 ? 'uno' : c.sobran} para este torneo o haz las parejas a mano.` });
 }
 
 function pintarParejas() {
@@ -375,7 +375,7 @@ async function empezar() {
 async function cancelar() {
   const si = await vtDialogo.confirmar({
     titulo: '¿Cancelar el torneo?',
-    texto: 'Se queda como cancelado y ya no se puede tocar. Los resultados apuntados se conservan. Para borrarlo del todo está «Borrar torneo» en la administración de la portada.',
+    texto: 'Se queda como cancelado y ya no se puede tocar. Los resultados apuntados se conservan. Para borrarlo del todo está «Borrar torneo» en Administración → Torneos.',
     aceptar: 'Cancelar el torneo', peligro: true
   });
   if (si && await escribir('cancelar')) { window.vtToast('Torneo cancelado'); await recargar(); }

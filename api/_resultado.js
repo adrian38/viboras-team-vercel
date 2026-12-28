@@ -4,7 +4,7 @@ const fechaMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid'
 
 // Una fecha DD/MM/AAAA que exista: el 31/02/2026 no. Es el formato de todas
 // las filas de `matches`; las paginas lo convierten antes de enviar.
-function fechaValida(texto) {
+export function fechaValida(texto) {
   const p = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
   if (!p) return false;
   const d = new Date(Date.UTC(Number(p[3]), Number(p[2]) - 1, Number(p[1])));

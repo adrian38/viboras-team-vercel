@@ -1,7 +1,7 @@
-// La foto de un jugador dentro de su circulo de iniciales: /cuenta, /jugador
-// y /comunidad. El circulo sigue siendo el de cada pantalla (.inicial,
-// .jugador__iniciales); esto solo le pone la clase .vt-foto de theme.css y un
-// <img> encima de las iniciales, que siguen debajo por si la foto no llega.
+// La foto de un jugador dentro de su circulo de iniciales, en toda la
+// aplicacion. El circulo es .vt-inicial de theme.css; esto le pone la clase
+// .vt-foto y un <img> encima de las iniciales, que siguen debajo por si la foto
+// no llega. Con un nodo ya puesto, `pintar`; en una plantilla de texto, `html`.
 //
 // Las imagenes las sirve /api/perfil?action=foto (api/_foto.js). Detalle:
 // ai_context/fotos_de_jugador.md
@@ -13,6 +13,27 @@ const LADO = 384
 const CALIDADES = [0.85, 0.75, 0.6]
 // Tope del servidor: FOTO_MAXIMA en api/_foto.js. Si cambia alli, cambia aqui.
 const SUBIDA_MAXIMA = 300000
+
+const direccion = (id, version) =>
+  '/api/perfil?action=foto&id=' + encodeURIComponent(id) + '&v=' + encodeURIComponent(version)
+
+// Una foto que no llega se quita y quedan las iniciales. Se escucha en el
+// documento porque `html` no tiene nodo al que ponerle el aviso; un error de
+// carga no sube, pero si se captura.
+document.addEventListener('error', (ev) => {
+  if(ev.target instanceof HTMLImageElement && ev.target.matches('.vt-foto > img')) ev.target.remove()
+}, true)
+
+const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+
+// El circulo entero en HTML, con la foto si la hay. `clases` son las de su
+// tamano (.vt-inicial--sm, .vt-plaza__ficha). El lector de pantalla se lo
+// salta: el nombre va siempre escrito al lado.
+function html(nombre, id, version, clases = ''){
+  const foto = id && version
+    ? `<img src="${escapar(direccion(id, version))}" alt="" decoding="async" loading="lazy">` : ''
+  return `<span class="vt-inicial vt-foto ${clases}" aria-hidden="true">${escapar(iniciales(nombre))}${foto}</span>`
+}
 
 // Pone la foto del jugador `id` en `nodo` si `version` dice que la tiene, y
 // quita la que hubiera si no. Llamarla DESPUES de escribir las iniciales:
@@ -28,9 +49,8 @@ function pintar(nodo, id, version, nombreParaAmpliar){
   img.alt = ''
   img.decoding = 'async'
   img.loading = 'lazy'
-  img.onerror = () => img.remove()
   if(nombreParaAmpliar) img.addEventListener('load', () => ponerAmpliacion(nodo, img, nombreParaAmpliar), { once: true })
-  img.src = '/api/perfil?action=foto&id=' + encodeURIComponent(id) + '&v=' + encodeURIComponent(version)
+  img.src = direccion(id, version)
   nodo.appendChild(img)
 }
 
@@ -93,6 +113,6 @@ function iniciales(nombre){
   return partes.slice(0, 2).map((p) => p[0]).join('').toUpperCase()
 }
 
-window.vtFoto = {pintar, preparar, guardar, iniciales}
+window.vtFoto = {pintar, html, preparar, guardar, iniciales}
 
 })()

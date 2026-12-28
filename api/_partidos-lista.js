@@ -14,6 +14,7 @@
 import { sql } from './_sql.js';
 import { ensurePartidosSchema, nombreDeSede, pistasDeSede, nivelesDice, tipoDice } from './_partidos.js';
 import { ensureRatingSchema } from './_rating.js';
+import { conFotos } from './_foto.js';
 
 // Las cuatro plazas de un partido, siempre las cuatro: las libres salen con
 // `playerId` nulo para que la pagina no tenga que inventarse los huecos.
@@ -25,7 +26,7 @@ function plazasDe(filas, partidoId) {
   return [1, 2, 3, 4].map((puesto) => {
     const f = filas.find((p) => p.partido_id === partidoId && p.puesto === puesto);
     return f
-      ? { puesto, playerId: f.player_id, nombre: f.nombre, categoria: f.categoria || null }
+      ? { puesto, playerId: f.player_id, nombre: f.nombre, foto: f.foto, categoria: f.categoria || null }
       : { puesto, playerId: null, nombre: null, categoria: null };
   });
 }
@@ -53,6 +54,7 @@ function aPartido(fila, plazas, playerId) {
     plazas,
     libres: 4 - ocupadas.length,
     cancelado: Boolean(fila.cancelado_at),
+    empate: Boolean(fila.empate),
     cerrado: Boolean(fila.cerrado_at),
     admiteCambios: !fila.cancelado_at && !fila.cerrado_at && new Date(fila.empieza_at).getTime() > Date.now(),
     jugado: new Date(fila.termina_at).getTime() < Date.now()
@@ -72,7 +74,19 @@ async function conPlazas(filas, playerId) {
     FROM partido_plazas pl JOIN players j ON j.id = pl.player_id
     WHERE pl.partido_id = ANY(${ids}::int[])
     ORDER BY pl.puesto`;
-  return filas.map((f) => aPartido(f, plazasDe(rows, f.id), playerId));
+  const { rows: esperan } = await sql`
+    SELECT e.partido_id, j.name AS nombre FROM partido_espera e JOIN players j ON j.id = e.player_id
+    WHERE e.partido_id = ANY(${ids}::int[]) ORDER BY e.apuntado_at`;
+  const ocupadas = await conFotos(rows, 'player_id');
+  return filas.map((f) => conEspera(aPartido(f, plazasDe(ocupadas, f.id), playerId), esperan));
+}
+
+// Los nombres de la lista de espera, solo para quien juega o lo organiza: es
+// para que sepa que puede irse sin dejar el partido cojo. A los demas les
+// llega vacia. Lo comparte api/_amistosos-lista.js.
+export function conEspera(partido, esperan) {
+  const leToca = partido.admiteCambios && (partido.estoyDentro || partido.soyElCreador);
+  return { ...partido, esperando: leToca ? esperan.filter((e) => e.partido_id === partido.id).map((e) => e.nombre) : [] };
 }
 
 // Mis partidos pendientes: los que he creado, en los que tengo plaza o en cuya
@@ -86,6 +100,8 @@ async function conPlazas(filas, playerId) {
 //
 // Y menos los amistosos en cuanto terminan: de un amistoso no se sube el
 // resultado (Adrian, 2026-12-01), asi que no hay nada que esperar de el.
+// Quien solo espera plaza deja de verlo al empezar: ya no puede quedar una, y
+// en «Jugados» le salia un partido ajeno sin nada que hacer con el.
 export async function misPartidos(playerId) {
   await ensurePartidosSchema();
   const { rows } = await sql`
@@ -98,7 +114,8 @@ export async function misPartidos(playerId) {
     WHERE p.cancelado_at IS NULL AND p.cerrado_at IS NULL
       AND (p.creador_player_id = ${playerId}
         OR EXISTS (SELECT 1 FROM partido_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = ${playerId})
-        OR EXISTS (SELECT 1 FROM partido_espera e2 WHERE e2.partido_id = p.id AND e2.player_id = ${playerId}))
+        OR (p.empieza_at > now()
+          AND EXISTS (SELECT 1 FROM partido_espera e2 WHERE e2.partido_id = p.id AND e2.player_id = ${playerId})))
       AND NOT (p.empieza_at + (p.duracion_min * interval '1 minute') < now() - interval '24 hours'
         AND (SELECT count(*) FROM partido_plazas pl3 WHERE pl3.partido_id = p.id) < 4)
       AND NOT (p.tipo = 'amistoso' AND p.empieza_at + (p.duracion_min * interval '1 minute') < now())
@@ -134,7 +151,7 @@ export async function unPartido(id, playerId) {
   await ensurePartidosSchema();
   const { rows } = await sql`
     SELECT p.id, p.empieza_at, p.duracion_min, p.sede, p.sede_libre, p.niveles, p.tipo,
-      p.creador_player_id, p.cancelado_at, p.cerrado_at,
+      p.creador_player_id, p.cancelado_at, p.cerrado_at, p.empate,
       p.empieza_at + (p.duracion_min * interval '1 minute') AS termina_at,
       c.name AS creador_nombre,
       EXISTS (SELECT 1 FROM partido_espera e WHERE e.partido_id = p.id AND e.player_id = ${playerId}) AS en_espera

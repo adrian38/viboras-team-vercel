@@ -4,9 +4,12 @@
 // aqui sin tocar una coma; el <script> de la pagina las carga en el mismo
 // sitio y sin defer, para que el orden de ejecucion no cambie.
 
+vtCombo.montar(document.getElementById('player'))
+
 let parsedMatches = []
 let lastFiltered = []
-let currentTournamentView = 'rating'
+// La pestana vive en la URL (?vista=results), como el torneo y el jugador.
+let currentTournamentView = vtEstadoUrl.leer('vista') === 'results' ? 'results' : 'rating'
 let tournamentDateMap = new Map()
 // Los pozos creados desde /pozo (los que tienen pozo_config). Esta pagina no
 // calcula su clasificacion: la buena es la del pozo, que ordena por partidos
@@ -71,11 +74,7 @@ function setTournamentView(view){
   const nextView = (view === 'results') ? 'results' : 'rating'
   currentTournamentView = nextView
 
-  const buttons = document.querySelectorAll('.view-btn[data-view]')
-  buttons.forEach((btn) => {
-    const isActive = btn.getAttribute('data-view') === nextView
-    btn.setAttribute('aria-selected', String(isActive))
-  })
+  pestanas.marcar(nextView)
 
   const ratingContainer = document.getElementById('ratingContainer')
   const tableContainer = document.getElementById('tableContainer')
@@ -83,14 +82,6 @@ function setTournamentView(view){
   if (tableContainer) tableContainer.hidden = nextView !== 'results'
 
   pintarElSelectorDeVista()
-}
-
-function parseMatches(raw){
-  return (raw || []).map(m => {
-    const parts = (m.date || '').split('/')
-    const d = new Date(parseInt(parts[2] || 0, 10), (parseInt(parts[1] || 0, 10) - 1), parseInt(parts[0] || 0, 10))
-    return Object.assign({}, m, { __date: d, event_id: m.event_id != null ? String(m.event_id) : '' })
-  }).filter(x => x.__date && !isNaN(x.__date.getTime()))
 }
 
 function buildEventOption(value, label){
@@ -139,8 +130,6 @@ function setupEventSelector(events, matches){
 }
 
 async function loadData(){
-  const reintentar = document.getElementById('reintentarTorneos')
-  reintentar.disabled = true
   try {
     const url = `/api/read?action=getResults&eventType=pozo,compas,doble_ko,apocalipsis&ts=${Date.now()}`
     const [{ ok, cuerpo: db }] = await Promise.all([vtApi.respuesta(url), loadPozosPropios()])
@@ -153,7 +142,8 @@ async function loadData(){
     }]))
 
     apocalipsisPropios = new Set(db.events.filter(e => e.type === 'apocalipsis').map(e => String(e.id)))
-    parsedMatches = parseMatches(db.matches)
+    parsedMatches = vtResultados.conFecha(db.matches)
+      .map(m => ({ ...m, event_id: m.event_id != null ? String(m.event_id) : '' }))
     setupEventSelector(db.events, parsedMatches)
     await loadPlayerNames()
     cargaFallida = false
@@ -162,8 +152,6 @@ async function loadData(){
     console.error('Could not load tournament results', e)
     cargaFallida = true
     applyFilter()
-  } finally {
-    reintentar.disabled = false
   }
 }
 
@@ -176,16 +164,16 @@ async function loadPozosPropios(){
   }
 }
 
+// Si falla, falla la carga entera y sale su «Reintentar», como en /history:
+// hasta el 2026-12-28 el filtro se quedaba solo con «Todos» y nadie lo decia.
 async function loadPlayerNames(){
-  try{
-    const jugador = document.getElementById('player')
-    await vtResultados.cargarNombres(jugador)
-    const deLaUrl = vtEstadoUrl.leer('jugador')
-    if(!jugador.value && deLaUrl && [...jugador.options].some(o => o.value === deLaUrl)){
-      jugador.value = deLaUrl
-      window.vtControles?.actualizar(jugador)
-    }
-  }catch(e){ console.error('Could not load player names', e) }
+  const jugador = document.getElementById('player')
+  await vtResultados.cargarNombres(jugador)
+  const deLaUrl = vtEstadoUrl.leer('jugador')
+  if(!jugador.value && deLaUrl && [...jugador.options].some(o => o.value === deLaUrl)){
+    jugador.value = deLaUrl
+    jugador.vtCombo.refrescar()
+  }
 }
 
 function applyFilter(){
@@ -195,8 +183,8 @@ function applyFilter(){
   const error = document.getElementById('errorTorneos')
   const texto = cargaFallida ? 'No se pudieron cargar los torneos.'
     : esPozoSinConfirmar(selectedEvent) ? 'No se pudo cargar la clasificación del Pozo.' : ''
-  error.querySelector('p').textContent = texto
   error.hidden = !texto
+  if(texto) vtCargando.fallo(error, texto, loadData)
   document.getElementById('downloadBtn').disabled = Boolean(texto)
   if(texto){
     document.getElementById('summary').replaceChildren()
@@ -222,7 +210,7 @@ function applyFilter(){
   let filtered = eventFiltered.slice()
   if (player) {
     filtered = filtered.filter(x => {
-      return [x.p1a, x.p1b, x.p2a, x.p2b].some(n => (n || '').toLowerCase().includes(player))
+      return [x.p1a, x.p1b, x.p2a, x.p2b].some(n => (n || '').trim().toLowerCase() === player)
     })
   }
 
@@ -334,41 +322,34 @@ function computeRating(matches, eventType = ''){
   return out
 }
 
-function enlazarApocalipsis(container, eventId){
-  container.innerHTML = ''
+// El torneo que tiene su propia pantalla: se dice y se enlaza.
+function enlazarAPantalla(container, ruta, eventId, texto, rotulo){
   const aviso = document.createElement('div')
   aviso.className = 'vt-estado'
-  aviso.textContent = 'Este Apocalipsis lleva sus grupos, su cuadro y su clasificación final en su pantalla.'
-  const enlace = document.createElement('button')
+  aviso.textContent = texto
+  const enlace = document.createElement('a')
   enlace.className = 'vt-btn'
-  enlace.textContent = 'Ver el torneo'
-  enlace.addEventListener('click', () => { window.location = '/apocalipsis?id=' + encodeURIComponent(eventId) + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui()) })
-  container.appendChild(aviso)
-  container.appendChild(enlace)
+  enlace.textContent = rotulo
+  enlace.href = ruta + '?id=' + encodeURIComponent(eventId) + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui())
+  container.replaceChildren(aviso, enlace)
 }
 
 function renderRating(matches, eventType = '', eventId = ''){
   const container = document.getElementById('ratingContainer')
-  if (apocalipsisPropios.has(String(eventId))) return enlazarApocalipsis(container, eventId)
+  if (apocalipsisPropios.has(String(eventId))) {
+    return enlazarAPantalla(container, '/apocalipsis', eventId,
+      'Este Apocalipsis lleva sus grupos, su cuadro y su clasificación final en su pantalla.', 'Ver el torneo')
+  }
   if (pozosPropios?.has(String(eventId))) {
-    container.innerHTML = ''
-    const aviso = document.createElement('div')
-    aviso.className = 'vt-estado'
-    aviso.textContent = 'Este pozo lleva su propia clasificación, con sus desempates y sus puntos por pista.'
-    const enlace = document.createElement('button')
-    enlace.className = 'vt-btn'
-    enlace.textContent = 'Ver la clasificación del pozo'
-    enlace.addEventListener('click', () => { window.location = '/pozo?id=' + encodeURIComponent(eventId) + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui()) })
-    container.appendChild(aviso)
-    container.appendChild(enlace)
-    return
+    return enlazarAPantalla(container, '/pozo', eventId,
+      'Este pozo lleva su propia clasificación, con sus desempates y sus puntos por pista.', 'Ver la clasificación del pozo')
   }
   const rating = computeRating(matches || [], eventType)
   if(!rating || rating.length === 0){ container.innerHTML = '<p class="vt-vacio">Sin clasificación para mostrar.</p>'; return }
 
   const table = Object.assign(document.createElement('table'), { className: 'vt-table' })
   const thead = document.createElement('thead')
-  thead.innerHTML = '<tr><th>Jugador</th><th>Victorias</th><th>Juegos</th></tr>'
+  thead.innerHTML = '<tr><th>Jugador</th><th class="vt-num">Victorias</th><th class="vt-num">Juegos</th></tr>'
   table.appendChild(thead)
   const tbody = document.createElement('tbody')
 
@@ -385,8 +366,7 @@ function renderRating(matches, eventType = '', eventId = ''){
     badge.innerText = String(r.position)
     const nameSpan = document.createElement('span')
     nameSpan.innerText = r.name
-    nameWrap.appendChild(badge)
-    nameWrap.appendChild(nameSpan)
+    nameWrap.append(badge, nameSpan)
     tdName.appendChild(nameWrap)
 
     const tdWins = document.createElement('td'); tdWins.innerText = String(r.wins||0)
@@ -395,7 +375,8 @@ function renderRating(matches, eventType = '', eventId = ''){
     const gl = Math.round(r.gamesLost||0)
     const pct = (r.gamesPct===null) ? '-' : Math.round((r.gamesPct||0)*100) + '%'
     tdGames.innerText = `${gw}-${gl} (${pct})`
-    tr.appendChild(tdName); tr.appendChild(tdWins); tr.appendChild(tdGames)
+    tdWins.className = tdGames.className = 'vt-num'
+    tr.append(tdName, tdWins, tdGames)
     tbody.appendChild(tr)
   })
 
@@ -422,70 +403,7 @@ function renderTable(matches, eventType){
     list.forEach(m => {
       const tr = document.createElement('tr')
 
-      const tdPlayers = document.createElement('td')
-      let team1Sets = 0
-      let team2Sets = 0
-
-      for (let i = 1; i <= 3; i++) {
-        const aRaw = m['s1' + i]
-        const bRaw = m['s2' + i]
-        const a = (aRaw !== undefined && aRaw !== '') ? parseInt(aRaw, 10) : NaN
-        const b = (bRaw !== undefined && bRaw !== '') ? parseInt(bRaw, 10) : NaN
-        if (!isNaN(a) && !isNaN(b)) {
-          if (a > b) team1Sets++
-          else if (b > a) team2Sets++
-        }
-      }
-
-      let resultType = 'tie'
-      if (team1Sets > team2Sets) resultType = 'team1'
-      else if (team2Sets > team1Sets) resultType = 'team2'
-      else {
-        if ((m.s12 || '') === '1') resultType = 'team1'
-        else if ((m.s22 || '') === '1') resultType = 'team2'
-      }
-
-      const p1aTag = vtResultados.crearChip(m.p1a || '', 1, resultType, 'desktop-only')
-      const p1bTag = vtResultados.crearChip(m.p1b || '', 1, resultType, 'desktop-only')
-      const vs = document.createElement('strong'); vs.className = 'desktop-only vs'; vs.innerText = 'VS'
-      const p2aTag = vtResultados.crearChip(m.p2a || '', 2, resultType, 'desktop-only')
-      const p2bTag = vtResultados.crearChip(m.p2b || '', 2, resultType, 'desktop-only')
-      tdPlayers.appendChild(p1aTag)
-      tdPlayers.appendChild(p1bTag)
-      tdPlayers.appendChild(vs)
-      tdPlayers.appendChild(p2aTag)
-      tdPlayers.appendChild(p2bTag)
-
-      const mobileTeam1 = vtResultados.crearChip(`${(m.p1a || '').trim()} / ${(m.p1b || '').trim()}`, 1, resultType, 'mobile-only')
-      const mobileTeam2 = vtResultados.crearChip(`${(m.p2a || '').trim()} / ${(m.p2b || '').trim()}`, 2, resultType, 'mobile-only')
-      tdPlayers.appendChild(mobileTeam1)
-      tdPlayers.appendChild(mobileTeam2)
-
-      const sets = []
-      for (let i = 1; i <= 3; i++) {
-        if (i === 2 && (String(m.format) === 'timed_games' || String(m.format) === 'timed_games_long')) continue
-
-        let a = m['s1' + i] || ''
-        let b = m['s2' + i] || ''
-        if (a === '' && b === '') continue
-        const score = String(a) + '-' + String(b)
-        const display = (String(m.format) === 'bo3_stb' && i === 3) ? `[${score}]` : score
-        sets.push(display)
-      }
-
-      const tdScore = document.createElement('td')
-      const list = document.createElement('div')
-      list.className = 'set-list'
-      sets.forEach(s => {
-        const it = document.createElement('span')
-        it.className = 'set-item'
-        it.innerText = String(s).replace(/-/g, '\u2011')
-        list.appendChild(it)
-      })
-      tdScore.appendChild(list)
-
-      tr.appendChild(tdPlayers)
-      tr.appendChild(tdScore)
+      tr.append(...vtResultados.celdas(m))
       tbody.appendChild(tr)
     })
 
@@ -527,7 +445,7 @@ function renderTable(matches, eventType){
   container.appendChild(table)
 }
 
-async function downloadCSV(){
+function descargarExcel(){
   const matches = lastFiltered.slice()
   if (!matches.length) {
     vtDialogo.avisar('No hay resultados para descargar')
@@ -544,24 +462,21 @@ async function downloadCSV(){
     m.s13 || '', m.s23 || ''
   ])
 
-  const csv = [header, ...rows].map(r => r.join(';')).join('\n')
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'torneos.csv'
-  a.click()
-  URL.revokeObjectURL(url)
+  // Los juegos llegan como texto; en Excel van como numero, como en /history.
+  const comoNumero = v => /^\d+$/.test(String(v)) ? Number(v) : v
+  vtExcel.descargar('torneos.xlsx', 'Torneos', [header, ...rows.map(r => r.map(comoNumero))])
 }
 
-document.querySelectorAll('.view-btn[data-view]').forEach((btn) => {
-  btn.addEventListener('click', () => setTournamentView(btn.getAttribute('data-view')))
+const pestanas = vtSegmentos.montar(document.getElementById('tournamentViewToggle'), {
+  rating: document.getElementById('ratingContainer'), results: document.getElementById('tableContainer')
+}, currentTournamentView, (vista) => {
+  setTournamentView(vista)
+  vtEstadoUrl.poner({ vista: vista === 'results' ? 'results' : null })
 })
 
 document.getElementById('eventSelect').addEventListener('change', applyFilter)
 document.getElementById('player').addEventListener('change', applyFilter)
-document.getElementById('downloadBtn').addEventListener('click', downloadCSV)
-document.getElementById('reintentarTorneos').addEventListener('click', loadData)
+document.getElementById('downloadBtn').addEventListener('click', descargarExcel)
 
-setTournamentView('rating')
+setTournamentView(currentTournamentView)
 vtCargando.arranque(loadData, 'Cargando los torneos')

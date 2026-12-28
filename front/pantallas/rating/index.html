@@ -30,19 +30,14 @@
 
 .controls{
   display:flex;
-  align-items:center;
-  justify-content:space-between;
+  align-items:end;
   gap:var(--vt-md);
   flex-wrap:wrap;
   margin-bottom:var(--vt-md);
-  /* .vt-panel (theme.css), mas baja: es una barra de filtros. */
-  padding:var(--vt-sm) var(--vt-md);
-  font-size:13px;
-  color:var(--vt-text);
 }
-/* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
-   su ancho y su sitio. */
-.controls .vt-select{width:auto}
+/* La caja es .vt-panel y cada filtro un .vt-field o una .vt-casilla
+   (theme.css). Aqui solo su ancho y su sitio. */
+.controls .vt-field{flex:1;min-width:min(170px,100%)}
 
 /* Banda de categoria: el degradado ambar del mockup, con el punto dorado
    a la izquierda y el rango a la derecha. */
@@ -59,7 +54,7 @@
   justify-content:space-between;
   gap:var(--vt-sm);
   margin:0;
-  padding:9px 14px;
+  padding:var(--vt-sm) var(--vt-md);
   font-family:var(--vt-font-head);
   font-size:19px;
   font-weight:700;
@@ -70,7 +65,7 @@
 .tier-title .vt-sec-title{margin:0}
 .tier-subtitle{
   font-family:var(--vt-font-body);
-  font-size:11px;
+  font-size:12px;
   font-weight:700;
   letter-spacing:0.05em;
   color:var(--vt-muted);
@@ -93,13 +88,6 @@
 .rank-col{width:72px;text-align:center}
 td.rank-col{color:var(--vt-muted);font-variant-numeric:tabular-nums}
 .rating-col{width:96px;text-align:center}
-/* El rating es el dato de la pagina: oro y condensada. */
-td.rating-col{
-  font-family:var(--vt-font-head);
-  font-size:19px;font-weight:700;letter-spacing:0.02em;
-  color:var(--vt-gold);
-  font-variant-numeric:tabular-nums;
-}
 .fiabilidad-col{width:120px;text-align:center}
 .name-col{font-weight:500;color:var(--vt-text);overflow-wrap:anywhere}
 .name-col a{color:inherit;text-decoration:none}
@@ -135,22 +123,21 @@ td.rating-col{
 /* Movil: los anchos fijos de arriba no caben en 375px, se reducen aqui.
    Detalle en ai_context/tabla_de_rating_en_movil.md */
 @media(max-width:560px){
-  .tier-title{flex-direction:column;align-items:flex-start;gap:2px;font-size:17px;padding:8px 10px}
+  .tier-title{flex-direction:column;align-items:flex-start;gap:2px;font-size:17px;padding:var(--vt-sm)}
   th,td{padding:8px 4px;font-size:13px}
-  th{font-size:9px}
-  td.rating-col{font-size:16px}
+  th{letter-spacing:0.02em}
   .rank-col{width:30px}
   .rating-col{width:66px}
-  .fiabilidad-col{width:74px}
+  .fiabilidad-col{width:84px}
   .progress-segmented{gap:2px;padding:2px 3px}
   .progress-segment{width:5px;height:10px}
-  .controls{font-size:12px;gap:var(--vt-sm);padding:var(--vt-sm)}
 }
-/* A 320 px el calendario no cabe junto a su etiqueta y se salia 13 px
-   de la tarjeta, que al llevar overflow:hidden lo cortaba en vez de
-   desbordar. Que la etiqueta envuelva y el campo pueda encoger. */
-.controls label{display:flex;align-items:center;gap:var(--vt-sm);min-width:0;flex-wrap:wrap}
-.controls :is(select,input[type=date]){max-width:100%;min-width:0}
+@media(max-width:360px){
+  th,td{padding-inline:2px}
+  th{letter-spacing:0}
+  .rating-col{width:62px}
+  .fiabilidad-col{width:78px}
+}
 </style>
 </head>
 <body>
@@ -176,18 +163,13 @@ td.rating-col{
   <div class="vt-card vt-card--accent">
 
     <div class="vt-panel controls">
-      <label>
-        <span>Fecha:</span>
+      <div class="vt-field">
+        <label for="ratingDate">Fecha</label>
         <input id="ratingDate" class="vt-input vt-fecha-campo" type="date" onchange="handleFilterChange()">
-      </label>
+      </div>
 
-      <label class="vt-casilla">
-        <input type="checkbox" id="toggleInactive" onchange="handleFilterChange()">
-        <span>Incluir jugadores no activos</span>
-      </label>
-
-      <label>
-        <span>Fiabilidad mínima:</span>
+      <div class="vt-field">
+        <label for="minReliability">Fiabilidad mínima</label>
         <select id="minReliability" class="vt-select" onchange="handleFilterChange()">
           <option value="any" selected>Cualquiera</option>
           <option value="very_low">Muy baja</option>
@@ -195,6 +177,11 @@ td.rating-col{
           <option value="medium">Media</option>
           <option value="high">Alta</option>
         </select>
+      </div>
+
+      <label class="vt-casilla">
+        <input type="checkbox" id="toggleInactive" onchange="handleFilterChange()">
+        <span>Incluir jugadores no activos</span>
       </label>
 
       <label class="vt-casilla">
@@ -208,9 +195,9 @@ td.rating-col{
     </div>
 
     <div class="vt-acciones">
-      <button class="vt-btn vt-btn--quiet" onclick="window.location.href='/rating-info'">
+      <a class="vt-btn vt-btn--quiet" href="/rating-info">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">lightbulb</span>¿Cómo funciona el rating?
-      </button>
+      </a>
       <!-- Sólo administradores; lo muestra rating-export.js. -->
       <button class="vt-btn vt-btn--quiet" id="exportPlayersBtn" type="button" hidden>
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Exportar jugadores

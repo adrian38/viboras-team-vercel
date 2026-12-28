@@ -14,6 +14,11 @@
 //   vtCombo.montar(select)   despues de rellenar sus <option>.
 //                            Volver a llamarlo relee la lista.
 //
+// Se busca y se ve el texto de cada <option>; lo que vale es su value, que
+// puede ser un id. La opcion vacia es el texto guia del campo y no se elige,
+// salvo con data-vt-vacio en el <select>: entonces sale la primera de la
+// lista («Todos») y vaciar el campo es elegirla.
+//
 // La pinta esta en theme.css, igual que la de vt-cargando.
 window.vtCombo = (function () {
   var cuenta = 0;
@@ -23,12 +28,24 @@ window.vtCombo = (function () {
     return String(texto).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   }
 
-  function nombresDe(select) {
+  function opcionesDe(select) {
     var fuera = [];
     Array.prototype.forEach.call(select.options, function (o) {
-      if (o.value !== '') fuera.push(o.value);
+      if (o.value !== '') fuera.push({ valor: o.value, texto: o.text });
     });
     return fuera;
+  }
+
+  // Lo que el campo tiene que ensenar: el texto de lo elegido, o nada.
+  function textoElegido(c) {
+    var o = c.select.options[c.select.selectedIndex];
+    return (o && o.value !== '') ? o.text : '';
+  }
+
+  // La opcion vacia, si ademas de guiar se puede elegir.
+  function vaciaDe(select) {
+    var o = select.options[0];
+    return (select.hasAttribute('data-vt-vacio') && o && o.value === '') ? { valor: '', texto: o.text } : null;
   }
 
   // La primera opcion sin valor es el texto guia del select: «Buscar jugador».
@@ -55,11 +72,11 @@ window.vtCombo = (function () {
   // Dentro de cada grado se conserva el orden alfabetico con el que llegan.
   function coincidencias(c, escrito) {
     var buscado = normalizar(escrito).trim();
-    if (buscado === '') return c.nombres.slice();
+    if (buscado === '') return (c.vacia ? [c.vacia] : []).concat(c.opciones);
     var grados = [[], [], []];
-    c.nombres.forEach(function (n) {
-      var cual = grado(n, buscado);
-      if (cual !== -1) grados[cual].push(n);
+    c.opciones.forEach(function (o) {
+      var cual = grado(o.texto, buscado);
+      if (cual !== -1) grados[cual].push(o);
     });
     return grados[0].concat(grados[1], grados[2]);
   }
@@ -83,6 +100,11 @@ window.vtCombo = (function () {
     campo.setAttribute('aria-expanded', 'false');
     campo.setAttribute('aria-controls', idLista);
     campo.setAttribute('enterkeyhint', 'done');
+    // El <label for> del select apunta a algo oculto: pasa al campo.
+    Array.prototype.slice.call(select.labels || []).forEach(function (rotulo) {
+      campo.id = idLista + '-campo';
+      rotulo.htmlFor = campo.id;
+    });
     if (select.hasAttribute('aria-label')) campo.setAttribute('aria-label', select.getAttribute('aria-label'));
 
     var lupa = document.createElement('span');
@@ -131,21 +153,23 @@ window.vtCombo = (function () {
       marcar(c, -1, false);
       return;
     }
-    c.filtradas.forEach(function (n, i) {
-      var elegida = n === c.select.value;
+    c.filtradas.forEach(function (o, i) {
+      var elegida = o.valor === c.select.value;
       var fila = document.createElement('li');
       fila.className = 'vt-combo__opcion' + (elegida ? ' vt-combo__opcion--elegida' : '');
       fila.id = c.lista.id + '-' + i;
       fila.setAttribute('role', 'option');
       fila.setAttribute('aria-selected', elegida ? 'true' : 'false');
-      fila.dataset.nombre = n;
-      fila.textContent = n;
+      fila.dataset.indice = i;
+      fila.textContent = o.texto;
       c.lista.appendChild(fila);
     });
     // Escribiendo, el primero de la lista queda listo para el Enter; con la
-    // lista entera delante, lo que queda marcado es el nombre ya elegido.
+    // lista entera delante, lo que queda marcado es el nombre ya elegido. Y al
+    // vaciar el campo, «Todos», si lo hay.
     var buscando = normalizar(escrito).trim() !== '';
-    marcar(c, buscando ? 0 : c.filtradas.indexOf(c.select.value), false);
+    var vaciado = c.vacia && c.campo.value.trim() === '';
+    marcar(c, buscando || vaciado ? 0 : c.filtradas.findIndex(function (o) { return o.valor === c.select.value; }), false);
   }
 
   function abrir(c) {
@@ -164,9 +188,9 @@ window.vtCombo = (function () {
     marcar(c, -1, false);
   }
 
-  function elegir(c, nombre) {
-    c.select.value = nombre;
-    c.campo.value = nombre;
+  function elegir(c, opcion) {
+    c.select.value = opcion.valor;
+    c.campo.value = textoElegido(c);
     cerrar(c);
     c.select.dispatchEvent(new Event('change', { bubbles: true }));
   }
@@ -185,9 +209,13 @@ window.vtCombo = (function () {
   // Devuelve si eligio a alguien.
   function resolver(c) {
     var escrito = c.campo.value.trim();
-    if (escrito === '' || escrito === c.select.value) return false;
+    if (escrito === textoElegido(c)) return false;
+    if (escrito === '') {
+      if (c.vacia) elegir(c, c.vacia);
+      return Boolean(c.vacia);
+    }
     var plano = normalizar(escrito);
-    var exacto = c.nombres.filter(function (n) { return normalizar(n) === plano; });
+    var exacto = c.opciones.filter(function (o) { return normalizar(o.texto) === plano; });
     var candidatas = exacto.length ? exacto : coincidencias(c, escrito);
     if (candidatas.length !== 1) return false;
     elegir(c, candidatas[0]);
@@ -199,7 +227,7 @@ window.vtCombo = (function () {
   function alSalir(c) {
     if (resolver(c)) return;
     cerrar(c);
-    c.campo.value = c.select.value;
+    c.campo.value = textoElegido(c);
   }
 
   // El valor que hay que usar AHORA, con el campo quiza todavia con el foco.
@@ -209,7 +237,7 @@ window.vtCombo = (function () {
   // eligio a Oti y luego se escribio encima—, no vale ninguno de los dos.
   function valorFirme(c) {
     resolver(c);
-    return c.campo.value.trim() === c.select.value ? c.select.value : '';
+    return c.campo.value.trim() === textoElegido(c) ? c.select.value : '';
   }
 
   function enTecla(c, ev) {
@@ -222,7 +250,7 @@ window.vtCombo = (function () {
     if (ev.key === 'Escape' && c.abierta) {
       ev.preventDefault();
       cerrar(c);
-      c.campo.value = c.select.value;
+      c.campo.value = textoElegido(c);
     }
   }
 
@@ -237,11 +265,11 @@ window.vtCombo = (function () {
     c.lista.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
     c.lista.addEventListener('click', function (ev) {
       var fila = ev.target.closest('.vt-combo__opcion');
-      if (fila) elegir(c, fila.dataset.nombre);
+      if (fila) elegir(c, c.filtradas[fila.dataset.indice]);
     });
     // Quien cambie el <select> por su cuenta —vtPreseleccionarJugador— avisa
     // con un change, y el campo tiene que ensenar lo que ya vale.
-    c.select.addEventListener('change', function () { c.campo.value = c.select.value; });
+    c.select.addEventListener('change', function () { c.campo.value = textoElegido(c); });
   }
 
   function nacer(select) {
@@ -249,12 +277,17 @@ window.vtCombo = (function () {
     var piezas = construir(select, 'vt-combo-lista-' + cuenta);
     var c = {
       select: select, campo: piezas.campo, caja: piezas.caja, lista: piezas.lista,
-      nombres: nombresDe(select), filtradas: [], activo: -1, abierta: false
+      opciones: opcionesDe(select), vacia: vaciaDe(select), filtradas: [], activo: -1, abierta: false
     };
     enlazar(c);
-    c.campo.value = select.value;
+    c.campo.value = textoElegido(c);
     select.vtCombo = {
-      refrescar: function () { c.nombres = nombresDe(select); c.campo.value = select.value; },
+      refrescar: function () {
+        c.opciones = opcionesDe(select);
+        c.vacia = vaciaDe(select);
+        c.campo.placeholder = textoGuia(select);
+        c.campo.value = textoElegido(c);
+      },
       abrir: function () { abrir(c); },
       valorFirme: function () { return valorFirme(c); }
     };

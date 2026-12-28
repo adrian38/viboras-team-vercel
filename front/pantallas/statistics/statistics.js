@@ -11,8 +11,6 @@ const EVENT_FILTER_DEFS = [
   { id: 'tournaments', label: 'Torneos', values: ['pozo', 'compas', 'doble_ko', 'apocalipsis'] }
 ]
 
-function parseDateStr(s){ if(!s) return new Date(0); if(/^-?\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s); const parts=String(s).split('/'); if(parts.length===3){ const d=parseInt(parts[0],10)||1; const m=(parseInt(parts[1],10)||1)-1; const y=parseInt(parts[2],10)||0; return new Date(y,m,d) } return new Date(s) }
-
 function getSelectedEventTypes(){
   const selected = []
   document.querySelectorAll('.event-checkbox input[type="checkbox"]').forEach((input) => {
@@ -293,7 +291,8 @@ function computeStats(matches, mode, includeInactive){
 }
 
 // sorting/filter state
-let currentView = 'players'
+// La vista va en la URL (?vista=teams o graficas), como en /ranking.
+let currentView = vtEstadoUrl.leer('vista') === 'teams' ? 'teams' : 'players'
 let statsCache = null
 let errorCarga = false
 let sortState = {players:{key:'played',dir:-1}, teams:{key:'played',dir:-1}}
@@ -391,7 +390,7 @@ function filasEstadisticas(statsArr){
 
     const tdPlayed = document.createElement('td')
     tdPlayed.innerText = String(s.played)
-    tdPlayed.className = 'center'
+    tdPlayed.className = 'vt-centro'
 
     const matchesWins = s.wins||0
     const matchesLosses = s.losses||0
@@ -424,7 +423,7 @@ function cabeceraEstadisticas(alOrdenar){
   const { el } = vtDom
   const columnas = [
     ['name','name-col',currentView === 'teams' ? 'Pareja' : 'Jugador'],
-    ['played','center','Partidos'],
+    ['played','vt-centro','Partidos'],
     ['winPct','metric-col','Victorias (%)'],
     ['setsPct','metric-col','Sets (%)'],
     ['gamesPct','metric-col','Juegos (%)']
@@ -466,9 +465,7 @@ function renderTable(statsArr){
 // graficas.js. currentView se queda en la ultima de la tabla, que es la que
 // lee sortState.
 function switchView(view){
-  document.querySelectorAll('.view-btn').forEach(btn=>{
-    btn.setAttribute('aria-selected', String(btn.getAttribute('data-view') === view))
-  })
+  vtEstadoUrl.poner({ vista: view === 'players' ? null : view })
   const graficas = view === 'graficas'
   document.querySelector('.event-type-filter').hidden = graficas
   document.getElementById('tableContainer').hidden = graficas
@@ -483,8 +480,9 @@ function pintarEstadisticas(){
     renderTable(statsCache[currentView])
     return
   }
-  const texto = errorCarga ? 'No se pudieron cargar las estadísticas. Pulsa «Aplicar» para intentarlo otra vez.' : 'Cargando estadísticas…'
-  document.getElementById('tableContainer').replaceChildren(vtDom.el('p', { class: 'vt-estado', role: 'status', texto }))
+  const caja = document.getElementById('tableContainer')
+  if(errorCarga) vtCargando.fallo(caja, 'No se pudieron cargar las estadísticas.', refresh)
+  else caja.replaceChildren(vtDom.el('p', { class: 'vt-estado', role: 'status', texto: 'Cargando estadísticas…' }))
 }
 
 async function refresh(){
@@ -493,10 +491,9 @@ async function refresh(){
   try{
     const [raw, names] = await Promise.all([loadData(), loadNames()])
     window._registeredNames = new Set(names.map(n=>String(n).trim()).filter(Boolean))
-    const parsed = raw.map(m=>Object.assign({},m,{__date:parseDateStr(m.date)}))
     const includeInactive = !!(document.getElementById('includeInactiveCheckbox') && document.getElementById('includeInactiveCheckbox').checked)
-    const playersStats = computeStats(parsed, 'players', includeInactive)
-    const teamsStats = computeStats(parsed, 'teams', includeInactive)
+    const playersStats = computeStats(raw, 'players', includeInactive)
+    const teamsStats = computeStats(raw, 'teams', includeInactive)
     statsCache = {players:playersStats, teams:teamsStats}
     errorCarga = false
   }catch(err){
@@ -508,9 +505,10 @@ async function refresh(){
   }
 }
 
-document.querySelectorAll('.view-btn').forEach(btn=>{
-  btn.onclick = ()=> switchView(btn.getAttribute('data-view'))
-})
+const tablaDeVista = document.getElementById('tableContainer')
+vtSegmentos.montar(document.getElementById('vistaEstadisticas'), {
+  players: tablaDeVista, teams: tablaDeVista, graficas: document.getElementById('graficas')
+}, currentView, switchView)
 
 document.getElementById('refreshStatsBtn').addEventListener('click', refresh)
 

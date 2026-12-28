@@ -24,10 +24,11 @@ function elegirTipo(boton) {
 
 async function enviar() {
   const estado = document.getElementById('estado');
+  const error = document.getElementById('errorEnviar');
+  error.textContent = '';
   const caja = document.getElementById('texto');
   const texto = caja.value.trim();
-  if (!tipoElegido) { estado.textContent = 'Elige si es una sugerencia o una queja.'; return; }
-  if (texto.length < 5) { estado.textContent = 'Escribe un poco más.'; caja.focus(); return; }
+  if (texto.length < 5) { error.textContent = 'Escribe un poco más.'; caja.focus(); return; }
   const boton = document.getElementById('enviar');
   boton.disabled = true;
   estado.textContent = 'Enviando…';
@@ -38,11 +39,11 @@ async function enviar() {
     });
     caja.value = '';
     contarLetras();
-    estado.textContent = '';
     window.vtToast('Enviado. Gracias, los administradores ya lo tienen.');
   } catch (e) {
-    estado.textContent = e.message;
+    error.textContent = e.message;
   } finally {
+    estado.textContent = '';
     boton.disabled = false;
   }
 }
@@ -51,30 +52,30 @@ function contarLetras() {
   document.getElementById('letras').textContent = `${document.getElementById('texto').value.length} / 2000`;
 }
 
-function fecha(cuando) {
-  return new Date(cuando).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
+// front/comun/vt-cuando.js
+const fecha = vtCuando.diaYHora;
 
 function pintarMensaje(m) {
   const fila = el('div', m.nuevo ? 'mensaje mensaje--nuevo' : 'mensaje');
   const cabeza = el('div', 'mensaje__cabeza');
   cabeza.appendChild(el('span', 'vt-badge', TIPOS[m.tipo] || m.tipo));
   cabeza.appendChild(el('span', 'mensaje__quien', m.quien));
-  cabeza.appendChild(el('span', 'mensaje__cuando', fecha(m.cuando)));
+  cabeza.appendChild(el('span', 'vt-small', fecha(m.cuando)));
   fila.appendChild(cabeza);
   fila.appendChild(el('p', 'mensaje__texto', m.texto));
   fila.appendChild(pieDeMensaje(m));
   return fila;
 }
 
-// Procesado: quien, cuando y lo que se le contesto, si se le contesto algo.
+// Procesado: quien, cuando y lo que se le contesto, si se le contesto algo,
+// con «Editar respuesta» mientras el autor pueda recibirla otra vez.
 // Sin procesar: el boton, que abre el dialogo del mensaje opcional al autor.
 function pieDeMensaje(m) {
   const pie = el('div', 'mensaje__pie');
   if (m.procesado) {
     const quien = m.procesadoPor ? ` por ${m.procesadoPor}` : '';
     pie.appendChild(el('span', 'mensaje__procesado', `✓ Procesada${quien} el ${fecha(m.procesado)}`));
-    if (m.respuesta) pie.appendChild(el('p', 'mensaje__respuesta', `Respuesta: «${m.respuesta}»`));
+    if (m.respuesta) ponerRespuesta(pie, m);
     return pie;
   }
   const boton = el('button', 'vt-btn vt-btn--ghost vt-btn--sm', 'Marcar como procesada');
@@ -84,11 +85,62 @@ function pieDeMensaje(m) {
   return pie;
 }
 
+function ponerRespuesta(pie, m) {
+  pie.appendChild(el('p', 'mensaje__respuesta', `Respuesta: «${m.respuesta}»`));
+  if (m.respuestaEditada) {
+    const quien = m.respuestaEditadaPor ? ` por ${m.respuestaEditadaPor}` : '';
+    pie.appendChild(el('span', 'vt-small', `Editada${quien} el ${fecha(m.respuestaEditada)}`));
+  }
+  if (!m.recibeAvisos) return;
+  const boton = el('button', 'vt-enlace-accion', 'Editar respuesta');
+  boton.type = 'button';
+  boton.addEventListener('click', () => editarRespuesta(m, boton));
+  pie.appendChild(boton);
+}
+
+// Al guardar se le vuelve a enviar al autor. Si se rechaza, el cuadro vuelve a
+// salir con el motivo y lo escrito; con 409 no, porque la respuesta que se
+// estaba corrigiendo ya no es esa y hay que verla antes.
+async function editarRespuesta(m, boton) {
+  let valor = m.respuesta;
+  let error;
+  boton.disabled = true;
+  for (;;) {
+    valor = await vtDialogo.pedir({
+      titulo: 'Editar respuesta', texto: `A ${m.quien} le llegará otro aviso con la respuesta nueva.`,
+      multilinea: true, longitudMaxima: 500, valor, error, aceptar: 'Guardar y enviar',
+      etiqueta: `Respuesta para ${m.quien}`
+    });
+    if (valor === null) { boton.disabled = false; return; }
+    try {
+      await vtApi.pedir('/api/buzon?action=editar', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: m.id, anterior: m.respuesta, respuesta: valor })
+      });
+      window.vtToast(`Enviada. ${m.quien} ya tiene la respuesta nueva`);
+      break;
+    } catch (e) {
+      if (e.status === 409) { await vtDialogo.avisar(e.message); break; }
+      error = e.message;
+    }
+  }
+  pintarRecibidos();
+}
+
 // El dialogo de procesar: .vt-dialogo, el mismo cuadro que el de borrar un
 // torneo (portada.js). Lo pidio Adrian el 2026-11-30 tras probar la caja
 // siempre a la vista bajo cada mensaje. Devuelve el texto (vacio si no
 // escribio nada) al confirmar, o null con Cancelar o Esc.
+//
+// Sin ficha de jugador, o con la cuenta borrada, no hay a quien avisar: se
+// pregunta sin prometer un aviso que no saldria.
 async function preguntarRespuesta(m) {
+  if (!m.recibeAvisos) {
+    return await vtDialogo.confirmar({
+      titulo: '¿Marcar como procesada?',
+      texto: 'Quien lo escribió no recibe avisos en la app: no le llegará nada.', aceptar: 'Confirmar'
+    }) ? '' : null;
+  }
   const respuesta = await vtDialogo.pedir({
     titulo: '¿Marcar como procesada?',
     texto: `A ${m.quien} le llegará un aviso dándole las gracias. Si escribes algo, irá en el mismo aviso.`,
@@ -107,7 +159,7 @@ async function procesar(m, boton) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: m.id, respuesta })
     });
-    window.vtToast(`Procesada. ${m.quien} ya tiene el aviso.`);
+    window.vtToast(m.recibeAvisos ? `Procesada. ${m.quien} ya tiene el aviso` : 'Procesada');
   } catch (e) {
     vtDialogo.avisar(e.message);
   }
@@ -119,19 +171,20 @@ async function pintarRecibidos() {
   document.getElementById('recibidos').hidden = false;
   const lista = document.getElementById('lista');
   try {
-    const { mensajes } = await vtApi.pedir('/api/buzon?action=lista');
+    const { mensajes } = await vtApi.pedir('/api/buzon?action=lista', undefined, 'No se pudieron cargar los mensajes.');
     lista.textContent = '';
     if (!mensajes.length) { lista.appendChild(el('p', 'vt-vacio', 'Todavía no ha llegado nada.')); return; }
     mensajes.forEach((m) => lista.appendChild(pintarMensaje(m)));
+    // Si esto falla, siguen de no leidos y no pasa nada mas: la lista ya esta
+    // pintada y no se borra por ello.
     if (mensajes.some((m) => m.nuevo)) {
-      await vtApi.pedir('/api/buzon?action=leidos', {
+      vtApi.pedir('/api/buzon?action=leidos', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hasta: Math.max(...mensajes.map((m) => m.id)) })
-      });
+      }).catch((e) => console.error('leidos', e));
     }
   } catch (e) {
-    lista.textContent = '';
-    lista.appendChild(el('p', 'vt-estado', e.message));
+    vtCargando.fallo(lista, e, pintarRecibidos);
   }
 }
 

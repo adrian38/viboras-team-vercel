@@ -66,12 +66,13 @@ function pintarCriterios() {
   lista.textContent = '';
   estado.desempates.forEach((c, i) => {
     const flecha = (texto, salto, etiqueta) => el('button', {
-      type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm', 'aria-label': `${etiqueta} ${CRITERIOS[c]}`,
+      type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm vt-orden__accion', 'aria-label': `${etiqueta} ${CRITERIOS[c]}`,
       texto, onclick: () => mover(i, salto)
     });
-    lista.append(el('li', { class: 'vt-panel vt-between' },
-      el('span', { texto: `${i + 1}. ${CRITERIOS[c]}` }),
-      el('span', {}, flecha('↑', -1, 'Subir'), flecha('↓', 1, 'Bajar'))));
+    lista.append(el('li', { class: 'vt-orden__fila' },
+      el('span', { class: 'vt-orden__num', texto: String(i + 1) }),
+      el('span', { class: 'vt-orden__cuerpo', texto: CRITERIOS[c] }),
+      flecha('↑', -1, 'Subir'), flecha('↓', 1, 'Bajar')));
   });
 }
 
@@ -91,7 +92,7 @@ const guardadas = { horaInicio: '', horaFin: '' };
 
 function fechaIso() {
   if (estado.fecha) return estado.fecha;
-  return $('fecha').value || hoy();
+  return $('fecha').value || vtHorario.hoy();
 }
 
 function pintarHoras(id, actual) {
@@ -166,7 +167,7 @@ async function guardar() {
   const boton = $('guardarBtn');
   aviso.textContent = '';
   const datos = estado.id
-    ? { op: 'configurar', eventId: estado.id, ...cuerpo() }
+    ? { op: 'configurar', eventId: estado.id, rev: estado.rev, ...cuerpo() }
     : { op: 'crear', nombre: $('nombre').value.trim(), fecha: fechaEnFormato(), ...cuerpo() };
   boton.disabled = true;
   try {
@@ -205,17 +206,15 @@ function poner(config) {
 }
 
 async function cargarExistente(id) {
-  let d;
-  try {
-    d = await vtApi.pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`, undefined, 'No se ha podido cargar el torneo.');
-  } catch (err) { $('aviso').textContent = err.message; return; }
+  $('titulo').textContent = 'Configurar el torneo';
+  $('guardarTexto').textContent = 'Guardar la configuración';
+  const d = await vtApi.pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`, undefined, 'No se ha podido cargar el torneo.');
   estado.id = d.evento.id;
+  estado.rev = d.evento.rev;
   // La fecha del torneo ya no se cambia aqui: viene como DD/MM/AAAA y el
   // horario la pide como AAAA-MM-DD.
   estado.fecha = String(d.evento.fecha || '').split('/').reverse().join('-');
   poner(d.config);
-  $('titulo').textContent = 'Configurar el torneo';
-  $('guardarTexto').textContent = 'Guardar la configuración';
   $('nombreYFecha').hidden = true;
   $('nombreFijo').hidden = false;
   $('nombreFijo').textContent = `${d.evento.nombre} · ${d.evento.fecha}`;
@@ -226,21 +225,20 @@ async function cargarExistente(id) {
   }
 }
 
-function hoy() {
-  const d = new Date();
-  const dos = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
-}
-
 async function arrancar() {
   const user = await window.vtMe;
   if (!user || user.role !== 'admin') { $('soloAdmin').hidden = false; return; }
-  $('formulario').hidden = false;
+  await vtCargando.formulario($('formulario'), prepararFormulario);
+}
+
+// Con ?id= que no se pudo leer no se enseña el formulario: con sus valores de
+// partida, «guardar» crearia un torneo nuevo en vez de cambiar aquel.
+async function prepararFormulario() {
   const id = Number(new URLSearchParams(location.search).get('id'));
   if (id) await cargarExistente(id);
   else {
     poner({ ...POR_DEFECTO, participantes: 16, jornadas: 3, duracion: 20, metodoParejas: 'equilibrado', metodoGrupos: 'equilibrado' });
-    $('fecha').value = hoy();
+    $('fecha').value = vtHorario.hoy();
     window.vtControles?.actualizar($('fecha'));
   }
   pintarPistas();

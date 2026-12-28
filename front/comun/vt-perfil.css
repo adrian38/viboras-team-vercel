@@ -15,17 +15,8 @@
 /* El perfil de quien ha entrado. Todo con las variables de theme.css: lo que
    no tiene pieza alli son la cuadricula de cifras, los medidores, la lista de
    la ficha y la semana. */
-.perfil{display:flex;flex-direction:column;gap:var(--vt-md)}
+.perfil{display:flex;flex-direction:column;gap:var(--vt-lg)}
 
-.inicial{
-  flex:0 0 auto;width:56px;height:56px;
-  display:flex;align-items:center;justify-content:center;
-  border:2px solid var(--vt-gold);border-radius:var(--vt-r-full);
-  background:var(--vt-surface-3);
-  font-family:var(--vt-font-head);font-size:24px;font-weight:800;color:var(--vt-gold);
-}
-.inicial--sm{width:28px;height:28px;font-size:12px;border-width:1px}
-.inicial--gris{border-color:var(--vt-border-strong);color:var(--vt-muted)}
 /* Los dos chips van en una sola linea, como en el diseno. En Inter no caben
    en los 239px que deja la inicial; en la condensada de los titulos ocupan
    unos 25px menos cada uno y entran de sobra. */
@@ -112,3 +103,6 @@
      la caja tiene 224. A 24 caben. */
   .estrellas svg{width:24px;height:24px}
 }
+
+/* Sin companero ni rival que ensenar, tampoco su raya. */
+.vt-raya:not(:has(> :not([hidden]))){display:none}

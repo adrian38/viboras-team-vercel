@@ -14,7 +14,8 @@ push también refresca la lista.
 La caducidad se aplica al consultar la bandeja. La apertura se quita al llegar
 la hora de reserva, los avisos de convocatoria al empezar o cancelarse el
 partido, y la oferta de plaza en cuanto deja de ser accesible. «Partido
-completo» se quita si deja de haber cuatro. El aviso de cancelación conserva
+completo» se quita si deja de haber cuatro. «X está en lista de espera» se
+quita cuando X deja de esperar, queda una plaza o dejas de jugarlo. El aviso de cancelación conserva
 su plazo hasta la hora a la que habría empezado el partido, salvo que el
 jugador ya esté apuntado a otro partido vivo que se pise con él: un cancelado
 no se reabre, se crea otro a la misma hora, y entonces la cancelación pasa a

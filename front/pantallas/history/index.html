@@ -15,6 +15,7 @@
 <script src="/front/comun/vt-resultados.js"></script>
 <script src="/front/comun/vt-dom.js"></script>
 <script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-cuando.js"></script>
 <script src="/front/comun/vt-combo.js"></script>
 <script src="/front/comun/vt-marcador.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
@@ -39,18 +40,11 @@
 /* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
    solo lo de esta tabla: sus columnas y su sitio. */
 th:last-child{text-align:right}
-/* El marcador es el dato que se busca de un vistazo: oro y condensada. */
-td:nth-child(3){
-  text-align:right;
-  font-family:var(--vt-font-head);
-  font-size:19px;font-weight:700;letter-spacing:0.02em;
-  color:var(--vt-gold);
-  white-space:nowrap;
-}
+td:nth-child(3){text-align:right}
 
 /* La separacion entre Editar, Valorar y Eliminar: estaba en un style inline de
    cada boton, que en el movil se sumaba al gap y los escalonaba. */
-td:nth-child(4) button + button{margin-left:6px}
+td:nth-child(4) .vt-btn + .vt-btn{margin-left:var(--vt-sm)}
 
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
@@ -97,14 +91,14 @@ td:nth-child(4) button + button{margin-left:6px}
      «Guillermo P / Diego Gonzalez» para no partirse (medido en 375 px). */
   td:nth-child(1){grid-area:1 / 1;font-size:13px;color:var(--vt-muted)}
   td:nth-child(2){grid-area:1 / 2}
-  td:nth-child(3){grid-area:1 / 3;font-size:17px}
+  td:nth-child(3){grid-area:1 / 3}
   /* Acciones: la linea de abajo, entera, y la separacion por gap, que el
      margen lateral de Eliminar, en columna, escalonaba los botones. */
   td:nth-child(4){
     grid-area:2 / 1 / 2 / -1;
-    display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;
+    display:flex;flex-wrap:wrap;gap:var(--vt-sm);margin-top:var(--vt-xs);
   }
-  td:nth-child(4) button + button{margin-left:0}
+  td:nth-child(4) .vt-btn + .vt-btn{margin-left:0}
   .set-list{display:flex;justify-content:flex-end;gap:6px}
   .set-item{display:inline}
   .mobile-only{
@@ -118,7 +112,7 @@ td:nth-child(4) button + button{margin-left:6px}
   }
   .mobile-only:last-child{margin-bottom:0}
   .controls{gap:var(--vt-sm)}
-  .controls label{flex:1;min-width:120px}
+  .controls .vt-field{flex:1;min-width:120px}
 }
 </style>
 </head>
@@ -138,35 +132,37 @@ td:nth-child(4) button + button{margin-left:6px}
   <header class="vt-cabecera">
     <button class="vt-volver" type="button" data-volver="/" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
     <h1 class="vt-gold">Historial de partidos</h1>
-    <span class="vt-label">Registro oficial · Víboras Pádel</span>
+    <span class="vt-label" id="registroOficial">Registro oficial · Víboras Pádel</span>
   </header>
   <script src="/front/comun/vt-volver.js"></script>
+
+  <!-- Los amistosos (fase 5 de ai_context/amistosos.md), en
+       history-amistosos.js. Ranking primero y por defecto. -->
+  <div class="vt-segmentos" id="tipoHistorial" role="tablist" aria-label="Tipo de partido">
+    <button type="button" class="vt-segmentos__opcion" role="tab" data-filtro="ranking" aria-selected="true">Ranking</button>
+    <button type="button" class="vt-segmentos__opcion" role="tab" data-filtro="amistosos" aria-selected="false" tabindex="-1">Amistosos</button>
+  </div>
 
   <div class="vt-card vt-card--accent">
     <div class="vt-panel filter-box">
       <div class="controls" role="toolbar" aria-label="Filtros">
-      <label>
-        Año
-        <select id="year" class="vt-select"></select>
-      </label>
-
-      <label>
-        Mes
-        <select id="month" class="vt-select"></select>
-      </label>
-
-      <label class="vt-grow">
-        Jugador
-        <select id="player" class="vt-select"></select>
-      </label>
+        <div class="vt-field">
+          <label for="year">Año</label>
+          <select id="year" class="vt-select"></select>
+        </div>
+        <div class="vt-field">
+          <label for="month">Mes</label>
+          <select id="month" class="vt-select"></select>
+        </div>
+        <div class="vt-field vt-grow">
+          <label for="player">Jugador</label>
+          <div><select id="player" class="vt-select" data-vt-busqueda data-vt-vacio><option value="">Todos</option></select></div>
+        </div>
       </div>
     </div>
 
-    <div id="summary" class="muted"></div>
-    <div id="errorHistorial" class="vt-mt-sm" hidden>
-      <p class="vt-estado" role="status">No se pudo cargar el historial.</p>
-      <button type="button" class="vt-btn vt-btn--ghost vt-btn--sm" id="reintentarHistorial">Reintentar</button>
-    </div>
+    <div id="summary" class="vt-muted"></div>
+    <div id="errorHistorial" hidden></div>
 
     <div id="adminPanel" class="vt-mt-md" hidden>
       <button type="button" class="vt-btn" id="adminAddBtn">Agregar partido</button>
@@ -187,6 +183,9 @@ td:nth-child(4) button + button{margin-left:6px}
 </div>
 
 <script src="/front/comun/vt-estado-url.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
+<script src="/front/comun/vt-resultado-amistoso.js"></script>
+<script src="/front/pantallas/history/history-amistosos.js"></script>
 <script src="/front/pantallas/history/history.js"></script>
 <script src="/front/comun/excel-export.js" defer></script>
 

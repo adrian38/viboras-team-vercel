@@ -178,7 +178,7 @@ const CATEGORIAS = {
     celdas: (f) => [f.partidos, f.torneos],
     puntos: (f) => f.partidos + f.torneos,
     escribir: (v) => v.toLocaleString('es-ES'),
-    vacio: 'Nadie ha jugado todavia en este periodo'
+    vacio: 'Nadie ha jugado todavía en este periodo'
   },
   fairplay: {
     nombre: 'Fair play',
@@ -196,7 +196,7 @@ const CATEGORIAS = {
     celdas: (f) => [Math.round(f.inicio), Math.round(f.actual)],
     puntos: (f) => f.actual - f.inicio,
     escribir: conSigno,
-    vacio: 'Todavia no hay niveles que comparar'
+    vacio: 'Todavía no hay niveles que comparar'
   }
 };
 
@@ -219,7 +219,7 @@ function filaHtml(row, puesto, cat) {
         <td class="rank-col"><span class="vt-puesto vt-puesto--${medalla}">${puesto}</span></td>
         <td class="name-col">${escapeHtml(row.name)}</td>
         ${detalle}
-        <td class="points-col">${cat.escribir(row.puntos)}</td>
+        <td class="points-col vt-cifra">${cat.escribir(row.puntos)}</td>
       </tr>`;
 }
 
@@ -242,7 +242,8 @@ function pintarCategoria(clave) {
 
   const categoria = datos[clave];
   if (!categoria) {
-    tbody.innerHTML = `<tr><td colspan="${columnas}" class="vt-estado">No se pudieron cargar los datos de esta clasificación.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${columnas}"></td></tr>`;
+    vtCargando.fallo(tbody.querySelector('td'), 'No se pudieron cargar los datos de esta clasificación.', init);
     return;
   }
   const filas = ordenar(categoria, cat);
@@ -271,11 +272,6 @@ function toggleColumns() {
 function cambiarCategoria(clave) {
   categoriaActual = clave;
   vtEstadoUrl.poner({ categoria: clave === CATEGORIAS_RANKING[0] ? null : clave });
-  document.querySelectorAll('.cat-tab').forEach((b) => {
-    const suya = b.dataset.cat === clave;
-    b.classList.toggle('is-active', suya);
-    b.setAttribute('aria-selected', suya ? 'true' : 'false');
-  });
   pintarCategoria(clave);
 }
 
@@ -289,7 +285,7 @@ async function init() {
   try {
     const [nombres, partidos, comunidad] = await Promise.all([
       fetchActivePlayers(),
-      window.vtGlicko.leerPartidos({ estricto: true }),
+      window.vtGlicko.leerPartidos(),
       fetchComunidad(),
       window.vtNivel.listo,
       window.vtInicial.listo
@@ -315,4 +311,6 @@ async function init() {
   }
 }
 
+vtSegmentos.montar(document.getElementById('categorias'), document.getElementById('panelRanking'),
+  categoriaActual, cambiarCategoria);
 vtCargando.arranque(init, 'Calculando el ranking');

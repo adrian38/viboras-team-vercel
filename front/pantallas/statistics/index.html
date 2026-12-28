@@ -14,6 +14,7 @@
 <script src="/front/comun/vt-cargando.js"></script>
 <script src="/front/comun/vt-dom.js"></script>
 <script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-cuando.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
@@ -22,21 +23,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/front/comun/theme.css">
 <style>
-/* --card lo lee renderTable(), que monta el panel de la tabla con estilos en
-   linea (panel.style.background = 'var(--card)'). Se redefine aqui en vez de
-   tocar el script. */
-:root{--card:var(--vt-surface-2);--muted:var(--vt-muted)}
-
 .controls{display:flex;gap:var(--vt-md);flex-wrap:wrap;align-items:center;margin-bottom:var(--vt-sm)}
 
 /* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
    solo lo de esta tabla: sus columnas y su sitio. */
 .vt-table{margin-top:var(--vt-sm)}
-.muted{color:var(--vt-muted)}
 
-/* La caja de la tabla es .vt-table-wrap (theme.css), con el fondo de --card,
+/* La caja de la tabla es .vt-table-wrap (theme.css), con el fondo de --vt-surface-2,
    que es el mismo que lleva el nombre fijo al desplazarse de lado. */
-#tableContainer > .vt-table-wrap{background:var(--card)}
+#tableContainer > .vt-table-wrap{background:var(--vt-surface-2)}
 
 
 /* La fila es .vt-casillas (theme.css); aqui solo su sitio. */
@@ -52,18 +47,19 @@
    porque sobre carbono se quedaba corta. */
 .metric-col{min-width:120px;padding-right:12px}
 .name-col{max-width:280px}
-.td-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+/* Un nombre largo o una pareja no caben en una linea: saltan a otra, que
+   cortados no se sabia de quien era la fila. */
+.td-name{overflow-wrap:break-word;font-weight:500}
 /* En el movil la tabla se desplaza de lado (unos 600 px en una caja de 300):
    el nombre se queda fijo a la izquierda para saber de quien es cada fila.
    Necesita fondo opaco, el mismo del panel, o las cifras pasan por debajo. */
-th.name-col,td.td-name{position:sticky;left:0;z-index:2}
-td.td-name{background:var(--card)}
+th.name-col,td.td-name{position:sticky;left:0;z-index:var(--vt-z-contenido)}
+td.td-name{background:var(--vt-surface-2)}
 @media(max-width:720px){th.name-col,td.td-name{max-width:110px}}
-.center{text-align:center}
 .metric-cell{position:relative;padding:6px 12px}
-.metric-cell .bar{position:absolute;left:0;top:3px;bottom:3px;right:8px;z-index:0;border-radius:var(--vt-r);opacity:0.34}
+.metric-cell .bar{position:absolute;left:0;top:3px;bottom:3px;right:8px;border-radius:var(--vt-r);opacity:0.34}
 /* La cifra va en blanco sobre la barra: es lo que se lee, no la barra. */
-.metric-cell .label{position:relative;z-index:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--vt-text-strong)}
+.metric-cell .label{position:relative;font-weight:700;font-variant-numeric:tabular-nums;color:var(--vt-text-strong)}
 .metric-cell.empty{color:var(--vt-muted);font-weight:600}
 
 .graficas{padding-top:var(--vt-sm)}
@@ -113,10 +109,10 @@ td.td-name{background:var(--card)}
   <div class="vt-card vt-card--accent">
 
     <div class="controls">
-      <div class="vt-segmentos" role="tablist" aria-label="Vista de estadísticas">
-        <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="players">Individual</button>
-        <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="teams">Por parejas</button>
-        <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="graficas">Gráficas</button>
+      <div class="vt-segmentos" id="vistaEstadisticas" role="tablist" aria-label="Vista de estadísticas">
+        <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="true" data-filtro="players">Individual</button>
+        <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="teams" tabindex="-1">Por parejas</button>
+        <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="graficas" tabindex="-1">Gráficas</button>
       </div>
     </div>
 
@@ -129,16 +125,17 @@ td.td-name{background:var(--card)}
       <button type="button" class="vt-btn" id="refreshStatsBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">tune</span>Aplicar</button>
     </div>
 
-    <div id="tableContainer"></div>
+    <div id="tableContainer" role="tabpanel"></div>
 
     <!-- Pestaña «Gráficas» (graficas.js): imágenes que suben los
          administradores. Subir y borrar lo comprueba el servidor; esconder
          el botón aquí no cierra nada. -->
-    <section class="graficas" id="graficas" hidden>
+    <section class="graficas" id="graficas" role="tabpanel" hidden>
       <div class="graficas__admin" id="graficasAdmin" hidden>
         <button class="vt-btn vt-btn--sm" id="graficasElegir" type="button"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">cloud_upload</span>Subir gráficas</button>
         <input id="graficasFichero" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
         <small class="vt-estado" id="graficasEstado" role="status"></small>
+        <p class="vt-nota-aviso vt-nota-aviso--error" id="graficasError" role="alert"></p>
       </div>
       <div class="graficas__lista" id="graficasLista"><p class="vt-estado">Cargando…</p></div>
     </section>
@@ -147,6 +144,8 @@ td.td-name{background:var(--card)}
 </div>
 
 <script src="/front/comun/vt-visor.js"></script>
+<script src="/front/comun/vt-estado-url.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
 <script src="/front/pantallas/statistics/statistics.js"></script>
 <script src="/front/pantallas/statistics/graficas.js"></script>
 

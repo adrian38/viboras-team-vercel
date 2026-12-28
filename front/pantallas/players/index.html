@@ -27,40 +27,14 @@
        puede encoger. */
 
 
-    .toolbar {
-      display: flex;
-      align-items: end;
-      gap: var(--vt-md);
-      flex-wrap: wrap;
-      margin-bottom: var(--vt-md);
-    }
-
-    /* Acotado a la barra: con `label` a secas tambien pintaba en mayusculas y
-       en columna la casilla del dialogo de avisos (vt-casilla), que no es de
-       esta pagina. Lo mismo el svg, que alcanzaba a cualquier otro. */
-    .toolbar label {
-      display: flex;
-      flex-direction: column;
-      gap: var(--vt-xs);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--vt-muted);
-    }
-
-    /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
-       su ancho y su sitio. */
-    .vt-jugador-grafica { min-width: 220px; }
-
-    /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
-
+    /* El campo es .vt-field con vtCombo y los botones .vt-btn (theme.css):
+       aqui solo su sitio. */
     .chart-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin: 10px 0 8px;
+      gap: var(--vt-sm);
+      margin: var(--vt-md) 0;
     }
 
 
@@ -105,7 +79,7 @@
 
     .summary-delta {
       display: inline-block;
-      margin-left: 8px;
+      margin-left: var(--vt-sm);
       font-weight: 700;
       letter-spacing: 0.02em;
     }
@@ -114,9 +88,9 @@
     .chart-point { cursor: pointer; }
 
     .match-list {
-      margin-top: 14px;
+      margin-top: var(--vt-md);
       display: grid;
-      gap: 10px;
+      gap: var(--vt-sm);
     }
 
     /* Cada partido del dia es un .vt-panel (theme.css); aqui su letra. Hasta
@@ -135,7 +109,7 @@
        dorado (players.js). Hasta el 2026-12-06 era una pildora propia en
        plata, bronce y oro; aqui solo queda su sitio. */
     .event-tag {
-      margin-right: 8px;
+      margin-right: var(--vt-sm);
       vertical-align: middle;
     }
 
@@ -153,7 +127,7 @@
     /* Lo que aporto cada partido al cambio del dia (players-aportes.js). */
     .match-delta {
       display: inline-block;
-      margin-left: 10px;
+      margin-left: var(--vt-sm);
       font-weight: 700;
       white-space: nowrap;
     }
@@ -162,14 +136,11 @@
 
     .match-score-separator {
       display: inline-block;
-      margin: 0 6px;
+      margin: 0 var(--vt-xs);
     }
 
     @media (max-width: 720px) {
-      .page-header { align-items: flex-start; }
-      .toolbar { align-items: stretch; }
-      .vt-jugador-grafica { width: 100%; min-width: 0; }
-      .chart-shell { padding: 8px; }
+      .chart-shell { padding: var(--vt-sm); }
       .chart-shell svg { min-width: 620px; }
 
       /* Sin bajar la letra: hasta el 2026-12-07 el resumen y los partidos
@@ -185,7 +156,7 @@
 
       .match-score-block {
         display: block;
-        margin: 6px 0 0 0;
+        margin: var(--vt-xs) 0 0;
         text-align: center;
       }
     }
@@ -209,13 +180,14 @@
       <span class="vt-label">Evolución del rating · Víboras Pádel</span>
     </header>
     <script src="/front/comun/vt-volver.js"></script>
+    <script src="/front/comun/vt-estado-url.js"></script>
+    <script src="/front/comun/vt-combo.js"></script>
 
     <div class="vt-card">
 
-      <div class="toolbar">
-        <label>
-          <select id="playerSelect" class="vt-select vt-jugador-grafica" aria-label="Jugador"></select>
-        </label>
+      <div class="vt-field">
+        <label for="playerSelect">Jugador</label>
+        <div><select id="playerSelect" class="vt-select" data-vt-busqueda aria-label="Jugador"></select></div>
       </div>
 
       <div class="chart-toolbar">

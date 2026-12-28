@@ -7,8 +7,8 @@ del móvil, en el mismo momento en que nace.
 una convención, es la única puerta.** `crearAviso(playerIds, texto, enlace)`
 en `_avisos.js` guarda la fila y manda el push a la vez; nadie hace el
 `INSERT INTO avisos` por su cuenta. `avisarEdicion`, `avisarResultadoNuevo` y
-`marcarProcesado` (`_buzon.js`, el «gracias» de una queja procesada) la
-llaman. Antes `_buzon.js` repetía el mismo `INSERT` + `pushAJugadores` que
+`marcarProcesado` y `editarRespuesta` (`_buzon.js`, el «gracias» de una queja
+procesada y su respuesta corregida) la llaman. Antes `_buzon.js` repetía el mismo `INSERT` + `pushAJugadores` que
 `_avisos.js`: si un aviso nuevo se guardaba sin pasar por ahí, no llevaba push
 y nadie lo notaba hasta que alguien preguntaba por qué no le había llegado
 nada (así se encontró el hueco de `avisarResultadoNuevo`, más abajo). Los
@@ -536,3 +536,9 @@ en un móvil con la app instalada.
 Relacionado: [[valoraciones_y_avisos]], [[service_worker]],
 [[cuentas_y_sesiones]], [[entorno_local_docker_y_proxies_neon]],
 [[iconos_pwa]], [[barra_de_navegacion]].
+
+## `sinRespuesta` no es `sinClaves`
+
+Hasta el 2026-12-28, si la petición de la clave no llegaba (sin red), a los
+administradores les salía «faltan VAPID_PUBLIC_KEY…» con las claves puestas.
+Ahora es otro estado, con una fila que se pulsa para reintentar.

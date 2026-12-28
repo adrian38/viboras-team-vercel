@@ -12,6 +12,7 @@
 <script src="/front/comun/auth-client.js" defer></script>
 <script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-cargando.js"></script>
+<script src="/front/comun/vt-combo.js"></script>
 <script src="/front/comun/vt-resultados.js"></script>
 <script src="/front/comun/vt-api.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
@@ -34,11 +35,11 @@
    caen uno debajo de otro. Hasta el 2026-12-06 el movil les quitaba el
    minimo, compartian fila y a 320 px el nombre del torneo se partia en
    cuatro lineas. */
-.controls label{flex:1;min-width:min(220px,100%)}
+.controls .vt-field{flex:1;min-width:min(220px,100%)}
 /* El boton que lleva a la clasificacion propia de un pozo, y el rotulo de
    cada ronda en los resultados. */
-#ratingContainer .vt-btn{margin-top:10px}
-.ronda{font-weight:700;margin:8px 0}
+#ratingContainer .vt-btn{margin-top:var(--vt-sm)}
+.ronda{font-weight:700;margin:var(--vt-sm) 0}
 
 /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
    su ancho y su sitio. */
@@ -49,18 +50,8 @@
 /* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
    solo lo de esta tabla: sus columnas y su sitio. */
 
-/* La tabla de resultados vive en #tableContainer y tiene dos columnas: la
-   segunda es el marcador. La clasificacion va aparte, en #ratingContainer,
-   y tiene otras columnas, de ahi que la regla este acotada. */
-#tableContainer td:nth-child(2){
-  font-family:var(--vt-font-head);
-  font-size:19px;font-weight:700;letter-spacing:0.02em;
-  color:var(--vt-gold);
-  white-space:nowrap;
-}
-
 /* El puesto es .vt-puesto (theme.css); aqui su sitio. */
-.rating-name .vt-puesto{margin-right:10px}
+.rating-name .vt-puesto{margin-right:var(--vt-sm)}
 .rating-name{display:flex;align-items:center}
 
 /* Hasta el 2026-12-06 eran cuatro media queries que se pisaban entre si
@@ -70,9 +61,8 @@
    sin el padding propio; .th-day, .team-break y .th-res no los pinta nadie. */
 @media(max-width:720px){
   .set-list{display:inline;font-size:calc(1rem - 3pt)}
-  .set-item{display:inline;margin:0 8px 6px 0}
-  .mobile-only{display:inline-block;margin-right:8px}
-  .rating-name .vt-puesto{margin-right:6px}
+  .set-item{display:inline;margin:0 var(--vt-sm) var(--vt-xs) 0}
+  .mobile-only{display:inline-block;margin-right:var(--vt-sm)}
 }
 </style>
 </head>
@@ -99,31 +89,27 @@
   <div class="vt-card vt-card--accent">
     <div class="vt-panel filter-box">
       <div class="controls" role="toolbar" aria-label="Filtros">
-        <label>
-          Torneo
+        <div class="vt-field">
+          <label for="eventSelect">Torneo</label>
           <select id="eventSelect" class="vt-select"></select>
-        </label>
-
-        <label>
-          Jugador
-          <select id="player" class="vt-select"></select>
-        </label>
+        </div>
+        <div class="vt-field">
+          <label for="player">Jugador</label>
+          <div><select id="player" class="vt-select" data-vt-busqueda data-vt-vacio><option value="">Todos</option></select></div>
+        </div>
       </div>
     </div>
 
-    <div id="summary" class="muted vt-mt-sm"></div>
-    <div id="errorTorneos" class="vt-mt-sm" hidden>
-      <p class="vt-estado" role="status"></p>
-      <button type="button" class="vt-btn vt-btn--ghost vt-btn--sm" id="reintentarTorneos">Reintentar</button>
-    </div>
+    <div id="summary" class="vt-muted vt-mt-sm"></div>
+    <div id="errorTorneos" hidden></div>
 
     <div id="tournamentViewToggle" class="vt-segmentos" role="tablist" aria-label="Vista del torneo" hidden>
-      <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="true" data-view="rating">Clasificación</button>
-      <button type="button" class="vt-segmentos__opcion view-btn" role="tab" aria-selected="false" data-view="results">Resultados</button>
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="true" data-filtro="rating">Clasificación</button>
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="results" tabindex="-1">Resultados</button>
     </div>
 
-    <div id="ratingContainer" class="table-wrap vt-mt-sm"></div>
-    <div id="tableContainer" class="table-wrap vt-mt-md"></div>
+    <div id="ratingContainer" class="table-wrap vt-mt-sm" role="tabpanel"></div>
+    <div id="tableContainer" class="table-wrap vt-mt-md" role="tabpanel"></div>
 
     <div class="vt-acciones">
       <button class="vt-btn" id="downloadBtn"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">download</span>Descargar resultados</button>
@@ -132,7 +118,9 @@
 </div>
 
 <script src="/front/comun/vt-estado-url.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
 <script src="/front/pantallas/tournaments/tournaments.js"></script>
+<script src="/front/comun/excel-export.js" defer></script>
 <script type="module" src="/front/comun/vt-controles.js"></script>
 </body>
 </html>

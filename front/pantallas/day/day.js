@@ -151,15 +151,24 @@ async function loadNames(){
   await window.vtPreseleccionarJugador(sel)
 }
 
+// Las franjas se quedan sin pintar hasta que se sabe lo guardado: marcar
+// encima de una carga fallida borraria lo que ya habia.
+async function cargarDia(){
+  const caja = document.getElementById('falloDia')
+  caja.hidden = true
+  slotsDiv.hidden = false
+  try{
+    await Promise.all(readonly ? [loadSlots()] : [loadSlots(), loadNames()])
+    enviarVoto.disabled = readonly
+  }catch(err){
+    if(err?.message?.startsWith('Tu cuenta')) return errorDisponibilidad(err.message)
+    slotsDiv.hidden = true
+    vtCargando.fallo(caja, 'No se pudo cargar la disponibilidad.', cargarDia)
+    caja.hidden = false
+  }
+}
+
 enviarVoto.addEventListener('click', submitVote)
 document.addEventListener('DOMContentLoaded', ()=>{
-  vtCargando.arranque(async ()=>{
-    if(pasado) return
-    try{
-      await Promise.all(readonly ? [loadSlots()] : [loadSlots(), loadNames()])
-      enviarVoto.disabled = readonly
-    }catch(err){
-      errorDisponibilidad(err?.message?.startsWith('Tu cuenta') ? err.message : 'No se pudo cargar la disponibilidad. Recarga para intentarlo otra vez.')
-    }
-  }, 'Cargando el día')
+  if(!pasado) vtCargando.arranque(cargarDia, 'Cargando el día')
 })

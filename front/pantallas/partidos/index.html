@@ -42,7 +42,7 @@
 </div>
 </nav>
 
-<div class="vt-page vt-page--narrow">
+<div class="vt-page">
 
   <header class="vt-cabecera">
     <h1 class="vt-gold">Mis partidos</h1>
@@ -50,11 +50,17 @@
   </header>
 
   <div class="cabecera-acciones">
-    <button type="button" class="vt-btn vt-btn--ancho" onclick="window.location='/partido-nuevo'">
+    <a class="vt-btn vt-btn--ancho" href="/partido-nuevo">
       <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">add</span>Crear partido
-    </button>
-    <button type="button" class="vt-btn vt-btn--ghost vt-btn--ancho" onclick="window.location='/partidos-abiertos'">
+    </a>
+    <a class="vt-btn vt-btn--ghost vt-btn--ancho" href="/partidos-abiertos">
       <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">group</span>Ver partidos abiertos del grupo
+      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">chevron_right</span>
+    </a>
+    <!-- El Historial en Amistosos y filtrado por ti (fase 5 de
+         ai_context/amistosos.md): partidos.js le pone tu nombre. -->
+    <button type="button" class="vt-btn vt-btn--ghost vt-btn--ancho" id="misAmistosos">
+      <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">history</span>Mis amistosos
       <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">chevron_right</span>
     </button>
   </div>
@@ -70,8 +76,11 @@
 
 </div>
 
+<script src="/front/comun/vt-dom.js"></script>
+<script src="/front/comun/vt-foto.js"></script>
 <script src="/front/comun/vt-partido-tarjeta.js"></script>
 <script src="/front/comun/vt-partido-compartir.js"></script>
+<script src="/front/comun/vt-calendario.js"></script>
 <script src="/front/comun/vt-combo.js"></script>
 <script src="/front/comun/vt-apuntar-a.js"></script>
 <script src="/front/comun/vt-estado-url.js"></script>

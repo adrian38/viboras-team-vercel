@@ -26,10 +26,6 @@
   align-items:center;
   gap:var(--vt-md);
   margin-bottom:var(--vt-md);
-  /* .vt-panel (theme.css), mas baja: es una barra de filtros. */
-  padding:var(--vt-sm) var(--vt-md);
-  font-size:13px;
-  color:var(--vt-text);
 }
 
 /* La tabla es .vt-table (theme.css): cabecera, celdas, rayas y hover. Aqui
@@ -37,15 +33,7 @@
 
 .rank-col{width:64px;text-align:center}
 .name-col{font-weight:500;color:var(--vt-text)}
-/* Los puntos son el dato de la pagina. */
-td.points-col{
-  width:96px;text-align:center;
-  font-family:var(--vt-font-head);
-  font-size:19px;font-weight:700;
-  color:var(--vt-gold);
-  font-variant-numeric:tabular-nums;
-}
-th.points-col{text-align:center}
+.points-col{width:96px;text-align:center}
 .detail-col{width:90px;text-align:center;color:var(--vt-muted);font-variant-numeric:tabular-nums}
 
 /* El puesto es .vt-puesto (theme.css). */
@@ -53,7 +41,6 @@ th.points-col{text-align:center}
 /* Lógica visual de las columnas de detalle */
 .hide-detail .detail-col { display: none; }
 
-.muted{color:var(--vt-muted)}
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
 
@@ -65,7 +52,7 @@ th.points-col{text-align:center}
 
 @media(max-width:720px){
   td{font-size:13px}
-  td.points-col{font-size:16px;width:70px}
+  .points-col{width:70px}
   .rank-col{width:44px}
 }
 </style>
@@ -106,14 +93,14 @@ th.points-col{text-align:center}
 
     <!-- Las tres categorias del reglamento. Cada una es una clasificacion
          aparte, con su propio podium. -->
-    <div class="vt-segmentos cat-tabs" role="tablist" aria-label="Categoría del ranking">
-      <button class="vt-segmentos__opcion cat-tab is-active" type="button" role="tab" aria-selected="true" data-cat="actividad" onclick="cambiarCategoria('actividad')">Actividad</button>
-      <button class="vt-segmentos__opcion cat-tab" type="button" role="tab" aria-selected="false" data-cat="fairplay" onclick="cambiarCategoria('fairplay')">Fair play</button>
-      <button class="vt-segmentos__opcion cat-tab" type="button" role="tab" aria-selected="false" data-cat="revelacion" onclick="cambiarCategoria('revelacion')">Revelación</button>
+    <div class="vt-segmentos cat-tabs" id="categorias" role="tablist" aria-label="Categoría del ranking">
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="true" data-filtro="actividad">Actividad</button>
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="fairplay" tabindex="-1">Fair play</button>
+      <button type="button" class="vt-segmentos__opcion" role="tab" aria-selected="false" data-filtro="revelacion" tabindex="-1">Revelación</button>
     </div>
 
     <!-- Contenedor del Ranking -->
-    <div class="vt-table-wrap">
+    <div class="vt-table-wrap" id="panelRanking" role="tabpanel">
       <table id="rankingTable" class="vt-table hide-detail" aria-label="Ranking">
         <thead id="rankingHead"></thead>
         <tbody id="rankingBody">
@@ -124,9 +111,9 @@ th.points-col{text-align:center}
 
     <!-- Footer -->
     <div class="vt-acciones">
-      <button class="vt-btn vt-btn--quiet" onclick="window.location.href='/ranking-info'">
+      <a class="vt-btn vt-btn--quiet" href="/ranking-info">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">lightbulb</span>¿Cómo funciona el ranking?
-      </button>
+      </a>
     </div>
 
   </div>
@@ -136,6 +123,7 @@ th.points-col{text-align:center}
 <script src="/front/comun/rating-inicial.js"></script>
 <script src="/front/comun/vt-api.js"></script>
 <script src="/front/comun/vt-estado-url.js"></script>
+<script src="/front/comun/vt-segmentos.js"></script>
 <script src="/front/pantallas/ranking/ranking.js"></script>
 
 </body>

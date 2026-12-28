@@ -1,5 +1,5 @@
 import { sql } from './_sql.js';
-import { ensureSchema, getPlayerId, nombreDeJugadorValido, readBody, toInt, EVENTOS_DE_TORNEO } from './_db.js';
+import { ensureSchema, getPlayerId, jugadorConEseNombre, nombreDeJugadorValido, readBody, toInt, EVENTOS_DE_TORNEO } from './_db.js';
 import { validateBo1Score, validateBo3Score } from './_score.js';
 import { partidoDelCuerpo, problemaDelPartido, noJuegaEn } from './_resultado.js';
 import { submitResults, cerrarConvocatoriaDe, conflictoDeConvocatoria, borrarResultadoConConvocatoria } from './_resultados-lote.js';
@@ -7,6 +7,7 @@ import { exigirSesion, cerrarSesionesDe } from './_auth.js';
 import { validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avisos.js';
 import { recalcularSinRuido } from './_rating.js';
+import { darDeBaja, sinAcceso } from './_baja.js';
 import { createPozo, editPozoPlayers, submitPozoResult } from './_pozo-api.js';
 import { escribirApocalipsis } from './_apocalipsis-api.js';
 import { guardarDisponibilidad, hoyEnMadrid } from './_disponibilidad.js';
@@ -63,22 +64,27 @@ async function submitName(req, res, user) {
   try {
     await ensureSchema();
     const data = await readBody(req);
-    const name = data && data.name ? String(data.name).trim() : '';
+    const name = data && data.name ? String(data.name).trim().replace(/\s+/g, ' ') : '';
     if (!name) {
-      res.status(200).json({ ok: false, error: 'empty' });
+      res.status(400).json({ ok: false, error: 'empty', message: 'Introduce un nombre completo.' });
       return;
     }
-    const existing = await sql`SELECT id, active FROM players WHERE name = ${name}`;
-    if (existing.rows.length === 0 && !nombreDeJugadorValido(name)) {
+    const existente = await jugadorConEseNombre(name);
+    if (!existente && !nombreDeJugadorValido(name)) {
       res.status(400).json({ ok: false, error: 'bad_name', message: 'El nombre tiene que tener entre 2 y 60 caracteres, sin < > " \' ` ni &.' });
       return;
     }
     let added = false;
-    if (existing.rows.length === 0) {
+    if (existente && (existente.active || existente.name !== name)) {
+      const baja = existente.active ? '' : ' Está dado de baja: reactívalo desde su ficha.';
+      res.status(409).json({ ok: false, error: 'name_taken', message: `Ya hay un jugador con ese nombre (${existente.name}).${baja}` });
+      return;
+    }
+    if (!existente) {
       const result = await sql`INSERT INTO players (name, active) VALUES (${name}, TRUE) RETURNING id`;
       added = result.rowCount > 0;
-    } else if (existing.rows[0].active === false) {
-      await sql`UPDATE players SET active = TRUE WHERE name = ${name}`;
+    } else {
+      await sql`UPDATE players SET active = TRUE WHERE id = ${existente.id}`;
       added = true;
     }
     res.status(200).json({ ok: true, added });
@@ -298,8 +304,9 @@ async function deleteName(req, res, user) {
       res.status(200).json({ ok: false, error: 'empty' });
       return;
     }
-    const result = await sql`UPDATE players SET active = FALSE WHERE name = ${name} RETURNING id`;
-    res.status(200).json({ ok: true, deleted: result.rowCount > 0 });
+    const result = await sql`UPDATE players SET active = FALSE WHERE name = ${name} RETURNING id, name`;
+    const salidas = result.rowCount ? await darDeBaja(result.rows[0]) : {};
+    res.status(200).json({ ok: true, deleted: result.rowCount > 0, ...salidas });
   } catch (err) {
     console.error('write:deleteName error', err);
     res.status(500).json({ ok: false, error: 'server_error' });
@@ -313,20 +320,22 @@ async function deleteName(req, res, user) {
 // crean la ficha y mandan el correo. «Bloqueada» no tiene pantalla en la app.
 const ROLES = ['member', 'admin'];
 
-// Sin mayusculas, tildes ni espacios de mas, como claveDeNombre en auth.js.
-const claveDeNombre = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase().replace(/\s+/g, ' ').trim();
-
-async function editarFicha(playerId, data) {
+// La ficha y la cuenta se comprueban las dos antes de guardar ninguna: cada una
+// devuelve { fallo } o { guardar }. Hasta el 2026-12-28 la ficha se guardaba
+// primero, y si fallaba la cuenta el jugador quedaba dado de baja con sus
+// plazas puestas mientras la pantalla decia «No se pudo guardar».
+async function fichaEditada(playerId, data) {
   const name = String(data.name || '').trim().replace(/\s+/g, ' ');
   if (name.length < 2 || name.length > 60 || /[<>"'`&]/.test(name)) {
-    return 'El nombre tiene que tener entre 2 y 60 caracteres, sin < > " \' ` ni &.';
+    return { fallo: 'El nombre tiene que tener entre 2 y 60 caracteres, sin < > " \' ` ni &.' };
   }
-  const { rows } = await sql`SELECT id, name FROM players WHERE id <> ${playerId}`;
-  const otro = rows.find((r) => claveDeNombre(r.name) === claveDeNombre(name));
-  if (otro) return `Ya hay otro jugador con ese nombre (${otro.name}).`;
-  const hecho = await sql`UPDATE players SET name = ${name}, active = ${data.active !== false} WHERE id = ${playerId}`;
-  return hecho.rowCount ? null : 'Ese jugador ya no existe.';
+  const otro = await jugadorConEseNombre(name, playerId);
+  if (otro) return { fallo: `Ya hay otro jugador con ese nombre (${otro.name}).` };
+  const { rowCount } = await sql`SELECT 1 FROM players WHERE id = ${playerId}`;
+  if (!rowCount) return { fallo: 'Ese jugador ya no existe.' };
+  return {
+    guardar: () => sql`UPDATE players SET name = ${name}, active = ${data.active !== false} WHERE id = ${playerId}`
+  };
 }
 
 // Las respuestas de la inscripcion, con las mismas reglas que el alta: todas
@@ -339,22 +348,25 @@ async function inscripcionEditada(userId, datos) {
   return repetido ? { fallo: 'Ese teléfono ya está en otra cuenta.' } : { form: insc.form };
 }
 
-async function editarCuenta(userId, data, admin) {
+async function cuentaEditada(userId, data, admin) {
   const { rows } = await sql`SELECT role FROM users WHERE id = ${userId}`;
-  if (!rows.length) return 'Esa cuenta ya no existe.';
+  if (!rows.length) return { fallo: 'Esa cuenta ya no existe.' };
   const role = String(data.role || rows[0].role);
-  if (!ROLES.includes(role)) return 'Tipo de usuario no válido.';
-  if (userId === admin.id && role !== rows[0].role) return 'No puedes cambiar el tipo de tu propia cuenta.';
+  if (!ROLES.includes(role)) return { fallo: 'Tipo de usuario no válido.' };
+  if (userId === admin.id && role !== rows[0].role) return { fallo: 'No puedes cambiar el tipo de tu propia cuenta.' };
   const { form, fallo } = await inscripcionEditada(userId, data.form);
-  if (fallo) return fallo;
-  if (data.status !== undefined && data.status !== 'pending') return 'Estado no válido.';
-  if (data.status === 'pending' && userId === admin.id) return 'No puedes cambiar el estado de tu propia cuenta.';
-  await sql`
-    UPDATE users SET role = ${role},
-      signup_form = COALESCE(${form ? JSON.stringify(form) : null}::jsonb, signup_form)
-    WHERE id = ${userId}`;
-  if (data.status === 'pending') await volverAPendiente(userId);
-  return null;
+  if (fallo) return { fallo };
+  if (data.status !== undefined && data.status !== 'pending') return { fallo: 'Estado no válido.' };
+  if (data.status === 'pending' && userId === admin.id) return { fallo: 'No puedes cambiar el estado de tu propia cuenta.' };
+  return {
+    guardar: async () => {
+      await sql`
+        UPDATE users SET role = ${role},
+          signup_form = COALESCE(${form ? JSON.stringify(form) : null}::jsonb, signup_form)
+        WHERE id = ${userId}`;
+      if (data.status === 'pending') await volverAPendiente(userId);
+    }
+  };
 }
 
 // Desde el 2026-10-18 (lo pidio Adrian). Deja de poder entrar: sus sesiones
@@ -367,6 +379,14 @@ async function volverAPendiente(userId) {
   if (hecho.rowCount) await cerrarSesionesDe(userId);
 }
 
+// Despues de guardar: asi nadie le vuelve a apuntar entre medias.
+async function salidasDe(playerId, userId, data) {
+  if (playerId && data.active === false) {
+    return darDeBaja({ id: playerId, name: String(data.name).trim().replace(/\s+/g, ' ') });
+  }
+  return userId && data.status === 'pending' ? sinAcceso(userId) : {};
+}
+
 async function updatePlayer(req, res, user) {
   if (user.role !== 'admin') {
     res.status(403).json({ ok: false, error: 'forbidden' });
@@ -377,13 +397,16 @@ async function updatePlayer(req, res, user) {
     const data = await readBody(req);
     const playerId = toInt(data && data.playerId);
     const userId = toInt(data && data.userId);
-    const fallo = (playerId ? await editarFicha(playerId, data) : null)
-      || (userId ? await editarCuenta(userId, data, user) : null);
+    const partes = [];
+    if (playerId) partes.push(await fichaEditada(playerId, data));
+    if (userId) partes.push(await cuentaEditada(userId, data, user));
+    const { fallo } = partes.find((p) => p.fallo) || {};
     if (fallo) {
       res.status(400).json({ ok: false, error: 'bad_edit', message: fallo });
       return;
     }
-    res.status(200).json({ ok: true });
+    for (const parte of partes) await parte.guardar();
+    res.status(200).json({ ok: true, ...await salidasDe(playerId, userId, data) });
   } catch (err) {
     console.error('write:updatePlayer error', err);
     res.status(500).json({ ok: false, error: 'server_error' });

@@ -73,6 +73,15 @@ en vez del error de Postgres (`motivo`).
 Tres tablas: `users` (una persona), `identities` (sus puertas de entrada) y
 `sessions`.
 
+## Sin respuesta no es lo mismo que sin sesión (desde el 2026-12-28)
+
+`/api/auth?action=me` contesta 200 con `{user: null}` a quien no ha entrado.
+Un fallo de red o un 500 es otra cosa: `vtMe` da `null` igual, pero pone
+`window.vtMeFallo`. La pantalla manda a `/cuenta?volver=…&fallo=1`, que
+pregunta otra vez: con sesión trae de vuelta, y si sigue sin respuesta sale «No
+se pudo comprobar tu sesión» con «Reintentar» en vez del formulario de entrar.
+Tampoco se borra el número del icono de la app.
+
 ## Las tablas NO están en `ensureSchema()`
 
 Aunque `api/_db.js` sea «el esquema que corre»
@@ -116,7 +125,7 @@ existe y deciden las comprobaciones de siempre.
 
 El nombre escrito se compara con **todos** los jugadores y con los nombres
 pedidos por cuentas pendientes, **sin mayúsculas, tildes ni espacios de más**
-(`claveDeNombre` en `api/auth.js`): «adrian  c» choca con «Adrián C». Se
+(`claveDeNombre` en `api/_db.js`): «adrian  c» choca con «Adrián C». Se
 compara en JavaScript porque `LOWER()` no quita tildes y `unaccent` habría que
 instalarlo en Neon y en local. Al probarlo con `curl` desde Git Bash, las
 tildes llegan mal codificadas y el caso parece fallar: hay que escaparlas en

@@ -130,8 +130,8 @@ function pintarJugadores() {
 
   const faltan = hacenFalta() - estado.elegidos.length;
   const cuenta = document.getElementById('cuenta');
-  if (faltan > 0) cuenta.textContent = `${estado.elegidos.length} de ${hacenFalta()}: faltan ${faltan}.`;
-  else if (faltan < 0) cuenta.textContent = `${estado.elegidos.length} de ${hacenFalta()}: sobran ${-faltan}.`;
+  if (faltan > 0) cuenta.textContent = `${estado.elegidos.length} de ${hacenFalta()}: ${faltan === 1 ? 'falta 1' : 'faltan ' + faltan}.`;
+  else if (faltan < 0) cuenta.textContent = `${estado.elegidos.length} de ${hacenFalta()}: ${faltan === -1 ? 'sobra 1' : 'sobran ' + -faltan}.`;
   else cuenta.textContent = `${hacenFalta()} jugadores, los que hacen falta.`;
   cuenta.className = faltan === 0 ? 'vt-chip vt-chip--gold' : 'vt-chip';
   pintarDisponibles();
@@ -145,9 +145,9 @@ function filaDePuntos(pista, gana, pierde) {
     value: valor === null ? '' : String(valor), 'aria-label': `${etiqueta} en la pista ${pista}`
   });
   return el('tr', {},
-    el('td', { texto: String(pista) }),
-    el('td', {}, campo('gana', gana, 'Puntos por ganar')),
-    el('td', {}, campo('pierde', pierde, 'Puntos por perder')));
+    el('td', { class: 'vt-num', texto: String(pista) }),
+    el('td', { class: 'vt-num' }, campo('gana', gana, 'Puntos por ganar')),
+    el('td', { class: 'vt-num' }, campo('pierde', pierde, 'Puntos por perder')));
 }
 
 function pintarPuntos() {
@@ -231,12 +231,6 @@ async function crear() {
 
 // --- Arranque ------------------------------------------------------------
 
-function hoy() {
-  const d = new Date();
-  const dos = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
-}
-
 // «Pozo <fecha de hoy>» lo propondrian igual todos los pozos del dia, y el
 // segundo no se podria crear. Se mira cuales hay ya y se numera.
 function primerNombreLibre(base, usados) {
@@ -248,7 +242,7 @@ function primerNombreLibre(base, usados) {
 }
 
 async function nombrePorDefecto() {
-  const base = 'Pozo ' + new Date().toLocaleDateString('es-ES');
+  const base = 'Pozo ' + new Date().toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' });
   try {
     const cuerpo = await vtApi.pedir('/api/read?action=getPozos&ts=' + Date.now());
     return primerNombreLibre(base, new Set((cuerpo.pozos || []).map((p) => p.nombre)));
@@ -370,17 +364,17 @@ async function arrancar() {
     document.getElementById('soloAdmin').hidden = false;
     return;
   }
-  document.getElementById('fecha').value = hoy();
+  await vtCargando.formulario(document.getElementById('formulario'), prepararFormulario);
+}
+
+// Sin la lista de jugadores no hay a quien elegir: si falla, lanza y en vez
+// del formulario sale el fallo con «Reintentar».
+async function prepararFormulario() {
+  document.getElementById('fecha').value = vtHorario.hoy();
   window.vtControles?.actualizar(document.getElementById('fecha'));
   document.getElementById('nombre').value = await nombrePorDefecto();
-  // Sin la lista no hay a quien elegir, y eso se dice en vez de pintar una
-  // lista vacia.
-  try {
-    estado.nombres = (await vtApi.leer('/api/read?action=getNames&ts=' + Date.now())).names || [];
-  } catch {
-    document.getElementById('aviso').textContent = 'No se pudo cargar la lista de jugadores. Mira la conexión y recarga la página.';
-    return;
-  }
+  estado.nombres = (await vtApi.leer('/api/read?action=getNames&ts=' + Date.now(), undefined,
+    'No se pudo cargar la lista de jugadores.')).names || [];
   await cargarLados();
   pintarPuntos();
   pintarJugadores();

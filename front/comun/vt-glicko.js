@@ -56,11 +56,11 @@ function addDaysToIso(iso, days) {
 // fiabilidades distintas, y con ellas calificaciones distintas. Hasta el
 // 2026-11-12 /comunidad cortaba en el ultimo partido y /cuenta hoy, y el
 // mismo jugador salia con una decima de diferencia en cada pantalla.
+// Es el dia de Madrid, no el del movil: hasta el 2026-12-28 era el del
+// dispositivo, y desde otra zona horaria cortaba en otro dia que /ranking.
+const diaDeMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
 function hoyIso() {
-  const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
+  return diaDeMadrid.format(new Date());
 }
 
 const Q = Math.LN10 / 400.0;
@@ -406,7 +406,10 @@ function pesoDelPartido(fmtLow, winnerGames, totalGames) {
 }
 
 function partidoDelApi(m, idx) {
-        const dateIso = toIsoDate(m.date) || toIsoDate(m.start_date) || new Date().toISOString().split('T')[0];
+        const dateIso = toIsoDate(m.date) || toIsoDate(m.start_date);
+        // Sin fecha no se sabe que dia puntua. Antes contaba como jugado hoy,
+        // y el rating se movia solo cada manana.
+        if (!dateIso) return null;
 
         const p1a = (m.p1a || '').trim();
         const p1b = (m.p1b || '').trim();
@@ -445,20 +448,17 @@ function partidoDelApi(m, idx) {
         };
 }
 
-// Todos los partidos que cuentan para el rating. Si falla, lista vacia: la
-// pagina ensena lo que pueda en vez de quedarse en blanco.
-function leerPartidos({ estricto = false } = {}) {
+// Todos los partidos que cuentan para el rating. Si falla, lanza, y la pagina
+// dice que no pudo cargar. Hasta el 2026-12-28 devolvia una lista vacia: con
+// cero partidos el motor da a todos su rating de partida, y /rating y
+// /comunidad ensenaban esos niveles como si fueran los de hoy.
+function leerPartidos() {
   return fetch(`/api/read?action=getResults&eventType=ranked,grupo_liga,pozo,compas,doble_ko,apocalipsis,legacy&ts=${Date.now()}`)
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(db => {
       if (!Array.isArray(db?.matches)) throw new Error('Respuesta de partidos incompleta.');
       return db.matches.map(partidoDelApi)
         .filter(m => m && m.date && m.team1[0] && m.team1[1] && m.team2[0] && m.team2[1]);
-    })
-    .catch(e => {
-      if (estricto) throw e;
-      console.error('Could not load matches', e);
-      return [];
     });
 }
 
@@ -480,7 +480,7 @@ return {
   GlickoPlayer, g, expected, decayAllPlayersOneDay, getPlayerOrCreate,
   getTeamState, getEffectiveObservationR, getEffectiveObservationRd, clamp,
   getReliabilityWeight, updatePeriod, calcularRatings, leerPartidos,
-  usarJugadorNuevo, usarAjustePorNivel, hoyIso, TORNEOS, esDeTorneo
+  usarJugadorNuevo, usarAjustePorNivel, hoyIso, toIsoDate, TORNEOS, esDeTorneo
 };
 
 })();

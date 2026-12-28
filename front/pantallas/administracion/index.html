@@ -13,6 +13,9 @@
 <script src="/front/comun/pwa.js" defer></script>
 <script src="/front/comun/auth-client.js" defer></script>
 <script src="/front/comun/vt-cargando.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/front/comun/theme.css">
 <link rel="stylesheet" href="/front/pantallas/administracion/administracion.css">
 </head>
@@ -26,7 +29,7 @@
 <a class="vt-nav__item" href="/cuenta"><span class="vt-nav__icono"><span class="ms notranslate" translate="no" aria-hidden="true">person</span></span><span class="vt-nav__texto">Perfil</span></a>
 </div>
 </nav>
-<main class="vt-page vt-page--narrow admin-pagina">
+<main class="vt-page admin-pagina">
 <header class="vt-cabecera">
   <button class="vt-volver" id="adminVolver" type="button" data-volver="/" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
   <h1 class="vt-gold" id="adminTitulo">Administración</h1>
@@ -144,7 +147,7 @@
       <label for="borrarTorneoSelect">Torneo</label>
       <select class="vt-select" id="borrarTorneoSelect" required disabled></select>
     </div>
-    <p class="vt-estado" id="adminTorneosEstado" role="status"></p>
+    <div class="vt-estado" id="adminTorneosEstado" role="status"></div>
     <p class="vt-nota-aviso">Al borrar el torneo se eliminan sus partidos, marcadores y valoraciones.</p>
     <p class="vt-nota-aviso vt-nota-aviso--error" role="alert" hidden></p>
     <div class="vt-acciones"><button class="vt-btn vt-btn--danger" type="submit" disabled>Borrar torneo</button></div>
@@ -153,9 +156,12 @@
 </main>
 <script src="/front/comun/vt-dom.js"></script>
 <script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-cuando.js"></script>
 <script src="/front/comun/vt-dialogo.js"></script>
 <script src="/front/comun/vt-volver.js"></script>
 <script src="/front/comun/vt-busqueda.js"></script>
+<script src="/front/comun/vt-combo.js"></script>
+<script src="/front/pantallas/administracion/admin-invitados.js"></script>
 <script src="/front/pantallas/administracion/admin-jugadores.js"></script>
 <script src="/front/pantallas/administracion/administracion.js"></script>
 <script type="module" src="/front/comun/vt-controles.js"></script>

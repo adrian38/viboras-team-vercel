@@ -19,18 +19,16 @@
 <script src="/front/comun/vt-cargando.js"></script>
 <script src="/front/comun/vt-dom.js"></script>
 <script src="/front/comun/vt-api.js"></script>
+<script src="/front/comun/vt-cuando.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
 <style>
-.aviso-pie{font-size:13px;color:var(--vt-muted);margin:0 0 var(--vt-md)}
-
 /* Panel de administracion: la cabecera con el boton, y debajo el formulario
    que se despliega. */
 .panel-cabeza{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--vt-sm)}
 .panel-cabeza h4{margin:0}
 .panel-form{margin-top:var(--vt-md);padding-top:var(--vt-md);border-top:1px solid var(--vt-border)}
-.panel-botones{display:flex;flex-wrap:wrap;gap:var(--vt-sm)}
 
 .foto-caja{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-sm)}
 .foto-caja .vt-fichero{flex:1 1 12rem}
@@ -51,7 +49,6 @@
 .aviso{display:flex;flex-direction:column;gap:var(--vt-sm)}
 .aviso--importante{border-left:4px solid var(--vt-error)}
 .aviso__cabeza{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-xs) var(--vt-sm)}
-.aviso__cuando{font-size:13px;color:var(--vt-muted)}
 .aviso__herramientas{display:flex;gap:var(--vt-xs);margin-left:auto}
 /* El tamano es el de h2 en theme.css, como el titulo de cualquier tarjeta:
    hasta el 2026-12-07 iba a 22 px y en las demas pantallas a 21. */
@@ -63,9 +60,6 @@
   font-size:13px;color:var(--vt-muted);
   display:flex;flex-wrap:wrap;align-items:center;gap:var(--vt-xs)
 }
-.lista{display:flex;flex-direction:column;gap:var(--vt-md)}
-/* Los mensajes son .vt-estado y .vt-vacio (theme.css); aqui su sitio. */
-#estadoForm,#estadoFoto{min-height:20px}
 </style>
 </head>
 
@@ -80,7 +74,7 @@
 </div>
 </nav>
 
-<div class="vt-page vt-page--narrow">
+<div class="vt-page">
 
   <header class="vt-cabecera">
     <h1 class="vt-gold">Tablón de avisos</h1>
@@ -130,8 +124,10 @@
         </div>
         <img class="foto-previa" id="previa" alt="Vista previa de la foto del aviso" hidden>
         <small class="vt-estado" id="estadoFoto"></small>
+        <p class="vt-nota-aviso vt-nota-aviso--error" id="errorFoto" role="alert"></p>
       </div>
-      <div class="panel-botones">
+      <p class="vt-nota-aviso vt-nota-aviso--error" id="errorForm" role="alert"></p>
+      <div class="vt-acciones">
         <button class="vt-btn" type="button" id="btnPublicar">Publicar aviso</button>
         <button class="vt-btn vt-btn--ghost" type="button" id="btnCancelar">Cancelar</button>
       </div>
@@ -141,7 +137,7 @@
 
   <div class="vt-card">
     <div class="vt-filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
-    <div class="lista vt-mt-md" id="lista"><p class="vt-estado">Cargando…</p></div>
+    <div class="vt-lista vt-mt-md" id="lista"><p class="vt-estado">Cargando…</p></div>
   </div>
 </div>
 

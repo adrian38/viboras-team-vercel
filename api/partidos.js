@@ -11,14 +11,14 @@ import {
   ensurePartidosSchema, sedesParaLaPagina, nivelesParaLaPagina, sedeValida, nivelesParaGuardar, nivelQueFalta,
   tipoValido, tiposParaLaPagina,
   DURACIONES, SEDE_LIBRE_MAXIMA, MARGEN_MINUTOS, DIAS_MAXIMOS, POR_DIA,
-  instanteDe, partidoQueSePisa, creadosHoy, crearPartido, tomarPlaza, soltarPlaza,
+  instanteDe, crearPartido, tomarPlaza, soltarPlaza,
   partidoVivo, partidoPasado, cancelarPartido, jugadoresDe, enEsperaDe,
   jugadorIncorporable, incorporables, cambiarDePlaza, ladoDe, ladoNormal, puestoQueTomaria, apuntadoEn, pasarOrganizacion
 } from './_partidos.js';
 import { misPartidos, partidosAbiertos, unPartido } from './_partidos-lista.js';
 import {
   avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado, avisarNuevoOrganizador,
-  avisarCanceladoVacio
+  avisarCanceladoVacio, avisarEnEspera
 } from './_partidos-avisos.js';
 import {
   editarPartido, avisarEdicion, cambios,
@@ -26,6 +26,15 @@ import {
 } from './_partidos-editar.js';
 import { sellarVencidos } from './_partidos-cron.js';
 import { cabe, horarioDice } from './_horario.js';
+import { calendarioDe, servirCalendario } from './_calendario.js';
+import {
+  ensureAmistososSchema, misAmistosos, amistososAbiertos, juntos, seSolapa, creadosHoyDeLosDos, algunoConAmistoso, deAmistoso,
+  movidoDe
+} from './_amistosos-reparto.js';
+import { mudar, respuestaDeMudanza } from './_mudanza.js';
+import { atenderSoloAmistosos } from './_amistosos-solo.js';
+import { estaDeBaja } from './_baja.js';
+import { fotoDe } from './_foto.js';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 // Hora EN PUNTO. Las pistas se reservan por franja horaria, asi que las y
@@ -117,13 +126,15 @@ async function leerInstante(res, fecha, hora) {
 async function mios(req, res, user) {
   if (!exigirFicha(res, user)) return;
   // `soyAdmin` para que la pantalla solo ofrezca cancelar a quien `cancelar`
-  // se lo va a aceptar.
-  res.status(200).json({ ok: true, yo: user.player_id, soyAdmin: user.role === 'admin', partidos: await misPartidos(user.player_id), sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
+  // se lo va a aceptar. `calendario`, como en `uno`: la tarjeta tambien lo ofrece.
+  const partidos = juntos(await misPartidos(user.player_id), await misAmistosos(user.player_id))
+    .map((p) => ({ ...p, calendario: calendarioDe(p) }));
+  res.status(200).json({ ok: true, yo: user.player_id, soyAdmin: user.role === 'admin', partidos, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
 async function abiertos(req, res, user) {
   if (!exigirFicha(res, user)) return;
-  res.status(200).json({ ok: true, yo: user.player_id, soyAdmin: user.role === 'admin', partidos: await partidosAbiertos(user.player_id) });
+  res.status(200).json({ ok: true, yo: user.player_id, soyAdmin: user.role === 'admin', partidos: juntos(await partidosAbiertos(user.player_id), await amistososAbiertos(user.player_id)) });
 }
 
 async function uno(req, res, user) {
@@ -140,19 +151,20 @@ async function uno(req, res, user) {
   const puedoQuitar = partido.admiteCambios && (partido.soyElCreador || user.role === 'admin');
   // Y `puedoApuntar`, la de `apuntar-a`: quien lo creo o ya juega en el.
   const puedoApuntar = partido.admiteCambios && (partido.soyElCreador || partido.estoyDentro);
-  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
+  partido.calendario = calendarioDe(partido);
+  res.status(200).json({ ok: true, yo: user.player_id, yoSoy: user.player_name, yoFoto: await fotoDe(user.player_id), soyAdmin: user.role === 'admin', partido, propuesto, puedoQuitar, puedoApuntar, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 
 async function crear(req, res, user) {
-  if (!exigirFicha(res, user)) return;
+  if (!exigirFicha(res, user) || estaDeBaja(res, user)) return;
   const datos = await leerFormulario(req, res);
   if (!datos) return;
   const empieza = await leerInstante(res, datos.fecha, datos.hora);
   if (!empieza) return;
-  if (user.role !== 'admin' && await creadosHoy(user.player_id) >= POR_DIA) {
+  if (user.role !== 'admin' && await creadosHoyDeLosDos(user.player_id) >= POR_DIA) {
     return error(res, 'too_many', 429, 'Has creado varios partidos seguidos. Prueba mañana.');
   }
-  const choque = await partidoQueSePisa(user.player_id, empieza, datos.duracion, null);
+  const choque = await seSolapa(user.player_id, empieza, datos.duracion, null);
   if (choque) return error(res, 'overlap', 409, 'Ya estás en otro partido a esa hora.');
   // Convocar te apunta (en un hueco de tu lado de pista), asi que el filtro
   // te alcanza a ti el primero: poner unos niveles en los que no estas te dejaria fuera de tu
@@ -165,11 +177,11 @@ async function crear(req, res, user) {
 }
 
 async function apuntarme(req, res, user) {
-  if (!exigirFicha(res, user)) return;
+  if (!exigirFicha(res, user) || estaDeBaja(res, user)) return;
   const data = await readBody(req);
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');
-  const choque = await partidoQueSePisa(user.player_id, partido.empieza_at, partido.duracion_min, partido.id);
+  const choque = await seSolapa(user.player_id, partido.empieza_at, partido.duracion_min, partido.id);
   if (choque) return error(res, 'overlap', 409, 'Ya estás en otro partido a esa hora.');
   const falta = await nivelQueFalta(partido, user.player_id);
   if (falta) return error(res, 'bad_level', 403, falta);
@@ -314,7 +326,7 @@ const NO_PUEDE_APUNTAR = 'Solo pueden apuntar a otros quien creó el partido y l
 async function incorporarUno(partido, playerId) {
   const jugador = await jugadorIncorporable(playerId);
   if (!jugador) return { fallo: ['not_found', 404, 'Ese jugador no está disponible.'] };
-  if (await partidoQueSePisa(jugador.id, partido.empieza_at, partido.duracion_min, partido.id)) {
+  if (await seSolapa(jugador.id, partido.empieza_at, partido.duracion_min, partido.id)) {
     return { fallo: ['overlap', 409, `${jugador.name} ya tiene otro partido a esa hora.`] };
   }
   const falta = await nivelQueFalta(partido, jugador.id);
@@ -370,7 +382,7 @@ function huecosEnCadena(plazasDeAhora, ya, candidatos) {
     const puesto = c && puestoQueTomaria(plazas, ladoNormal(c.lado));
     if (!puesto) continue;
     plazas = plazas.map((p) => (p.puesto === puesto ? { ...p, playerId: id } : p));
-    elegidos.push({ id, nombre: c.nombre, puesto });
+    elegidos.push({ id, nombre: c.nombre, foto: c.foto, puesto });
   }
   const jugadores = candidatos.filter((j) => !elegidos.some((e) => e.id === j.id))
     .map((j) => ({ id: j.id, nombre: j.nombre, puesto: puestoQueTomaria(plazas, ladoNormal(j.lado)) }));
@@ -448,12 +460,23 @@ async function editar(req, res, user) {
   }
   const fuera = await quienNoEntra(partido, datos.niveles, aQuitar);
   if (fuera) return error(res, 'bad_level', 400, fuera);
-  const edicion = await editarPartido(partido.id, { ...datos, empieza }, user, aQuitar);
+  if (await algunoConAmistoso(partido.id, aQuitar, empieza, datos.duracion)) {
+    return error(res, 'overlap', 409, 'A esa hora alguno de vosotros ya tiene otro partido.');
+  }
+  // A amistoso no se cambia aqui: se edita con el tipo de antes y luego se
+  // muda de tabla (`api/_mudanza.js`).
+  const aAmistoso = datos.tipo === 'amistoso';
+  const edicion = await editarPartido(partido.id, { ...datos, empieza, tipo: aAmistoso ? null : datos.tipo }, user, aQuitar);
   if (!edicion) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
   if (edicion.faltan) return error(res, 'not_joined', 409, 'Algún jugador ya no está apuntado. Recarga el partido antes de editarlo.');
   if (edicion.solape) return error(res, 'overlap', 409, 'A esa hora alguno de vosotros ya tiene otro partido.');
   if (!edicion.ahora) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
   if (!edicion.ahora.cancelado_at && !mismosNiveles(partido.niveles, datos.niveles)) await limpiarEspera(partido.id, datos.niveles);
+  if (aAmistoso && !edicion.ahora.cancelado_at) {
+    const movida = await mudar(edicion, quienEs(user));
+    if (!movida) return error(res, 'not_found', 404, 'Ese partido ya no se puede cambiar.');
+    return res.status(200).json(respuestaDeMudanza(movida));
+  }
   await avisarEdicion(edicion, quienEs(user)).catch((err) => console.error('Avisos de edición', err));
   res.status(200).json({
     ok: true,
@@ -466,7 +489,7 @@ async function editar(req, res, user) {
 // Entrar en la lista de espera de un partido completo. No es apuntarse: al
 // liberarse una plaza se avisa a todos los que esperan, a la vez.
 async function esperarme(req, res, user) {
-  if (!exigirFicha(res, user)) return;
+  if (!exigirFicha(res, user) || estaDeBaja(res, user)) return;
   const data = await readBody(req);
   const partido = await partidoVivo(toInt(data?.id));
   if (!partido) return error(res, 'too_late', 409, 'Ese partido ya no admite gente.');
@@ -482,7 +505,7 @@ async function esperarme(req, res, user) {
   // plaza que despues `apuntarme` le negaba.
   const falta = await nivelQueFalta(partido, user.player_id);
   if (falta) return error(res, 'bad_level', 403, falta);
-  await entrarEnEspera(partido.id, user.player_id);
+  if (await entrarEnEspera(partido.id, user.player_id)) await avisarEnEspera(partido, quienEs(user), jugadores);
   res.status(200).json({ ok: true });
 }
 
@@ -519,7 +542,7 @@ async function cancelar(req, res, user) {
     return error(res, 'forbidden', 403, 'Solo pueden cancelarlo quien lo creó y los administradores.');
   }
   const esperando = await enEsperaDe(partido.id);
-  if (await cancelarPartido(partido.id) && vivo) {
+  if (await cancelarPartido(partido.id, data?.empate === true) && vivo) {
     await avisarCancelado(partido, quienEs(user), jugadores, esperando);
   }
   res.status(200).json({ ok: true });
@@ -530,6 +553,7 @@ const ACCIONES = {
   mios: ['GET', mios],
   abiertos: ['GET', abiertos],
   uno: ['GET', uno],
+  calendario: ['GET', servirCalendario(unPartido)],
   crear: ['POST', crear],
   apuntarme: ['POST', apuntarme],
   'apuntar-a': ['POST', apuntarA],
@@ -544,9 +568,12 @@ const ACCIONES = {
 };
 
 export default async function handler(req, res) {
+  const action = String(req.query?.action || '').trim();
+  // Las que solo tiene un amistoso: invitados (sin sesion), su administracion
+  // y su resultado (api/_amistosos-solo.js).
+  if (await atenderSoloAmistosos(req, res, action)) return;
   const user = await exigirSesion(req, res);
   if (!user) return;
-  const action = String(req.query?.action || '').trim();
   const entrada = Object.prototype.hasOwnProperty.call(ACCIONES, action) ? ACCIONES[action] : null;
   if (!entrada) {
     res.status(404).json({ ok: false, error: 'unknown_action' });
@@ -560,7 +587,11 @@ export default async function handler(req, res) {
   sinCache(res);
   try {
     await ensurePartidosSchema();
-    await entrada[1](req, res, user);
+    await ensureAmistososSchema();
+    const movido = action === 'uno' ? await movidoDe(req) : null;
+    if (movido) return void res.status(200).json({ ok: true, movido });
+    const amistoso = await deAmistoso(req, action);
+    await (amistoso || entrada[1])(req, res, user);
   } catch (err) {
     console.error(`partidos:${action} error`, err);
     if (!res.headersSent) res.status(500).json({ ok: false, error: 'server_error' });

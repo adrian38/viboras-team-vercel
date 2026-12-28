@@ -201,6 +201,9 @@ async function probarPartidoYBuzon(post, j) {
   await post('/api/buzon?action=procesar', { id: mensaje, respuesta: 'Procesado en prueba local' });
   exigir(sql(`SELECT procesado_at IS NOT NULL FROM buzon WHERE id=${mensaje}`) === 't',
     'procesar buzón no lo marcó');
+  await post('/api/buzon?action=editar', { id: mensaje, anterior: 'Procesado en prueba local', respuesta: 'Respuesta corregida' });
+  exigir(sql(`SELECT respuesta FROM buzon WHERE id=${mensaje}`) === 'Respuesta corregida',
+    'editar la respuesta del buzón no la cambió');
 }
 
 async function main() {
@@ -216,7 +219,7 @@ async function main() {
     await probarTablon(post);
     await probarPartidoYBuzon(post, jugadores);
     console.log('OK: cuentas (aprobar, bloquear, rechazar, a pendiente), baja de jugador, borrar resultado,');
-    console.log('    borrar torneo, tablón, gráficas, cancelar partido previsto, procesar buzón.');
+    console.log('    borrar torneo, tablón, gráficas, cancelar partido previsto, procesar buzón y editar su respuesta.');
   } finally {
     limpiar();
     const quedan = restos();

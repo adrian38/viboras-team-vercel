@@ -11,7 +11,7 @@
 // por ejemplo, las parejas no se tocan despues de empezar.
 //
 // Detalle: ai_context/torneo_apocalipsis.md
-import { ensureSchema, readBody, toInt } from './_db.js';
+import { ensureSchema, nombreDeTorneoValido, readBody, toInt } from './_db.js';
 import { ensureAuthSchema } from './_auth.js';
 import { ensureRatingSchema } from './_rating.js';
 import { leerMarcadorTorneo } from './_score.js';
@@ -85,7 +85,7 @@ export async function getApocalipsis(req, res, user) {
 async function crear(body, res) {
   const nombre = String(body?.nombre || '').trim();
   const fecha = String(body?.fecha || '').trim();
-  if (!nombre || nombre.length > 120 || /[<>"'`&]/.test(nombre)) {
+  if (!nombreDeTorneoValido(nombre)) {
     res.status(400).json({ ok: false, error: 'datos', message: 'El torneo necesita un nombre, sin símbolos.' });
     return;
   }
@@ -109,10 +109,14 @@ async function crear(body, res) {
 // marcadores ya apuntados, se para y se pregunta. Con `confirmar` se hace.
 async function conDependientes(res, evento, config, partidos, body, escribir) {
   const simulado = simular(config, partidos);
-  if (simulado.plan.perdidos && !body?.confirmar) {
+  const { perdidos } = simulado.plan;
+  // Confirmar vale para la revision que se enseno, como en el pozo: si otra
+  // persona guardo con el dialogo abierto, la cuenta de perdidos ya es otra.
+  const rev = Number(evento.config.rev || 0);
+  if (perdidos && (body?.confirmar !== true || body?.rev !== rev)) {
     res.status(409).json({
-      ok: false, error: 'dependientes', perdidos: simulado.plan.perdidos,
-      message: `Esto cambia cruces que ya tienen resultado: se perderían ${simulado.plan.perdidos}.`
+      ok: false, error: 'dependientes', perdidos, rev,
+      message: `Esto cambia cruces que ya tienen resultado: ${perdidos === 1 ? 'se perdería 1' : `se perderían ${perdidos}`}.`
     });
     return;
   }
@@ -264,6 +268,7 @@ export async function escribirApocalipsis(req, res, user) {
     if (!PERMISO[op]) { res.status(404).json({ ok: false, error: 'unknown_op' }); return; }
     const evento = await leerEvento(toInt(body?.eventId));
     if (!evento) { res.status(404).json({ ok: false, error: 'no_existe' }); return; }
+    if (body.rev !== undefined && body.rev !== Number(evento.config.rev || 0)) throw new Conflicto();
     const partidos = await partidosDe(evento.id);
     const estado = estadoCon(evento.config, partidos);
     if (!PERMITIDAS[estado].includes(PERMISO[op])) {

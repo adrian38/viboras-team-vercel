@@ -15,13 +15,14 @@ y arrastre que el tablón. El botón de zoom amplía a 2× o vuelve al encuadre
 completo. Tocar la foto no cierra el editor. Si la imagen no está disponible,
 `vtDialogo.elegir` presenta las acciones de edición. La pieza es
 `.vt-foto-editar` de `theme.css`. La foto sale encima del círculo de
-iniciales en tres pantallas:
+iniciales en estas pantallas:
 
 | Pantalla | Círculo | De dónde sale la versión |
 | --- | --- | --- |
 | `/cuenta` | `#pInicial`, y los pequeños de compañero y rival | `api/perfil.js` (`cuenta.foto`, `companero.foto`, `rival.foto`) |
 | `/jugador` | `#pInicial`, compañero y rival | `api/perfil.js?action=jugador` |
-| `/comunidad` | `.jugador__iniciales` de cada tarjeta | `api/read.js?action=getComunidad` |
+| `/comunidad` | `.vt-inicial` de cada tarjeta | `api/read.js?action=getComunidad` |
+| `/partido`, `/partidos`, `/partidos-abiertos` | La plaza de cada jugador, también la propuesta «sin guardar» (desde el 2026-12-28) | `api/partidos.js`: `plazas[].foto`, `yoFoto` y `elegidos[].foto`, con `conFotos()` de `api/_foto.js` |
 
 Las iniciales siguen debajo: si la imagen no llega, se ven ellas. Sin
 jugador asignado (cuenta sin enlazar) el círculo queda inerte y sin lápiz,
@@ -76,10 +77,11 @@ de abrirse en Safari sin dar error.
 - **No hay moderación.** Un administrador no puede quitar la foto de otro
   desde la app; hoy sería un `DELETE FROM player_photos WHERE player_id = N`
   a mano.
-- **Sólo esas tres pantallas.** Las plazas de la tarjeta de partido
-  (`.vt-plaza__ficha`, `vt-partido-tarjeta.js`) siguen con iniciales; para
-  ponerla ahí, `vtFoto.pintar()` necesita el id del jugador y la versión, que
-  el API de partidos no manda.
+- **Sin foto en `/valorar`, `/ranking` y `/rating`**, que listan jugadores
+  sólo por su nombre.
+- **La página pública `/amistoso` no la enseña, a propósito**: quien la abre
+  no tiene sesión, y `vistaDe()` (`api/_invitados-api.js`) no manda ni la foto
+  ni el id de los socios.
 - **Al clonar `viboras_dev` en local**, `player_photos` va en la lista de
   tablas de `CLAUDE.md`.
 

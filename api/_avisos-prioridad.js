@@ -1,6 +1,15 @@
 import { sql } from './_sql.js';
 import { nivelQueFalta, partidoQueSePisa } from './_partidos.js';
 import { partidoDice } from './_partidos-avisos.js';
+import { ensureAmistososSchema, amistosoQueSePisa, PRIMER_ID } from './_amistosos.js';
+
+// Otro partido mío a esa hora, de cualquier tipo: un aviso de plaza libre que
+// apuntarse rechazaría no debe salir. Los ids no se cruzan (amistosos desde
+// 1.000.000), así que el mismo `exceptoId` sirve para las dos tablas.
+async function otroQueSePisa(playerId, empieza, duracion, exceptoId) {
+  return await partidoQueSePisa(playerId, empieza, duracion, exceptoId)
+    || ensureAmistososSchema().then(() => amistosoQueSePisa(playerId, empieza, duracion, exceptoId));
+}
 
 const MINUTO = 60_000;
 const HORA = 60 * MINUTO;
@@ -59,7 +68,8 @@ async function filasDe(playerId) {
       ) AS tuvo_relevo,
       (SELECT count(*)::int FROM partido_plazas pl WHERE pl.partido_id = p.id) AS plazas,
       EXISTS (SELECT 1 FROM partido_plazas pl WHERE pl.partido_id = p.id AND pl.player_id = a.player_id) AS apuntado,
-      EXISTS (SELECT 1 FROM partido_espera e WHERE e.partido_id = p.id AND e.player_id = a.player_id) AS espera
+      EXISTS (SELECT 1 FROM partido_espera e WHERE e.partido_id = p.id AND e.player_id = a.player_id) AS espera,
+      EXISTS (SELECT 1 FROM partido_espera e WHERE e.partido_id = p.id AND e.player_id = (a.contexto->>'esperaId')::int) AS sigue_esperando
     FROM avisos a
     CROSS JOIN LATERAL (SELECT substring(a.enlace FROM '^/partido[?]id=([0-9]+)$')::int AS id) enlace
     LEFT JOIN partidos_previstos p ON p.id = COALESCE(a.recordatorio_partido_id, (a.contexto->>'partidoId')::int, enlace.id)
@@ -88,14 +98,14 @@ function reserva(fila, evento, inicio, vivo, hoy) {
 async function puedoOcupar(fila, playerId) {
   return fila.plazas < 4 && fila.espera && !fila.apuntado
     && !await nivelQueFalta(fila, playerId)
-    && !await partidoQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
+    && !await otroQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
 }
 
 // Si el jugador pasó a una convocatoria nueva para la misma franja y sede,
 // la cancelación anterior sigue en el historial incluso si la nueva se cancela.
 async function cancelacion(fila, inicio, playerId) {
   if (fila.tuvo_relevo) return { texto: `Convocatoria anterior. ${fila.texto}`, actualizarEn: inicio };
-  const otro = await partidoQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
+  const otro = await otroQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
   return otro ? { actualizarEn: inicio } : ahora(0, inicio);
 }
 
@@ -108,11 +118,18 @@ export async function estadoDe(fila, evento, hoy, playerId) {
   if (evento === 'cambio') return vivo && fila.apuntado ? ahora(0, inicio) : null;
   if (evento === 'plaza') return vivo && await puedoOcupar(fila, playerId) ? ahora(1, inicio) : null;
   if (evento === 'completo') return vivo && fila.apuntado && fila.plazas === 4 ? { actualizarEn: inicio } : null;
+  // Mientras siga esperando quien lo dice y siga lleno: con hueco ya no hace
+  // falta decir a nadie que puede irse.
+  if (evento === 'espera') return vivo && fila.apuntado && fila.plazas === 4 && fila.sigue_esperando ? { actualizarEn: inicio } : null;
   if (evento === 'convocatoria') return vivo ? { actualizarEn: inicio } : null;
   if (evento === 'resultado') {
-    if (!abierto || !fila.apuntado || fila.plazas !== 4 || fila.tipo === 'amistoso') return null;
+    // Un amistoso de sus tablas (fase 4) tiene resultado que apuntar; uno
+    // viejo de `partidos_previstos`, no.
+    const deSusTablas = id >= PRIMER_ID;
+    if (!abierto || !fila.apuntado || fila.plazas !== 4 || (fila.tipo === 'amistoso' && !deSusTablas)) return null;
     if (hoy < inicio + fila.duracion_min * MINUTO) return null;
-    return { seccion: 'pendientes', orden: 0, texto: `Falta el resultado del partido del ${partidoDice(fila)}.`, grupo: `resultado:${id}` };
+    const texto = deSusTablas ? `Falta apuntar cómo quedó el amistoso del ${partidoDice(fila)}.` : `Falta el resultado del partido del ${partidoDice(fila)}.`;
+    return { seccion: 'pendientes', orden: 0, texto, grupo: `resultado:${id}` };
   }
   if (['48h', 'reserva:1', 'reserva:2'].includes(evento)) return reserva(fila, evento, inicio, vivo, hoy);
   if (['dia', '2h'].includes(evento)) {

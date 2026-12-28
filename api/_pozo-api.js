@@ -11,7 +11,7 @@
 //
 // Detalle: ai_context/pozo_americano.md
 import { sql } from './_sql.js';
-import { ensureSchema, getPlayerId, readBody, toInt } from './_db.js';
+import { ensureSchema, getPlayerId, nombreDeTorneoValido, readBody, toInt } from './_db.js';
 import { leerMarcadorTorneo } from './_score.js';
 import {
   crearPozo, ensurePozoSchema, eventoPozo, guardarPozo,
@@ -134,6 +134,7 @@ export async function getPozo(req, res, user) {
 function problemaDeLosDatos(datos) {
   if (!datos.nombre) return 'El torneo necesita un nombre.';
   if (datos.nombre.length > 120) return 'El nombre del torneo es demasiado largo.';
+  if (!nombreDeTorneoValido(datos.nombre)) return 'El nombre del torneo no puede llevar símbolos: < > " \' ` &.';
   if (!fechaValida(datos.fecha)) return 'La fecha no vale. Tiene que ser DD/MM/AAAA.';
   return problemaDeLaConfig(datos);
 }

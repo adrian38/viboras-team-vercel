@@ -74,8 +74,9 @@ export async function sellarVencidos(partidoId) {
 // correcto del partido —`resultado` mira a los ya jugados y los otros cinco a
 // los que aun no han empezado—.
 //
-// Es el FROM y el WHERE de `vencidos()` y de la vista `cron_pendientes`
-// (_pendientes.js): las dos tienen que ver lo mismo. Los nombres de tabla son literales del codigo.
+// Es el FROM y el WHERE de las dos `vencidos()`, la de aqui y la de
+// _amistosos-cron.js, y de la vista `cron_pendientes` (_pendientes.js): las
+// tres tienen que ver lo mismo. Los nombres de tabla son literales del codigo.
 export const vencidosDe = (tabla, avisos) => `
     FROM ${tabla} p ${INSTANTES}
     WHERE p.cancelado_at IS NULL AND p.cerrado_at IS NULL

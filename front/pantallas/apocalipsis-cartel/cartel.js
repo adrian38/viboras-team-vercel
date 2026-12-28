@@ -137,9 +137,9 @@ async function arrancar() {
   let torneo;
   try {
     torneo = await vtApi.pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`, undefined,
-      'No se pudo cargar el torneo. Inténtalo otra vez.');
+      'No se pudo cargar el torneo.');
   } catch (error) {
-    avisar(error.message);
+    vtCargando.fallo(document.getElementById('cartel'), error, arrancar);
     return;
   }
   const cartel = pintarCartel(torneo);
