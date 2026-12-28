@@ -245,7 +245,7 @@ export async function fichasDe(ids) {
     nombre: r.name,
     rating: r.rating === null ? null : Number(r.rating),
     categoria: r.categoria || null,
-    ladoPerfil: ['drive', 'reves', 'ambos'].includes(r.court_side) ? r.court_side : null,
+    ladoPerfil: ['drive', 'reves', 'ambos'].includes(r.court_side) ? r.court_side : 'ambos',
     invitado: Boolean(r.invitado && !r.active)
   }]));
 }

@@ -73,7 +73,7 @@ function detalleDeInscrito(fila, f, editable, esReserva) {
     : el('span', { texto: 'Lado: ' + (LADO[fila.lado] || 'el del perfil') });
   const pareja = !esReserva && f && (f.codigo || f.pareja) ? 'pareja ' + (f.codigo || f.pareja) : null;
   const datos = [
-    !f ? null : (f.ladoPerfil ? `perfil: ${LADO[f.ladoPerfil]}` : 'sin lado en el perfil'),
+    f && f.ladoPerfil ? `perfil: ${LADO[f.ladoPerfil]}` : null,
     f && Number.isFinite(f.rating) ? `rating ${rating(f)}` : null,
     f && f.categoria ? f.categoria : null,
     pareja

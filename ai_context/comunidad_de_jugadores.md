@@ -32,6 +32,10 @@ tarjeta del Stitch».
   no promete nada de las parejas, así que no hace falta desmentirlo. **`/day`
   sigue sin leer `court_side`**, de modo que si algún día la frase vuelve a
   hablar de parejas hay que comprobar antes si eso cambió.
+- **Quien no ha elegido lado juega en los dos.** Es el valor por defecto en
+  toda la app, y se enseña como «Los dos», sin distinguirlo de quien lo eligió.
+  Decidido por Adrián el 2026-12-28. Hasta ese día los inscritos del
+  Apocalipsis decían «sin lado en el perfil».
 - **La disponibilidad general** salía sólo en la pantalla Jugadores del panel
   (`admin-jugadores.js`). El nivel BK del formulario no se reutiliza como nivel
   actual: filtros, búsqueda y tarjetas usan la categoría calculada por el
