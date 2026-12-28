@@ -320,15 +320,22 @@ async function deleteName(req, res, user) {
 // crean la ficha y mandan el correo. «Bloqueada» no tiene pantalla en la app.
 const ROLES = ['member', 'admin'];
 
-async function editarFicha(playerId, data) {
+// La ficha y la cuenta se comprueban las dos antes de guardar ninguna: cada una
+// devuelve { fallo } o { guardar }. Hasta el 2026-12-28 la ficha se guardaba
+// primero, y si fallaba la cuenta el jugador quedaba dado de baja con sus
+// plazas puestas mientras la pantalla decia «No se pudo guardar».
+async function fichaEditada(playerId, data) {
   const name = String(data.name || '').trim().replace(/\s+/g, ' ');
   if (name.length < 2 || name.length > 60 || /[<>"'`&]/.test(name)) {
-    return 'El nombre tiene que tener entre 2 y 60 caracteres, sin < > " \' ` ni &.';
+    return { fallo: 'El nombre tiene que tener entre 2 y 60 caracteres, sin < > " \' ` ni &.' };
   }
   const otro = await jugadorConEseNombre(name, playerId);
-  if (otro) return `Ya hay otro jugador con ese nombre (${otro.name}).`;
-  const hecho = await sql`UPDATE players SET name = ${name}, active = ${data.active !== false} WHERE id = ${playerId}`;
-  return hecho.rowCount ? null : 'Ese jugador ya no existe.';
+  if (otro) return { fallo: `Ya hay otro jugador con ese nombre (${otro.name}).` };
+  const { rowCount } = await sql`SELECT 1 FROM players WHERE id = ${playerId}`;
+  if (!rowCount) return { fallo: 'Ese jugador ya no existe.' };
+  return {
+    guardar: () => sql`UPDATE players SET name = ${name}, active = ${data.active !== false} WHERE id = ${playerId}`
+  };
 }
 
 // Las respuestas de la inscripcion, con las mismas reglas que el alta: todas
@@ -341,22 +348,25 @@ async function inscripcionEditada(userId, datos) {
   return repetido ? { fallo: 'Ese teléfono ya está en otra cuenta.' } : { form: insc.form };
 }
 
-async function editarCuenta(userId, data, admin) {
+async function cuentaEditada(userId, data, admin) {
   const { rows } = await sql`SELECT role FROM users WHERE id = ${userId}`;
-  if (!rows.length) return 'Esa cuenta ya no existe.';
+  if (!rows.length) return { fallo: 'Esa cuenta ya no existe.' };
   const role = String(data.role || rows[0].role);
-  if (!ROLES.includes(role)) return 'Tipo de usuario no válido.';
-  if (userId === admin.id && role !== rows[0].role) return 'No puedes cambiar el tipo de tu propia cuenta.';
+  if (!ROLES.includes(role)) return { fallo: 'Tipo de usuario no válido.' };
+  if (userId === admin.id && role !== rows[0].role) return { fallo: 'No puedes cambiar el tipo de tu propia cuenta.' };
   const { form, fallo } = await inscripcionEditada(userId, data.form);
-  if (fallo) return fallo;
-  if (data.status !== undefined && data.status !== 'pending') return 'Estado no válido.';
-  if (data.status === 'pending' && userId === admin.id) return 'No puedes cambiar el estado de tu propia cuenta.';
-  await sql`
-    UPDATE users SET role = ${role},
-      signup_form = COALESCE(${form ? JSON.stringify(form) : null}::jsonb, signup_form)
-    WHERE id = ${userId}`;
-  if (data.status === 'pending') await volverAPendiente(userId);
-  return null;
+  if (fallo) return { fallo };
+  if (data.status !== undefined && data.status !== 'pending') return { fallo: 'Estado no válido.' };
+  if (data.status === 'pending' && userId === admin.id) return { fallo: 'No puedes cambiar el estado de tu propia cuenta.' };
+  return {
+    guardar: async () => {
+      await sql`
+        UPDATE users SET role = ${role},
+          signup_form = COALESCE(${form ? JSON.stringify(form) : null}::jsonb, signup_form)
+        WHERE id = ${userId}`;
+      if (data.status === 'pending') await volverAPendiente(userId);
+    }
+  };
 }
 
 // Desde el 2026-10-18 (lo pidio Adrian). Deja de poder entrar: sus sesiones
@@ -387,12 +397,15 @@ async function updatePlayer(req, res, user) {
     const data = await readBody(req);
     const playerId = toInt(data && data.playerId);
     const userId = toInt(data && data.userId);
-    const fallo = (playerId ? await editarFicha(playerId, data) : null)
-      || (userId ? await editarCuenta(userId, data, user) : null);
+    const partes = [];
+    if (playerId) partes.push(await fichaEditada(playerId, data));
+    if (userId) partes.push(await cuentaEditada(userId, data, user));
+    const { fallo } = partes.find((p) => p.fallo) || {};
     if (fallo) {
       res.status(400).json({ ok: false, error: 'bad_edit', message: fallo });
       return;
     }
+    for (const parte of partes) await parte.guardar();
     res.status(200).json({ ok: true, ...await salidasDe(playerId, userId, data) });
   } catch (err) {
     console.error('write:updatePlayer error', err);
