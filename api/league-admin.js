@@ -2,6 +2,7 @@ import { sql } from './_sql.js';
 import { ensureSchema, nombreDeTorneoValido, readBody, EVENTOS_DE_TORNEO } from './_db.js';
 import { exigirSesion } from './_auth.js';
 import { avisarTorneo } from './_avisos.js';
+import { fechaValida } from './_resultado.js';
 import { asInt, ensureValidDateText, normalizeDateToText, validatePhaseSchedule, buildEventName, normalizeSubstitutionGroupsInput, parseRows, parseCsvRows, parseCompasRows } from './_ligas.js';
 const MAX_GROUPS = 20;
 const MAX_PHASES = 10;
@@ -183,27 +184,30 @@ async function crearTorneo(t, partidos) {
   return rows[0].id;
 }
 
+// Nombre y fechas de un torneo importado. Las fechas solo las miraba la
+// pantalla: por el API entraba cualquier texto, y el dia del torneo es el de
+// todos sus partidos.
+function problemaDelTorneo(name, startDate, endDate) {
+  if (!name) return 'Falta el nombre del torneo';
+  if (!nombreDeTorneoValido(name)) return 'El nombre del torneo es demasiado largo o lleva símbolos';
+  if (!startDate || !endDate) return 'Faltan las fechas del torneo';
+  if (!fechaValida(startDate) || !fechaValida(endDate)) return 'Las fechas del torneo no valen. Tienen que ser DD/MM/AAAA.';
+  const iso = (f) => f.split('/').reverse().join('-');
+  if (iso(endDate) < iso(startDate)) return 'La fecha de fin no puede ser anterior a la de inicio.';
+  return null;
+}
+
 async function createPozoTournament(req, res) {
   try {
     await ensureSchema();
     const data = await readBody(req);
     const name = String(data?.name || '').trim();
-    const startDate = String(data?.start_date || '').trim();
-    const endDate = String(data?.end_date || '').trim();
+    const startDate = normalizeDateToText(data?.start_date);
+    const endDate = normalizeDateToText(data?.end_date);
     const csvText = String(data?.csv || '');
 
-    if (!name) {
-      res.status(400).json({ ok: false, error: 'Falta el nombre del torneo' });
-      return;
-    }
-    if (!nombreDeTorneoValido(name)) {
-      res.status(400).json({ ok: false, error: 'El nombre del torneo es demasiado largo o lleva símbolos' });
-      return;
-    }
-    if (!startDate || !endDate) {
-      res.status(400).json({ ok: false, error: 'Faltan las fechas del torneo' });
-      return;
-    }
+    const problema = problemaDelTorneo(name, startDate, endDate);
+    if (problema) { res.status(400).json({ ok: false, error: problema }); return; }
 
     const rows = parseCsvRows(csvText);
     const ids = await idsDeActivos();
@@ -238,13 +242,12 @@ async function createCompasTournament(req, res) {
     await ensureSchema();
     const data = await readBody(req);
     const name = String(data?.name || '').trim();
-    const startDate = String(data?.start_date || '').trim();
-    const endDate = String(data?.end_date || '').trim();
+    const startDate = normalizeDateToText(data?.start_date);
+    const endDate = normalizeDateToText(data?.end_date);
     const csvText = String(data?.csv || '');
 
-    if (!name) { res.status(400).json({ ok: false, error: 'Falta el nombre del torneo' }); return; }
-    if (!nombreDeTorneoValido(name)) { res.status(400).json({ ok: false, error: 'El nombre del torneo es demasiado largo o lleva símbolos' }); return; }
-    if (!startDate || !endDate) { res.status(400).json({ ok: false, error: 'Faltan las fechas del torneo' }); return; }
+    const problema = problemaDelTorneo(name, startDate, endDate);
+    if (problema) { res.status(400).json({ ok: false, error: problema }); return; }
 
     const rows = parseCompasRows(csvText);
     const ids = await idsDeActivos();

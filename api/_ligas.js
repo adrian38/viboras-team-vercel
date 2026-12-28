@@ -132,6 +132,13 @@ function normalizeCsvText(text) {
   return String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
 }
 
+// La misma regla que un resultado suelto (problemaDelPartido, _resultado.js).
+function sinRepetidos(linea, jugadores) {
+  if (new Set(jugadores).size !== jugadores.length) {
+    throw new Error(`Línea ${linea}: un jugador no puede estar dos veces en el mismo partido`);
+  }
+}
+
 export function parseRows(csvText) {
   const normalized = normalizeCsvText(csvText).trim();
   if (!normalized) throw new Error('El CSV está vacío');
@@ -153,6 +160,7 @@ export function parseRows(csvText) {
     if (!p2) throw new Error(`Línea ${i + 1}: falta jugador 2`);
     if (!p3) throw new Error(`Línea ${i + 1}: falta jugador 3`);
     if (!p4) throw new Error(`Línea ${i + 1}: falta jugador 4`);
+    sinRepetidos(i + 1, [p1, p2, p3, p4]);
     rows.push({ group, phase, p1, p2, p3, p4 });
   }
   return rows;
@@ -178,6 +186,8 @@ export function parseCsvRows(csvText) {
     if (!player1 || !player2 || !player3 || !player4) {
       throw new Error(`Línea ${i + 1}: faltan nombres de jugadores`);
     }
+
+    sinRepetidos(i + 1, [player1, player2, player3, player4]);
 
     if (!/^\d+\+?$/.test(result1Raw) || !/^\d+\+?$/.test(result2Raw)) {
       throw new Error(`Línea ${i + 1}: los resultados deben ser números enteros, opcionalmente con '+' para indicar ganador en caso de empate`);
@@ -229,6 +239,8 @@ export function parseCompasRows(csvText) {
     if (!allowedBrackets.has(bracket)) throw new Error(`Línea ${i + 1}: bracket inválido ('${bracketRaw}')`);
 
     if (!player1 || !player2 || !player3 || !player4) throw new Error(`Línea ${i + 1}: faltan nombres de jugadores`);
+
+    sinRepetidos(i + 1, [player1, player2, player3, player4]);
 
     if (!/^\d+$/.test(g1Raw) || !/^\d+$/.test(g2Raw)) throw new Error(`Línea ${i + 1}: los juegos deben ser números enteros`);
     const g1 = parseInt(g1Raw, 10);
