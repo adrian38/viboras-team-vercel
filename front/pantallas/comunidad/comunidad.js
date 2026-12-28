@@ -43,7 +43,7 @@ function calificacion(j) {
 
 function cabezaDeJugador(j) {
   const cabeza = el('div', 'jugador__cabeza');
-  const circulo = el('div', 'jugador__iniciales', window.vtFoto.iniciales(j.nombre));
+  const circulo = el('div', 'vt-inicial', window.vtFoto.iniciales(j.nombre));
   window.vtFoto.pintar(circulo, j.id, j.foto, j.nombre);
   cabeza.appendChild(circulo);
   const identidad = el('div', 'jugador__id');

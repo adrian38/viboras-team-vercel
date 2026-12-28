@@ -648,8 +648,22 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
 
 /* -------------------------------------------------- foto de jugador -- */
 
-/* La foto encima del circulo de iniciales, sea cual sea el circulo (.inicial
-   de vt-perfil.css, .jugador__iniciales de /comunidad). La pone
+/* El circulo con las iniciales de una persona. Uno solo desde el 2026-12-28:
+   antes eran tres (/cuenta y /jugador, /comunidad y la plaza de un partido),
+   cada uno con su CSS. La plaza lo ajusta con .vt-plaza__ficha. */
+.vt-inicial{
+  flex:0 0 auto;width:48px;height:48px;border-radius:var(--vt-r-full);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--vt-surface-3);color:var(--vt-gold-soft);
+  font-family:var(--vt-font-head);font-size:18px;font-weight:700;letter-spacing:0.02em;
+}
+/* La cabecera de un perfil. */
+.vt-inicial--lg{width:56px;height:56px;border:2px solid var(--vt-gold);font-size:24px;font-weight:800;color:var(--vt-gold)}
+/* Al lado de un nombre, en una fila. `--gris` si no es de los tuyos. */
+.vt-inicial--sm{width:28px;height:28px;border:1px solid var(--vt-gold);font-size:12px;font-weight:800;color:var(--vt-gold)}
+.vt-inicial--gris{border-color:var(--vt-border-strong);color:var(--vt-muted)}
+
+/* La foto encima del circulo de iniciales (.vt-inicial). La pone
    `vtFoto.pintar()` (vt-foto.js); las iniciales quedan debajo y se ven si la
    imagen no llega. El circulo pone el tamano y el borde; esto solo recorta. */
 .vt-foto{position:relative;overflow:hidden}
@@ -1799,11 +1813,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   background:var(--vt-surface-2);
   border:1px solid var(--vt-border);
 }
+/* El circulo es .vt-inicial; aqui, su tamano y su color dentro de la plaza. */
 .vt-plaza__ficha{
-  width:44px;height:44px;border-radius:var(--vt-r-full);
-  display:flex;align-items:center;justify-content:center;
+  width:44px;height:44px;font-size:16px;letter-spacing:0.04em;
   background:var(--vt-surface-4);color:var(--vt-text);
-  font-family:var(--vt-font-head);font-size:16px;font-weight:700;letter-spacing:0.04em;
 }
 .vt-partido__plazas--rejilla .vt-plaza{padding:var(--vt-md)}
 .vt-partido__plazas--rejilla .vt-plaza__ficha{width:60px;height:60px;font-size:20px}

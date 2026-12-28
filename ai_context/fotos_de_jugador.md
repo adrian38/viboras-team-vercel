@@ -21,7 +21,7 @@ iniciales en tres pantallas:
 | --- | --- | --- |
 | `/cuenta` | `#pInicial`, y los pequeños de compañero y rival | `api/perfil.js` (`cuenta.foto`, `companero.foto`, `rival.foto`) |
 | `/jugador` | `#pInicial`, compañero y rival | `api/perfil.js?action=jugador` |
-| `/comunidad` | `.jugador__iniciales` de cada tarjeta | `api/read.js?action=getComunidad` |
+| `/comunidad` | `.vt-inicial` de cada tarjeta | `api/read.js?action=getComunidad` |
 
 Las iniciales siguen debajo: si la imagen no llega, se ven ellas. Sin
 jugador asignado (cuenta sin enlazar) el círculo queda inerte y sin lápiz,

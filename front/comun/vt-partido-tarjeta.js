@@ -81,7 +81,7 @@
     const lado = ladoHtml(plaza, opciones);
     if (quien) {
       return `<div class="vt-plaza vt-plaza--propuesta">${lado}
-        <span class="vt-plaza__ficha">${escapar(iniciales(quien))}</span>
+        <span class="vt-inicial vt-plaza__ficha">${escapar(iniciales(quien))}</span>
         <span class="vt-plaza__nombre">${escapar(quien)}</span>
         <span class="vt-plaza__pie">Sin guardar</span></div>`;
     }
@@ -96,12 +96,12 @@
       if (opciones.puedoMoverme) {
         return `<button type="button" class="vt-plaza vt-plaza--libre vt-plaza--mover"
           data-accion="moverme" data-puesto="${plaza.puesto}">${lado}
-          <span class="vt-plaza__ficha"><span class="ms notranslate" translate="no" aria-hidden="true">sync_alt</span></span>
+          <span class="vt-inicial vt-plaza__ficha"><span class="ms notranslate" translate="no" aria-hidden="true">sync_alt</span></span>
           <span class="vt-plaza__nombre">Libre</span>
           <span class="vt-plaza__pie">Ponerme aquí</span></button>`;
       }
       return `<div class="vt-plaza vt-plaza--libre">${lado}
-        <span class="vt-plaza__ficha"><span class="ms notranslate" translate="no" aria-hidden="true">add</span></span>
+        <span class="vt-inicial vt-plaza__ficha"><span class="ms notranslate" translate="no" aria-hidden="true">add</span></span>
         <span class="vt-plaza__nombre">Libre</span>
         <span class="vt-plaza__pie">&nbsp;</span></div>`;
     }
@@ -110,7 +110,7 @@
     const clases = ['vt-plaza', organiza ? 'vt-plaza--organiza' : '', yo ? 'vt-plaza--yo' : ''].filter(Boolean).join(' ');
     const pie = organiza ? 'Organiza' : (yo ? 'Tú' : (esInvitado(plaza) ? 'Invitado' : '&nbsp;'));
     return `<div class="${clases}">${lado}
-      <span class="vt-plaza__ficha">${escapar(iniciales(plaza.nombre))}</span>
+      <span class="vt-inicial vt-plaza__ficha">${escapar(iniciales(plaza.nombre))}</span>
       <span class="vt-plaza__nombre">${escapar(plaza.nombre)}</span>
       ${nivelHtml(plaza, opciones)}
       <span class="vt-plaza__pie">${pie}</span></div>`;

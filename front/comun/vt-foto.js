@@ -1,6 +1,5 @@
 // La foto de un jugador dentro de su circulo de iniciales: /cuenta, /jugador
-// y /comunidad. El circulo sigue siendo el de cada pantalla (.inicial,
-// .jugador__iniciales); esto solo le pone la clase .vt-foto de theme.css y un
+// y /comunidad. El circulo es .vt-inicial de theme.css; esto solo le pone la clase .vt-foto de theme.css y un
 // <img> encima de las iniciales, que siguen debajo por si la foto no llega.
 //
 // Las imagenes las sirve /api/perfil?action=foto (api/_foto.js). Detalle:

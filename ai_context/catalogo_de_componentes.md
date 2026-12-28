@@ -202,6 +202,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Dato corto | `.vt-chip`; `--gold`, `--verde` (ganado), `--rojo` (perdido), `--apagado` (empate, neutro) | Un dato junto a un título, el resultado de un partido | Algo que se toque | `/history` |
 | Puesto | `.vt-puesto`, `--1`, `--2`, `--3` | La posición en una clasificación | Un número de pista o de orden | `/ranking` |
 | Cifra grande | `.vt-score` | El número protagonista | Más de una por tarjeta | `/cuenta` |
+| Iniciales de una persona | `.vt-inicial` (`--lg`, `--sm`, `--gris`) con `vtFoto.iniciales(nombre)` | El círculo de quien sea, con o sin foto. En la plaza de un partido, además `.vt-plaza__ficha` | Un número de orden: `.vt-puesto` o `.vt-orden__num` | `/comunidad`, `/cuenta` |
 | Foto de jugador | `vtFoto.pintar(circulo, id, version, nombre?)`; con `nombre`, se amplía al tocarla | Todo círculo de iniciales. Propia: `.vt-foto-editar` | Ver [[fotos_de_jugador]] | `/comunidad` |
 | Nombre de la categoría | `categoriaDeRating(rating)` (`vt-categorias.js`) | Pasar de rating a «Avanzado» | Escribir los cortes a mano. Ver [[categorias_de_rating]] | `/comunidad` |
 | Barras de fiabilidad | `getFiabilidadConfig(rd)` (`vt-categorias.js`) | Color, barras y texto | | `/rating` |
@@ -235,7 +236,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Marcador a juegos | `vtMarcadorTorneo.crear` | Pozo y Apocalipsis | `/pozo` |
 | Resultado de un amistoso | `vtResultadoAmistoso.abrir` | Apuntarlo o corregirlo | `/partido` |
 | Torneo por pistas | `vt-torneo.css`: `.partido`, `.partido__pista`, `.partido__cruce`, `.ronda`, `.marcador` | Jornadas y cuadros | `/apocalipsis` |
-| Perfil de un jugador | `vt-perfil.css`: `.inicial`, `.trio`, `.cifras`, `.medidor`, `.estrellas`, `.persona` | La ficha propia y la ajena | `/jugador` |
+| Perfil de un jugador | `vt-perfil.css`: `.trio`, `.cifras`, `.medidor`, `.estrellas`, `.persona` | La ficha propia y la ajena | `/jugador` |
 | Cartel del Apocalipsis | `.cartel__*`, en su propia página a propósito | Es una imagen compuesta, no un control | `/apocalipsis-cartel` |
 
 Las hojas `vt-perfil.css`, `vt-resultados.css` y `vt-torneo.css` se enlazan
