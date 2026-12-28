@@ -36,7 +36,7 @@ del JavaScript, sin estilo. No volver a dárselo.
 | Una acción secundaria | `.vt-btn--ghost` | Botones |
 | Una acción discreta o un enlace con forma de botón | `.vt-btn--quiet` | Botones |
 | Borrar o quitar | `.vt-btn--danger` + `vtDialogo.confirmar({ peligro: true })` | Botones, Diálogos |
-| Mandar algo al WhatsApp del grupo | `.vt-btn--whatsapp` + `vtCompartirPartido` | Botones |
+| Mandar algo al WhatsApp del grupo, un mensaje o una imagen | `.vt-btn--whatsapp` + `vtCompartirPartido` | Botones |
 | Una acción menor en texto | `.vt-enlace-accion` | Botones |
 | Llevar a otra pantalla desde una fila | `.vt-fila-enlace` | Navegación |
 | Elegir **una** de 2 a 4 opciones cortas y fijas | `.vt-segmentos` | Elegir |
@@ -236,6 +236,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Partido terminado | `vtPartido.accionesTerminadas`, `confirmarCancelacion`, `confirmarSinMarcador`, `confirmarEmpate` | Meter resultado o cerrarlo | `/partidos` |
 | Apuntar a otros | `vtApuntarA.panel`, `.abrir`, `.confirmar` | Elegir a una o varias personas para un partido | `/partido` |
 | Compartir | `vtCompartirPartido.compartir`, `.boton(id)`, `.etiqueta()` | El mensaje de WhatsApp. La pantalla carga también `vt-dialogo.js` | `/partido` |
+| Compartir una imagen | `vtCompartirPartido.compartirImagen(fichero)`, con el `File` en el formato que diga `.tipoDeImagen()`, preparado **antes** del toque | Mandar una imagen al grupo: en el móvil abre la hoja, en escritorio la copia y, si no puede, la descarga | `/apocalipsis-cartel` |
 | Añadir al calendario | `vtCalendario.boton(partido)` | Partido completo en el que juego. El servidor manda `partido.calendario`; sin él no pinta nada | `/partido`, `/partidos` |
 | Marcador al mejor de tres | `vtMarcador.crear({ valores, stb, alAvisar })`, `vtMarcador.leer(nodo)` | Sets de ranking y amistosos. `.vt-marcador--un-set` para los históricos a un set | `/submit-result` |
 | Marcador a juegos | `vtMarcadorTorneo.crear` | Pozo y Apocalipsis | `/pozo` |
@@ -243,7 +244,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Torneo por pistas | `vt-torneo.css`: `.partido`, `.partido__cruce`, `.ronda`, `.marcador` | Jornadas y cuadros | `/apocalipsis` |
 | Número de una pista | `.vt-pista` (`--alta`, la de arriba del Pozo) | El círculo con el número de pista. Un puesto es `.vt-puesto`; el orden de una lista, `.vt-orden__num` | `/pozo`, `/pozo-info` |
 | Perfil de un jugador | `vt-perfil.css`: `.trio`, `.cifras`, `.medidor`, `.estrellas`, `.persona` | La ficha propia y la ajena | `/jugador` |
-| Cartel del Apocalipsis | `.cartel__*`, en su propia página a propósito | Es una imagen compuesta, no un control | `/apocalipsis-cartel` |
+| Cartel del Apocalipsis | `.cartel__*`, en su propia página a propósito; ampliar es una lupa `.vt-btn--ghost.vt-btn--icon` en su esquina | Es una imagen compuesta, no un control | `/apocalipsis-cartel` |
 
 Las hojas `vt-perfil.css`, `vt-resultados.css` y `vt-torneo.css` se enlazan
 detrás de `theme.css`. Sus clases no llevan prefijo `vt-`: sólo existen en las

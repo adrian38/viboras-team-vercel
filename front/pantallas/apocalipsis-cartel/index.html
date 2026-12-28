@@ -14,6 +14,8 @@
 <script src="/front/comun/vt-dom.js"></script>
 <script src="/front/comun/vt-api.js"></script>
 <script src="/front/comun/vt-visor.js"></script>
+<script src="/front/comun/vt-dialogo.js"></script>
+<script src="/front/comun/vt-partido-compartir.js"></script>
 <meta name="apple-mobile-web-app-title" content="Viboras">
 <meta name="theme-color" content="#121316">
 
@@ -164,6 +166,23 @@
   overflow-wrap:anywhere;
 }
 
+/* La copia de la que sale la imagen (cartel-imagen.js): fuera de la vista. */
+.cartel.cartel--copia{position:fixed;top:0;left:-9999px;max-width:none;margin:0}
+
+/* La lupa, en la esquina del cartel como en una foto. Fuera de .cartel para
+   que no salga en el visor ni en la imagen. */
+.cartel-marco{position:relative}
+.cartel-marco__lupa{position:absolute;top:var(--vt-sm);right:var(--vt-sm)}
+
+/* Compartir va debajo del cartel en el movil. Donde hay sitio sube a la fila
+   del titulo: el cartel mide mas que la pantalla y abajo no se veria. */
+@media(min-width:720px){
+  .cartel-pagina{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .cartel-pagina > *{grid-column:1/-1}
+  .cartel-pagina > .vt-cabecera{grid-area:1/1}
+  .cartel-pagina > .cartel-compartir{grid-area:1/2}
+}
+
 #nota{text-align:center}
 </style>
 </head>
@@ -178,20 +197,24 @@
 </div>
 </nav>
 
-<div class="vt-page">
+<div class="vt-page cartel-pagina">
 
   <header class="vt-cabecera">
     <button class="vt-volver" type="button" data-volver="/apocalipsis" aria-label="Atrás" title="Atrás"><span class="ms notranslate" translate="no" aria-hidden="true">arrow_back</span></button>
     <h1 class="vt-gold">Cartel del Apocalipsis</h1>
-    <button id="ampliar" type="button" class="vt-btn vt-btn--ghost vt-btn--sm" aria-haspopup="dialog" hidden>Ampliar cartel</button>
   </header>
   <script src="/front/comun/vt-volver.js"></script>
 
+  <div class="cartel-marco">
+    <div id="cartel"></div>
+    <button id="ampliar" type="button" class="vt-btn vt-btn--ghost vt-btn--icon cartel-marco__lupa" aria-haspopup="dialog" aria-label="Ampliar cartel" title="Ampliar cartel" hidden><span class="ms notranslate" translate="no" aria-hidden="true">zoom_in</span></button>
+  </div>
+  <button id="compartir" type="button" class="vt-btn vt-btn--whatsapp cartel-compartir" hidden></button>
   <p id="aviso" class="vt-nota-aviso vt-nota-aviso--error" role="alert"></p>
-  <div id="cartel"></div>
   <p id="nota" class="vt-small vt-muted vt-mb-0" hidden>Las casillas se rellenan según se apuntan los resultados en el torneo.</p>
 </div>
 
+<script src="/front/pantallas/apocalipsis-cartel/cartel-imagen.js"></script>
 <script src="/front/pantallas/apocalipsis-cartel/cartel.js"></script>
 </body>
 </html>

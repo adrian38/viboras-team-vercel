@@ -166,12 +166,30 @@ Dos cosas que costó ver:
   cada una fundida con una máscara hacia el gris del centro.
 - **Escala como una imagen**: todo va en `cqw`. En un móvil de 320 px el
   cartel mide 296 px y las letras unos 5 px; se lee ampliando con los dedos.
-  Se abre tocándolo o con «Ampliar cartel», que también funciona por teclado.
+  Se abre tocándolo o con la lupa de su esquina, que también funciona por teclado.
   El visor compartido (`vtVisor.abrir`) amplía la copia hasta 4 veces con dos
   dedos. Si cambia el tamaño de la ventana, vuelve a encajar y centrar la
   copia. Los nombres saltan de línea en el cuadro y la clasificación.
 - Si falla la petición, `vtApi.pedir` da un mensaje para la nota de error.
-  «Ampliar cartel» aparece sólo después de pintar el torneo.
+  La lupa y «Compartir por WhatsApp» aparecen sólo después de pintar el torneo.
+
+### Mandarlo por WhatsApp
+
+Desde el 2026-12-28 el botón verde manda **la imagen**, no un enlace: en el
+grupo se ve sin entrar en la app. La hace `cartel-imagen.js` (1200 px de ancho).
+
+- **Se repinta en un `<canvas>`**, leyendo dónde ha puesto el navegador cada
+  caja y cada línea en una copia fuera de la vista. La vía corta, un SVG con
+  `foreignObject`, se descartó por Safari.
+- **Un cambio de color o de tamaño llega solo a la imagen; uno de forma, no.**
+  La máscara del fondo y la raya entre cajas están escritas en los dos sitios,
+  y un adorno nuevo habría que enseñárselo a `cartel-imagen.js`. Nadie lo
+  vigila: tras tocar el CSS del cartel, mirar la imagen.
+- **Se prepara al pintar el cartel, no al pulsar.** Safari sólo deja abrir la
+  hoja de compartir justo después del toque.
+- En el móvil va en JPEG (unos 800 KB) por la hoja del sistema. En escritorio
+  se copia en PNG, lo único que admite el portapapeles, y se pega en el chat;
+  si el navegador no deja, se descarga.
 
 Comprobado en local el 2026-12-04 con torneos de 16 y 20 jugadores en
 preparación, grupos, semifinales, final a medias y terminado: ninguna pieza

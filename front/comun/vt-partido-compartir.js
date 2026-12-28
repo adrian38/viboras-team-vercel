@@ -199,32 +199,73 @@
   async function compartir(partido, aviso) {
     const mensaje = texto(partido, aviso);
     if (!esMovil()) return enEscritorio(mensaje);
-    if (navigator.share) {
-      try {
-        await navigator.share({ text: mensaje });
-        return true;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return false;
-        if (err && err.name === 'NotAllowedError' && window.vtDialogo) return conOtroToque(mensaje);
-      }
-    }
-    window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
-    return true;
+    return porLaHoja({ text: mensaje }, () => {
+      window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+      return true;
+    });
   }
 
-  async function conOtroToque(mensaje) {
+  // La hoja del sistema con lo que sea, texto o ficheros. `siNo` es lo que se
+  // hace cuando el navegador no puede.
+  async function porLaHoja(datos, siNo) {
+    if (!navigator.share) return siNo();
+    try {
+      await navigator.share(datos);
+      return true;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return false;
+      if (err && err.name === 'NotAllowedError' && window.vtDialogo) return conOtroToque(datos, siNo);
+    }
+    return siNo();
+  }
+
+  async function conOtroToque(datos, siNo) {
     const si = await window.vtDialogo.confirmar({
       titulo: 'Listo para mandar', texto: 'Toca «Compartir» para pasarlo al grupo de WhatsApp.',
       aceptar: 'Compartir', cancelar: 'Ahora no'
     });
     if (!si) return false;
     try {
-      await navigator.share({ text: mensaje });
+      await navigator.share(datos);
       return true;
     } catch (err) {
       if (err && err.name === 'AbortError') return false;
     }
-    window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+    return siNo();
+  }
+
+  // Una imagen (el cartel del Apocalipsis) en vez de un mensaje. En el movil,
+  // la hoja con el fichero; en escritorio se copia y se pega en el chat, por
+  // lo mismo que el texto. Donde no se pueda ni una cosa ni la otra, se
+  // descarga. Sin texto al lado: con los dos, hay moviles en los que WhatsApp
+  // se queda solo con uno (sin comprobar aqui: es por prudencia).
+  // `tipoDeImagen` dice en que formato pedirla: el portapapeles solo admite PNG.
+  const tipoDeImagen = () => (esMovil() ? 'image/jpeg' : 'image/png');
+
+  async function compartirImagen(fichero) {
+    const datos = { files: [fichero] };
+    if (esMovil()) {
+      const puede = navigator.canShare && navigator.canShare(datos);
+      return puede ? porLaHoja(datos, () => descargar(fichero)) : descargar(fichero);
+    }
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ [fichero.type]: fichero })]);
+    } catch (err) {
+      return descargar(fichero);
+    }
+    if (window.vtToast) window.vtToast('Imagen copiada. Pégala en el grupo de WhatsApp.', 5000);
+    return true;
+  }
+
+  function descargar(fichero) {
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(fichero);
+    enlace.download = fichero.name;
+    document.body.append(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 60000);
+    if (window.vtToast) window.vtToast('Imagen descargada. Adjúntala en el grupo de WhatsApp.', 5000);
     return true;
   }
 
@@ -239,5 +280,5 @@
   const boton = (id) => `<button type="button" class="vt-btn vt-btn--whatsapp vt-btn--ancho" data-accion="compartir" data-id="${id}">
       <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">share</span>${etiqueta()}</button>`;
 
-  window.vtCompartirPartido = { texto, compartir, esMovil, etiqueta, boton, copiar };
+  window.vtCompartirPartido = { texto, compartir, compartirImagen, tipoDeImagen, esMovil, etiqueta, boton, copiar };
 })();

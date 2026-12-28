@@ -131,6 +131,36 @@ function avisar(texto) {
   aviso.textContent = texto;
 }
 
+// La imagen se prepara nada mas pintar el cartel, no al pulsar: Safari solo
+// deja abrir la hoja de compartir justo despues del toque. Si falla, el
+// siguiente toque lo vuelve a intentar.
+function montarCompartir(cartel, evento) {
+  const boton = document.getElementById('compartir');
+  const nombre = `cartel-apocalipsis-${evento.fecha.replace(/\D+/g, '-')}`;
+  let imagen = null;
+  const preparar = () => {
+    if (!imagen) {
+      imagen = cartelImagen.archivo(cartel, nombre, vtCompartirPartido.tipoDeImagen());
+      imagen.catch(() => { imagen = null; });
+    }
+    return imagen;
+  };
+  const compartir = async () => {
+    avisar('');
+    try {
+      await vtCompartirPartido.compartirImagen(await preparar());
+    } catch (error) {
+      avisar('No se pudo preparar la imagen del cartel. Inténtalo otra vez.');
+    }
+  };
+  boton.append(
+    el('span', { class: 'ms ms--sm notranslate', translate: 'no', 'aria-hidden': 'true', texto: 'share' }),
+    vtCompartirPartido.etiqueta());
+  boton.addEventListener('click', () => vtDom.unaVez(boton, compartir));
+  boton.hidden = false;
+  preparar();
+}
+
 async function arrancar() {
   const id = Number(new URLSearchParams(location.search).get('id'));
   if (!Number.isInteger(id) || id <= 0) { avisar('Falta el torneo: entra desde su pantalla, en «Cuadro».'); return; }
@@ -149,6 +179,7 @@ async function arrancar() {
   ampliar.addEventListener('click', abrir);
   document.getElementById('cartel').replaceWith(cartel);
   ampliar.hidden = false;
+  montarCompartir(cartel, torneo.evento);
   document.getElementById('nota').hidden = torneo.estado === 'finalizado';
 }
 
