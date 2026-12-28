@@ -308,6 +308,10 @@ que hay.
   por qué sus acciones viven en `api/tablon.js` (el cupo de 12 funciones),
   por qué un fichero que cabe se sube sin recodificar, el lote al revés para
   que salga en orden, cómo se reintenta la carga y por qué subir no avisa al grupo.
+- `seguir_jugadores.md`: seguir a alguien desde `/comunidad` y recibir un aviso
+  cuando abre o entra en un partido al que puedes apuntarte; quién ve los
+  seguidores, por qué el aviso no dice cuántas plazas quedan y por qué salir y
+  volver a entrar no avisa dos veces.
 
 ---
 

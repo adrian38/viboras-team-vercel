@@ -14,6 +14,7 @@ Fecha: 2026-10-31. Pantalla `/comunidad`, datos en `getComunidad`
 | Partidos jugados y ganados | `matches`, contados en SQL |
 | Rating y categoría | `vt-glicko.js`, con las mismas entradas que `/rating` |
 | Valoración en estrellas | `match_feedback` + RD, con la fórmula de `/cuenta` |
+| Seguidores y botón «Seguir» | `seguidores`, [[seguir_jugadores]] |
 
 Nada se calcula a ojo y nada se rellena. **Una casilla sin dato no se pinta**:
 las cuentas anteriores al formulario de inscripción (2026-10-17) no tienen

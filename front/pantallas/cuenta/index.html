@@ -124,6 +124,8 @@
 
 /* Avisos y buzon son .vt-fila-enlace (theme.css): aqui solo su sitio. */
 .ajustes{display:grid;gap:var(--vt-sm)}
+/* El circulo y el nombre de cada seguidor, dentro de su fila. */
+.seguidor{display:flex;align-items:center;gap:var(--vt-sm);min-width:0}
 
 </style>
 </head>
@@ -331,6 +333,19 @@
       </div>
     </section>
 
+    <section class="vt-card" id="pTarjetaSeguidores">
+      <span class="vt-label vt-gold">Tus seguidores</span>
+      <p class="vt-small vt-muted vt-mt-xs">
+        Les avisamos cuando abres un partido o entras en uno al que ellos
+        también pueden apuntarse. El grupo ve cuántos son; los nombres, sólo tú.
+      </p>
+      <p class="vt-vacio" hidden id="pSinSeguidores">Todavía no te sigue nadie.</p>
+      <details class="vt-plegable" hidden id="pConSeguidores">
+        <summary id="pCuantosSeguidores"></summary>
+        <div class="ajustes" id="pSeguidores"></div>
+      </details>
+    </section>
+
     <section class="vt-card" id="pTarjetaDisponibilidad">
       <span class="vt-label">Tu disponibilidad</span>
       <div class="semana vt-mt-sm" id="pSemana"></div>
@@ -509,6 +524,9 @@
 <script src="/front/comun/vt-foto.js"></script>
 <script src="/front/comun/vt-segmentos.js"></script>
 <script src="/front/comun/vt-horario.js"></script>
+<script src="/front/comun/vt-dom.js"></script>
+<script src="/front/comun/vt-seguir.js"></script>
+<script src="/front/pantallas/cuenta/cuenta-seguidores.js"></script>
 <script src="/front/pantallas/cuenta/cuenta-perfil.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta-rating.js" defer></script>
 <script src="/front/pantallas/cuenta/cuenta.js"></script>

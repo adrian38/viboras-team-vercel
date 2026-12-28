@@ -38,6 +38,7 @@ del JavaScript, sin estilo. No volver a dárselo.
 | Borrar o quitar | `.vt-btn--danger` + `vtDialogo.confirmar({ peligro: true })` | Botones, Diálogos |
 | Mandar algo al WhatsApp del grupo, un mensaje o una imagen | `.vt-btn--whatsapp` + `vtCompartirPartido` | Botones |
 | Una acción menor en texto | `.vt-enlace-accion` | Botones |
+| Seguir a un jugador | `vtSeguir` | Botones |
 | Llevar a otra pantalla desde una fila | `.vt-fila-enlace` | Navegación |
 | Elegir **una** de 2 a 4 opciones cortas y fijas | `.vt-segmentos` | Elegir |
 | Filtrar una lista, con cuántos hay de cada | `.vt-filtros` | Elegir |
@@ -116,6 +117,7 @@ pequeño 34 y el de sólo icono 40.
 | Fila de botones de un bloque | `.vt-acciones` | El pie de un formulario o tarjeta; por debajo de 560 px los apila a lo ancho. Dentro de `.vt-campos` no suma su margen: el hueco es el de la columna | En una tarjeta de partido es `.vt-partido__acciones` | `/submit-result` |
 | Botones pequeños seguidos | `.vt-botones` (`--centro`) | Dos o tres `.vt-btn--sm` que no son el pie de un formulario: siguen en fila en el móvil. Con todos `hidden` no ocupa sitio | El pie de un formulario o diálogo: `.vt-acciones` | `/tablon`, `/pozo`, `/apocalipsis` |
 | Botón que habla con el servidor | `vtDom.unaVez(boton, tarea)`; en un formulario, `disabled` mientras envía | Que no se mande dos veces | Los `onclick` de `vtDom.el` y los `data-accion` de `vtPartido.escuchar` ya lo hacen | `/tablon` |
+| Seguir a un jugador | `vtSeguir.crear(jugador, alCambiar)` → `{ boton, nota }`; `vtSeguir.cuantos(n)` | «Seguir» / «Siguiendo» junto a un jugador, y «3 seguidores». La página coloca el botón y, cerca, la `nota` donde sale el rechazo | Da `null` si no se le puede seguir (eres tú, o tu cuenta no tiene jugador): no se pone nada | `/comunidad`, `/jugador` |
 
 Para esconder un botón, o cualquier otra cosa, se usa el atributo `hidden`,
 nunca `style.display`.
@@ -321,6 +323,7 @@ todas las páginas.
 | `vtResultadoAmistoso` | `vt-resultado-amistoso.js` | `vt-dom.js`, `vt-marcador.js`, `vt-partido-tarjeta.js` |
 | `vtResultados` | `vt-resultados.js` y `vt-resultados.css` | `vt-api.js`, `vt-combo.js` |
 | `vtSegmentos` | `vt-segmentos.js` | |
+| `vtSeguir` | `vt-seguir.js` | `vt-api.js`, `vt-dom.js` |
 | `vtToast` | `pwa.js` | |
 | `vtVisor` | `vt-visor.js` | |
 | `.vt-volver` | `vt-volver.js` | |

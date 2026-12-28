@@ -13,7 +13,7 @@ import { ensureAuthSchema } from './_auth.js';
 let listo = null;
 
 const TITULOS = {
-  cancelacion: 'Partido cancelado', cambio: 'Cambio en tu partido', 'cambio-espera': 'Cambia el partido que esperas', plaza: 'Hay una plaza libre', espera: 'Hay lista de espera',
+  cancelacion: 'Partido cancelado', cambio: 'Cambio en tu partido', 'cambio-espera': 'Cambia el partido que esperas', plaza: 'Hay una plaza libre', espera: 'Hay lista de espera', seguido: 'Juega alguien a quien sigues',
   '48h': 'Próxima reserva de pista', 'reserva:1': 'Abre la reserva de pista', 'reserva:2': 'Abre la segunda franja',
   dia: 'Recordatorio de partido', '2h': 'Tu partido empieza pronto', resultado: 'Falta subir el resultado',
   'marcador-publicado': 'Resultado publicado', 'marcador-cambiado': 'Resultado corregido',

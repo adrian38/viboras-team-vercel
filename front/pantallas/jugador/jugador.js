@@ -25,6 +25,17 @@ function pintarIdentidad(j){
   $('pEvolucion').href = '/players?player=' + encodeURIComponent(j.nombre) + '&volver=' + encodeURIComponent(aqui)
 }
 
+// Cuantos le siguen y el boton de seguirle, que no sale en mi propio perfil.
+function pintarSeguir(j){
+  const pintar = () => {
+    $('pSeguidores').innerText = window.vtSeguir.cuantos(j.seguidores)
+    $('pSeguidores').hidden = !j.seguidores
+  }
+  pintar()
+  const seguir = window.vtSeguir.crear(j, pintar)
+  $('pSeguir').replaceChildren(...(seguir ? [seguir.boton, seguir.nota] : []))
+}
+
 async function cargar(){
   const id = params.get('id') || ''
   // vtApi.pedir: con el fetch suelto, un fallo de red dejaba la pantalla en
@@ -37,6 +48,7 @@ async function cargar(){
     return
   }
   pintarIdentidad(json.jugador)
+  pintarSeguir(json.jugador)
   window.vtPerfil.pintarPartidos(json.partidos)
   window.vtPerfil.pintarValoracion(json.valoraciones)
   $('estado').hidden = true

@@ -4,6 +4,7 @@ import { exigirSesion, exigirAdmin, ensureAuthSchema } from './_auth.js';
 import { describirInscripcion } from './_inscripcion.js';
 import { ensureAvisosSchema } from './_avisos.js';
 import { ensureFotoSchema, versionDeFoto } from './_foto.js';
+import { seguimiento } from './_seguir.js';
 import { hoyEnMadrid } from './_disponibilidad.js';
 import { getPozo, getPozos } from './_pozo-api.js';
 import { getApocalipsis, getApocalipsisLista } from './_apocalipsis-api.js';
@@ -255,7 +256,7 @@ function filasDeComunidad() {
     ORDER BY LOWER(p.name), p.name`;
 }
 
-async function getComunidad(req, res) {
+async function getComunidad(req, res, user) {
   try {
     await ensureSchema();
     // court_side y signup_form los crea ensureAuthSchema, no ensureSchema.
@@ -264,6 +265,7 @@ async function getComunidad(req, res) {
     await ensureFotoSchema();
     const textos = Object.fromEntries(describirInscripcion().flatMap((c) => c.opciones || []));
     const { rows } = await filasDeComunidad();
+    const seguir = await seguimiento(user.player_id);
     res.setHeader('cache-control', 'no-store');
     res.status(200).json({
       ok: true,
@@ -280,7 +282,8 @@ async function getComunidad(req, res) {
         ganados: r.ganados,
         votos: r.buen_rollo + r.neutro + r.mejorable,
         buenRollo: r.buen_rollo + r.neutro + r.mejorable
-          ? r.buen_rollo / (r.buen_rollo + r.neutro + r.mejorable) : null
+          ? r.buen_rollo / (r.buen_rollo + r.neutro + r.mejorable) : null,
+        ...seguir(r.id)
       }))
     });
   } catch (err) {
@@ -371,7 +374,7 @@ export default async function handler(req, res) {
     case 'getNivelVotos':
       return getNivelVotos(req, res);
     case 'getComunidad':
-      return getComunidad(req, res);
+      return getComunidad(req, res, user);
     case 'getAmbiente':
       return getAmbiente(req, res);
     case 'getRatingsDePartida':

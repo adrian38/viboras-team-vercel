@@ -54,7 +54,7 @@ export async function avisosDeAmistosos(playerId) {
   const items = [];
   for (const fila of filas) {
     const evento = eventoDe(fila);
-    const hecho = ['plaza', 'completo', 'cambio', 'cancelacion'].includes(evento) ? `${evento}:${fila.partido_id}` : null;
+    const hecho = ['plaza', 'completo', 'cambio', 'cancelacion', 'seguido'].includes(evento) ? `${evento}:${fila.partido_id}` : null;
     if (hecho && vistosPorHecho.has(hecho)) continue;
     if (hecho) vistosPorHecho.add(hecho);
     const estado = await estadoDe(fila, evento, hoy, playerId);

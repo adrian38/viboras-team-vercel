@@ -532,10 +532,12 @@ async function pintarPerfil(){
   if(conJugador) pintarLado(datos.cuenta.lado)
   ver('pTarjetaPartidos', conJugador)
   ver('pTarjetaValoracion', conJugador)
+  ver('pTarjetaSeguidores', conJugador)
   ver('pTarjetaDisponibilidad', conJugador)
   if(conJugador){
     pintarPartidos(datos.partidos)
     pintarValoracion(datos.valoraciones)
+    window.pintarSeguidores(datos.seguidores)
     pintarDisponibilidad(datos.disponibilidad)
   }
   pintarDispositivos(datos.dispositivos)

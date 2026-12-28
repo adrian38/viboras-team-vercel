@@ -5,8 +5,9 @@
 // Todo de uno mismo: ninguna consulta recibe un id de jugador de fuera, el de
 // la sesion y ya. La excepcion es action=jugador, el perfil publico de otro
 // jugador, que solo lee y deja fuera todo lo personal (ver jugadorPublico).
-// De escritura hay tres acciones, el lado de pista, la ficha de inscripcion y
-// la foto (api/_foto.js), y las tres sobre la ficha propia. action=foto por
+// De escritura hay cuatro acciones: el lado de pista, la ficha de inscripcion,
+// la foto (api/_foto.js) y a quien sigo (api/_seguir.js), las cuatro sobre lo
+// de uno mismo. action=foto por
 // GET es la otra lectura de otro jugador: la imagen de su circulo.
 //
 // Lo que la pagina ensena y aqui no esta es el rating, que lo calcula el
@@ -28,6 +29,7 @@ import { describirInscripcion, validarInscripcion, telefonoLibre } from './_insc
 import { ensurePushSchema } from './_push.js';
 import { ensureBuzonSchema } from './_buzon.js';
 import { ensureFotoSchema, versionDeFoto, guardarFoto, servirFoto } from './_foto.js';
+import { seguimiento, misSeguidores, guardarSeguir } from './_seguir.js';
 
 // Donde juega cada uno. La lista manda: lo que no este aqui se rechaza,
 // aunque la pagina lo deje. Misma regla que las opciones de _inscripcion.js.
@@ -308,6 +310,7 @@ async function todo(req, res, user) {
     datos.partidos = await partidos(user.player_id);
     datos.valoraciones = await valoraciones(user.player_id);
     datos.disponibilidad = await disponibilidad(user.player_id);
+    datos.seguidores = await misSeguidores(user.player_id);
   }
   res.status(200).json(datos);
 }
@@ -320,7 +323,8 @@ async function todo(req, res, user) {
 // los administradores), las horas votadas en /day (privadas,
 // ai_context/disponibilidad_quien_la_ve.md), dispositivos y pendientes.
 // Los de baja no salen, igual que en /comunidad.
-async function jugadorPublico(req, res) {
+// De sus seguidores sale cuantos son, no quienes (api/_seguir.js).
+async function jugadorPublico(req, res, user) {
   const id = Number(req.query?.id);
   if (!Number.isInteger(id) || id <= 0) {
     res.status(400).json({ ok: false, error: 'bad_id' });
@@ -347,7 +351,8 @@ async function jugadorPublico(req, res) {
       foto: versionDeFoto(p.foto_at),
       lado: LADOS.includes(p.court_side) ? p.court_side : 'ambos',
       horarios: textos[p.horarios] || null,
-      salida: p.initial_rating === null ? null : Number(p.initial_rating)
+      salida: p.initial_rating === null ? null : Number(p.initial_rating),
+      ...(await seguimiento(user.player_id))(p.id)
     },
     partidos: await partidos(p.id),
     valoraciones: await opiniones(p.id)
@@ -406,7 +411,7 @@ export default async function handler(req, res) {
   const user = await exigirSesion(req, res);
   if (!user) return;
   const accion = String(req.query?.action || '');
-  const escribe = req.method === 'POST' && ['lado', 'ficha', 'foto'].includes(accion);
+  const escribe = req.method === 'POST' && ['lado', 'ficha', 'foto', 'seguir'].includes(accion);
   if (req.method !== 'GET' && !escribe) {
     res.setHeader('allow', 'GET, POST');
     res.status(405).json({ ok: false, error: 'method_not_allowed' });
@@ -419,9 +424,10 @@ export default async function handler(req, res) {
     if (accion === 'foto' && !escribe) { await servirFoto(req, res); return; }
     sinCache(res);
     if (accion === 'foto') await guardarFoto(res, user, await readBody(req));
+    else if (accion === 'seguir' && escribe) await guardarSeguir(res, user, await readBody(req));
     else if (accion === 'lado' && escribe) await guardarLado(req, res, user);
     else if (escribe) await guardarFicha(req, res, user);
-    else if (accion === 'jugador') await jugadorPublico(req, res);
+    else if (accion === 'jugador') await jugadorPublico(req, res, user);
     else await todo(req, res, user);
   } catch (err) {
     console.error('perfil error', err);

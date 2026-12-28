@@ -22,7 +22,7 @@ import {
 import { unAmistoso } from './_amistosos-lista.js';
 import {
   avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado, avisarNuevoOrganizador,
-  avisarCanceladoVacio, avisarEnEspera
+  avisarCanceladoVacio, avisarEnEspera, avisarAbierto
 } from './_partidos-avisos.js';
 import { cambios, avisarPlazaLibre } from './_partidos-editar.js';
 import { editarPartido, avisarEdicion } from './_amistosos-editar.js';
@@ -128,6 +128,7 @@ async function crear(req, res, user) {
   if (yoNoEntro) return error(res, 'bad_level', 400, `${yoNoEntro} Quítate o cambia los niveles.`);
   const id = await crearPartido({ ...datos, playerId: user.player_id, empieza });
   await sellarVencidos(id);
+  await avisarAbierto(await partidoVivo(id), quienEs(user));
   res.status(200).json({ ok: true, id });
 }
 
