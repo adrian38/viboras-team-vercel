@@ -379,13 +379,15 @@
   // Lo que dice la pantalla de uno que se quito.
   const canceladoTexto = (partido) => (partido.empate ? 'Este partido terminó en empate.' : 'Este partido se canceló.');
   async function confirmarCancelacion(partido) {
-    let titulo = partido.libres < (partido.estoyDentro ? 3 : 4)
-      ? '¿Cancelas el partido? Se lo diremos a los que estaban apuntados.' : '¿Cancelas el partido?';
-    if (partido.jugado) titulo = partido.libres > 0
-      ? '¿Lo quitas? Desaparece también para los demás apuntados.'
-      : '¿No se jugó? Lo quitamos sin resultado, también para los demás apuntados.';
+    let titulo = '¿Cancelas el partido?';
+    let texto = partido.libres < (partido.estoyDentro ? 3 : 4) ? 'Se lo diremos a los que estaban apuntados.' : '';
+    if (partido.jugado) {
+      titulo = partido.libres > 0 ? '¿Lo quitas?' : '¿No se jugó?';
+      texto = partido.libres > 0 ? 'Desaparece también para los demás apuntados.'
+        : 'Lo quitamos sin resultado, también para los demás apuntados.';
+    }
     const aceptar = partido.jugado ? 'Quitarlo' : 'Cancelar partido';
-    if (!await window.vtDialogo.confirmar({ titulo, aceptar, cancelar: 'Volver', peligro: true })) return null;
+    if (!await window.vtDialogo.confirmar({ titulo, texto, aceptar, cancelar: 'Volver', peligro: true })) return null;
     return llamar('cancelar', { id: partido.id });
   }
 

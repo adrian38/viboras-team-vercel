@@ -289,7 +289,7 @@ function rellenarCon(partido) {
 function modoEdicion() {
   document.title = 'Editar partido';
   $('titulo').textContent = 'Editar partido';
-  $('subtitulo').textContent = 'Avisaremos a los apuntados y a quien espere plaza';
+  $('subtitulo').textContent = '';
   $('guardar').classList.add('vt-btn--whatsapp');
   $('guardarIcono').textContent = 'share';
   $('guardarTexto').textContent = window.vtCompartirPartido.etiqueta('Guardar cambios');
@@ -306,6 +306,7 @@ async function cargar() {
   pintarTipos(r.datos.tipos);
   pintarHoras(null);
   if (editando) {
+    $('subtitulo').textContent = 'Avisaremos a los apuntados y a quien espere plaza';
     rellenarCon(r.datos.partido);
     prepararJugadores(r.datos);
   }
