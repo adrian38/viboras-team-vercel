@@ -551,6 +551,7 @@ button.vt-avisos__push:active{color:var(--vt-gold-light);transition-duration:0s}
 .vt-dialogo::backdrop{background:rgba(0,0,0,0.7)}
 .vt-dialogo h2{margin:0 0 var(--vt-sm);font-size:20px;line-height:26px}
 .vt-dialogo p{margin:0;color:var(--vt-muted);font-size:14px;line-height:21px}
+.vt-dialogo .vt-nota-aviso{margin-top:var(--vt-md)}
 .vt-dialogo .vt-input{margin-top:var(--vt-md)}
 .vt-dialogo .vt-textarea{margin-top:var(--vt-md);min-height:96px}
 /* En escritorio, el cuadro en el que se escribe es mas ancho y alto: a 380 px

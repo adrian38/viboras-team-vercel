@@ -67,14 +67,15 @@ function pintarMensaje(m) {
   return fila;
 }
 
-// Procesado: quien, cuando y lo que se le contesto, si se le contesto algo.
+// Procesado: quien, cuando y lo que se le contesto, si se le contesto algo,
+// con «Editar respuesta» mientras el autor pueda recibirla otra vez.
 // Sin procesar: el boton, que abre el dialogo del mensaje opcional al autor.
 function pieDeMensaje(m) {
   const pie = el('div', 'mensaje__pie');
   if (m.procesado) {
     const quien = m.procesadoPor ? ` por ${m.procesadoPor}` : '';
     pie.appendChild(el('span', 'mensaje__procesado', `✓ Procesada${quien} el ${fecha(m.procesado)}`));
-    if (m.respuesta) pie.appendChild(el('p', 'mensaje__respuesta', `Respuesta: «${m.respuesta}»`));
+    if (m.respuesta) ponerRespuesta(pie, m);
     return pie;
   }
   const boton = el('button', 'vt-btn vt-btn--ghost vt-btn--sm', 'Marcar como procesada');
@@ -82,6 +83,48 @@ function pieDeMensaje(m) {
   boton.addEventListener('click', () => procesar(m, boton));
   pie.appendChild(boton);
   return pie;
+}
+
+function ponerRespuesta(pie, m) {
+  pie.appendChild(el('p', 'mensaje__respuesta', `Respuesta: «${m.respuesta}»`));
+  if (m.respuestaEditada) {
+    const quien = m.respuestaEditadaPor ? ` por ${m.respuestaEditadaPor}` : '';
+    pie.appendChild(el('span', 'vt-small', `Editada${quien} el ${fecha(m.respuestaEditada)}`));
+  }
+  if (!m.recibeAvisos) return;
+  const boton = el('button', 'vt-enlace-accion', 'Editar respuesta');
+  boton.type = 'button';
+  boton.addEventListener('click', () => editarRespuesta(m, boton));
+  pie.appendChild(boton);
+}
+
+// Al guardar se le vuelve a enviar al autor. Si se rechaza, el cuadro vuelve a
+// salir con el motivo y lo escrito; con 409 no, porque la respuesta que se
+// estaba corrigiendo ya no es esa y hay que verla antes.
+async function editarRespuesta(m, boton) {
+  let valor = m.respuesta;
+  let error;
+  boton.disabled = true;
+  for (;;) {
+    valor = await vtDialogo.pedir({
+      titulo: 'Editar respuesta', texto: `A ${m.quien} le llegará otro aviso con la respuesta nueva.`,
+      multilinea: true, longitudMaxima: 500, valor, error, aceptar: 'Guardar y enviar',
+      etiqueta: `Respuesta para ${m.quien}`
+    });
+    if (valor === null) { boton.disabled = false; return; }
+    try {
+      await vtApi.pedir('/api/buzon?action=editar', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: m.id, anterior: m.respuesta, respuesta: valor })
+      });
+      window.vtToast(`Enviada. ${m.quien} ya tiene la respuesta nueva`);
+      break;
+    } catch (e) {
+      if (e.status === 409) { await vtDialogo.avisar(e.message); break; }
+      error = e.message;
+    }
+  }
+  pintarRecibidos();
 }
 
 // El dialogo de procesar: .vt-dialogo, el mismo cuadro que el de borrar un

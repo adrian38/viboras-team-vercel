@@ -5,7 +5,8 @@ import { readBody, toInt } from './_db.js';
 import { exigirSesion, sinCache } from './_auth.js';
 import {
   ensureBuzonSchema, TIPOS, LARGO_MAXIMO, POR_HORA, RESPUESTA_MAXIMA,
-  guardarMensaje, enviadosEnLaUltimaHora, mensajesParaAdmin, marcarLeidos, marcarProcesado
+  guardarMensaje, enviadosEnLaUltimaHora, mensajesParaAdmin, marcarLeidos, marcarProcesado,
+  editarRespuesta
 } from './_buzon.js';
 
 async function enviar(req, res, user) {
@@ -57,12 +58,35 @@ async function procesar(req, res, user) {
   res.status(200).json({ ok: true });
 }
 
+// `anterior` es la respuesta que tenia delante quien edita. 409 si ya no es
+// esa: otro administrador la cambio, y pisarla mandaria un aviso de mas.
+async function editar(req, res, user) {
+  const data = await readBody(req);
+  const id = toInt(data?.id);
+  const anterior = String(data?.anterior || '');
+  const respuesta = String(data?.respuesta || '').trim();
+  if (!respuesta || respuesta.length > RESPUESTA_MAXIMA) {
+    res.status(400).json({ ok: false, error: 'bad_text', message: `Escribe entre 1 y ${RESPUESTA_MAXIMA} caracteres.` });
+    return;
+  }
+  if (respuesta === anterior) {
+    res.status(400).json({ ok: false, error: 'same_text', message: 'La respuesta es la misma. Cámbiala para volver a enviarla.' });
+    return;
+  }
+  if (!(id > 0 && id <= 2147483647) || !await editarRespuesta(user, id, anterior, respuesta)) {
+    res.status(409).json({ ok: false, error: 'changed', message: 'Esa respuesta ya no se puede editar así: ha cambiado o su autor ya no recibe avisos.' });
+    return;
+  }
+  res.status(200).json({ ok: true });
+}
+
 // [metodo, funcion, solo administradores]
 const ACCIONES = {
   enviar: ['POST', enviar, false],
   lista: ['GET', lista, true],
   leidos: ['POST', leidos, true],
-  procesar: ['POST', procesar, true]
+  procesar: ['POST', procesar, true],
+  editar: ['POST', editar, true]
 };
 
 export default async function handler(req, res) {

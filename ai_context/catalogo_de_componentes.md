@@ -179,7 +179,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | --- | --- | --- | --- |
 | Preguntar | `vtDialogo.confirmar({ titulo, texto, aceptar, peligro })` → `true`/`false` | Antes de borrar o de algo sin vuelta | `aceptar` dice la acción («Borrar torneo»), no «Aceptar» |
 | Avisar | `vtDialogo.avisar(texto, { titulo })` | Algo que hay que leer y ya no tiene sitio en pantalla | Si hay sitio, nota |
-| Pedir un dato | `vtDialogo.pedir({ titulo, tipo, valor, min, max })`; con `multilinea` y `longitudMaxima`, texto largo | Un dato suelto | Dos o más: formulario. Cancelar devuelve `null` |
+| Pedir un dato | `vtDialogo.pedir({ titulo, tipo, valor, min, max })`; con `multilinea` y `longitudMaxima`, texto largo; con `error`, el rechazo encima del campo al volver a abrirlo con lo escrito en `valor` | Un dato suelto | Dos o más: formulario. Cancelar devuelve `null` |
 | Elegir una salida | `vtDialogo.elegir({ titulo, texto, opciones })` | Varias salidas de una misma cosa | |
 | Diálogo que cambia por dentro | `vtDialogo.montar` | Procesos con pasos | |
 | Foto en grande | `vtVisor.enlazar(img, titulo)`; un trozo de página, `vtVisor.abrir(nodo, titulo)` | Fotos, gráficas, el cartel | |
