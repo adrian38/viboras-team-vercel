@@ -379,7 +379,7 @@
   // Lo que dice la pantalla de uno que se quito.
   const canceladoTexto = (partido) => (partido.empate ? 'Este partido terminó en empate.' : 'Este partido se canceló.');
   async function confirmarCancelacion(partido) {
-    let titulo = partido.libres < 3
+    let titulo = partido.libres < (partido.estoyDentro ? 3 : 4)
       ? '¿Cancelas el partido? Se lo diremos a los que estaban apuntados.' : '¿Cancelas el partido?';
     if (partido.jugado) titulo = partido.libres > 0
       ? '¿Lo quitas? Desaparece también para los demás apuntados.'
