@@ -427,7 +427,10 @@ hace un administrador.
   «Cancelar partido» de «Mis partidos» salen a quien lo creó **y a los
   administradores**, la misma regla que ya aplicaban `editar`, `sacar` y
   `cancelar` en el servidor. Hasta entonces solo salían al creador, y un
-  administrador no podía quitar a nadie desde un partido de otro.
+  administrador no podía quitar a nadie desde un partido de otro. Desde el
+  2026-12-28 salen también en `/partido`, que es donde llevan los avisos y el
+  enlace de WhatsApp: los tres sitios usan `vtPartido.enlaceEditar` y
+  `enlaceCancelar`.
 - «Mis partidos» sigue limitado a las convocatorias que creaste, a las que
   estás apuntado y a aquellas en las que esperas plaza, que desaparecen al
   empezar (desde el 2026-12-28; antes salían en «Jugados», sin ninguna

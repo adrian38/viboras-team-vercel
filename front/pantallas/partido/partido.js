@@ -167,7 +167,8 @@ async function copiarEnlaceInvitados() {
 
 function pintarAcciones() {
   pintarBotones();
-  $('menores').insertAdjacentHTML('beforeend', enlaceParaInvitados() + enlaceQuitar());
+  $('menores').insertAdjacentHTML('beforeend', enlaceParaInvitados() + enlaceQuitar()
+    + window.vtPartido.enlaceEditar(partido, soyAdmin) + window.vtPartido.enlaceCancelar(partido, soyAdmin));
 }
 
 function pintarBotones() {

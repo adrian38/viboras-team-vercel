@@ -27,10 +27,7 @@ function accionesDe(partido) {
 
 // «Ver partido», como en /partidos, y «Editar» para los administradores.
 function enlacesMenores(partido) {
-  const volver = encodeURIComponent(vtEstadoUrl.aqui());
-  const editar = soyAdmin && partido.admiteCambios
-    ? `<a class="vt-enlace-accion" href="/partido-nuevo?id=${partido.id}&amp;volver=${volver}">Editar</a>` : '';
-  return `<div class="vt-partido__menores">${window.vtPartido.enlaceVer(partido)}${editar}</div>`;
+  return `<div class="vt-partido__menores">${window.vtPartido.enlaceVer(partido)}${window.vtPartido.enlaceEditar(partido, soyAdmin)}</div>`;
 }
 
 // Las mismas pestanas que /partidos (`.vt-segmentos`), con la misma regla:

@@ -13,15 +13,7 @@ function accionesDe(partido) {
   const ver = window.vtPartido.enlaceVer(partido);
   if (partido.jugado) return window.vtPartido.accionesTerminadas(partido, soyAdmin, ver);
   if (!partido.admiteCambios) return `<div class="vt-partido__menores">${ver}</div>`;
-  // Editar (y con el, quitar jugadores) y cancelar: quien lo creo y los
-  // administradores, la misma regla que aplican `editar`, `sacar` y
-  // `cancelar` en el servidor. El administrador esta por encima (Adrian,
-  // 2026-11-30): hasta entonces aqui solo salia al creador y un admin no
-  // podia quitar a nadie desde un partido de otro.
-  const propias = partido.soyElCreador || soyAdmin
-    ? `<button type="button" class="vt-enlace-accion" data-accion="editar" data-id="${partido.id}">Editar</button>
-       <button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">Cancelar partido</button>`
-    : '';
+  const propias = window.vtPartido.enlaceEditar(partido, soyAdmin) + window.vtPartido.enlaceCancelar(partido, soyAdmin);
   // Completo y sin plaza mia: lo mismo que en /partido y /partidos-abiertos,
   // la nota si ya espero, el boton de esperar o salir y el de compartir
   // debajo (piezas de vtPartido y vtCompartirPartido, para que no vuelvan a
@@ -242,7 +234,6 @@ const ACCIONES = {
   'confirmar-incorporar': (id) => confirmarApuntar(id, true),
   'incorporar-sin-compartir': (id) => confirmarApuntar(id, false),
   'cerrar-incorporar': cerrarApuntar,
-  editar: (id) => { window.location = `/partido-nuevo?id=${id}&volver=${encodeURIComponent(vtEstadoUrl.aqui())}`; },
   esperarme: (id) => window.vtPartido.cambiarEspera('esperarme', id, cargar, (texto) => errorEn(id, texto)),
   'no-esperarme': (id) => window.vtPartido.cambiarEspera('no-esperarme', id, cargar, (texto) => errorEn(id, texto))
 };

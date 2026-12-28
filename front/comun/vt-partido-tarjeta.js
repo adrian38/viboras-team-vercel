@@ -276,6 +276,16 @@
   const enlaceVer = (partido) => `<a class="vt-enlace-accion"
     href="/partido?id=${partido.id}&amp;volver=${encodeURIComponent(window.vtEstadoUrl.aqui())}">Ver partido</a>`;
 
+  // «Editar» (y con el, quitar jugadores) y «Cancelar partido»: quien lo creo
+  // y los administradores, que estan por encima (Adrian, 2026-11-30); la misma
+  // regla que aplican `editar`, `sacar` y `cancelar` en el servidor. Hasta el
+  // 2026-12-28 cada pantalla tenia los suyos y /partido, ninguno.
+  const loGestiona = (partido, soyAdmin) => partido.admiteCambios && (partido.soyElCreador || soyAdmin);
+  const enlaceEditar = (partido, soyAdmin) => (loGestiona(partido, soyAdmin) ? `<a class="vt-enlace-accion"
+    href="/partido-nuevo?id=${partido.id}&amp;volver=${encodeURIComponent(window.vtEstadoUrl.aqui())}">Editar</a>` : '');
+  const enlaceCancelar = (partido, soyAdmin) => (loGestiona(partido, soyAdmin)
+    ? `<button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">Cancelar partido</button>` : '');
+
   // Un amistoso, ademas, «Se jugó sin marcador» (fase 4): su marcador es
   // opcional, pero que se jugo no se da por hecho solo porque paso la hora.
   // `ver` es el enlace de arriba en una lista; en /partido no se pasa.
@@ -366,6 +376,6 @@
   }
 
   window.vtPartido = { cuerpo, cuando, hora, escapar, llamar, iconoDeTipo,
-    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, escuchar, enlaceVer, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto,
+    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, escuchar, enlaceVer, enlaceEditar, enlaceCancelar, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto,
     alIrmeTexto, confirmarBaja, hechoDeBaja };
 })();
