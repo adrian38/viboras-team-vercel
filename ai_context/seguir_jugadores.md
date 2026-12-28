@@ -12,14 +12,21 @@ Tabla `seguidores` y todo el servidor en `api/_seguir.js`. El botón es
 | Dato | Quién lo ve |
 | --- | --- |
 | Cuántos siguen a un jugador | todo el grupo, en `/comunidad` y `/jugador` |
-| Quiénes son | sólo el seguido, en `/cuenta` |
+| Quiénes son | sólo el seguido, en `/cuenta` y en el aviso de seguidor nuevo |
 | A quién sigo yo | sólo yo: el botón «Siguiendo» y el filtro de `/comunidad` |
 
 Los nombres no salen en la respuesta pública de `/api/perfil?action=jugador`:
-no basta con esconderlos en la página. Al seguido no se le avisa de que le
-siguen. Los jugadores de baja no cuentan.
+no basta con esconderlos en la página. Los jugadores de baja no cuentan.
 
-## Cuándo se avisa
+## El aviso al seguido
+
+«Oti ha empezado a seguirte», con push, y lleva al perfil de Oti. Lo pidió
+Adrián el mismo día; la primera versión no avisaba. Sale **una vez por
+persona**: dejar de seguir y volver no lo repite. Al dejar de seguir, el aviso
+sin leer se da por visto y se va de la campana; no se borra, porque es lo que
+`avisadosDe` mira para no repetirlo.
+
+## Cuándo se avisa a quien sigue
 
 Los avisos salen de `api/_partidos-avisos.js` (`avisarAbierto`,
 `avisarApuntado`, `avisarIncorporados`), por donde pasan los partidos de

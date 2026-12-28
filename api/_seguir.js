@@ -3,13 +3,14 @@
 // que dar el nivel y no tener otro partido a esa hora, las mismas reglas que
 // `apuntarme`. Pedido por Adrian, 2026-12-29.
 //
-// Cuantos te siguen lo ve todo el grupo; quienes son, solo tu en /cuenta.
+// Al seguido se le dice quien ha empezado a seguirle. Cuantos te siguen lo ve
+// todo el grupo; quienes son, solo tu en /cuenta.
 //
 // Los avisos salen de api/_partidos-avisos.js, por donde pasan los partidos de
 // ranking y los amistosos. Detalle: ai_context/seguir_jugadores.md
 import { sql } from './_sql.js';
 import { ensureSchema, toInt } from './_db.js';
-import { crearAviso, ensureAvisosSchema } from './_avisos.js';
+import { crearAviso, avisadosDe, ensureAvisosSchema } from './_avisos.js';
 import { puedeEntrar } from './_avisos-prioridad.js';
 import { conFotos } from './_foto.js';
 
@@ -66,6 +67,29 @@ function rechazo(res, estado, codigo, mensaje) {
   res.status(estado).json({ ok: false, error: codigo, message: mensaje });
 }
 
+// «Oti ha empezado a seguirte», una vez por persona: dejar de seguir y volver
+// no lo repite. Lleva a su perfil, donde se le puede seguir tambien.
+// Nunca lanza: ya le sigue.
+async function avisarAlSeguido(user, seguidoId) {
+  const contexto = { evento: 'seguidor', seguidorId: user.player_id };
+  try {
+    if ((await avisadosDe(contexto)).includes(seguidoId)) return;
+    await crearAviso([seguidoId], `${user.player_name || 'Alguien'} ha empezado a seguirte.`,
+      `/jugador?id=${user.player_id}`, { contexto });
+  } catch (err) {
+    console.error('avisos: seguidor nuevo', err);
+  }
+}
+
+// Ya no le sigue: el aviso se quita de la campana, porque ahi seria mentira.
+// Se da por visto y no se borra, para no repetirlo si vuelve a seguirle.
+async function retirarAvisoDeSeguidor(seguidorId, seguidoId) {
+  await ensureAvisosSchema();
+  await sql`UPDATE avisos SET visto_at = now()
+    WHERE player_id = ${seguidoId} AND visto_at IS NULL
+      AND contexto @> jsonb_build_object('evento', 'seguidor', 'seguidorId', ${seguidorId}::int)`;
+}
+
 // POST action=seguir { id, seguir: true | false }. Dice como tiene que quedar
 // y no «cambialo»: repetir la peticion no le da la vuelta.
 export async function guardarSeguir(res, user, body) {
@@ -79,9 +103,11 @@ export async function guardarSeguir(res, user, body) {
   if (body.seguir) {
     const { rows } = await sql`SELECT 1 FROM players WHERE id = ${id} AND active = TRUE`;
     if (!rows.length) return rechazo(res, 404, 'not_found', 'Ese jugador no está en el grupo.');
-    await sql`INSERT INTO seguidores (seguidor_id, seguido_id) VALUES (${user.player_id}, ${id}) ON CONFLICT DO NOTHING`;
+    const { rowCount } = await sql`INSERT INTO seguidores (seguidor_id, seguido_id) VALUES (${user.player_id}, ${id}) ON CONFLICT DO NOTHING`;
+    if (rowCount) await avisarAlSeguido(user, id);
   } else {
     await sql`DELETE FROM seguidores WHERE seguidor_id = ${user.player_id} AND seguido_id = ${id}`;
+    await retirarAvisoDeSeguidor(user.player_id, id);
   }
   const estado = await seguimiento(user.player_id);
   return res.status(200).json({ ok: true, ...estado(id) });

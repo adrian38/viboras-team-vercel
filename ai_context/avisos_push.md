@@ -26,6 +26,7 @@ porque no hay fila que los obligue a pasar por `crearAviso`.
 | «<Nombre> cambió el resultado de vuestro partido del dd/mm…» | `avisarEdicion` (`_avisos.js`), sólo si cambia el marcador y lo cambia un jugador del partido | los mismos que reciben el aviso guardado |
 | «<Nombre> pide entrar» | `register` y alta con Google (`auth.js`) | los administradores |
 | «Queja nueva de <Nombre> en el buzón» (o «Sugerencia») | `guardarMensaje` (`_buzon.js`) | los administradores, sin el texto ([[buzon_de_quejas]]) |
+| «<Nombre> ha empezado a seguirte.» | `avisarAlSeguido` (`_seguir.js`), una vez por persona | el seguido ([[seguir_jugadores]]) |
 
 Los avisos de valorar de la campanita **no se guardan**: se calculan al vuelo
 ([[valoraciones_y_avisos]]). Por eso el push no puede salir de la tabla
