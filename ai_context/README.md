@@ -12,6 +12,14 @@ que hay.
 
 `AGENTS.md`, en la raíz, contiene el flujo de trabajo y de verificación.
 
+## Leer siempre
+
+- `reglas_de_trabajo.md`: **antes de empezar cualquier tarea**. Las reglas de
+  lógica (dónde va cada cosa, el patrón del API, la base, fechas de Madrid, las
+  copias que hay que cambiar a la vez) y las visuales (los cinco estados de una
+  pantalla, medidas, textos, accesibilidad, añadir una pantalla), y la lista de
+  repaso de antes de entregar.
+
 ## El código
 
 - `pantalla_de_administracion.md`: rutas de jugadores, torneos y buzón, y
@@ -23,11 +31,13 @@ que hay.
   la guarda.
 
 - `catalogo_de_componentes.md`: **leer antes de cualquier cambio que se vea**,
-  también un mensaje, un aviso o un estado, no sólo al maquetar. Qué
-  clase de `theme.css` usar para cada cosa (botones, segmentos, tarjetas,
-  campos, diálogo, visor…), la regla de que la misma pregunta lleva el mismo
-  control en toda la app, la sustitución de controles con aspecto nativo y
-  lo que queda pendiente de unificar.
+  también un mensaje, un aviso o un estado, no sólo al maquetar. Un índice
+  por necesidad, las parejas que se confunden (toast o nota, segmentos o
+  filtros, badge o chip…), y por cada pieza para qué se usa, para qué no y una
+  pantalla de ejemplo; qué fichero cargar, marcado para copiar y lo que queda
+  pendiente de unificar.
+- `catalogo_historial.md`: por qué cada pieza del catálogo es como es, con sus
+  fechas y medidas. Se lee antes de cambiar o quitar una pieza, no para elegirla.
 
 - `sistema_visual_viper_strike.md`: `theme.css` es la única copia de los
   tokens del tema oscuro y por qué no se tomaron de las maquetas, que se

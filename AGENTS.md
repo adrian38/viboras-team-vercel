@@ -3,7 +3,7 @@
 ## Alcance
 
 - Este repositorio es `viboras-team-vercel`: la web del grupo de pádel Viboras
-  Team. Estático (23 páginas HTML) más diez funciones serverless en `api/`,
+  Team. Estático (32 páginas HTML) más doce funciones serverless en `api/`,
   desplegado en Vercel sobre Supabase Postgres (Neon hasta el 2026-12-10).
 - **`viboras` es la rama por defecto y la de producción.** Un push despliega al
   grupo sin paso intermedio. `master` existe y está obsoleta. Detalle en
@@ -125,6 +125,12 @@ errores, y cosas que viven en Vercel o en Supabase y no aquí.
 
 Antes de tocar un área: `rg -il <tema> ai_context/` y leer lo que salga.
 
+Dos notas no dependen del tema:
+
+- `ai_context/reglas_de_trabajo.md`: siempre. Las reglas de lógica y las
+  visuales, y la lista de repaso de antes de entregar.
+- `ai_context/catalogo_de_componentes.md`, si algo se va a ver en pantalla.
+
 Al terminar algo que costó deducir, se escribe su nota **y se añade su línea al
 `README.md` de esa carpeta**. Lo exige `node tools/ai-context-index.mjs`.
 
@@ -207,7 +213,9 @@ siéndolo. `calculateEngineRatings` ya divergió a propósito.
 
 `ensureSchema()` en `api/_db.js` crea y migra las tablas en cada arranque en
 frío. `scripts/schema.sql` es una copia manual **desfasada** que hoy rechaza
-datos existentes en producción. Para cambiar el esquema se edita `_db.js`.
+datos existentes en producción. Para cambiar el esquema se edita `_db.js`, o
+el `ensure…Schema()` del módulo dueño de la tabla: `ensureSchema()` está en su
+techo de tamaño y las tablas nuevas nacen en su módulo.
 Detalle: `ai_context/esquema_duplicado_y_desfasado.md`.
 
 ## Invariante: el color sale de `front/comun/theme.css`
@@ -230,15 +238,17 @@ campos, diálogo, visor de fotos— **se usa, no se vuelve a pintar en la
 página**. Y uno nuevo nace en `theme.css`, no en la página que lo estrena.
 
 - **Siempre, antes de tocar algo que se vea**, se lee
-  `ai_context/catalogo_de_componentes.md`, la tabla de qué clase va con cada
-  necesidad. No sólo al maquetar una pantalla: también al añadir un botón, un
-  mensaje de error, un aviso, un estado de carga o un texto que sale desde el
+  `ai_context/catalogo_de_componentes.md`: qué pieza va con cada necesidad y
+  para qué no se usa. No sólo al maquetar una pantalla: también al añadir un
+  botón, un mensaje de error, un aviso, un estado de carga o un texto que sale desde el
   JavaScript. Un `vtToast` donde el catálogo pide una `.vt-nota-aviso--error`
   es el mismo fallo que un botón pintado en la página. Decisión de Adrián,
   2026-11-30.
 - La entrega dice qué filas del catálogo se usaron y si se añadió alguna.
 - En la página solo queda el sitio del control (márgenes), nunca su aspecto.
-- Pieza nueva o cambiada: su línea en el catálogo en el mismo commit.
+- Pieza nueva o cambiada: su línea en el catálogo en el mismo commit. El
+  motivo, si costó decidirlo, en `ai_context/catalogo_historial.md`, que se lee
+  antes de cambiar o quitar una pieza.
 - **Nada de controles con la presentación nativa del navegador o del sistema** para las interacciones que dibuja la app. Usar el componente común para selectores, calendarios, controles de archivo y diálogos. Si falta uno, crearlo como pieza reutilizable con el estilo de Viboras, sus tokens en `front/comun/theme.css` y su JS en `front/comun/` cuando haga falta. Se conservan el HTML semántico, sus valores y validación, y las ventanas del sistema que gestionan archivos, cámara o permisos.
 
 ## Invariante: «Atrás» en las pantallas secundarias
@@ -259,34 +269,34 @@ da error**: el navegador pinta el nombre escrito en texto dentro del botón.
   de verdad en Material Symbols.
 - Detalle: `ai_context/sistema_visual_viper_strike.md`.
 
-## Invariante: la barra de pestañas está escrita en las 23 páginas
+## Invariante: la barra de pestañas está escrita en 31 de las 32 páginas
 
-El `<nav class="vt-nav">` del pie está copiado en las veintitrés, justo detrás de
+El `<nav class="vt-nav">` del pie está copiado en todas menos una, justo detrás de
 `<body>`, con su `aria-current="page"` ya puesto. **No lo monta ningún
 script**: montada con `defer` no existe en el primer pintado y parpadea, y el
 fundido del navegador la desvanece porque toma la instantánea antes.
 
 - Guarda: `node tools/barra-navegacion.mjs`.
 - Detalle y qué hacer: `ai_context/barra_de_navegacion.md`.
-- Cambiar una pestaña son veintitrés ediciones, y además la tabla `SECCIONES` de
-  la guarda. Hacerlo en diecinueve no da error; la guarda sí.
+- Cambiar una pestaña son treinta y una ediciones, y además la tabla
+  `SECCIONES` de la guarda. Dejarse una página no da error; la guarda sí.
 - **Excepción: `/amistoso`**, que no lleva barra ni «Atrás». Sólo la ve un
   invitado sin sesión (a un socio lo manda a `/partido`) y cualquier pestaña
   le llevaría a entrar; abajo tiene «Entra o crea tu cuenta». Decisión de
   Adrián, 2026-12-10. Está en `SUELTAS` de la guarda, que también falla si
   vuelve a tenerlas.
 
-## Invariante: el `<head>` se cambia en las 23 páginas
+## Invariante: el `<head>` se cambia en las 32 páginas
 
 No hay plantilla ni layout compartido: cada `.html` repite su `<head>`. Los
 cinco elementos de la PWA —favicon, `apple-touch-icon`, `manifest`,
 `apple-mobile-web-app-title`, `theme-color`— y el `<script src="/front/comun/pwa.js">`
-están copiados en las 23 páginas (y `/front/comun/auth-client.js` y
+están copiados en las 32 páginas (y `/front/comun/auth-client.js` y
 `/front/comun/splash.js` también; este último **sin** `defer`, a propósito: ver
 `ai_context/sistema_visual_viper_strike.md`).
 
-Añadir uno a una sola página no da error: simplemente no funciona en las otras
-veintidós. Al tocar el `<head>`, recorrer todas y comprobar el resultado:
+Añadir uno a una sola página no da error: simplemente no funciona en las
+demás. Al tocar el `<head>`, recorrer todas y comprobar el resultado:
 
 ```bash
 grep -c '<etiqueta que sea>' front/pantallas/*/index.html
@@ -366,7 +376,7 @@ verificación está descrita aquí.
 
    ```bash
    docker compose up -d --build
-   # -> http://localhost:3000   /health dice si la base responde
+   # -> http://localhost:3001   /health dice si la base responde
    ```
 
    No es ceremonia. `docker-compose.yml` monta `./front` entera, con

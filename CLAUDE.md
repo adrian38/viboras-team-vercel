@@ -2,8 +2,10 @@
 
 @AGENTS.md
 
-Las reglas de trabajo están en `AGENTS.md`. Aquí se recuerdan las de interfaz y
-se documenta cómo usar el entorno y la memoria de código en este equipo.
+Las reglas de trabajo están en `AGENTS.md`, y resumidas para el día a día, con
+su lista de repaso, en `ai_context/reglas_de_trabajo.md`: lógica y visual, se
+lee antes de empezar. Aquí se recuerdan las de interfaz y se documenta cómo
+usar el entorno y la memoria de código en este equipo.
 
 ## Antes de tocar algo que se vea: el catálogo
 
