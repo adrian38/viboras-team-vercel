@@ -81,8 +81,8 @@ function pintar() {
   nota(notaDe(partido, dentro));
 }
 
-function sinPartido(texto) {
-  $('tarjeta').innerHTML = `<p class="vt-estado vt-centro">${window.vtPartido.escapar(texto)}</p>`;
+function sinPartido(error) {
+  window.vtCargando.fallo($('tarjeta'), error, typeof error === 'string' ? null : cargar);
   $('apuntarse').hidden = true;
   $('contacto').hidden = true;
   $('menores').replaceChildren();
@@ -91,7 +91,7 @@ function sinPartido(texto) {
 
 async function cargar() {
   const r = await window.vtPartido.llamar(`invitado-ver&t=${encodeURIComponent(token)}`);
-  if (!r.ok) { sinPartido(r.mensaje); return false; }
+  if (!r.ok) { sinPartido(r); return false; }
   if (r.datos.socio) {
     location.replace(`/partido?id=${r.datos.id}`);
     return new Promise(() => {});

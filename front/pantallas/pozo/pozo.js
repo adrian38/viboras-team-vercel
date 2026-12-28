@@ -11,7 +11,7 @@ const JUGADORES_POR_PISTA = 4;
 
 // `lista` son los nombres de los puestos mientras se editan, antes de
 // guardarlos; `nombres`, los del grupo, para los desplegables.
-const estado = { pozos: [], id: null, datos: null, editando: null, lista: null, nombres: [] };
+const estado = { pozos: [], id: null, datos: null, editando: null, lista: null, nombres: [], fallo: false };
 
 // front/comun/vt-dom.js
 const el = vtDom.el;
@@ -44,7 +44,8 @@ function soyDe(partido) {
 const pedir = vtApi.respuesta;
 
 async function cargarLista() {
-  const { cuerpo } = await pedir('/api/read?action=getPozos&ts=' + Date.now());
+  const { ok, cuerpo } = await pedir('/api/read?action=getPozos&ts=' + Date.now()).catch(() => ({ ok: false }));
+  estado.fallo = !ok;
   estado.pozos = (cuerpo && cuerpo.pozos) || [];
   const select = document.getElementById('pozoSelect');
   select.textContent = '';
@@ -55,7 +56,9 @@ async function cargarLista() {
 }
 
 async function cargarPozo(id) {
-  const { ok, cuerpo } = await pedir(`/api/read?action=getPozo&id=${id}&ts=${Date.now()}`);
+  const { ok, cuerpo } = await pedir(`/api/read?action=getPozo&id=${id}&ts=${Date.now()}`).catch(() => ({ ok: false }));
+  estado.pedido = id;
+  estado.fallo = !ok;
   if (!ok) { estado.datos = null; return false; }
   estado.datos = cuerpo;
   estado.id = id;
@@ -373,8 +376,11 @@ async function guardarJugadores() {
 
 function pintar() {
   document.getElementById('aviso').textContent = '';
+  document.getElementById('fallo').hidden = !estado.fallo;
   if (!estado.datos) {
-    document.getElementById('vacio').hidden = false;
+    // «Todavía no hay ningún pozo» solo si el servidor dijo que no los hay.
+    document.getElementById('vacio').hidden = estado.fallo;
+    if (estado.fallo) window.vtCargando.fallo(document.getElementById('fallo'), 'No se pudo cargar el pozo.', arrancar);
     document.getElementById('jugadores').hidden = true;
     for (const id of ['cabecera', 'tuPista', 'rondas', 'clasificacion']) vaciar(id).hidden = true;
     return;
@@ -410,7 +416,7 @@ async function arrancar() {
   const esAdmin = Boolean(user && user.role === 'admin');
   if (esAdmin) document.getElementById('crear').hidden = false;
   await cargarLista();
-  const id = idPedido();
+  const id = estado.pedido || idPedido();
   if (id) await cargarPozo(id);
   if (esAdmin) await cargarNombres().catch(() => { estado.nombres = []; });
   pintar();

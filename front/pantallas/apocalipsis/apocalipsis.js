@@ -8,7 +8,7 @@
 //
 // Detalle: ai_context/torneo_apocalipsis.md
 
-const estado = { torneos: [], id: null, datos: null, editando: null, nombres: [], borrador: {} };
+const estado = { torneos: [], id: null, datos: null, editando: null, nombres: [], borrador: {}, fallo: false };
 
 // front/comun/vt-dom.js
 const el = vtDom.el;
@@ -97,7 +97,8 @@ async function recargar() {
 // --- Carga -----------------------------------------------------------------
 
 async function cargarLista() {
-  const { cuerpo } = await pedir('/api/read?action=getApocalipsisLista&ts=' + Date.now());
+  const { ok, cuerpo } = await pedir('/api/read?action=getApocalipsisLista&ts=' + Date.now()).catch(() => ({ ok: false }));
+  estado.fallo = !ok;
   estado.torneos = (cuerpo && cuerpo.torneos) || [];
   const select = document.getElementById('torneoSelect');
   select.textContent = '';
@@ -106,7 +107,9 @@ async function cargarLista() {
 }
 
 async function cargarTorneo(id) {
-  const { ok, cuerpo } = await pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`);
+  const { ok, cuerpo } = await pedir(`/api/read?action=getApocalipsis&id=${id}&ts=${Date.now()}`).catch(() => ({ ok: false }));
+  estado.pedido = id;
+  estado.fallo = !ok;
   estado.datos = ok ? cuerpo : null;
   estado.id = ok ? id : null;
   estado.borrador = {};
@@ -308,7 +311,10 @@ function pintar() {
   avisar('');
   const d = estado.datos;
   const todas = ['cabecera', 'participantes', 'parejas', 'grupos', 'empezar', 'final', 'tuPartido', 'siguiente', 'clasificaciones', 'cuadro', 'jornadas', 'reglas'];
-  document.getElementById('vacio').hidden = Boolean(d);
+  // «Todavía no hay ninguno» solo si el servidor dijo que no los hay.
+  document.getElementById('vacio').hidden = Boolean(d) || estado.fallo;
+  document.getElementById('fallo').hidden = !estado.fallo;
+  if (estado.fallo) window.vtCargando.fallo(document.getElementById('fallo'), 'No se pudo cargar el Apocalipsis.', arrancar);
   if (!d) { for (const id of todas) vaciar(id).hidden = true; return; }
   pintarCabecera();
   pintarPreparacion();
@@ -332,10 +338,10 @@ async function arrancar() {
   const admin = Boolean(user && user.role === 'admin');
   document.getElementById('crear').hidden = !admin;
   await cargarLista();
-  const id = idPedido();
+  const id = estado.pedido || idPedido();
   if (id) await cargarTorneo(id);
   if (admin) {
-    const { cuerpo } = await pedir('/api/read?action=getNames&ts=' + Date.now());
+    const { cuerpo } = await pedir('/api/read?action=getNames&ts=' + Date.now()).catch(() => ({}));
     estado.nombres = (cuerpo && cuerpo.names) || [];
   }
   pintar();

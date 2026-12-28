@@ -483,8 +483,9 @@ function pintarEstadisticas(){
     renderTable(statsCache[currentView])
     return
   }
-  const texto = errorCarga ? 'No se pudieron cargar las estadísticas. Pulsa «Aplicar» para intentarlo otra vez.' : 'Cargando estadísticas…'
-  document.getElementById('tableContainer').replaceChildren(vtDom.el('p', { class: 'vt-estado', role: 'status', texto }))
+  const caja = document.getElementById('tableContainer')
+  if(errorCarga) vtCargando.fallo(caja, 'No se pudieron cargar las estadísticas.', refresh)
+  else caja.replaceChildren(vtDom.el('p', { class: 'vt-estado', role: 'status', texto: 'Cargando estadísticas…' }))
 }
 
 async function refresh(){

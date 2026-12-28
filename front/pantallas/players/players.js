@@ -525,14 +525,17 @@
       document.getElementById('summary').textContent = resumen;
     }
 
-    // Si falla, lo dice el resumen en vez de quedarse sin nada (vtApi.leer).
+    // Si falla, lo dice el resumen, con «Reintentar» (vtCargando.fallo).
     async function loadData() {
       const [namesData, matchesData] = await Promise.all([
         vtApi.leer('/api/read?action=getNames&ts=' + Date.now()),
         vtApi.leer('/api/read?action=getResults&eventType=ranked,grupo_liga,pozo,compas,doble_ko,apocalipsis,legacy&ts=' + Date.now()),
         window.vtNivel.listo, window.vtInicial.listo
       ]).catch(() => []);
-      if (!matchesData) return rotulos('Sin datos', 'No se pudieron cargar los partidos. Mira la conexión y vuelve a intentarlo.');
+      if (!matchesData) {
+        rotulos('Sin datos', '');
+        return vtCargando.fallo(document.getElementById('summary'), 'No se pudieron cargar los partidos.', loadData);
+      }
       allNames = (namesData.names || []).map((n) => String(n).trim()).filter(Boolean);
       allMatches = (matchesData.matches || []).filter((m) => {
         const date = toIsoDate(m.date) || toIsoDate(m.start_date);

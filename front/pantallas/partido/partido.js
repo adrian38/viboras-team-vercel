@@ -225,7 +225,7 @@ function pintar() {
 async function recargar() {
   const r = await window.vtPartido.llamar(`uno&id=${idPartido}`);
   if (!r.ok) {
-    $('tarjeta').innerHTML = `<p class="vt-estado vt-centro">${window.vtPartido.escapar(r.mensaje)}</p>`;
+    window.vtCargando.fallo($('tarjeta'), r, recargar);
     $('acciones').innerHTML = '';
     $('menores').innerHTML = '';
     return false;

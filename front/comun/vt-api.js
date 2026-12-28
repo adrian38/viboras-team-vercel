@@ -4,7 +4,7 @@
     const res = await fetch(url, opciones).catch(() => { throw new Error(mensaje); });
     const json = await res.json().catch(() => null);
     if (!res.ok || !json?.ok) {
-      throw new Error(json?.message || mensaje);
+      throw Object.assign(new Error(json?.message || mensaje), { status: res.status });
     }
     return json;
   }
@@ -25,7 +25,7 @@
   async function leer(url, opciones, mensajePorDefecto) {
     const mensaje = mensajePorDefecto || 'No se pudo cargar. Inténtalo otra vez.';
     const r = await respuesta(url, opciones).catch(() => { throw new Error(mensaje); });
-    if (!r.ok) throw new Error((r.cuerpo && r.cuerpo.message) || mensaje);
+    if (!r.ok) throw Object.assign(new Error((r.cuerpo && r.cuerpo.message) || mensaje), { status: r.status });
     return r.cuerpo;
   }
 

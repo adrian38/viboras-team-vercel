@@ -87,7 +87,7 @@
   async function cargar() {
     const lista = document.getElementById('graficasLista');
     try {
-      const { graficas } = await vtApi.pedir('/api/tablon?action=graficas');
+      const { graficas } = await vtApi.pedir('/api/tablon?action=graficas', undefined, 'No se pudieron cargar las gráficas.');
       cargadas = true;
       lista.textContent = '';
       if (!graficas.length) {
@@ -98,10 +98,7 @@
       lista.querySelectorAll('.grafica__img').forEach((img) => observador.observe(img));
     } catch (e) {
       cargadas = false;
-      const estado = vtDom.el('div', { class: 'vt-estado' },
-        vtDom.el('p', { class: 'vt-mt-0', role: 'status', texto: e.message }),
-        vtDom.el('button', { type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', texto: 'Reintentar', onclick: mostrar }));
-      lista.replaceChildren(estado);
+      vtCargando.fallo(lista, e, mostrar);
     }
   }
 

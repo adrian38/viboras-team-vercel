@@ -157,13 +157,12 @@ function pintar() {
 async function cargar() {
   const lista = document.getElementById('lista');
   try {
-    const datos = await vtApi.pedir('/api/tablon?action=lista');
+    const datos = await vtApi.pedir('/api/tablon?action=lista', undefined, 'No se pudo cargar el tablón.');
     CATEGORIAS = datos.categorias;
     avisos = datos.avisos;
     pintar();
   } catch (e) {
-    lista.textContent = '';
-    lista.appendChild(el('p', 'vt-estado', e.message));
+    vtCargando.fallo(lista, e, cargar);
   }
 }
 
@@ -334,6 +333,7 @@ async function borrar(a) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: a.id })
     });
+    window.vtToast('Aviso borrado.');
   } catch (e) {
     vtDialogo.avisar(e.message);
   }

@@ -33,7 +33,7 @@ async function cargar(){
   try{
     json = await vtApi.pedir('/api/perfil?action=jugador&id=' + encodeURIComponent(id), {headers:{accept:'application/json'}}, 'No se pudo cargar este jugador.')
   }catch(err){
-    $('estado').innerText = err.message
+    vtCargando.fallo($('estado'), err, cargar)
     return
   }
   pintarIdentidad(json.jugador)

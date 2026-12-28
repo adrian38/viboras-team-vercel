@@ -191,15 +191,17 @@
     const opciones = { method: metodo, headers: { 'Content-Type': 'application/json' } };
     if (cuerpoJson) opciones.body = JSON.stringify(cuerpoJson);
     let datos = null;
+    let status = 0;
     try {
       const r = await fetch(`/api/partidos?action=${accion}`, opciones);
+      status = r.status;
       datos = await r.json();
       if (r.ok && datos && datos.movido) return irAlMovido(datos.movido);
       if (r.ok && datos && datos.ok) return { ok: true, datos };
     } catch {
       return { ok: false, mensaje: 'No hay conexión. Inténtalo otra vez.' };
     }
-    return { ok: false, mensaje: (datos && datos.message) || 'No se ha podido.', error: datos && datos.error };
+    return { ok: false, mensaje: (datos && datos.message) || 'No se ha podido.', error: datos && datos.error, status };
   }
 
   // El partido cambio de tipo y vive en otro id (`api/_mudanza.js`): la

@@ -281,7 +281,7 @@ async function cargarPendientes(){
     const json = await llamar('listPending')
     pintarPendientes(json.pending || [])
   }catch(e){
-    $('listaPendientes').innerHTML = '<p class="vt-estado">No se pudo cargar la lista. Recarga para intentarlo otra vez.</p>'
+    vtCargando.fallo($('listaPendientes'), 'No se pudo cargar la lista.', cargarPendientes)
   }
 }
 

@@ -1932,6 +1932,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
  * de pasar («Enviando…», «No se pudo cargar»): gris, sin caja. Si es un error
  * que hay que leer antes de seguir, es .vt-nota-aviso--error. */
 .vt-estado{margin:0;font-size:14px;line-height:20px;color:var(--vt-muted)}
+.vt-estado:empty{display:none}
+/* Una carga que fallo: el motivo y «Reintentar», donde iba el contenido. Lo
+ * monta vtCargando.fallo (vt-cargando.js). Ocupa la fila entera si la caja es
+ * una rejilla. */
+.vt-fallo{
+  display:grid;justify-items:center;gap:var(--vt-md);
+  grid-column:1/-1;padding:var(--vt-lg) 0;text-align:center;
+}
 /* Una lista que no tiene nada que ensenar: centrado y con aire. */
 .vt-vacio{margin:0;padding:var(--vt-lg) 0;text-align:center;font-size:15px;line-height:22px;color:var(--vt-muted)}
 

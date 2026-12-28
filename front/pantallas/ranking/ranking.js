@@ -242,7 +242,8 @@ function pintarCategoria(clave) {
 
   const categoria = datos[clave];
   if (!categoria) {
-    tbody.innerHTML = `<tr><td colspan="${columnas}" class="vt-estado">No se pudieron cargar los datos de esta clasificación.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${columnas}"></td></tr>`;
+    vtCargando.fallo(tbody.querySelector('td'), 'No se pudieron cargar los datos de esta clasificación.', init);
     return;
   }
   const filas = ordenar(categoria, cat);
@@ -289,7 +290,7 @@ async function init() {
   try {
     const [nombres, partidos, comunidad] = await Promise.all([
       fetchActivePlayers(),
-      window.vtGlicko.leerPartidos({ estricto: true }),
+      window.vtGlicko.leerPartidos(),
       fetchComunidad(),
       window.vtNivel.listo,
       window.vtInicial.listo

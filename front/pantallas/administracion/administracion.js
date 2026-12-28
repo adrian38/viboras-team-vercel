@@ -80,8 +80,7 @@
         el('option', { value: t.id, texto: [t.name, t.start_date, partidos(t.partidos)].filter(Boolean).join(' · ') })));
       select.disabled = false;
     } catch (error) {
-      estado.replaceChildren(document.createTextNode('No se pudo cargar la lista. '),
-        el('button', { type: 'button', class: 'vt-btn vt-btn--quiet vt-btn--sm', texto: 'Reintentar', onclick: cargarTorneos }));
+      vtCargando.fallo(estado, 'No se pudo cargar la lista.', cargarTorneos);
     }
   }
 

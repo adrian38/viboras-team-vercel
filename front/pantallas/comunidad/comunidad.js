@@ -167,9 +167,10 @@ function aplicar() {
 async function cargar() {
   const lista = document.getElementById('lista');
   try {
-    const json = await vtApi.pedir('/api/read?action=getComunidad&ts=' + Date.now(), undefined, 'No se pudo cargar la comunidad. Inténtalo otra vez.');
+    const json = await vtApi.pedir('/api/read?action=getComunidad&ts=' + Date.now(), undefined, 'No se pudo cargar la comunidad.');
     const nombres = json.jugadores.map((j) => j.nombre);
-    const [, , partidos] = await Promise.all([window.vtNivel.listo, window.vtInicial.listo, window.vtGlicko.leerPartidos()]);
+    const [, , partidos] = await Promise.all([window.vtNivel.listo, window.vtInicial.listo, window.vtGlicko.leerPartidos()])
+      .catch(() => { throw new Error('No se pudo cargar el nivel de los jugadores.'); });
     // Con la fecha de hoy, no la del ultimo partido: si no, la fiabilidad y
     // la calificacion que se ven aqui no son las de /cuenta ni las de
     // /ranking (ai_context/calificacion_de_estrellas.md).
@@ -182,8 +183,7 @@ async function cargar() {
     pintarFiltros();
     aplicar();
   } catch (e) {
-    lista.textContent = '';
-    lista.appendChild(el('p', 'vt-estado', e.message));
+    vtCargando.fallo(lista, e, cargar);
   }
 }
 

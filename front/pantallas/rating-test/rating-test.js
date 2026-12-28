@@ -359,6 +359,8 @@ async function loadRealImportData() {
     const allMatches = await fetchMatches();
     window._allMatches = allMatches || [];
     configureImportDateInput(window._allMatches);
+    const fallo = document.querySelector('#resultBox .vt-fallo');
+    if (fallo) fallo.outerHTML = '<p class="vt-estado">Pulsa “Calcular” para generar el rating.</p>';
 
     const dateSelect = document.getElementById('importDate');
     const selected = dateSelect ? dateSelect.value : 'latest';
@@ -370,6 +372,7 @@ async function loadRealImportData() {
     }
   } catch (error) {
     console.error('No se pudo importar partidos reales', error);
+    vtCargando.fallo(document.getElementById('resultBox'), 'No se pudieron importar los partidos reales.', loadRealImportData);
   }
 }
 

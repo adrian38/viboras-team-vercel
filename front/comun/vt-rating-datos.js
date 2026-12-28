@@ -32,8 +32,7 @@
   function loadNames() {
     return fetch('/api/read?action=getNames')
       .then((res) => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
-      .then((data) => (data && data.names) ? data.names : [])
-      .catch(() => []);
+      .then((data) => (data && data.names) ? data.names : []);
   }
 
   global.vtRatingDatos = Object.freeze({

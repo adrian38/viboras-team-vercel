@@ -445,20 +445,17 @@ function partidoDelApi(m, idx) {
         };
 }
 
-// Todos los partidos que cuentan para el rating. Si falla, lista vacia: la
-// pagina ensena lo que pueda en vez de quedarse en blanco.
-function leerPartidos({ estricto = false } = {}) {
+// Todos los partidos que cuentan para el rating. Si falla, lanza, y la pagina
+// dice que no pudo cargar. Hasta el 2026-12-28 devolvia una lista vacia: con
+// cero partidos el motor da a todos su rating de partida, y /rating y
+// /comunidad ensenaban esos niveles como si fueran los de hoy.
+function leerPartidos() {
   return fetch(`/api/read?action=getResults&eventType=ranked,grupo_liga,pozo,compas,doble_ko,apocalipsis,legacy&ts=${Date.now()}`)
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(db => {
       if (!Array.isArray(db?.matches)) throw new Error('Respuesta de partidos incompleta.');
       return db.matches.map(partidoDelApi)
         .filter(m => m && m.date && m.team1[0] && m.team1[1] && m.team2[0] && m.team2[1]);
-    })
-    .catch(e => {
-      if (estricto) throw e;
-      console.error('Could not load matches', e);
-      return [];
     });
 }
 

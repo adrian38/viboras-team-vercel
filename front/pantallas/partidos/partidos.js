@@ -163,7 +163,7 @@ const buscar = (id) => partidos.find((p) => p.id === Number(id));
 async function cargar() {
   const r = await window.vtPartido.llamar('mios');
   if (!r.ok) {
-    lista.innerHTML = `<p class="vt-estado">${window.vtPartido.escapar(r.mensaje)}</p>`;
+    window.vtCargando.fallo(lista, r, cargar);
     return;
   }
   miId = r.datos.yo || miId;

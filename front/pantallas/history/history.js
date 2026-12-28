@@ -63,8 +63,6 @@ function parseMatches(raw){
 let turnoDeCarga = 0
 async function loadData(){
   const turno = ++turnoDeCarga
-  const reintentar = document.getElementById('reintentarHistorial')
-  reintentar.disabled = true
   try{
     // Amistosos: history-amistosos.js, con la misma forma.
     const url = `/api/read?action=getResults&eventType=ranked,legacy&ts=${Date.now()}`
@@ -79,6 +77,7 @@ async function loadData(){
     parsedMatches = parseMatches(cuerpo.matches)
     setupSelectors(parsedMatches)
     cargaFallida = false
+    document.getElementById('errorHistorial').hidden = true
     applyFilter()
   }catch(e){
     if(turno !== turnoDeCarga) return
@@ -87,11 +86,9 @@ async function loadData(){
     lastFiltered = []
     document.getElementById('summary').replaceChildren()
     tablaResultados.replaceChildren()
-  }finally{
-    if(turno === turnoDeCarga){
-      document.getElementById('errorHistorial').hidden = !cargaFallida
-      reintentar.disabled = false
-    }
+    const caja = document.getElementById('errorHistorial')
+    vtCargando.fallo(caja, 'No se pudo cargar el historial.', loadData)
+    caja.hidden = false
   }
 }
 
@@ -268,7 +265,6 @@ function celdaAcciones(m){
 document.getElementById('year').addEventListener('change', applyFilter)
 document.getElementById('month').addEventListener('change', applyFilter)
 document.getElementById('player').addEventListener('change', applyFilter)
-document.getElementById('reintentarHistorial').addEventListener('click', loadData)
 
 vtCargando.arranque(loadData, 'Cargando el historial')
 

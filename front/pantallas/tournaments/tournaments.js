@@ -139,8 +139,6 @@ function setupEventSelector(events, matches){
 }
 
 async function loadData(){
-  const reintentar = document.getElementById('reintentarTorneos')
-  reintentar.disabled = true
   try {
     const url = `/api/read?action=getResults&eventType=pozo,compas,doble_ko,apocalipsis&ts=${Date.now()}`
     const [{ ok, cuerpo: db }] = await Promise.all([vtApi.respuesta(url), loadPozosPropios()])
@@ -162,8 +160,6 @@ async function loadData(){
     console.error('Could not load tournament results', e)
     cargaFallida = true
     applyFilter()
-  } finally {
-    reintentar.disabled = false
   }
 }
 
@@ -195,8 +191,8 @@ function applyFilter(){
   const error = document.getElementById('errorTorneos')
   const texto = cargaFallida ? 'No se pudieron cargar los torneos.'
     : esPozoSinConfirmar(selectedEvent) ? 'No se pudo cargar la clasificación del Pozo.' : ''
-  error.querySelector('p').textContent = texto
   error.hidden = !texto
+  if(texto) vtCargando.fallo(error, texto, loadData)
   document.getElementById('downloadBtn').disabled = Boolean(texto)
   if(texto){
     document.getElementById('summary').replaceChildren()
@@ -561,7 +557,6 @@ document.querySelectorAll('.view-btn[data-view]').forEach((btn) => {
 document.getElementById('eventSelect').addEventListener('change', applyFilter)
 document.getElementById('player').addEventListener('change', applyFilter)
 document.getElementById('downloadBtn').addEventListener('click', downloadCSV)
-document.getElementById('reintentarTorneos').addEventListener('click', loadData)
 
 setTournamentView('rating')
 vtCargando.arranque(loadData, 'Cargando los torneos')

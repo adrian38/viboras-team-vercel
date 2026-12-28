@@ -138,10 +138,8 @@
     const aviso = el('p', { class: 'vt-estado', role: 'status', texto: 'Cargando jugadores…' });
     caja.replaceChildren(aviso);
     try { await cargar(); }
-    catch (err) {
-      aviso.className = 'vt-nota-aviso vt-nota-aviso--error';
-      aviso.textContent = 'No se pudo cargar la lista. ' + err.message;
-      caja.append(el('button', { type: 'button', class: 'vt-btn vt-btn--ghost', texto: 'Reintentar', onclick: abrir }));
+    catch {
+      vtCargando.fallo(caja, 'No se pudo cargar la lista de jugadores.', abrir);
       return;
     }
     caja.replaceChildren(filtros(), el('ul', { class: 'admin-resultados', 'aria-label': 'Jugadores y cuentas' }),

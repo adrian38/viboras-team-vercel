@@ -134,6 +134,38 @@ window.vtCargando = (function () {
     return Promise.resolve().then(tarea).finally(ocultar);
   }
 
+  // Lo que se pinta donde iba el contenido cuando la carga falla: el motivo y
+  // «Reintentar», que vuelve a llamar a `cargar`. El mismo en todas las
+  // pantallas (catalogo_de_componentes.md); la app instalada no tiene boton de
+  // recargar, asi que «recarga la pagina» no era una salida.
+  //
+  // `error` es un texto, un Error de vtApi o la respuesta de vtPartido.llamar.
+  // Si el servidor contesto que no (4xx: no existe, no es tuyo), pedir lo
+  // mismo daria lo mismo: sale el motivo solo.
+  function fallo(caja, error, cargar) {
+    var texto = typeof error === 'string' ? error : error.message || error.mensaje;
+    var status = Number(error.status) || 0;
+    var fila = document.createElement('div');
+    fila.className = 'vt-fallo';
+    var motivo = document.createElement('p');
+    motivo.className = 'vt-estado';
+    motivo.setAttribute('role', 'status');
+    motivo.textContent = texto;
+    fila.appendChild(motivo);
+    if (cargar && !(status >= 400 && status < 500)) {
+      var boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'vt-btn vt-btn--ghost vt-btn--sm';
+      boton.textContent = 'Reintentar';
+      boton.addEventListener('click', function () {
+        boton.disabled = true;
+        mientras(function () { return cargar(); }, 'Cargando').finally(function () { boton.disabled = false; });
+      });
+      fila.appendChild(boton);
+    }
+    caja.replaceChildren(fila);
+  }
+
   tapar();
   // Red de seguridad: si la pagina incluye el fichero y no llama a `arranque`
   // —o se rompe antes de llegar—, la pagina se destapa sola. Nunca se queda
@@ -142,5 +174,5 @@ window.vtCargando = (function () {
     setTimeout(function () { if (!reclamada) destapar(); }, RESCATE);
   });
 
-  return { mostrar: mostrar, ocultar: ocultar, mientras: mientras, arranque: arranque };
+  return { mostrar: mostrar, ocultar: ocultar, mientras: mientras, arranque: arranque, fallo: fallo };
 })();

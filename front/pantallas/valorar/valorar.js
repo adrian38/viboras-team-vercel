@@ -149,8 +149,11 @@ async function enviarTodo(ids, controles, envio) {
 async function ponerCategorias(datos) {
   const nombres = datos.otros.map((j) => j.name);
   const [, , partidos] = await Promise.all([
-    window.vtNivel.listo, window.vtInicial.listo, window.vtGlicko.leerPartidos()
+    window.vtNivel.listo, window.vtInicial.listo, window.vtGlicko.leerPartidos().catch(() => null)
   ]);
+  // Sin los partidos no se sabe el nivel de nadie: se valora igual, sin la
+  // etiqueta, en vez de con el de partida.
+  if (!partidos) return datos;
   const ratings = new Map(window.vtGlicko.calcularRatings(nombres, partidos).map((r) => [r.name, r.rating]));
   datos.otros.forEach((j) => { j.categoria = window.categoriaDeRating(ratings.get(j.name)); });
   return datos;
@@ -226,7 +229,7 @@ async function iniciar() {
         const cargados = await vtApi.pedir(
           id ? `/api/avisos?action=partido&id=${encodeURIComponent(id)}` : '/api/avisos?action=pendientes',
           undefined,
-          'No se pudo cargar.'
+          id ? 'No se pudo cargar el partido.' : 'No se pudieron cargar tus partidos.'
         );
         return id ? ponerCategorias(cargados) : cargados;
       },
@@ -235,8 +238,7 @@ async function iniciar() {
     if (id) pintarPartido(caja, datos);
     else pintarLista(caja, datos.partidos);
   } catch (e) {
-    caja.textContent = '';
-    caja.appendChild(el('p', 'vt-estado', e.message));
+    vtCargando.fallo(caja, e, iniciar);
   }
 }
 

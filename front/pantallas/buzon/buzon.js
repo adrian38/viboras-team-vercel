@@ -119,19 +119,20 @@ async function pintarRecibidos() {
   document.getElementById('recibidos').hidden = false;
   const lista = document.getElementById('lista');
   try {
-    const { mensajes } = await vtApi.pedir('/api/buzon?action=lista');
+    const { mensajes } = await vtApi.pedir('/api/buzon?action=lista', undefined, 'No se pudieron cargar los mensajes.');
     lista.textContent = '';
     if (!mensajes.length) { lista.appendChild(el('p', 'vt-vacio', 'Todavía no ha llegado nada.')); return; }
     mensajes.forEach((m) => lista.appendChild(pintarMensaje(m)));
+    // Si esto falla, siguen de no leidos y no pasa nada mas: la lista ya esta
+    // pintada y no se borra por ello.
     if (mensajes.some((m) => m.nuevo)) {
-      await vtApi.pedir('/api/buzon?action=leidos', {
+      vtApi.pedir('/api/buzon?action=leidos', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hasta: Math.max(...mensajes.map((m) => m.id)) })
-      });
+      }).catch((e) => console.error('leidos', e));
     }
   } catch (e) {
-    lista.textContent = '';
-    lista.appendChild(el('p', 'vt-estado', e.message));
+    vtCargando.fallo(lista, e, pintarRecibidos);
   }
 }
 
