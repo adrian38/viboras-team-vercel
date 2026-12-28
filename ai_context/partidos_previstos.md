@@ -634,6 +634,14 @@ para quien juega o lo organiza; quien espera lo sabe, se lo dice la nota. Se
 llama «lista de espera» y no «reserva» porque en la app la reserva es la de la
 pista. Igual en los amistosos.
 
+Desde el mismo día, **quien espera se entera de que el partido cambia de hora,
+de duración o de sitio** (Adrián): con otros quizá ya no le venga bien. Le
+llega el mismo «ha cambiado el partido del …» que a los que juegan, sin la
+frase del calendario (`avisarCambio` en `api/_partidos-editar.js`, una sola
+para ranking y amistosos), y sigue en «Ahora» mientras espere. Un cambio sólo
+de tipo no se le avisa. Si en la misma edición queda una plaza, recibe sólo el
+de la plaza, que ya lleva la hora y el sitio nuevos.
+
 Entrar o salir de la espera comparte `vtPartido.cambiarEspera` en las tres
 pantallas. Después de recargar se muestra un rechazo en la nota de la
 tarjeta. Si la recarga la ha sacado de la lista, se muestra en el diálogo

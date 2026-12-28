@@ -289,7 +289,7 @@ function rellenarCon(partido) {
 function modoEdicion() {
   document.title = 'Editar partido';
   $('titulo').textContent = 'Editar partido';
-  $('subtitulo').textContent = 'Avisaremos a los que ya están apuntados';
+  $('subtitulo').textContent = 'Avisaremos a los apuntados y a quien espere plaza';
   $('guardar').classList.add('vt-btn--whatsapp');
   $('guardarIcono').textContent = 'share';
   $('guardarTexto').textContent = window.vtCompartirPartido.etiqueta('Guardar cambios');

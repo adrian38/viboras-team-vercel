@@ -3,7 +3,7 @@
 `/tablon` separa «Ahora», «Pendientes» y «Otros avisos». `_avisos-prioridad.js`
 comprueba la convocatoria al leer. «Ahora» ordena cambios y cancelaciones,
 plazas libres, aperturas en los próximos 30 minutos y partidos en las próximas
-dos horas. La plaza exige estar en espera, cumplir el nivel y tener el horario
+dos horas. Un cambio lo ve también quien espera plaza. La plaza exige estar en espera, cumplir el nivel y tener el horario
 libre. El plazo de la reserva sólo describe la apertura de la franja. El reloj
 en `auth-client.js` vuelve a consultar al cruzar el próximo límite con la
 pantalla visible, y como máximo cada minuto mientras haya avisos sujetos a

@@ -83,11 +83,13 @@ export async function avisarEdicion({ antes, ahora, quedan, ocupadas, quitados }
     return;
   }
   if (nuevo && anterior) await avisarNuevoOrganizador(ahora, nuevo, `${quien.nombre} ha quitado a ${anterior.nombre}`);
-  if (quitados.length && ocupadas === 4) await avisarPlazaLibre(ahora, await enEsperaDe(antes.id));
+  const esperan = await enEsperaDe(antes.id);
+  const hayPlaza = quitados.length > 0 && ocupadas === 4;
+  if (hayPlaza) await avisarPlazaLibre(ahora, esperan);
   // Como en los de ranking: las marcas omitidas se borran para que la hora
   // nueva las vuelva a juzgar, y `reserva:2` sobra al bajar a una hora.
   await sql`DELETE FROM amistoso_avisos WHERE partido_id = ${antes.id} AND omitido = TRUE`;
   if (ahora.duracion_min < 120) await sql`DELETE FROM amistoso_avisos WHERE partido_id = ${antes.id} AND clave = 'reserva:2'`;
   await sellarVencidos(antes.id);
-  await avisarCambio(antes, ahora, quien, quedan, ocupadas === 4);
+  await avisarCambio(antes, ahora, quien, { jugadores: quedan, completo: ocupadas === 4, esperan: hayPlaza ? [] : esperan });
 }

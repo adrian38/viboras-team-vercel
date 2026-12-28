@@ -76,11 +76,13 @@ export async function avisarEdicion({ antes, ahora, quedan, ocupadas, quitados }
     return;
   }
   if (nuevo && anterior) await avisarNuevoOrganizador(ahora, nuevo, `${quien.nombre} ha quitado a ${anterior.nombre}`);
-  if (quitados.length && ocupadas === 4) await avisarPlazaLibre(ahora, await enEsperaDe(antes.id));
+  const esperan = await enEsperaDe(antes.id);
+  const hayPlaza = quitados.length > 0 && ocupadas === 4;
+  if (hayPlaza) await avisarPlazaLibre(ahora, esperan);
   await recalcularAvisos(antes.id);
   if (ahora.duracion_min < 120) await olvidarSegundaFranja(antes.id);
   await sellarVencidos(antes.id);
-  await avisarCambio(antes, ahora, quien, quedan, ocupadas === 4);
+  await avisarCambio(antes, ahora, quien, { jugadores: quedan, completo: ocupadas === 4, esperan: hayPlaza ? [] : esperan });
 }
 
 // Al mover la hora o la duracion, los instantes de los recordatorios cambian.
@@ -129,15 +131,23 @@ export function cambios(antes, ahora) {
 // Solo avisa si cambio algo que afecte a quien va a jugar: tocar el
 // nivel no despierta cuatro moviles.
 // Si estaba completo, pudieron guardarlo en su calendario, que no se entera solo.
+//
+// Quien espera plaza se entera tambien de la hora y el sitio (Adrian,
+// 2026-12-28): con otros quiza ya no le venga bien. Si en la misma edicion ha
+// quedado una plaza, `esperan` llega vacia: ese aviso ya los lleva.
+//
 // La misma para un amistoso (`api/_amistosos-editar.js`).
-export async function avisarCambio(antes, ahora, quien, jugadores, completo) {
+export async function avisarCambio(antes, ahora, quien, { jugadores, completo, esperan }) {
   const lista = cambios(antes, ahora);
   if (!lista.length) return;
   const texto = `${quien.nombre} ha cambiado el partido del ${partidoDice(antes)}: ${lista.join(', ')}.`;
   const afectaAlPlan = cambiaHorario(antes, ahora) || cambiaSede(antes, ahora);
   const calendario = completo && afectaAlPlan ? ' Si lo guardaste en tu calendario, cámbialo también allí.' : '';
   const contexto = afectaAlPlan ? { evento: 'cambio', partidoId: ahora.id } : undefined;
-  await crearAviso(jugadores.filter((p) => p !== quien.id), texto + calendario, `/partido?id=${ahora.id}`, { contexto, venceEn: +new Date(ahora.empieza_at) });
+  const enlace = `/partido?id=${ahora.id}`;
+  const venceEn = +new Date(ahora.empieza_at);
+  await crearAviso(jugadores.filter((p) => p !== quien.id), texto + calendario, enlace, { contexto, venceEn });
+  if (afectaAlPlan) await crearAviso(esperan.filter((p) => p !== quien.id), texto, enlace, { contexto, venceEn, evento: 'cambio-espera' });
 }
 
 // Lista de espera. Entrar no es apuntarse, y la pantalla lo dice con esas
