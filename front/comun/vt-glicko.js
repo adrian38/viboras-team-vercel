@@ -56,11 +56,11 @@ function addDaysToIso(iso, days) {
 // fiabilidades distintas, y con ellas calificaciones distintas. Hasta el
 // 2026-11-12 /comunidad cortaba en el ultimo partido y /cuenta hoy, y el
 // mismo jugador salia con una decima de diferencia en cada pantalla.
+// Es el dia de Madrid, no el del movil: hasta el 2026-12-28 era el del
+// dispositivo, y desde otra zona horaria cortaba en otro dia que /ranking.
+const diaDeMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
 function hoyIso() {
-  const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
+  return diaDeMadrid.format(new Date());
 }
 
 const Q = Math.LN10 / 400.0;

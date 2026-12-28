@@ -5,7 +5,7 @@
     let allMatches = [];
     let dailySeries = [];
     let selectedDay = null;
-    let currentMonthDate = new Date();
+    let currentMonthDate = mesDeHoy();
 
     // El motor vive en /front/vt-glicko.js, uno solo para las tres paginas que lo
     // usan. Se traen sus nombres a este ambito para que el resto del fichero
@@ -33,6 +33,13 @@
       getReliabilityWeight,
       updatePeriod
     } = window.vtGlicko;
+
+    // El mes en curso en Madrid, como dia 1 en UTC, que es como se manejan aqui
+    // los meses. Con el UTC del momento, el dia 1 de madrugada seguia siendo el
+    // mes anterior (c8d77d7 lo arreglo en el calculo, no en estos botones).
+    function mesDeHoy() {
+      return new Date(window.vtGlicko.hoyIso().slice(0, 7) + '-01T00:00:00Z');
+    }
 
     function toIsoDate(value) {
       if (!value) return null;
@@ -288,16 +295,6 @@
       return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0));
     }
 
-    function clampMonthDate(date) {
-      const minMonth = new Date('2026-09-01T00:00:00Z');
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-      const currentMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
-      if (date < minMonth) return new Date(minMonth);
-      if (date > currentMonth) return new Date(currentMonth);
-      return new Date(date);
-    }
-
     function vaciarGrafica(texto) {
       document.getElementById('ratingChart').replaceChildren();
       document.getElementById('matchList').replaceChildren();
@@ -455,9 +452,7 @@
       const prevButton = document.getElementById('prevWindowBtn');
       const nextButton = document.getElementById('nextWindowBtn');
       const minMonth = new Date('2026-09-01T00:00:00Z');
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-      const currentMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+      const currentMonth = mesDeHoy();
       prevButton.disabled = currentMonthDate.getTime() <= minMonth.getTime();
       nextButton.disabled = currentMonthDate.getTime() >= currentMonth.getTime();
     }
@@ -466,9 +461,7 @@
       if (!dailySeries.length) return;
       const nextDate = new Date(Date.UTC(currentMonthDate.getUTCFullYear(), currentMonthDate.getUTCMonth() + direction, 1));
       const minMonth = new Date('2026-09-01T00:00:00Z');
-      const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
-      const maxMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+      const maxMonth = mesDeHoy();
       if (nextDate < minMonth) return;
       if (nextDate > maxMonth) return;
       currentMonthDate = nextDate;
@@ -505,8 +498,7 @@
 
     async function promptMonthSelection() {
       const minMonth = new Date('2026-09-01T00:00:00Z');
-      const today = new Date();
-      const maxMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+      const maxMonth = mesDeHoy();
       const input = await window.vtControles.elegirMes({ valor: aMes(currentMonthDate), min: aMes(minMonth), max: aMes(maxMonth) });
       if (input === null) return;
       currentMonthDate = new Date(input + '-01T00:00:00Z');
@@ -518,7 +510,7 @@
       if (!selected || !Array.isArray(dailySeries) || !dailySeries.length) {
         return vaciarGrafica('Selecciona un jugador para ver su evolución.');
       }
-      currentMonthDate = clampMonthDate(new Date());
+      currentMonthDate = mesDeHoy();
       renderChart();
     }
 
@@ -551,7 +543,7 @@
       if (!dailySeries.length) return rotulos('Sin datos', 'No hay datos disponibles para mostrar.');
 
       const requestedPlayer = document.getElementById('playerSelect').value;
-      currentMonthDate = clampMonthDate(new Date());
+      currentMonthDate = mesDeHoy();
       rotulos(requestedPlayer ? formatMonthLabel(currentMonthDate) : 'Selecciona un jugador',
         requestedPlayer ? 'Cargando evolución...' : 'Selecciona un punto para ver el detalle del día');
       document.getElementById('matchList').innerHTML = '';

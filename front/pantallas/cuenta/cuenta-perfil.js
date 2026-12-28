@@ -27,13 +27,15 @@ function ver(id, visible){
 }
 
 // 2026-10-31 -> "31 oct 2026". Las fechas llegan como ISO (timestamptz de
-// Postgres) o como AAAA-MM-DD; las dos las entiende Date.
+// Postgres) o como AAAA-MM-DD; las dos las entiende Date. El dia, el de Madrid
+// (vtCuando), no el del movil.
 const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
 function fecha(valor){
   if(!valor) return null
   const d = new Date(valor)
   if(isNaN(d)) return null
-  return d.getDate() + ' ' + MESES[d.getMonth()] + ' ' + d.getFullYear()
+  const [dia, mes, ano] = vtCuando.dia(d).split('/').map(Number)
+  return dia + ' ' + MESES[mes - 1] + ' ' + ano
 }
 
 /* ------------------------------------------------------------- cuenta -- */

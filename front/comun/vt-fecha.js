@@ -6,6 +6,7 @@ const { el } = window.vtDom;
 const DIA = 86400000;
 const formatoMes = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const formatoDia = new Intl.DateTimeFormat('es-ES', { dateStyle: 'full', timeZone: 'UTC' });
+const diaDeMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
 const semana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const iso = (fecha) => fecha.toISOString().split('T')[0];
 
@@ -43,8 +44,7 @@ function pintarDias(campo, contenedor, mes, hoy) {
 }
 
 function elegir(campo, titulo, disparador) {
-  const ahora = new Date();
-  const hoy = iso(new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000));
+  const hoy = diaDeMadrid.format(new Date());
   const origen = campo.value || hoy;
   // Si el rango no incluye la fecha inicial, abrir en el límite más próximo.
   const inicial = campo.min && origen < campo.min ? campo.min : campo.max && origen > campo.max ? campo.max : origen;

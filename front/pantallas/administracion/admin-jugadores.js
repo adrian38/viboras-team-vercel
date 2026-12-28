@@ -33,7 +33,7 @@
   }
 
   function fecha(v) {
-    return v ? new Date(v).toLocaleDateString('es-ES') : '—';
+    return v ? vtCuando.dia(v) : '—';
   }
 
   // ---- Lista ----

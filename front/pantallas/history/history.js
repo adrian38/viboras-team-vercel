@@ -103,18 +103,19 @@ function elegirDeLaUrl(select, clave){
 }
 
 function setupSelectors(matches){
-  const now = new Date()
+  // «2026-12-28», en hora de Madrid
+  const [esteAnio, esteMes] = vtResultados.hoy().split('-').map(Number)
   const years = [...new Set(matches.map(m=>m.__date.getFullYear()))].sort((a,b)=>b-a)
-  if(!years.length) years.push(now.getFullYear())
+  if(!years.length) years.push(esteAnio)
   const yearSel = document.getElementById('year')
   const year = Number(yearSel.value || vtEstadoUrl.leer('anio'))
   const monthSel = document.getElementById('month')
   const mesUrl = Number(vtEstadoUrl.leer('mes'))
   const month = monthSel.value || (mesUrl >= 1 && mesUrl <= 12 ? mesUrl : '')
   yearSel.replaceChildren(...years.map(y=>new Option(y,y)))
-  yearSel.value = years.includes(year) ? year : years.includes(now.getFullYear()) ? now.getFullYear() : years[0]
+  yearSel.value = years.includes(year) ? year : years.includes(esteAnio) ? esteAnio : years[0]
   monthSel.replaceChildren(...monthsNames.map((name,i)=>new Option(name,i+1)))
-  monthSel.value = month || now.getMonth()+1
+  monthSel.value = month || esteMes
   window.vtControles?.actualizar(yearSel)
   window.vtControles?.actualizar(monthSel)
 }

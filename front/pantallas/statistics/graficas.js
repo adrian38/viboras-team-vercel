@@ -26,9 +26,7 @@
   // front/comun/vt-dom.js
   const el = vtDom.nodo;
 
-  function fecha(cuando) {
-    return new Date(cuando).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  }
+  const fecha = vtCuando.dia;
 
   // ---- La lista ----
 
@@ -77,7 +75,7 @@
     if (soyAdmin) {
       const quitar = el('button', 'vt-btn vt-btn--danger vt-btn--sm', 'Borrar');
       quitar.type = 'button';
-      quitar.addEventListener('click', () => borrar(g));
+      quitar.addEventListener('click', () => vtDom.unaVez(quitar, () => borrar(g)));
       pie.appendChild(quitar);
     }
     caja.appendChild(pie);

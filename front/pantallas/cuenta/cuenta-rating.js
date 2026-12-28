@@ -15,12 +15,10 @@ const $ = (id) => document.getElementById(id)
 const DIAS = 30
 const PUNTOS = 11
 
-const pad = (n) => String(n).padStart(2, '0')
-
 function isoDeHace(dias){
-  const d = new Date()
-  d.setDate(d.getDate() - dias)
-  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+  const d = new Date(window.vtGlicko.hoyIso() + 'T00:00:00Z')
+  d.setUTCDate(d.getUTCDate() - dias)
+  return d.toISOString().slice(0, 10)
 }
 
 // El puesto se calcula aqui y no se comparte con /rating porque alli va
