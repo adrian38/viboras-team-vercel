@@ -154,19 +154,15 @@
     const pedida = parametros.get('fecha')
     fecha.value = /^\d{2}\/\d{2}\/\d{4}$/.test(pedida || '') ? pedida.split('/').reverse().join('-') : hoy
     if (!fecha.value) fecha.value = hoy
-    try {
-      const { disponibles, precarga, dia } = await jugadoresDelFormulario()
-      if (dia) fecha.value = dia
-      window.vtControles?.actualizar(fecha)
-      nombres = disponibles.slice().sort((a, b) => a.localeCompare(b, 'es'))
-      const primera = crearTarjeta(precarga)
-      if (!precarga.some(nombre => nombres.includes(nombre))) {
-        await window.vtPreseleccionarJugador(campo(primera, 'p1a'))
-      }
-      guardar.disabled = otro.disabled = false
-    } catch (err) {
-      aviso((err.message || 'No se pudo cargar la lista de jugadores.') + ' Recarga para intentarlo otra vez.')
+    const { disponibles, precarga, dia } = await jugadoresDelFormulario()
+    if (dia) fecha.value = dia
+    window.vtControles?.actualizar(fecha)
+    nombres = disponibles.slice().sort((a, b) => a.localeCompare(b, 'es'))
+    const primera = crearTarjeta(precarga)
+    if (!precarga.some(nombre => nombres.includes(nombre))) {
+      await window.vtPreseleccionarJugador(campo(primera, 'p1a'))
     }
+    guardar.disabled = otro.disabled = false
   }
 
   async function jugadoresDelFormulario() {
@@ -187,5 +183,6 @@
     for (const tarjeta of lista.children) vtSubirAmistoso.mostrarEn(tarjeta)
   })
   $('formResultados').addEventListener('submit', enviar)
-  document.addEventListener('DOMContentLoaded', () => window.vtCargando.arranque(arrancar, 'Cargando los jugadores'))
+  document.addEventListener('DOMContentLoaded', () => window.vtCargando.arranque(
+    () => window.vtCargando.formulario($('formResultados'), arrancar), 'Cargando los jugadores'))
 })()

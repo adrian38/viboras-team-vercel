@@ -291,19 +291,15 @@ function modoEdicion() {
 }
 
 async function cargar() {
+  if (editando) modoEdicion();
   const r = await window.vtPartido.llamar(editando ? `uno&id=${editando}` : 'mios');
-  if (!r.ok) { mostrarError(r.mensaje); return; }
+  if (!r.ok) throw r;
+  if (editando && !r.datos.puedoQuitar) throw { mensaje: 'Este partido ya no lo puedes editar.', status: 403 };
   pintarSedes(r.datos.sedes);
   pintarNiveles(r.datos.niveles);
   pintarTipos(r.datos.tipos);
   pintarHoras(null);
-  if (editando && r.datos.partido) {
-    modoEdicion();
-    if (!r.datos.puedoQuitar) {
-      ocupado(true);
-      mostrarError('Este partido ya no lo puedes editar.');
-      return;
-    }
+  if (editando) {
     rellenarCon(r.datos.partido);
     prepararJugadores(r.datos);
   }
@@ -329,4 +325,4 @@ $('jugadores').addEventListener('click', (ev) => {
   if (chip) apartar(Number(chip.dataset.quitar));
 });
 
-window.vtCargando.arranque(cargar, editando ? 'Cargando el partido' : 'Preparando');
+window.vtCargando.arranque(() => window.vtCargando.formulario($('form'), cargar), editando ? 'Cargando el partido' : 'Preparando');

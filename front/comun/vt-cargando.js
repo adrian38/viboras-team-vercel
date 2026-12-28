@@ -166,6 +166,30 @@ window.vtCargando = (function () {
     caja.replaceChildren(fila);
   }
 
+  // Lo mismo para un formulario que necesita datos antes de poder usarse (la
+  // lista de jugadores, el partido que se edita): si `cargar` lanza, el
+  // formulario se esconde y en su sitio sale el fallo; al reintentar con
+  // exito, vuelve. A medio cargar no se deja: guardaria otra cosa.
+  function formulario(form, cargar) {
+    var caja = null;
+    function intentar() {
+      return Promise.resolve().then(cargar).then(function () {
+        form.hidden = false;
+        if (caja) caja.hidden = true;
+      }, function (error) {
+        if (!caja) {
+          caja = document.createElement('div');
+          if (!form.closest('.vt-card')) caja.className = 'vt-card';
+          form.before(caja);
+        }
+        form.hidden = true;
+        caja.hidden = false;
+        fallo(caja, error, intentar);
+      });
+    }
+    return intentar();
+  }
+
   tapar();
   // Red de seguridad: si la pagina incluye el fichero y no llama a `arranque`
   // —o se rompe antes de llegar—, la pagina se destapa sola. Nunca se queda
@@ -174,5 +198,5 @@ window.vtCargando = (function () {
     setTimeout(function () { if (!reclamada) destapar(); }, RESCATE);
   });
 
-  return { mostrar: mostrar, ocultar: ocultar, mientras: mientras, arranque: arranque, fallo: fallo };
+  return { mostrar: mostrar, ocultar: ocultar, mientras: mientras, arranque: arranque, fallo: fallo, formulario: formulario };
 })();

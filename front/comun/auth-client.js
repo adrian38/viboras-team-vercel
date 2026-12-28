@@ -188,8 +188,11 @@
     b.addEventListener('click', function () {
       b.disabled = true;
       fetch('/api/auth?action=clearNotifications', { method: 'POST', headers: { accept: 'application/json' } })
-        .then(function (r) { b.disabled = false; if (r.ok) recargar(); })
-        .catch(function () { b.disabled = false; });
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); recargar(); })
+        .catch(function () {
+          if (window.vtDialogo) window.vtDialogo.avisar('No se pudieron limpiar los avisos. Inténtalo otra vez.');
+        })
+        .then(function () { b.disabled = false; });
     });
     return b;
   }
@@ -211,9 +214,10 @@
   }
 
   // Una sola peticion para las dos cosas: la lista, donde haya un #vtAvisos, y
-  // el numero de la pestana, que esta en las veinte paginas. Si falla, la
-  // pestana se queda sin numero —que es lo honrado— y la lista dice que no
-  // hay avisos.
+  // el numero de la pestana, que esta en las veinte paginas. Si falla no se
+  // toca nada de lo pintado: ni el numero ni la lista. «No tienes avisos»
+  // solo se dice si el servidor lo ha dicho; sin lista aun, sale el fallo con
+  // «Reintentar».
   var cargaAvisos = 0;
   var relojAvisos;
   var huellaAvisos;
@@ -239,14 +243,19 @@
     var carga = ++cargaAvisos;
     clearTimeout(relojAvisos);
     var caja = document.getElementById('vtAvisos');
-    fetch('/api/auth?action=notifications', { headers: { accept: 'application/json' } })
+    var recargar = function () { return cargarAvisos(user); };
+    return fetch('/api/auth?action=notifications', { headers: { accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { return j || {}; })
-      .catch(function () { return {}; })
+      .catch(function () { return null; })
       .then(function (j) {
         if (carga !== cargaAvisos) return;
+        if (!j) {
+          if (!caja || huellaAvisos !== undefined) return;
+          caja.hidden = false;
+          window.vtCargando.fallo(caja.querySelector('.vt-avisos__lista'), 'No se pudieron cargar tus avisos.', recargar);
+          return;
+        }
         var items = j.items || [];
-        var recargar = function () { cargarAvisos(user); };
         if (caja) actualizarBandeja(caja, items, j.actualizarEn, recargar);
         pintarNumero(items, j.partidosSemana);
       });

@@ -160,6 +160,9 @@ async function cargar() {
     const datos = await vtApi.pedir('/api/tablon?action=lista', undefined, 'No se pudo cargar el tablón.');
     CATEGORIAS = datos.categorias;
     avisos = datos.avisos;
+    // Aqui y no antes: sin las categorias, «Nuevo aviso» abriria un
+    // formulario con el desplegable vacio.
+    document.getElementById('panel').hidden = !soyAdmin;
     pintar();
   } catch (e) {
     vtCargando.fallo(lista, e, cargar);
@@ -359,7 +362,6 @@ document.addEventListener('DOMContentLoaded', () => {
   vtCargando.arranque(async () => {
     const me = await window.vtMe;
     soyAdmin = Boolean(me && me.role === 'admin');
-    document.getElementById('panel').hidden = !soyAdmin;
     await cargar();
   }, 'Cargando el tablón');
 });

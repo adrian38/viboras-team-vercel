@@ -509,7 +509,7 @@ function pintarDispositivos(d){
 // Un fallo aqui no puede tumbar la pagina: lo importante de /cuenta es entrar
 // y salir, y eso no depende de esto. Las tarjetas se quedan escondidas.
 async function pedirPerfil(){
-  return vtApi.pedir('/api/perfil', {headers:{accept:'application/json'}})
+  return vtApi.pedir('/api/perfil', {headers:{accept:'application/json'}}, 'No se pudieron cargar tus datos.')
 }
 
 // La llama pintarSesion() y la espera, con el velo de arranque puesto: aqui
@@ -521,12 +521,15 @@ async function pintarPerfil(){
   }catch(err){
     console.error('perfil', err)
     ver('pErrorPerfil', true)
+    vtCargando.fallo($('pErrorPerfil'), err, pintarPerfil)
     return
   }
+  ver('pErrorPerfil', false)
   pintarCuenta(datos.cuenta)
   pintarFicha(datos.cuenta)
   const editar = $('pEditarFicha')
-  if(editar) editar.addEventListener('click', () => modoEdicion(!editando))
+  // onclick y no addEventListener: «Reintentar» vuelve a pasar por aqui.
+  if(editar) editar.onclick = () => modoEdicion(!editando)
   const conJugador = Boolean(datos.partidos)
   // Sin ficha de jugador no hay donde guardar el lado, asi que la tarjeta no
   // se ensena: seria un boton que no hace nada.
