@@ -446,7 +446,9 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
   font-family:inherit;cursor:pointer;min-height:32px;padding:4px 6px 4px 10px;
 }
 .vt-chip--quitar .ms{font-size:16px}
-.vt-chip--quitar:hover,.vt-chip--quitar:focus-visible{background:var(--vt-surface-4);color:var(--vt-text-strong)}
+.vt-chip--quitar:focus-visible{background:var(--vt-surface-4);color:var(--vt-text-strong)}
+@media (hover:hover){.vt-chip--quitar:hover{background:var(--vt-surface-4);color:var(--vt-text-strong)}}
+.vt-chip--quitar:active{background:var(--vt-surface-4);color:var(--vt-text-strong);transition-duration:0s}
 /* Ganado, perdido, empate (los nombres de /history y /tournaments) y «al
    dia» (/cuenta): el color es el dato. El verde y el rojo son los de las
    victorias y derrotas de toda la app. */
@@ -455,7 +457,7 @@ small,.vt-small{font-size:13px;line-height:18px;color:var(--vt-muted)}
 .vt-chip--apagado{border-color:var(--vt-border-strong);color:var(--vt-muted)}
 
 /* El puesto en una clasificacion: oro, plata y bronce en el podio y gris el
-   resto. Lo ponen /ranking y /tournaments; con empates hay dos segundos y
+   resto. Lo ponen /ranking, /tournaments, /pozo y /apocalipsis; con empates hay dos segundos y
    ningun tercero, asi que la clase sale del puesto, no de contar filas. */
 .vt-puesto{
   display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
@@ -1460,11 +1462,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   .vt-table .vt-solo-ancho{display:none}
 }
 
-/* Podio: oro, plata, bronce en las tres primeras posiciones. */
-.vt-rank-1{color:var(--vt-gold);font-weight:700}
-.vt-rank-2{color:var(--vt-silver);font-weight:700}
-.vt-rank-3{color:var(--vt-bronze);font-weight:700}
-
 /* Fila de acciones al pie de una tarjeta.
  *
  * Existe porque esas filas eran flex sin envolver, y en el historial los tres
@@ -1740,7 +1737,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
 .vt-mt-sm{margin-top:var(--vt-sm)}
 .vt-mt-md{margin-top:var(--vt-md)}
 .vt-mt-lg{margin-top:var(--vt-lg)}
-.vt-mt-xl{margin-top:var(--vt-xl)}
 .vt-mb-0{margin-bottom:0}
 .vt-mb-xs{margin-bottom:var(--vt-xs)}
 .vt-mb-sm{margin-bottom:var(--vt-sm)}
@@ -1860,10 +1856,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--vt-gold);width:16px;he
   font:inherit;color:inherit;text-align:center;width:100%;
   cursor:pointer;transition:border-color .15s ease,background .15s ease;
 }
-.vt-plaza--mover:hover,.vt-plaza--mover:focus-visible{
-  border-color:var(--vt-border-gold);background:var(--vt-surface-3);
+.vt-plaza--mover:focus-visible{border-color:var(--vt-border-gold);background:var(--vt-surface-3)}
+.vt-plaza--mover:focus-visible .vt-plaza__pie{color:var(--vt-gold-light)}
+@media (hover:hover){
+  .vt-plaza--mover:hover{border-color:var(--vt-border-gold);background:var(--vt-surface-3)}
+  .vt-plaza--mover:hover .vt-plaza__pie{color:var(--vt-gold-light)}
 }
-.vt-plaza--mover:hover .vt-plaza__pie,.vt-plaza--mover:focus-visible .vt-plaza__pie{color:var(--vt-gold-light)}
+.vt-plaza--mover:active{border-color:var(--vt-border-gold);background:var(--vt-surface-3);transition-duration:0s}
+.vt-plaza--mover:active .vt-plaza__pie{color:var(--vt-gold-light);transition-duration:0s}
 .vt-plaza__ficha .ms{font-size:22px}
 .vt-plaza--libre .vt-plaza__nombre{color:var(--vt-muted)}
 

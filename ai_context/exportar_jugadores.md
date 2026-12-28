@@ -121,8 +121,8 @@ Los textos de las opciones están en tres sitios: `inscripcion.html`,
 ## Es un Excel, y lo escribe `excel-export.js`
 
 Desde el 2026-10-17 las dos descargas de la app son `.xlsx`: esta y
-«Descargar resultados» de `history.html`. Las dos fueron CSV con `;` y BOM.
-Las dos usan `vtExcel.descargar(fichero, hoja, filas)` de `excel-export.js`.
+«Descargar resultados» de `/history` y, desde el 2026-12-28, el de
+`/tournaments`. Las tres fueron CSV con `;` y BOM. Las tres usan `vtExcel.descargar(fichero, hoja, filas)` de `excel-export.js`.
 
 **Sin librerías.** Un `.xlsx` es un zip con seis XML. `excel-export.js` lo
 escribe a mano, sin comprimir (zip *store*, con su CRC32). Una librería como

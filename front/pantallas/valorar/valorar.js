@@ -23,31 +23,11 @@ const PREGUNTAS = [
 // front/comun/vt-dom.js
 const el = vtDom.nodo;
 
-function iconoCandado() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'privacidad__candado');
-  svg.setAttribute('viewBox', '0 0 20 20');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('fill-rule', 'evenodd');
-  path.setAttribute('clip-rule', 'evenodd');
-  path.setAttribute('d', 'M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z');
-  svg.appendChild(path);
-  return svg;
-}
-
-function iconoFlecha(d, ancho) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'boton__flecha');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', d);
-  path.setAttribute('stroke-width', ancho);
-  path.setAttribute('stroke-linecap', 'round');
-  path.setAttribute('stroke-linejoin', 'round');
-  svg.appendChild(path);
-  return svg;
+function icono(nombre, clase = '') {
+  const n = el('span', `ms ms--sm notranslate ${clase}`.trim(), nombre);
+  n.setAttribute('translate', 'no');
+  n.setAttribute('aria-hidden', 'true');
+  return n;
 }
 
 function diaYMes(fecha) {
@@ -66,12 +46,16 @@ function pintarLista(caja, partidos) {
   partidos.forEach((p) => {
     // Con las parejas: dos partidos el mismo dia se distinguen.
     const j = p.jugadores || [];
-    const a = el('a', '', `Partido del ${diaYMes(p.fecha)} · ${j[0]} / ${j[1]} vs ${j[2]} / ${j[3]} `);
+    const a = el('a', 'vt-fila-enlace');
+    const cuerpo = el('span', 'vt-fila-enlace__cuerpo');
+    cuerpo.appendChild(el('span', 'vt-fila-enlace__titulo', `Partido del ${diaYMes(p.fecha)}`));
+    cuerpo.appendChild(el('span', '', `${j[0]} / ${j[1]} vs ${j[2]} / ${j[3]}`));
     // Con el ?volver= de esta lista: desde el detalle, «Atrás» es la lista, y
     // desde la lista es quien trajo aquí (/cuenta).
     a.href = `/valorar?partido=${p.id}&volver=${encodeURIComponent(location.pathname + location.search)}`;
     const falta = p.faltanActitud + p.faltanNivel;
-    a.appendChild(el('span', '', !falta ? '· valorado' : falta === 1 ? '· te falta 1 respuesta' : `· te faltan ${falta} respuestas`));
+    cuerpo.appendChild(el('span', 'vt-small', !falta ? 'Valorado' : falta === 1 ? 'Te falta 1 respuesta' : `Te faltan ${falta} respuestas`));
+    a.append(cuerpo, icono('chevron_right', 'vt-fila-enlace__flecha'));
     lista.appendChild(a);
   });
   caja.appendChild(lista);
@@ -109,7 +93,7 @@ async function enviar(ids, pregunta, elegidos) {
   await vtApi.pedir('/api/avisos?action=valorar', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ partido: ids.join(','), votos })
-  }, 'No se pudo cargar.');
+  }, 'No se pudo enviar. Inténtalo otra vez.');
   return votos.length;
 }
 
@@ -189,10 +173,10 @@ function pintarResumen(partidos, total) {
   });
   const privacidad = el('div', 'privacidad');
   const texto = el('span', 'privacidad__texto');
-  texto.appendChild(iconoCandado());
+  texto.appendChild(icono('lock'));
   texto.appendChild(el('span', '', 'Las respuestas son 100% anónimas'));
   privacidad.appendChild(texto);
-  privacidad.appendChild(el('span', 'privacidad__total', `${total} evaluados`));
+  privacidad.appendChild(el('span', 'privacidad__total', total === 1 ? '1 evaluado' : `${total} evaluados`));
   resumen.appendChild(privacidad);
   return resumen;
 }
@@ -209,7 +193,7 @@ function pintarPartido(caja, datos) {
   const boton = el('button', 'vt-btn vt-btn--ancho enviar-valoracion');
   boton.type = 'button';
   boton.appendChild(el('span', '', 'Enviar valoración'));
-  boton.appendChild(iconoFlecha('M14 5l7 7m0 0l-7 7m7-7H3', '2.5'));
+  boton.appendChild(icono('arrow_forward'));
   const aviso = el('p', 'vt-nota-aviso vt-nota-aviso--error');
   aviso.setAttribute('role', 'alert');
   const estado = el('p', 'vt-estado', 'Enviando…');

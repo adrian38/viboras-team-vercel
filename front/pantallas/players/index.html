@@ -59,8 +59,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin: 10px 0 8px;
+      gap: var(--vt-sm);
+      margin: var(--vt-sm) 0;
     }
 
 
@@ -105,7 +105,7 @@
 
     .summary-delta {
       display: inline-block;
-      margin-left: 8px;
+      margin-left: var(--vt-sm);
       font-weight: 700;
       letter-spacing: 0.02em;
     }
@@ -114,9 +114,9 @@
     .chart-point { cursor: pointer; }
 
     .match-list {
-      margin-top: 14px;
+      margin-top: var(--vt-md);
       display: grid;
-      gap: 10px;
+      gap: var(--vt-sm);
     }
 
     /* Cada partido del dia es un .vt-panel (theme.css); aqui su letra. Hasta
@@ -135,7 +135,7 @@
        dorado (players.js). Hasta el 2026-12-06 era una pildora propia en
        plata, bronce y oro; aqui solo queda su sitio. */
     .event-tag {
-      margin-right: 8px;
+      margin-right: var(--vt-sm);
       vertical-align: middle;
     }
 
@@ -153,7 +153,7 @@
     /* Lo que aporto cada partido al cambio del dia (players-aportes.js). */
     .match-delta {
       display: inline-block;
-      margin-left: 10px;
+      margin-left: var(--vt-sm);
       font-weight: 700;
       white-space: nowrap;
     }
@@ -162,13 +162,13 @@
 
     .match-score-separator {
       display: inline-block;
-      margin: 0 6px;
+      margin: 0 var(--vt-xs);
     }
 
     @media (max-width: 720px) {
       .toolbar { align-items: stretch; }
       .vt-jugador-grafica { width: 100%; min-width: 0; }
-      .chart-shell { padding: 8px; }
+      .chart-shell { padding: var(--vt-sm); }
       .chart-shell svg { min-width: 620px; }
 
       /* Sin bajar la letra: hasta el 2026-12-07 el resumen y los partidos
@@ -184,7 +184,7 @@
 
       .match-score-block {
         display: block;
-        margin: 6px 0 0 0;
+        margin: var(--vt-xs) 0 0;
         text-align: center;
       }
     }

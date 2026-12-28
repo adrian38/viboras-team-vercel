@@ -42,7 +42,7 @@
 .pendiente{
   display:flex;align-items:center;justify-content:space-between;
   gap:var(--vt-md);flex-wrap:wrap;
-  padding:12px 0;
+  padding:var(--vt-md) 0;
   border-bottom:1px solid var(--vt-border);
 }
 .pendiente:last-child{border-bottom:0}
@@ -60,7 +60,7 @@
 .google-alta.bloqueado .google{opacity:0.45;filter:grayscale(0.6)}
 .tapa-google{display:none;position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:not-allowed}
 .google-alta.bloqueado .tapa-google{display:block}
-.pendiente__form{margin-top:6px;font-size:13px;line-height:20px;color:var(--vt-text)}
+.pendiente__form{margin-top:var(--vt-sm);font-size:13px;line-height:20px;color:var(--vt-text)}
 /* «¿Has olvidado la contraseña?» y «Volver a entrar» son .vt-enlace-accion
    (theme.css); aqui solo su sitio. */
 .enlace{align-self:center;padding:4px 0}
@@ -85,7 +85,7 @@
 
 .ficha__fila{
   display:flex;align-items:center;justify-content:space-between;gap:var(--vt-md);
-  padding:10px 0;border-bottom:1px solid var(--vt-border);font-size:13px;
+  padding:var(--vt-sm) 0;border-bottom:1px solid var(--vt-border);font-size:13px;
 }
 .ficha__fila:last-child{border-bottom:0}
 .ficha__et{color:var(--vt-muted)}

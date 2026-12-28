@@ -1,6 +1,7 @@
 // Descarga de una hoja de Excel (.xlsx) sin librerías: un .xlsx es un zip de
 // unos pocos XML, y aquí se escribe a mano, sin comprimir. La usan «Descargar
-// resultados» (history.html) y «Exportar jugadores» (rating-export.js).
+// resultados» (/history y /tournaments) y «Exportar jugadores»
+// (rating-export.js).
 //
 //   vtExcel.descargar('resultados.xlsx', 'Resultados', [cabecera, ...filas])
 //

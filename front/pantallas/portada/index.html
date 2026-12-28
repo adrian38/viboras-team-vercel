@@ -128,11 +128,10 @@ p.small{
 .admin-enlace{display:flex;width:max-content;margin:var(--vt-lg) auto}
 
 @media(min-width:900px){
-  .site{gap:20px}
   .block-row{align-items:center}
 
   /* Desktop-only 2-column layout for main blocks */
-  .site{ display:grid; grid-template-columns: 1fr 1fr; grid-template-areas: "upload consult" "performance performance" "buzon buzon" "normativa normativa"; gap:18px }
+  .site{ display:grid; grid-template-columns: 1fr 1fr; grid-template-areas: "upload consult" "performance performance" "buzon buzon" "normativa normativa" }
   .block--upload{ grid-area: upload }
   .block--consult{ grid-area: consult }
   .block--performance{ grid-area: performance }

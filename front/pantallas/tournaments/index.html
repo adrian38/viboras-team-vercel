@@ -37,8 +37,8 @@
 .controls label{flex:1;min-width:min(220px,100%)}
 /* El boton que lleva a la clasificacion propia de un pozo, y el rotulo de
    cada ronda en los resultados. */
-#ratingContainer .vt-btn{margin-top:10px}
-.ronda{font-weight:700;margin:8px 0}
+#ratingContainer .vt-btn{margin-top:var(--vt-sm)}
+.ronda{font-weight:700;margin:var(--vt-sm) 0}
 
 /* Los campos son .vt-input, .vt-select y .vt-textarea (theme.css). Aqui solo
    su ancho y su sitio. */
@@ -60,7 +60,7 @@
 }
 
 /* El puesto es .vt-puesto (theme.css); aqui su sitio. */
-.rating-name .vt-puesto{margin-right:10px}
+.rating-name .vt-puesto{margin-right:var(--vt-sm)}
 .rating-name{display:flex;align-items:center}
 
 /* Hasta el 2026-12-06 eran cuatro media queries que se pisaban entre si
@@ -70,9 +70,8 @@
    sin el padding propio; .th-day, .team-break y .th-res no los pinta nadie. */
 @media(max-width:720px){
   .set-list{display:inline;font-size:calc(1rem - 3pt)}
-  .set-item{display:inline;margin:0 8px 6px 0}
-  .mobile-only{display:inline-block;margin-right:8px}
-  .rating-name .vt-puesto{margin-right:6px}
+  .set-item{display:inline;margin:0 var(--vt-sm) var(--vt-xs) 0}
+  .mobile-only{display:inline-block;margin-right:var(--vt-sm)}
 }
 </style>
 </head>
@@ -130,6 +129,7 @@
 
 <script src="/front/comun/vt-estado-url.js"></script>
 <script src="/front/pantallas/tournaments/tournaments.js"></script>
+<script src="/front/comun/excel-export.js" defer></script>
 <script type="module" src="/front/comun/vt-controles.js"></script>
 </body>
 </html>

@@ -60,7 +60,7 @@
    igual que la maqueta. `min-width:0` para que el nombre largo se parta en
    vez de empujar al numero de la derecha fuera de la tarjeta. */
 .jugador__id{display:flex;flex:1 1 auto;flex-direction:column;gap:2px;min-width:0}
-.jugador__linea{display:flex;align-items:center;gap:8px;min-width:0}
+.jugador__linea{display:flex;align-items:center;gap:var(--vt-sm);min-width:0}
 /* La categoria es un .vt-badge, como en /cuenta y /jugador. */
 .jugador__id .vt-badge{align-self:flex-start}
 /* El circulo lleva las iniciales del nombre y, si el jugador ha subido foto,
@@ -106,11 +106,10 @@
 .estrella{display:block;width:14px;height:14px;fill:var(--vt-gold-light)}
 .jugador__pie{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);min-height:36px}
 .jugador__resumen{font-size:12px;line-height:16px;color:var(--vt-gold-light)}
-.jugador__resumen::before{content:'';display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--vt-gold);vertical-align:1px}
+.jugador__resumen::before{content:'';display:inline-block;width:8px;height:8px;margin-right:var(--vt-sm);border-radius:50%;background:var(--vt-gold);vertical-align:1px}
 /* «Ver perfil» es .vt-btn.vt-btn--sm (theme.css); aqui solo el hueco con la
    flecha. Hasta el 2026-12-06 se repintaba entero como una pildora. */
 .jugador__accion{gap:2px}
-.aviso{font-size:14px;color:var(--vt-muted);margin:0}
 .acciones{margin-top:var(--vt-lg);display:flex;flex-wrap:wrap;gap:var(--vt-sm);justify-content:center}
 </style>
 </head>

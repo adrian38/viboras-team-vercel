@@ -60,7 +60,7 @@ function pintarMensaje(m) {
   const cabeza = el('div', 'mensaje__cabeza');
   cabeza.appendChild(el('span', 'vt-badge', TIPOS[m.tipo] || m.tipo));
   cabeza.appendChild(el('span', 'mensaje__quien', m.quien));
-  cabeza.appendChild(el('span', 'mensaje__cuando', fecha(m.cuando)));
+  cabeza.appendChild(el('span', 'vt-small', fecha(m.cuando)));
   fila.appendChild(cabeza);
   fila.appendChild(el('p', 'mensaje__texto', m.texto));
   fila.appendChild(pieDeMensaje(m));

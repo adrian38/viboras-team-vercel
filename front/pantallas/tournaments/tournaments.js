@@ -523,7 +523,7 @@ function renderTable(matches, eventType){
   container.appendChild(table)
 }
 
-async function downloadCSV(){
+function descargarExcel(){
   const matches = lastFiltered.slice()
   if (!matches.length) {
     vtDialogo.avisar('No hay resultados para descargar')
@@ -540,14 +540,9 @@ async function downloadCSV(){
     m.s13 || '', m.s23 || ''
   ])
 
-  const csv = [header, ...rows].map(r => r.join(';')).join('\n')
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'torneos.csv'
-  a.click()
-  URL.revokeObjectURL(url)
+  // Los juegos llegan como texto; en Excel van como numero, como en /history.
+  const comoNumero = v => /^\d+$/.test(String(v)) ? Number(v) : v
+  vtExcel.descargar('torneos.xlsx', 'Torneos', [header, ...rows.map(r => r.map(comoNumero))])
 }
 
 document.querySelectorAll('.view-btn[data-view]').forEach((btn) => {
@@ -556,7 +551,7 @@ document.querySelectorAll('.view-btn[data-view]').forEach((btn) => {
 
 document.getElementById('eventSelect').addEventListener('change', applyFilter)
 document.getElementById('player').addEventListener('change', applyFilter)
-document.getElementById('downloadBtn').addEventListener('click', downloadCSV)
+document.getElementById('downloadBtn').addEventListener('click', descargarExcel)
 
 setTournamentView('rating')
 vtCargando.arranque(loadData, 'Cargando los torneos')

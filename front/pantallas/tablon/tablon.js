@@ -81,11 +81,11 @@ function herramientasDeAviso(a) {
 function cabezaDeAviso(a, esAdmin) {
   const cabeza = el('div', 'aviso__cabeza');
   cabeza.appendChild(el('span', 'vt-badge', CATEGORIAS[a.categoria] || a.categoria));
-  const cuando = el('span', 'aviso__cuando');
+  const cuando = el('span', 'vt-small');
   cuando.appendChild(icono('schedule'));
   cuando.appendChild(document.createTextNode(` ${fecha(a.cuando)}`));
   cabeza.appendChild(cuando);
-  if (a.editado) cabeza.appendChild(el('span', 'aviso__cuando', `· editado el ${fecha(a.editado)}`));
+  if (a.editado) cabeza.appendChild(el('span', 'vt-small', `· editado el ${fecha(a.editado)}`));
   if (esAdmin) cabeza.appendChild(herramientasDeAviso(a));
   return cabeza;
 }
