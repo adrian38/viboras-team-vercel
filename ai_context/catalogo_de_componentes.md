@@ -225,7 +225,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Elemento | Pieza | Úsala para | Ejemplo |
 | --- | --- | --- | --- |
 | Tarjeta de un partido convocado | `vtPartido.cuerpo(partido, opciones)`; sola en su pantalla, `.vt-partido--unico` | Cualquier partido con sus cuatro plazas. Pinta `.vt-plaza` y sus variantes (`--libre`, `--yo`, `--organiza`, `--mover`, `--propuesta`): no escribirlas a mano | `/partidos` |
-| Acciones de la tarjeta | `.vt-partido__acciones` (botones) y `.vt-partido__menores` (enlaces, debajo) | Lo principal arriba, lo menor abajo | `/partido` |
+| Acciones de la tarjeta | `.vt-partido__acciones` (botones) y `.vt-partido__menores` (enlaces, debajo); en una lista, `vtPartido.enlaceVer(partido)` el primero de los enlaces | Lo principal arriba, lo menor abajo. Toda tarjeta de una lista lleva «Ver partido» | `/partido`, `/partidos` |
 | Partido completo sin mí | `vtPartido.botonEspera`, `vtPartido.notaEspera` | Lista de espera | `/partidos-abiertos` |
 | Partido terminado | `vtPartido.accionesTerminadas`, `confirmarCancelacion`, `confirmarSinMarcador`, `confirmarEmpate` | Meter resultado o cerrarlo | `/partidos` |
 | Apuntar a otros | `vtApuntarA.panel`, `.abrir`, `.confirmar` | Elegir a una o varias personas para un partido | `/partido` |
@@ -307,7 +307,7 @@ todas las páginas.
 | `vtMarcador` | `vt-marcador.js` | |
 | `vtMarcadorTorneo` | `vt-marcador-torneo.js` y `vt-torneo.css` | `vt-dialogo.js`, `vt-dom.js` |
 | `vtMe`, `vtPreseleccionarJugador`, `vtPush` | `auth-client.js`, que carga `avisos-push.js` | |
-| `vtPartido` | `vt-partido-tarjeta.js` | `vt-dialogo.js`, `vt-dom.js` |
+| `vtPartido` | `vt-partido-tarjeta.js` | `vt-dialogo.js`, `vt-dom.js`; `vt-estado-url.js` para `enlaceVer` |
 | `vtRatingDatos` | `vt-rating-datos.js` | `vt-glicko.js` |
 | `vtResultadoAmistoso` | `vt-resultado-amistoso.js` | `vt-dom.js`, `vt-marcador.js`, `vt-partido-tarjeta.js` |
 | `vtResultados` | `vt-resultados.js` y `vt-resultados.css` | `vt-api.js`, `vt-combo.js` |

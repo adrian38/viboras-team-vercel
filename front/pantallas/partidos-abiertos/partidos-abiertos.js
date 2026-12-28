@@ -25,12 +25,12 @@ function accionesDe(partido) {
   return `${nota}<div class="vt-partido__acciones">${window.vtPartido.botonEspera(partido)}${compartir}</div>`;
 }
 
-function enlaceEditar(partido) {
-  if (!soyAdmin || !partido.admiteCambios) return '';
+// «Ver partido», como en /partidos, y «Editar» para los administradores.
+function enlacesMenores(partido) {
   const volver = encodeURIComponent(vtEstadoUrl.aqui());
-  return `<div class="vt-partido__menores">
-    <a class="vt-enlace-accion" href="/partido-nuevo?id=${partido.id}&amp;volver=${volver}">Editar</a>
-  </div>`;
+  const editar = soyAdmin && partido.admiteCambios
+    ? `<a class="vt-enlace-accion" href="/partido-nuevo?id=${partido.id}&amp;volver=${volver}">Editar</a>` : '';
+  return `<div class="vt-partido__menores">${window.vtPartido.enlaceVer(partido)}${editar}</div>`;
 }
 
 // Las mismas pestanas que /partidos (`.vt-segmentos`), con la misma regla:
@@ -68,7 +68,7 @@ function pintar() {
     <article class="vt-card vt-partido" data-partido="${p.id}">
       ${window.vtPartido.cuerpo(p, { miId })}
       ${accionesDe(p)}
-      ${enlaceEditar(p)}
+      ${enlacesMenores(p)}
       ${window.vtPartido.cajaError(p.id)}
     </article>`).join('');
 }

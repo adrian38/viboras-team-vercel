@@ -242,14 +242,14 @@
   const notaEspera = () => `<p class="vt-nota-aviso">
       <span class="ms notranslate" translate="no" aria-hidden="true">info</span><span>${ESPERA_NOTA}</span></p>`;
 
-  const cajaError = (id) => `<p class="vt-nota-aviso vt-nota-aviso--error" data-error="${Number(id)}" hidden>
+  const cajaError = (id) => `<p class="vt-nota-aviso vt-nota-aviso--error" data-error="${Number(id)}" role="alert" hidden>
     <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span></p>`;
 
   function errorEn(lista, id, mensaje) {
     const caja = lista.querySelector(`[data-error="${Number(id)}"]`);
-    if (!caja) { window.vtDialogo.avisar(mensaje); return; }
-    caja.lastElementChild.textContent = mensaje;
-    caja.hidden = false;
+    if (!caja) { if (mensaje) window.vtDialogo.avisar(mensaje); return; }
+    caja.lastElementChild.textContent = mensaje || '';
+    caja.hidden = !mensaje;
   }
 
   // Recargar aunque el cambio falle: la plaza o el partido pueden haber
@@ -276,11 +276,19 @@
 
   // Un amistoso, ademas, «Se jugó sin marcador» (fase 4): su marcador es
   // opcional, pero que se jugo no se da por hecho solo porque paso la hora.
-  function accionesTerminadas(partido, soyAdmin) {
+  // A la pantalla del partido, que es donde se ve por parejas y se quita a
+  // alguien. Sin esto solo se llegaba desde un aviso o el enlace de WhatsApp
+  // (Adrian, 2026-12-28). Nacio en /partidos; desde el mismo dia lo lleva toda
+  // tarjeta de una lista, tambien la de un partido en curso o ya jugado.
+  const enlaceVer = (partido) => `<a class="vt-enlace-accion"
+    href="/partido?id=${partido.id}&amp;volver=${encodeURIComponent(window.vtEstadoUrl.aqui())}">Ver partido</a>`;
+
+  // `ver`: el enlace de arriba en una lista; en /partido no se pasa.
+  function accionesTerminadas(partido, soyAdmin, ver = '') {
     if (!partido.jugado || partido.cancelado || partido.cerrado) return '';
     const puede = partido.soyElCreador || soyAdmin || partido.estoyDentro;
     const incompleto = partido.libres > 0;
-    if (!puede && !incompleto) return '';
+    if (!puede && !incompleto) return ver && `<div class="vt-partido__menores">${ver}</div>`;
     const marcador = !incompleto ? `<div class="vt-partido__acciones">
       <button type="button" class="vt-btn" data-accion="resultado" data-id="${partido.id}">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">scoreboard</span>Meter resultado
@@ -292,7 +300,7 @@
     const empate = puede && !incompleto
       ? `<button type="button" class="vt-enlace-accion" data-accion="empate" data-id="${partido.id}">Terminó en empate</button>` : '';
     return `${marcador}<div class="vt-partido__menores">
-      ${incompleto ? '<span class="vt-small">Se quedó sin los cuatro.</span>' : ''}${sinMarcador}${empate}${quitar}</div>`;
+      ${incompleto ? '<span class="vt-small">Se quedó sin los cuatro.</span>' : ''}${ver}${sinMarcador}${empate}${quitar}</div>`;
   }
 
   // El de un amistoso se apunta en su propia pantalla, que abre el marcador
@@ -363,6 +371,6 @@
   }
 
   window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo,
-    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, escuchar, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto,
+    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, escuchar, enlaceVer, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto,
     alIrmeTexto, confirmarBaja, hechoDeBaja };
 })();

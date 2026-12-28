@@ -9,15 +9,10 @@ let miId = null;
 let soyAdmin = false;
 let partidos = [];
 
-// A la pantalla del partido, que es donde se ve por parejas y se quita a
-// alguien. Sin esto solo se llegaba desde un aviso o el enlace de WhatsApp
-// (Adrian, 2026-12-28).
-const enlaceVer = (partido) => `<a class="vt-enlace-accion"
-  href="/partido?id=${partido.id}&amp;volver=${encodeURIComponent(vtEstadoUrl.aqui())}">Ver partido</a>`;
-
 function accionesDe(partido) {
-  if (partido.jugado) return window.vtPartido.accionesTerminadas(partido, soyAdmin);
-  if (!partido.admiteCambios) return '';
+  const ver = window.vtPartido.enlaceVer(partido);
+  if (partido.jugado) return window.vtPartido.accionesTerminadas(partido, soyAdmin, ver);
+  if (!partido.admiteCambios) return `<div class="vt-partido__menores">${ver}</div>`;
   // Editar (y con el, quitar jugadores) y cancelar: quien lo creo y los
   // administradores, la misma regla que aplican `editar`, `sacar` y
   // `cancelar` en el servidor. El administrador esta por encima (Adrian,
@@ -35,7 +30,7 @@ function accionesDe(partido) {
   if (!partido.estoyDentro && partido.libres <= 0) {
     return `${partido.enEspera ? window.vtPartido.notaEspera() : ''}<div class="vt-partido__acciones">
       ${window.vtPartido.botonEspera(partido)}${window.vtCompartirPartido.boton(partido.id)}</div>
-      <div class="vt-partido__menores">${enlaceVer(partido)}${propias}</div>`;
+      <div class="vt-partido__menores">${ver}${propias}</div>`;
   }
   // Quien organiza puede no estar dentro: en partidos de antes del
   // 2026-11-30 el creador podia borrarse y seguir organizandolo (hoy, al
@@ -49,7 +44,7 @@ function accionesDe(partido) {
       ${window.vtCalendario.boton(partido)}
       <button type="button" class="vt-btn vt-btn--ghost" data-accion="${accion}" data-id="${partido.id}">${texto}</button>
     </div>
-    <div class="vt-partido__menores">${enlaceVer(partido)}${enlaceApuntar(partido)}${propias}</div>
+    <div class="vt-partido__menores">${ver}${enlaceApuntar(partido)}${propias}</div>
     <div class="vt-card vt-partido__incorporar" data-incorporar="${partido.id}" hidden></div>`;
 }
 
@@ -90,7 +85,7 @@ async function abrirApuntar(id) {
     c.hidden = true; c.innerHTML = '';
   });
   const fallo = await window.vtApuntarA.abrir(cajaApuntar(id), Number(id), (e) => previsualizar(id, e));
-  if (fallo) window.vtDialogo.avisar(fallo);
+  errorEn(id, fallo);
 }
 
 // Con `compartir`, el mensaje sale ya con los nuevos dentro (vt-apuntar-a.js).
