@@ -536,3 +536,9 @@ en un móvil con la app instalada.
 Relacionado: [[valoraciones_y_avisos]], [[service_worker]],
 [[cuentas_y_sesiones]], [[entorno_local_docker_y_proxies_neon]],
 [[iconos_pwa]], [[barra_de_navegacion]].
+
+## `sinRespuesta` no es `sinClaves`
+
+Hasta el 2026-12-28, si la petición de la clave no llegaba (sin red), a los
+administradores les salía «faltan VAPID_PUBLIC_KEY…» con las claves puestas.
+Ahora es otro estado, con una fila que se pulsa para reintentar.

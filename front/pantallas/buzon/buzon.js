@@ -88,7 +88,16 @@ function pieDeMensaje(m) {
 // torneo (portada.js). Lo pidio Adrian el 2026-11-30 tras probar la caja
 // siempre a la vista bajo cada mensaje. Devuelve el texto (vacio si no
 // escribio nada) al confirmar, o null con Cancelar o Esc.
+//
+// Sin ficha de jugador, o con la cuenta borrada, no hay a quien avisar: se
+// pregunta sin prometer un aviso que no saldria.
 async function preguntarRespuesta(m) {
+  if (!m.recibeAvisos) {
+    return await vtDialogo.confirmar({
+      titulo: '¿Marcar como procesada?',
+      texto: 'Quien lo escribió no recibe avisos en la app: no le llegará nada.', aceptar: 'Confirmar'
+    }) ? '' : null;
+  }
   const respuesta = await vtDialogo.pedir({
     titulo: '¿Marcar como procesada?',
     texto: `A ${m.quien} le llegará un aviso dándole las gracias. Si escribes algo, irá en el mismo aviso.`,
@@ -107,7 +116,7 @@ async function procesar(m, boton) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: m.id, respuesta })
     });
-    window.vtToast(`Procesada. ${m.quien} ya tiene el aviso.`);
+    window.vtToast(m.recibeAvisos ? `Procesada. ${m.quien} ya tiene el aviso` : 'Procesada');
   } catch (e) {
     vtDialogo.avisar(e.message);
   }

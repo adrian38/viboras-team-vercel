@@ -136,7 +136,10 @@ export async function partidosParaValorar(playerId) {
     JOIN players p2a ON p2a.id = m.player2a_id JOIN players p2b ON p2b.id = m.player2b_id
     LEFT JOIN match_feedback f ON f.match_id = m.id AND f.rater_player_id = ${playerId}
       AND f.rated_player_id IN (m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id)
-    WHERE m.dia BETWEEN current_date - ${DIAS_PARA_VALORAR}::int AND current_date
+    -- El dia de Madrid: el de la base va en UTC y hasta las dos de la
+    -- madrugada todavia es ayer.
+    WHERE m.dia BETWEEN (now() AT TIME ZONE 'Europe/Madrid')::date - ${DIAS_PARA_VALORAR}::int
+      AND (now() AT TIME ZONE 'Europe/Madrid')::date
     GROUP BY m.id, m.date, m.dia, m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id,
       p1a.name, p1b.name, p2a.name, p2b.name
     ORDER BY m.dia DESC, m.id DESC`;

@@ -78,7 +78,7 @@ export async function mensajesParaAdmin(adminId) {
   const { rows } = await sql`
     SELECT b.id, b.tipo, b.texto, b.created_at, b.procesado_at, b.respuesta,
       COALESCE(p.name, u.requested_player_name, u.email, 'Cuenta borrada') AS quien,
-      COALESCE(pp.name, up.email) AS procesado_por,
+      COALESCE(pp.name, up.email) AS procesado_por, u.player_id IS NOT NULL AS recibe_avisos,
       l.mensaje_id IS NULL AS nuevo
     FROM buzon b
     LEFT JOIN users u ON u.id = b.user_id
@@ -90,6 +90,7 @@ export async function mensajesParaAdmin(adminId) {
     LIMIT 200`;
   return rows.map((r) => ({
     id: r.id, tipo: r.tipo, texto: r.texto, cuando: r.created_at, quien: r.quien, nuevo: r.nuevo,
+    recibeAvisos: r.recibe_avisos,
     procesado: r.procesado_at, procesadoPor: r.procesado_por, respuesta: r.respuesta
   }));
 }
