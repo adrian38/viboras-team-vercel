@@ -319,7 +319,7 @@ todas las páginas.
 | `categoriaDeRating`, `getFiabilidadConfig` | `vt-categorias.js` | |
 
 Lo que pinta el propio script (`.vt-toast`, `.vt-dialogo__*`, `.vt-visor__*`,
-`.vt-combo__*`, `.vt-cargando`, `.vt-marcador__*`, `.vt-fallo`, `.vt-foto`,
+`.vt-combo__*`, `.vt-busqueda`, `.vt-cargando`, `.vt-marcador__*`, `.vt-fallo`, `.vt-foto`,
 `.vt-equipo__titulo`) no se escribe a mano en una página.
 
 ## Marcado para copiar
@@ -382,7 +382,9 @@ if (!await vtDialogo.confirmar({ titulo: 'Borrar aviso', texto: 'No se puede des
    `:focus-visible` y desactivado.
 3. Buscar quién la usa antes de cambiarla: `rg -l "vt-lo-que-sea" front/`.
 4. Medir a 320, 375 y en escritorio.
-5. Su fila aquí, con para qué sirve **y para qué no**, en el mismo commit.
+5. Su fila aquí, con para qué sirve **y para qué no**, en el mismo commit. Lo
+   exige `node tools/catalogo.mjs`, dentro de `npm run check`: mira que la pieza
+   esté nombrada, no que la explicación sea buena.
 
 ## Pendiente de unificar
 

@@ -249,6 +249,10 @@ página**. Y uno nuevo nace en `theme.css`, no en la página que lo estrena.
 - Pieza nueva o cambiada: su línea en el catálogo en el mismo commit. El
   motivo, si costó decidirlo, en `ai_context/catalogo_historial.md`, que se lee
   antes de cambiar o quitar una pieza.
+- Guarda: `node tools/catalogo.mjs`. Falla si una pieza, una variante o un
+  fichero de `front/comun/` no está en el catálogo, si una clase `vt-` nace en
+  una página o si el catálogo nombra algo que no existe. No ve si lo que dice
+  la fila es cierto, ni un control pintado en la página sin el prefijo.
 - **Nada de controles con la presentación nativa del navegador o del sistema** para las interacciones que dibuja la app. Usar el componente común para selectores, calendarios, controles de archivo y diálogos. Si falta uno, crearlo como pieza reutilizable con el estilo de Viboras, sus tokens en `front/comun/theme.css` y su JS en `front/comun/` cuando haga falta. Se conservan el HTML semántico, sus valores y validación, y las ventanas del sistema que gestionan archivos, cámara o permisos.
 
 ## Invariante: «Atrás» en las pantallas secundarias
@@ -369,7 +373,8 @@ verificación está descrita aquí.
 
    Ejecuta `tools/ai-context-index.mjs`, `tools/rating-parity.mjs`,
    `tools/code-size.mjs`, `tools/palette.mjs`, `tools/barra-navegacion.mjs`,
-   `tools/iconos.mjs`, `tools/amistosos-paridad.mjs` y `tools/apocalipsis.mjs`.
+   `tools/iconos.mjs`, `tools/catalogo.mjs`, `tools/amistosos-paridad.mjs` y
+   `tools/apocalipsis.mjs`.
 
 2. **Entorno local**, que replica Vercel con Postgres propio. **Se actualiza
    al terminar cada corrección, antes de comprobar nada**:
