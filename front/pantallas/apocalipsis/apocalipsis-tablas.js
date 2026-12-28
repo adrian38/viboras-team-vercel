@@ -22,7 +22,7 @@ function claseDeColumna(t, i) {
 function filaDeGrupo(f) {
   const d = estado.datos;
   const pasa = f.puesto <= 2 && !f.empate;
-  const clase = [pasa ? 'apo__fila--pasa' : '', f.n === d.yo.pareja ? 'apo__fila--mia' : ''].filter(Boolean).join(' ') || null;
+  const clase = [pasa ? 'apo__fila--pasa' : '', f.n === d.yo.pareja ? 'vt-table__yo' : ''].filter(Boolean).join(' ') || null;
   return el('tr', { class: clase },
     celdaNum(f.puesto),
     el('td', {}, nombresDePareja(f.pareja), ' ',
@@ -149,7 +149,7 @@ function resultadosDePareja(n) {
 
 function filaFinal(f) {
   const medalla = f.puesto <= 3 ? ' vt-puesto--' + f.puesto : '';
-  return el('tr', { class: f.n === estado.datos.yo.pareja ? 'apo__fila--mia' : null },
+  return el('tr', { class: f.n === estado.datos.yo.pareja ? 'vt-table__yo' : null },
     el('td', { class: 'vt-num' }, el('span', { class: 'vt-puesto' + medalla, texto: String(f.puesto) })),
     el('td', { texto: nombresDePareja(f.pareja) }),
     el('td', { class: 'vt-num', texto: f.pareja.grupo || '' }),

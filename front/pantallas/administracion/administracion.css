@@ -3,7 +3,6 @@
 .admin-accesos,.admin-torneos,.admin-resultados{display:grid;gap:var(--vt-sm)}
 .admin-torneos{align-items:start;gap:var(--vt-lg)}
 .admin-torneo{display:grid;gap:var(--vt-sm)}
-.admin-torneo-acciones{display:flex;flex-wrap:wrap;gap:var(--vt-xs)}
 .admin-borrar{grid-column:1/-1}
 .admin-csv{overflow-wrap:anywhere}
 .admin-estado{margin:0}

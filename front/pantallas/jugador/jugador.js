@@ -13,7 +13,7 @@ const params = new URLSearchParams(window.location.search)
 function pintarIdentidad(j){
   document.title = j.nombre + ' · Viboras Team'
   $('pInicial').innerText = window.vtFoto.iniciales(j.nombre)
-  window.vtFoto.pintar($('pInicial'), j.id, j.foto)
+  window.vtFoto.pintar($('pInicial'), j.id, j.foto, j.nombre)
   $('pNombre').innerText = j.nombre
   $('pLado').innerText = LADOS[j.lado] || j.lado
   // Sin horarios en el formulario de alta no hay chip: nada de relleno.

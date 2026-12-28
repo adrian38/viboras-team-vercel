@@ -113,7 +113,7 @@ function computeRatings(entries, includeInactive = false, minReliability = 'any'
 
 function renderTable(rows) {
   if (!rows || rows.length === 0) {
-    document.getElementById('ratingContainer').innerHTML = '<p class="vt-vacio">No hay jugadores que coincidan con los filtros</p>';
+    document.getElementById('ratingContainer').innerHTML = '<p class="vt-vacio">No hay jugadores que coincidan con los filtros.</p>';
     return;
   }
 

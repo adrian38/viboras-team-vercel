@@ -233,7 +233,10 @@ function abrirEditor(campo, fila){
     if(!ficha) return
     ultimaCuenta = {...ultimaCuenta, ficha}
     pintarFicha(ultimaCuenta)
+    window.vtToast('Guardado')
   })
+  // No es un formulario: sin esto, Intro no guardaba.
+  entrada.addEventListener('keydown', (ev) => { if(ev.key === 'Enter' && entrada.tagName === 'INPUT') guardar.click() })
   val.appendChild(entrada)
   val.appendChild(guardar)
   val.appendChild(cancelar)

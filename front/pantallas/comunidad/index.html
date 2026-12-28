@@ -36,13 +36,8 @@
 /* Los filtros son .vt-filtros (theme.css); aqui solo su sitio. */
 #filtros{margin-top:var(--vt-md)}
 
-.jugador{
-  background:var(--vt-surface);
-  border:0;
-  border-radius:var(--vt-r-md);
-  padding:var(--vt-md);
-  display:flex;flex-direction:column;gap:var(--vt-md);box-shadow:var(--vt-shadow-card);
-}
+/* La caja es .vt-card (theme.css); aqui, lo de dentro. */
+.jugador{padding:var(--vt-md);display:flex;flex-direction:column;gap:var(--vt-md)}
 /* La tarjeta entera lleva al perfil (/jugador). Al tocarla se aclara y se
    hunde un poco, como los botones de theme.css: con 0s para que se vea en un
    toque de 80 ms (el porque esta en el :active de .vt-btn). */

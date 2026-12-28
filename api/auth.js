@@ -320,9 +320,10 @@ async function approveUser(req, res) {
   // Solo dos roles, y lo que no sea 'admin' es jugador: un valor raro no debe
   // poder colarse como un tercer rol que nadie comprueba.
   const role = data?.role === 'admin' ? 'admin' : 'member';
-  await sql`
-    UPDATE users SET status = 'active', role = ${role}, approved_at = now() WHERE id = ${user.id}
-  `;
+  // Dos administradores a la vez: solo el primero la aprueba y manda el correo.
+  const { rowCount } = await sql`
+    UPDATE users SET status = 'active', role = ${role}, approved_at = now() WHERE id = ${user.id} AND status = 'pending'`;
+  if (!rowCount) return void res.status(404).json({ ok: false, error: 'not_pending', message: 'Esa cuenta ya no está pendiente.' });
   await fijarRatingDePartida(user.player_id, user.signup_form);
   await correoDeAprobacion(user.email);
   res.status(200).json({ ok: true, role });

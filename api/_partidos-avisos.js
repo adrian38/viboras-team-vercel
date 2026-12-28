@@ -118,9 +118,9 @@ export async function avisarNuevoOrganizador(fila, nuevoId, porQue) {
 // Alguien suelta su plaza: lo saben los que quedan. Si no queda nadie no hay
 // a quien avisar, y crearAviso con la lista vacia no hace nada.
 // `excepto` es a quien no avisar porque recibe otro aviso (el nuevo
-// organizador). Las plazas se cuentan con todos.
-export async function avisarBaja(fila, quien, jugadores, excepto = null) {
-  const libres = 4 - jugadores.length;
+// organizador). Las plazas se cuentan con todos: un amistoso pasa `libres`,
+// que un invitado ocupa la suya y no esta en `jugadores`.
+export async function avisarBaja(fila, quien, jugadores, excepto = null, libres = 4 - jugadores.length) {
   const texto = `${quien.nombre} se ha borrado del partido del ${partidoDice(fila)}. ${plazasDice(libres)}`;
   await crearAviso(jugadores.filter((id) => id !== excepto), texto, enlaceDe(fila.id));
 }
@@ -128,9 +128,9 @@ export async function avisarBaja(fila, quien, jugadores, excepto = null) {
 // Quien creo el partido, o un administrador, quita a alguien. Dos avisos
 // distintos, como al incorporar: al quitado se le dice que le han quitado
 // —no se ha borrado el, y tiene que enterarse de que ya no juega— y a los que
-// quedan, a quien. Menos a quien lo ha hecho, que ya lo sabe.
-export async function avisarQuitado(fila, quien, aQuien, quedan, excepto = null) {
-  const libres = 4 - quedan.length;
+// quedan, a quien. Menos a quien lo ha hecho, que ya lo sabe. `libres`, como
+// en `avisarBaja`.
+export async function avisarQuitado(fila, quien, aQuien, quedan, excepto = null, libres = 4 - quedan.length) {
   await crearAviso([aQuien.id], `${quien.nombre} te ha quitado del partido del ${partidoDice(fila)}.`, enlaceDe(fila.id));
   const otros = quedan.filter((id) => id !== quien.id && id !== excepto);
   const texto = `${quien.nombre} ha quitado a ${aQuien.nombre} del partido del ${partidoDice(fila)}. ${plazasDice(libres)}`;

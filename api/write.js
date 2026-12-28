@@ -413,6 +413,8 @@ async function updatePlayer(req, res, user) {
   }
 }
 
+const votoRechazado = (res, estado, error, message) => res.status(estado).json({ ok: false, error, message });
+
 async function submitVote(req, res, user) {
   try {
     await ensureSchema();
@@ -423,10 +425,7 @@ async function submitVote(req, res, user) {
       ? [...new Set(data.slots.map((slot) => String(slot || '').trim()))]
       : [];
 
-    if (!date || !name) {
-      res.status(400).send('missing data');
-      return;
-    }
+    if (!date || !name) return votoRechazado(res, 400, 'missing_data', 'Elige un jugador.');
     const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
     const fecha = partes && new Date(Date.UTC(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3])));
     const fechaValida = fecha && fecha.getUTCFullYear() === Number(partes[1])
@@ -434,35 +433,27 @@ async function submitVote(req, res, user) {
     // Las franjas del horario de las pistas de ese dia (api/_horario.js).
     const horasValidas = new Set(franjasDelDia(date));
     if (!fechaValida || slots.some((hora) => !horasValidas.has(hora))) {
-      res.status(400).send('invalid availability');
-      return;
+      return votoRechazado(res, 400, 'bad_slots', 'Ese día o esas horas no valen. Recarga la página y vuelve a marcarlas.');
     }
     // Un dia que ya paso no se vota: getSlots borra las franjas vencidas en la
     // siguiente lectura, asi que se guardaba algo que desaparecia sin avisar.
-    if (date < hoyEnMadrid()) {
-      res.status(409).send('past date');
-      return;
-    }
+    if (date < hoyEnMadrid()) return votoRechazado(res, 409, 'past_date', 'Ese día ya ha pasado: ya no se puede apuntar disponibilidad.');
 
     // Desde el 2026-10-17 cada uno apunta solo su disponibilidad (un admin, la
     // de cualquiera), y el jugador tiene que existir: antes cualquier nombre
     // valia y se creaba como ficha.
     const playerId = await getPlayerId(name);
-    if (!playerId) {
-      res.status(400).send('missing data');
-      return;
-    }
+    if (!playerId) return votoRechazado(res, 400, 'unknown_player', 'Ese jugador no está en la lista.');
     if (user.role !== 'admin' && playerId !== user.player_id) {
-      res.status(403).send('forbidden');
-      return;
+      return votoRechazado(res, 403, 'forbidden', 'Solo puedes apuntar tu propia disponibilidad.');
     }
 
     await guardarDisponibilidad(playerId, date, slots);
 
-    res.status(200).send('ok');
+    res.status(200).json({ ok: true });
   } catch (err) {
     console.error('write:submitVote error', err);
-    res.status(500).send('error');
+    res.status(500).json({ ok: false, error: 'server_error' });
   }
 }
 

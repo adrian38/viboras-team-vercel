@@ -24,5 +24,8 @@ data/
 .env*
 backups/
 client_secret_*.json
+vercel-recovery-codes-*.txt
+exportar-encuestas/
+.codex-attachments/
 stitch_*
 *.zip

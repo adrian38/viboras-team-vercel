@@ -106,23 +106,17 @@ async function submitVote(){
   enviarVoto.disabled = true
   errorDisponibilidad('')
   try{
-    const { status } = await vtApi.respuesta('/api/write?action=submitVote',{
+    await vtApi.pedir('/api/write?action=submitVote',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({ date, name, slots })
-    })
-    if(status !== 200){
-      errorDisponibilidad(status === 403 ? 'Solo puedes apuntar tu propia disponibilidad.'
-        : status === 409 ? 'Ese día ya ha pasado: ya no se puede apuntar disponibilidad.'
-        : 'No se pudo guardar. Elige tu nombre y vuelve a intentarlo.')
-      return
-    }
+    }, 'No se pudo guardar la disponibilidad. Inténtalo otra vez.')
     window.vtToast('Disponibilidad guardada')
     await loadSlots().catch(()=>{
       errorDisponibilidad('La disponibilidad se guardó, pero no se pudo volver a cargar.')
     })
-  }catch{
-    errorDisponibilidad('No se pudo guardar la disponibilidad. Inténtalo otra vez.')
+  }catch(err){
+    errorDisponibilidad(err.message)
   }finally{
     enviarVoto.disabled = false
   }
@@ -146,7 +140,7 @@ async function nombresQuePuedoApuntar(){
 async function loadNames(){
   const names = await nombresQuePuedoApuntar()
   const sel = document.getElementById('name')
-  sel.replaceChildren(new Option('Selecciona tu nombre', ''), ...names.map(n=>new Option(n,n)))
+  sel.replaceChildren(new Option('Elige un jugador', ''), ...names.map(n=>new Option(n,n)))
   sel.addEventListener('change', marcarMias)
   await window.vtPreseleccionarJugador(sel)
 }

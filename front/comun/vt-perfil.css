@@ -66,14 +66,14 @@
 
 .persona{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm);padding:6px 0}
 .persona__id{display:flex;align-items:center;gap:var(--vt-sm);min-width:0}
+.persona__id > :last-child{min-width:0;overflow-wrap:anywhere}
 .persona__id .vt-label,.persona__id b{display:block}
 .persona__id b{font-size:13px}
 /* La fila es de 309px y en Inter pide 373: el rotulo y el dato se partian en
    dos lineas cada uno. En la condensada piden 304 y entran los dos de una.
-   Son los nombres del grupo y pueden ser mas largos, asi que si no cabe
-   sigue partiendo, pero con los de hoy no hace falta. */
+   Con un nombre mas largo parte el nombre, nunca la cifra. */
 .persona .vt-label{font-family:var(--vt-font-head);letter-spacing:0.04em}
-.persona > b{font-family:var(--vt-font-head);font-size:15px}
+.persona > b{flex:none;font-family:var(--vt-font-head);font-size:15px}
 
 .nota{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-md);padding-bottom:var(--vt-sm);border-bottom:1px solid var(--vt-border)}
 .estrellas{display:flex;gap:2px;color:var(--vt-gold-light)}

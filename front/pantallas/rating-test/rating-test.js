@@ -360,7 +360,7 @@ async function loadRealImportData() {
     window._allMatches = allMatches || [];
     configureImportDateInput(window._allMatches);
     const fallo = document.querySelector('#resultBox .vt-fallo');
-    if (fallo) fallo.outerHTML = '<p class="vt-estado">Pulsa “Calcular” para generar el rating.</p>';
+    if (fallo) fallo.outerHTML = '<p class="vt-estado">Pulsa «Calcular» para generar el rating.</p>';
 
     const dateSelect = document.getElementById('importDate');
     const selected = dateSelect ? dateSelect.value : 'latest';

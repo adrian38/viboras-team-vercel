@@ -36,7 +36,7 @@ del JavaScript, sin estilo. No volver a dárselo.
 | Una acción secundaria | `.vt-btn--ghost` | Botones |
 | Una acción discreta o un enlace con forma de botón | `.vt-btn--quiet` | Botones |
 | Borrar o quitar | `.vt-btn--danger` + `vtDialogo.confirmar({ peligro: true })` | Botones, Diálogos |
-| Mandar algo al WhatsApp del grupo | `.vt-btn--whatsapp` + `vtCompartirPartido` | Botones |
+| Mandar algo al WhatsApp del grupo, un mensaje o una imagen | `.vt-btn--whatsapp` + `vtCompartirPartido` | Botones |
 | Una acción menor en texto | `.vt-enlace-accion` | Botones |
 | Llevar a otra pantalla desde una fila | `.vt-fila-enlace` | Navegación |
 | Elegir **una** de 2 a 4 opciones cortas y fijas | `.vt-segmentos` | Elegir |
@@ -90,7 +90,7 @@ del JavaScript, sin estilo. No volver a dárselo.
 | Atrás | `button.vt-volver` dentro de la cabecera, con `data-volver="/…"`, `aria-label="Atrás"` y `vt-volver.js` | Toda pantalla secundaria, aunque vuelva a una pestaña | No en Inicio, Avisos, Partidos, Comunidad, Perfil ni `/amistoso`. Ver [[boton_atras_y_parametro_volver]] | `/buzon` |
 | Barra de pestañas | `<nav class="vt-nav">` | Copiarla igual en cada página, con su `aria-current` | No montarla por script. Ver [[barra_de_navegacion]] | todas menos `/amistoso` |
 | Fila que lleva a otro sitio | `.vt-fila-enlace` con `__cuerpo`, `__titulo`, `__flecha` e `__icono` opcional | Accesos y fichas: se pulsa la fila entera | No para una acción que ocurre aquí: eso es un botón | `/valorar`, `/cuenta`, `/administracion` |
-| Título de sección | `.vt-sec-title` | El título de una parte dentro de una tarjeta; pone la barrita dorada | No añadir otra marca | `/administracion` |
+| Título de sección | `.vt-sec-title` | El título de una parte dentro de una tarjeta; pone la barrita dorada. Dentro de un `.vt-campos`, con `.vt-mb-0`: la separación ya la pone él | No añadir otra marca | `/administracion` |
 | Texto pequeño en mayúsculas | `.vt-label` | Subtítulo de cabecera, rótulo de una cifra | No como etiqueta de un grupo de opciones: eso es un `<legend>` | `/cuenta` |
 | Página de texto largo | `.vt-doc` sobre una `.vt-card` | Normativa y «Cómo funciona» | | `/group-normativa` |
 | Palabra destacada de un titular | `.vt-gold-grad` | Sólo en las páginas de texto largo | No en títulos de pantalla: esos llevan `.vt-gold` | `/rating-info` |
@@ -114,6 +114,7 @@ pequeño 34 y el de sólo icono 40.
 | Sólo icono | `.vt-btn--quiet.vt-btn--icon` con `aria-label` | Lápiz de una fila, ojo de la contraseña | Si el icono no se entiende solo, lleva texto | `/cuenta` |
 | A todo el ancho | `.vt-btn--ancho` | La única acción de una tarjeta estrecha | | `/valorar` |
 | Fila de botones de un bloque | `.vt-acciones` | El pie de un formulario o tarjeta; por debajo de 560 px los apila a lo ancho. Dentro de `.vt-campos` no suma su margen: el hueco es el de la columna | En una tarjeta de partido es `.vt-partido__acciones` | `/submit-result` |
+| Botones pequeños seguidos | `.vt-botones` (`--centro`) | Dos o tres `.vt-btn--sm` que no son el pie de un formulario: siguen en fila en el móvil. Con todos `hidden` no ocupa sitio | El pie de un formulario o diálogo: `.vt-acciones` | `/tablon`, `/pozo`, `/apocalipsis` |
 | Botón que habla con el servidor | `vtDom.unaVez(boton, tarea)`; en un formulario, `disabled` mientras envía | Que no se mande dos veces | Los `onclick` de `vtDom.el` y los `data-accion` de `vtPartido.escuchar` ya lo hacen | `/tablon` |
 
 Para esconder un botón, o cualquier otra cosa, se usa el atributo `hidden`,
@@ -177,7 +178,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 
 | Elemento | Pieza | Úsala para | Ojo |
 | --- | --- | --- | --- |
-| Preguntar | `vtDialogo.confirmar({ titulo, texto, aceptar, peligro })` → `true`/`false` | Antes de borrar o de algo sin vuelta | `aceptar` dice la acción («Borrar torneo»), no «Aceptar» |
+| Preguntar | `vtDialogo.confirmar({ titulo, texto, aceptar, peligro })` → `true`/`false` | Antes de borrar o de algo sin vuelta | `titulo` es sólo la pregunta, que va en mayúsculas; lo que pasa después, en `texto`. `aceptar` dice la acción («Borrar torneo»), no «Aceptar» |
 | Avisar | `vtDialogo.avisar(texto, { titulo })` | Algo que hay que leer y ya no tiene sitio en pantalla | Si hay sitio, nota |
 | Pedir un dato | `vtDialogo.pedir({ titulo, tipo, valor, min, max })`; con `multilinea` y `longitudMaxima`, texto largo; con `error`, el rechazo encima del campo al volver a abrirlo con lo escrito en `valor` | Un dato suelto | Dos o más: formulario. Cancelar devuelve `null` |
 | Elegir una salida | `vtDialogo.elegir({ titulo, texto, opciones })` | Varias salidas de una misma cosa | |
@@ -217,6 +218,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Tabla | `.vt-table`, dentro de `.vt-table-wrap` si lleva borde | Datos que se leen en columnas | **Tiene que caber a 320 px**: la columna prescindible lleva `.vt-solo-ancho`. Sólo `/statistics` se desliza de lado | `/ranking` |
 | Columna de números | `.vt-num` | Cifras: van centradas y con ancho fijo | No alinearlas a la derecha | `/pozo` |
 | La cifra que manda en la tabla | `td.vt-cifra` | Los puntos, el rating o el marcador: dorada y condensada. Una columna por tabla | No alinea: eso lo pone `.vt-num` o la página | `/ranking`, `/history` |
+| Mi fila en una clasificación | `tr.vt-table__yo` | Raya dorada a la izquierda y negrita | Resaltar otra cosa: el fondo dice quién pasa de ronda | `/pozo`, `/apocalipsis` |
 | Lista de tarjetas o fichas | `.vt-lista` | Una debajo de otra, con el hueco común | Los bloques de la página: su hueco es de `.vt-page` | `/comunidad`, `/tablon` |
 | Ordenar por columna | `.vt-btn.vt-btn--quiet.vt-table__orden` en `th[scope=col]`, con `aria-sort` | Cabeceras que ordenan. Se repinta sólo el cuerpo | | `/statistics` |
 | Lista ordenada con controles | `ol.vt-orden` > `li.vt-orden__fila` (`--aparte`), `li.vt-orden__titulo`; dentro `__num`, `__cuerpo` (`--pila`), `__nombre`, `__nota`, `__lado` (`--choca`), `__accion`, `__detalle`, `__linea`; `.vt-lado-perfil` | Jugadores de un pozo, parejas, grupos, desempates | Una tabla con botones: se sale en el móvil | `/pozo-nuevo` |
@@ -234,6 +236,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Partido terminado | `vtPartido.accionesTerminadas`, `confirmarCancelacion`, `confirmarSinMarcador`, `confirmarEmpate` | Meter resultado o cerrarlo | `/partidos` |
 | Apuntar a otros | `vtApuntarA.panel`, `.abrir`, `.confirmar` | Elegir a una o varias personas para un partido | `/partido` |
 | Compartir | `vtCompartirPartido.compartir`, `.boton(id)`, `.etiqueta()` | El mensaje de WhatsApp. La pantalla carga también `vt-dialogo.js` | `/partido` |
+| Compartir una imagen | `vtCompartirPartido.compartirImagen(fichero)`, con el `File` en el formato que diga `.tipoDeImagen()`, preparado **antes** del toque | Mandar una imagen al grupo: en el móvil abre la hoja, en escritorio la copia y, si no puede, la descarga | `/apocalipsis-cartel` |
 | Añadir al calendario | `vtCalendario.boton(partido)` | Partido completo en el que juego. El servidor manda `partido.calendario`; sin él no pinta nada | `/partido`, `/partidos` |
 | Marcador al mejor de tres | `vtMarcador.crear({ valores, stb, alAvisar })`, `vtMarcador.leer(nodo)` | Sets de ranking y amistosos. `.vt-marcador--un-set` para los históricos a un set | `/submit-result` |
 | Marcador a juegos | `vtMarcadorTorneo.crear` | Pozo y Apocalipsis | `/pozo` |
@@ -241,7 +244,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Torneo por pistas | `vt-torneo.css`: `.partido`, `.partido__cruce`, `.ronda`, `.marcador` | Jornadas y cuadros | `/apocalipsis` |
 | Número de una pista | `.vt-pista` (`--alta`, la de arriba del Pozo) | El círculo con el número de pista. Un puesto es `.vt-puesto`; el orden de una lista, `.vt-orden__num` | `/pozo`, `/pozo-info` |
 | Perfil de un jugador | `vt-perfil.css`: `.trio`, `.cifras`, `.medidor`, `.estrellas`, `.persona` | La ficha propia y la ajena | `/jugador` |
-| Cartel del Apocalipsis | `.cartel__*`, en su propia página a propósito | Es una imagen compuesta, no un control | `/apocalipsis-cartel` |
+| Cartel del Apocalipsis | `.cartel__*`, en su propia página a propósito; ampliar es una lupa `.vt-btn--ghost.vt-btn--icon` en su esquina | Es una imagen compuesta, no un control | `/apocalipsis-cartel` |
 
 Las hojas `vt-perfil.css`, `vt-resultados.css` y `vt-torneo.css` se enlazan
 detrás de `theme.css`. Sus clases no llevan prefijo `vt-`: sólo existen en las
@@ -385,7 +388,8 @@ if (!await vtDialogo.confirmar({ titulo: 'Borrar aviso', texto: 'No se puede des
 1. Confirmar que no sirve ninguna de las de arriba, ni con una variante.
 2. Crearla en `theme.css` con prefijo `vt-` y sólo con `var(--vt-*)`. Sus
    estados: reposo, `:hover` dentro de `@media (hover:hover)`, `:active`,
-   `:focus-visible` y desactivado.
+   `:focus-visible` y desactivado. El aro dorado del foco ya lo pone
+   `theme.css` a todo: sólo se escribe si necesita otro sitio.
 3. Buscar quién la usa antes de cambiarla: `rg -l "vt-lo-que-sea" front/`.
 4. Medir a 320, 375 y en escritorio.
 5. Su fila aquí, con para qué sirve **y para qué no**, en el mismo commit. Lo

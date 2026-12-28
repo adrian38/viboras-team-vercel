@@ -167,7 +167,7 @@ function pintarTuPista() {
   caja.hidden = false;
   caja.append(
     el('div', { class: 'vt-sec-title' }, el('h3', { texto: `Tu pista · ronda ${ultima.numero}` })),
-    el('p', { class: 'vt-muted', texto: `Pista ${mio.pista} · ganar vale ${mio.puntos[0]} puntos, perder ${mio.puntos[1]}` })
+    el('p', { class: 'vt-muted', texto: `Pista ${mio.pista} · ganar vale ${mio.puntos[0]} ${mio.puntos[0] === 1 ? 'punto' : 'puntos'}, perder ${mio.puntos[1]}` })
   );
   if (puedoEditar()) {
     if (estado.editando !== mio.id) caja.append(editorDeMarcador(mio));
@@ -229,7 +229,7 @@ function pintarRondas() {
 
 function filaDeClasificacion(fila, yo) {
   const medalla = fila.puesto <= 3 ? ' vt-puesto--' + fila.puesto : '';
-  return el('tr', { class: fila.playerId === yo ? 'tabla__yo' : null },
+  return el('tr', { class: fila.playerId === yo ? 'vt-table__yo' : null },
     el('td', { class: 'vt-num' }, el('span', { class: 'vt-puesto' + medalla, texto: String(fila.puesto) })),
     el('td', { texto: fila.nombre }),
     el('td', { class: 'vt-num', texto: String(fila.ganados) }),

@@ -25,9 +25,10 @@ function accionesDe(partido) {
   return `${nota}<div class="vt-partido__acciones">${window.vtPartido.botonEspera(partido)}${compartir}</div>`;
 }
 
-// «Ver partido», como en /partidos, y «Editar» para los administradores.
+// «Ver partido», como en /partidos, y «Editar» y «Cancelar partido» para quien lo
+// creo y los administradores.
 function enlacesMenores(partido) {
-  return `<div class="vt-partido__menores">${window.vtPartido.enlaceVer(partido)}${window.vtPartido.enlaceEditar(partido, soyAdmin)}</div>`;
+  return `<div class="vt-partido__menores">${window.vtPartido.enlaceVer(partido)}${window.vtPartido.enlaceEditar(partido, soyAdmin)}${window.vtPartido.enlaceCancelar(partido, soyAdmin)}</div>`;
 }
 
 // Las mismas pestanas que /partidos (`.vt-segmentos`), con la misma regla:
@@ -105,9 +106,20 @@ async function compartir(id) {
   await window.vtCompartirPartido.compartir(r.datos.partido);
 }
 
+async function cancelar(id) {
+  const partido = partidos.find((p) => p.id === Number(id));
+  if (!partido) return;
+  const r = await window.vtPartido.confirmarCancelacion(partido);
+  if (!r) return;
+  await cargar();
+  if (!r.ok) { errorEn(id, r.mensaje); return; }
+  window.vtToast('Partido cancelado');
+}
+
 const ACCIONES = {
   apuntarme,
   compartir,
+  cancelar,
   esperarme: (id) => window.vtPartido.cambiarEspera('esperarme', id, cargar, (texto) => errorEn(id, texto)),
   'no-esperarme': (id) => window.vtPartido.cambiarEspera('no-esperarme', id, cargar, (texto) => errorEn(id, texto))
 };

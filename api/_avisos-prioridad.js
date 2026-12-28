@@ -115,7 +115,7 @@ export async function estadoDe(fila, evento, hoy, playerId) {
   const abierto = id && !fila.cerrado_at && !fila.cancelado_at;
   const vivo = abierto && hoy < inicio;
   if (evento === 'cancelacion') return id && hoy < inicio ? cancelacion(fila, inicio, playerId) : null;
-  if (evento === 'cambio') return vivo && fila.apuntado ? ahora(0, inicio) : null;
+  if (evento === 'cambio') return vivo && (fila.apuntado || fila.espera) ? ahora(0, inicio) : null;
   if (evento === 'plaza') return vivo && await puedoOcupar(fila, playerId) ? ahora(1, inicio) : null;
   if (evento === 'completo') return vivo && fila.apuntado && fila.plazas === 4 ? { actualizarEn: inicio } : null;
   // Mientras siga esperando quien lo dice y siga lleno: con hueco ya no hace
