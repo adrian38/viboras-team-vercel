@@ -10,13 +10,6 @@ let soyAdmin = false;
 let partidos = [];
 
 function accionesDe(partido) {
-  // Esperando plaza: lo mismo que en /partido y /partidos-abiertos, la nota,
-  // el boton de salir y el de compartir debajo (piezas de vtPartido y
-  // vtCompartirPartido, para que no vuelvan a separarse).
-  if (partido.admiteCambios && partido.enEspera && !partido.estoyDentro) {
-    return `${window.vtPartido.notaEspera()}<div class="vt-partido__acciones">
-      ${window.vtPartido.botonEspera(partido)}${window.vtCompartirPartido.boton(partido.id)}</div>`;
-  }
   if (partido.jugado) return window.vtPartido.accionesTerminadas(partido, soyAdmin);
   if (!partido.admiteCambios) return '';
   // Editar (y con el, quitar jugadores) y cancelar: quien lo creo y los
@@ -28,23 +21,29 @@ function accionesDe(partido) {
     ? `<button type="button" class="vt-enlace-accion" data-accion="editar" data-id="${partido.id}">Editar</button>
        <button type="button" class="vt-enlace-accion" data-accion="cancelar" data-id="${partido.id}">Cancelar partido</button>`
     : '';
+  // Completo y sin plaza mia: lo mismo que en /partido y /partidos-abiertos,
+  // la nota si ya espero, el boton de esperar o salir y el de compartir
+  // debajo (piezas de vtPartido y vtCompartirPartido, para que no vuelvan a
+  // separarse). Si se libera una plaza, abajo sale «Apuntarme»: hasta el
+  // 2026-12-28 quien esperaba solo veia «Salir de la lista de espera».
+  if (!partido.estoyDentro && partido.libres <= 0) {
+    return `${partido.enEspera ? window.vtPartido.notaEspera() : ''}<div class="vt-partido__acciones">
+      ${window.vtPartido.botonEspera(partido)}${window.vtCompartirPartido.boton(partido.id)}</div>
+      ${propias ? `<div class="vt-partido__menores">${propias}</div>` : ''}`;
+  }
   // Quien organiza puede no estar dentro: en partidos de antes del
   // 2026-11-30 el creador podia borrarse y seguir organizandolo (hoy, al
   // borrarse, organiza otro o el partido se cancela). Ofrecerle «Borrarme»
   // seria ofrecer algo que ya hizo.
-  let mia = '<button type="button" class="vt-btn vt-btn--ghost" data-accion="borrarme" data-id="' + partido.id + '">Borrarme</button>';
-  if (!partido.estoyDentro) {
-    mia = partido.libres > 0
-      ? `<button type="button" class="vt-btn vt-btn--ghost" data-accion="apuntarme" data-id="${partido.id}">Apuntarme</button>`
-      : '';
-  }
+  const [accion, texto] = partido.estoyDentro ? ['borrarme', 'Borrarme'] : ['apuntarme', 'Apuntarme'];
+  const menores = enlaceApuntar(partido) + propias;
   return `<div class="vt-partido__acciones">
       <button type="button" class="vt-btn vt-btn--whatsapp" data-accion="compartir" data-id="${partido.id}">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">share</span>${window.vtCompartirPartido.etiqueta()}
       </button>
-      ${mia}
+      <button type="button" class="vt-btn vt-btn--ghost" data-accion="${accion}" data-id="${partido.id}">${texto}</button>
     </div>
-    <div class="vt-partido__menores">${enlaceApuntar(partido)}${propias}</div>
+    ${menores ? `<div class="vt-partido__menores">${menores}</div>` : ''}
     <div class="vt-card vt-partido__incorporar" data-incorporar="${partido.id}" hidden></div>`;
 }
 
@@ -242,15 +241,11 @@ const ACCIONES = {
   'confirmar-incorporar': (id) => confirmarApuntar(id, true),
   'incorporar-sin-compartir': (id) => confirmarApuntar(id, false),
   'cerrar-incorporar': cerrarApuntar,
-  editar: (id) => { window.location = `/partido-nuevo?id=${id}`; },
+  editar: (id) => { window.location = `/partido-nuevo?id=${id}&volver=${encodeURIComponent(vtEstadoUrl.aqui())}`; },
+  esperarme: (id) => window.vtPartido.cambiarEspera('esperarme', id, cargar, (texto) => errorEn(id, texto)),
   'no-esperarme': (id) => window.vtPartido.cambiarEspera('no-esperarme', id, cargar, (texto) => errorEn(id, texto))
 };
 
-lista.addEventListener('click', (ev) => {
-  const boton = ev.target.closest('[data-accion]');
-  if (!boton) return;
-  const fn = ACCIONES[boton.dataset.accion];
-  if (fn) fn(boton.dataset.id);
-});
+window.vtPartido.escuchar(lista, ACCIONES, (boton) => boton.dataset.id);
 
 window.vtCargando.arranque(cargar, 'Cargando tus partidos');

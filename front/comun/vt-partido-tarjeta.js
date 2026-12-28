@@ -202,7 +202,8 @@
     try {
       const r = await fetch(`/api/partidos?action=${accion}`, opciones);
       status = r.status;
-      datos = await r.json();
+      // Un 500 puede llegar en HTML: eso no es «no hay conexión».
+      datos = await r.json().catch(() => null);
       if (r.ok && datos && datos.movido) return irAlMovido(datos.movido);
       if (r.ok && datos && datos.ok) return { ok: true, datos };
     } catch {
@@ -257,6 +258,20 @@
     const r = await llamar(accion, { id: Number(id) });
     await recargar();
     if (!r.ok) mostrarError(r.mensaje);
+  }
+
+  // Los botones `data-accion` de /partido, /partidos y /partidos-abiertos.
+  // Mientras una accion espera al servidor, repetir el toque no la manda dos
+  // veces (vtDom.unaVez). Compartir queda fuera: hay moviles en los que la
+  // promesa de la hoja de compartir no acaba nunca, y el boton moriria.
+  function escuchar(raiz, acciones, argumento) {
+    raiz.addEventListener('click', (ev) => {
+      const boton = ev.target.closest('[data-accion]');
+      const fn = boton && acciones[boton.dataset.accion];
+      if (!fn) return;
+      if (boton.dataset.accion === 'compartir') fn(argumento(boton));
+      else window.vtDom.unaVez(boton, () => fn(argumento(boton)));
+    });
   }
 
   // Un amistoso, ademas, «Se jugó sin marcador» (fase 4): su marcador es
@@ -348,6 +363,6 @@
   }
 
   window.vtPartido = { cuerpo, cuando, hora, iniciales, escapar, llamar, iconoDeTipo,
-    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto,
+    botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, escuchar, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto,
     alIrmeTexto, confirmarBaja, hechoDeBaja };
 })();

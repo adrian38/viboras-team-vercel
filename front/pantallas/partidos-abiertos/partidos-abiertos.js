@@ -115,11 +115,6 @@ const ACCIONES = {
   'no-esperarme': (id) => window.vtPartido.cambiarEspera('no-esperarme', id, cargar, (texto) => errorEn(id, texto))
 };
 
-lista.addEventListener('click', (ev) => {
-  const boton = ev.target.closest('[data-accion]');
-  if (!boton) return;
-  const fn = ACCIONES[boton.dataset.accion];
-  if (fn) fn(boton.dataset.id);
-});
+window.vtPartido.escuchar(lista, ACCIONES, (boton) => boton.dataset.id);
 
 window.vtCargando.arranque(cargar, 'Buscando partidos');

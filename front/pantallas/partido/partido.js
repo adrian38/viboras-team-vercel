@@ -218,7 +218,7 @@ function pintar() {
   if (partido.cancelado) nota(window.vtPartido.canceladoTexto(partido));
   else if (partido.resultado) nota(window.vtPartido.resultadoTexto(partido));
   else if (partido.cerrado) nota('La convocatoria está cerrada.');
-  else if (partido.admiteCambios && partido.enEspera && !partido.estoyDentro) nota(window.vtPartido.ESPERA_NOTA);
+  else if (partido.admiteCambios && partido.enEspera && !partido.estoyDentro && partido.libres <= 0) nota(window.vtPartido.ESPERA_NOTA);
   else nota('');
 }
 
@@ -324,21 +324,25 @@ const ACCIONES = {
     const r = await window.vtPartido.confirmarSinMarcador(partido);
     if (!r) return;
     await recargar();
-    if (!r.ok) nota(r.mensaje, true);
+    if (!r.ok) { nota(r.mensaje, true); return; }
+    window.vtToast('Apuntado: se jugó sin marcador.');
   },
   empate: async () => {
     const r = await window.vtPartido.confirmarEmpate(partido);
     if (!r) return;
     await recargar();
-    if (!r.ok) nota(r.mensaje, true);
+    if (!r.ok) { nota(r.mensaje, true); return; }
+    window.vtToast('Quitado: terminó en empate.');
   },
   cancelar: async () => {
+    const yaJugado = partido.jugado;
     const r = await window.vtPartido.confirmarCancelacion(partido);
     if (!r) return;
     await recargar();
-    if (!r.ok) nota(r.mensaje, true);
+    if (!r.ok) { nota(r.mensaje, true); return; }
+    window.vtToast(yaJugado ? 'Quitado.' : 'Partido cancelado.');
   },
-  compartir: compartirLoQueHay,
+  compartir: () => compartirLoQueHay(),
   incorporar: abrirIncorporar,
   'confirmar-incorporar': () => confirmarIncorporar(true),
   'incorporar-sin-compartir': () => confirmarIncorporar(false),
@@ -380,12 +384,7 @@ const ACCIONES = {
   }
 };
 
-document.body.addEventListener('click', (ev) => {
-  const b = ev.target.closest('[data-accion]');
-  if (!b) return;
-  const fn = ACCIONES[b.dataset.accion];
-  if (fn) fn(b);
-});
+window.vtPartido.escuchar(document.body, ACCIONES, (boton) => boton);
 
 window.vtCargando.arranque(async () => {
   const bien = await recargar();

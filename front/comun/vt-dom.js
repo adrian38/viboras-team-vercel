@@ -23,7 +23,7 @@
     for (const [k, v] of Object.entries(props || {})) {
       if (k === 'class') n.className = v;
       else if (k === 'texto') n.textContent = v;
-      else if (k === 'onclick') n.addEventListener('click', v);
+      else if (k === 'onclick' && v) n.addEventListener('click', (ev) => unaVez(n, () => v(ev)));
       else if (k === 'onchange') n.addEventListener('change', v);
       else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v);
     }
@@ -34,5 +34,18 @@
     return n;
   }
 
-  global.vtDom = Object.freeze({ nodo, el });
+  // Un boton que habla con el servidor no se pulsa dos veces: mientras la
+  // promesa de `tarea` sigue viva, los toques siguientes no hacen nada. Sin
+  // `disabled`, que le quitaria el foco y el dialogo no sabria devolverselo.
+  // `el` ya lo hace con todos sus `onclick`.
+  const enMarcha = new WeakSet();
+  function unaVez(boton, tarea) {
+    if (enMarcha.has(boton)) return;
+    const promesa = tarea();
+    if (!promesa || !promesa.finally) return;
+    enMarcha.add(boton);
+    promesa.finally(() => enMarcha.delete(boton));
+  }
+
+  global.vtDom = Object.freeze({ nodo, el, unaVez });
 })(window);

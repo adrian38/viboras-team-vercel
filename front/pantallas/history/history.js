@@ -253,7 +253,7 @@ function celdaAcciones(m){
   const delBtn = document.createElement('button')
   delBtn.className = 'vt-btn vt-btn--danger vt-btn--sm'
   delBtn.innerText = 'Eliminar'
-  delBtn.addEventListener('click',()=> deleteMatch(m))
+  delBtn.addEventListener('click',()=> vtDom.unaVez(delBtn, ()=> deleteMatch(m)))
 
   tdAct.appendChild(editBtn); anadirValorar(tdAct, m)
   tdAct.appendChild(delBtn)
@@ -310,12 +310,12 @@ async function deleteMatch(m){
     await vtApi.pedir('/api/write?action=deleteResult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,date:m.date,p1a:m.p1a,p1b:m.p1b,p2a:m.p2a,p2b:m.p2b})}, 'No se pudo eliminar. Mira la conexión y vuelve a intentarlo.')
     window.vtToast('Partido eliminado.')
   }catch(e){ vtDialogo.avisar(e.message) }
-  loadData()
+  await loadData()
 }
 
 // Descargar Excel de resultados (botón central); el .xlsx lo hace excel-export.js
-document.getElementById('downloadBtn').addEventListener('click', ()=>{
-  downloadCSV()
+document.getElementById('downloadBtn').addEventListener('click', (ev)=>{
+  vtDom.unaVez(ev.currentTarget, downloadCSV)
 })
 
 // vtApi.leer: antes un fallo de red rechazaba la promesa y el boton no decia
