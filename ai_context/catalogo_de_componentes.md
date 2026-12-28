@@ -205,7 +205,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Foto de jugador | `vtFoto.pintar(circulo, id, version, nombre?)`; con `nombre`, se amplía al tocarla | Todo círculo de iniciales. Propia: `.vt-foto-editar` | Ver [[fotos_de_jugador]] | `/comunidad` |
 | Nombre de la categoría | `categoriaDeRating(rating)` (`vt-categorias.js`) | Pasar de rating a «Avanzado» | Escribir los cortes a mano. Ver [[categorias_de_rating]] | `/comunidad` |
 | Barras de fiabilidad | `getFiabilidadConfig(rd)` (`vt-categorias.js`) | Color, barras y texto | | `/rating` |
-| Estrellas | `vtCalificacion` (`vt-calificacion.js`) | La calificación de 1 a 5 | Ver [[calificacion_de_estrellas]] | `/comunidad` |
+| Estrellas | `vtCalificacion` (`vt-calificacion.js`): `deJugador`, `texto(nota)` («4,5») y `estrella(1, 0.5 o 0)` | La calificación de 1 a 5 | Ver [[calificacion_de_estrellas]] | `/comunidad` |
 | Icono | `<span class="ms notranslate" translate="no" aria-hidden="true">nombre</span>`; `.ms--sm`, `.ms--lg` | Acompañar a un texto | El nombre tiene que estar en `icon_names=` de `theme.css`, o sale escrito | todas |
 
 ## Tablas y listas

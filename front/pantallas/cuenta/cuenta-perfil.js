@@ -378,28 +378,16 @@ function signo(neto){
   return '0'
 }
 
-// Cinco estrellas: llena, media o vacia segun la calificacion. La media se dibuja con
-// el degradado que define la pagina, porque la fuente de iconos viene con
-// FILL 0 y no trae estrella llena.
+// Cinco estrellas: llena, media o vacia segun la calificacion.
 function pintarEstrellas(nota){
   const caja = $('pEstrellas')
   if(!caja) return
   caja.innerHTML = ''
   for(let i = 1; i <= 5; i++){
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    const uso = document.createElementNS('http://www.w3.org/2000/svg', 'use')
-    uso.setAttribute('href', '#estrella')
-    const lleno = nota >= i ? 'currentColor' : (nota >= i - 0.5 ? 'url(#mediaEstrella)' : 'transparent')
-    svg.setAttribute('fill', lleno)
-    svg.setAttribute('stroke', 'currentColor')
-    svg.setAttribute('stroke-width', '1')
-    svg.appendChild(uso)
-    caja.appendChild(svg)
+    caja.appendChild(window.vtCalificacion.estrella(nota >= i ? 1 : (nota >= i - 0.5 ? 0.5 : 0)))
   }
-  caja.setAttribute('aria-label', nota.toFixed(1).replace('.', ',') + ' sobre 5')
+  caja.setAttribute('aria-label', window.vtCalificacion.texto(nota) + ' sobre 5')
 }
-
-const coma = (n) => n.toFixed(1).replace('.', ',')
 
 // La fiabilidad es la del ranking: el RD de Glicko, el mismo numero que la
 // tarjeta de rating enseña como «Media» o «Alta». No hay otra fiabilidad en
@@ -433,7 +421,7 @@ function pintarCalificacion(rd){
   const fiabilidad = fiabilidadDeRd(rd)
   const calificacion = calificacionDe(v.buenRollo, fiabilidad)
   pintarEstrellas(calificacion)
-  texto('pNota', coma(calificacion))
+  texto('pNota', window.vtCalificacion.texto(calificacion))
   texto('pVotos', v.votos + (v.votos === 1 ? ' opinión' : ' opiniones'))
   const barra = $('pBarraFiab')
   if(barra) barra.style.width = Math.round(fiabilidad * 100) + '%'
