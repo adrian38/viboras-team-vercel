@@ -32,6 +32,14 @@
     return s;
   }
 
+  // Un campo con su etiqueta. Con el texto suelto dentro de un <label> la
+  // etiqueta salia sin el aspecto de las demas: .vt-field pinta a su <label>.
+  var campoN = 0;
+  function campo(texto, control) {
+    control.id = control.id || 'fichaCampo' + (campoN += 1);
+    return el('div', { class: 'vt-field' }, el('label', { for: control.id, texto: texto }), control);
+  }
+
   function fecha(v) {
     return v ? vtCuando.dia(v) : '—';
   }
@@ -170,8 +178,8 @@
     if (!f.playerId) return;
     campos.name = el('input', { class: 'vt-input', type: 'text', value: f.name, maxlength: 60 });
     campos.active = selector([['si', 'En activo'], ['no', 'Dado de baja']], f.playerActive === false ? 'no' : 'si');
-    form.appendChild(el('label', { class: 'vt-field' }, ['Nombre en las tablas', campos.name]));
-    form.appendChild(el('label', { class: 'vt-field' }, ['Situación', campos.active]));
+    form.appendChild(campo('Nombre en las tablas', campos.name));
+    form.appendChild(campo('Situación', campos.active));
   }
 
   // A qué estado se puede pasar desde cada uno (desde el 2026-10-18).
@@ -194,7 +202,7 @@
     var propia = estado.yo && estado.yo === f.email;
     if (ESTADOS[f.status] && !propia) {
       campos.status = selector(estadosDesde(f.status), f.status);
-      form.appendChild(el('label', { class: 'vt-field' }, ['Estado de la cuenta', campos.status]));
+      form.appendChild(campo('Estado de la cuenta', campos.status));
     } else {
       form.appendChild(dato('Estado de la cuenta', ESTADOS[f.status] || f.estado));
     }
@@ -202,7 +210,7 @@
     form.appendChild(dato('Correo', f.email));
     if (!propia) {
       campos.role = selector([['member', 'Jugador'], ['admin', 'Admin']], f.role || 'member');
-      form.appendChild(el('label', { class: 'vt-field' }, ['Tipo de usuario', campos.role]));
+      form.appendChild(campo('Tipo de usuario', campos.role));
     } else {
       form.appendChild(dato('Tipo de usuario', ROLES[f.role]));
     }
@@ -235,7 +243,7 @@
         ? selector([['', '—']].concat(p.opciones), valor)
         : el('input', { class: 'vt-input', type: p.campo === 'phone' ? 'tel' : 'text', value: valor, maxlength: 100 });
       campos.form[p.campo] = control;
-      form.appendChild(el('label', { class: 'vt-field' }, [p.titulo, control]));
+      form.appendChild(campo(p.titulo, control));
     });
   }
 
