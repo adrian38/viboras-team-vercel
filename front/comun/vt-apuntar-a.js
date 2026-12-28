@@ -49,7 +49,7 @@
         <select class="vt-input" id="${idSelect}">${opcionesHtml(personas)}</select>
       </div>
       ${entre}
-      <p class="vt-nota-aviso vt-nota-aviso--error" id="${idSelect}Nota" hidden>
+      <p class="vt-nota-aviso vt-nota-aviso--error" id="${idSelect}Nota" role="alert" hidden>
         <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
       </p>
       ${botones}`;
@@ -73,6 +73,7 @@
     const nota = document.getElementById(`${idSelect}Nota`);
     if (!nota) return;
     nota.classList.toggle('vt-nota-aviso--error', !informa);
+    nota.setAttribute('role', informa ? 'status' : 'alert');
     nota.firstElementChild.textContent = informa ? 'info' : 'error';
     nota.lastElementChild.textContent = texto || '';
     nota.hidden = !texto;

@@ -26,6 +26,7 @@ let yo = { id: null, nombre: '' };
 let soyAdmin = false;
 
 function nota(texto, esError) {
+  $('nota').setAttribute('role', esError ? 'alert' : 'status');
   $('nota').firstElementChild.textContent = esError ? 'error' : 'info';
   $('notaTexto').textContent = texto || '';
   $('nota').hidden = !texto;

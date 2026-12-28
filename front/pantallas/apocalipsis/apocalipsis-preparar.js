@@ -200,7 +200,7 @@ function formularioDeInvitado() {
       el('input', { class: 'vt-input', id: 'invitadoNombre', type: 'text', maxlength: '60', autocomplete: 'off' })),
     casillas('invitadoNivel', NIVEL, 'Nivel'),
     casillas('invitadoLado', LADO, 'Posición'),
-    el('p', { class: 'vt-nota-aviso vt-nota-aviso--error vt-mb-0' }),
+    el('p', { class: 'vt-nota-aviso vt-nota-aviso--error vt-mb-0', role: 'alert' }),
     el('p', { class: 'vt-small vt-mb-0', texto: 'Entra como invitado: no sale en las listas del grupo, ni en el rating ni en el ranking. El nivel le da el rating de salida de la prueba de BK, que es con el que se equilibran parejas y grupos. Para sustituir a alguien, créalo aquí y luego elígelo en su fila.' }),
     el('div', { class: 'vt-row' },
       b.jugadores.length < estado.datos.formato.jugadores ? botonPeque('Crear e inscribir', () => crearInvitado(caja, b.jugadores), 'vt-btn--ghost') : null,
