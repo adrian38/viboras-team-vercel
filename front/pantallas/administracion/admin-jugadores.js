@@ -195,7 +195,7 @@
     form.appendChild(campo('Nombre en las tablas', campos.name));
     form.appendChild(campo('Situación', campos.active));
     if (f.playerActive === false) return;
-    form.appendChild(notaSiElige(campos.active, 'no', 'Al guardar sale de los partidos y del Apocalipsis que no han empezado y de las listas de espera, y se avisa a los demás del partido. Su ficha y sus resultados se conservan.'));
+    return notaSiElige(campos.active, 'no', 'Al guardar sale de los partidos y del Apocalipsis que no han empezado y de las listas de espera, y se avisa a los demás del partido. Su ficha y sus resultados se conservan.');
   }
 
   // A qué estado se puede pasar desde cada uno (desde el 2026-10-18).
@@ -219,9 +219,6 @@
     if (ESTADOS[f.status] && !propia) {
       campos.status = selector(estadosDesde(f.status), f.status);
       form.appendChild(campo('Estado de la cuenta', campos.status));
-      if (f.status === 'active') {
-        form.appendChild(notaSiElige(campos.status, 'pending', 'Al guardar deja de poder entrar, sale de los partidos que no han empezado y de las listas de espera, y se avisa a los demás del partido.'));
-      }
     } else {
       form.appendChild(dato('Estado de la cuenta', ESTADOS[f.status] || f.estado));
     }
@@ -237,6 +234,9 @@
     if (f.createdAt) form.appendChild(dato('Alta', fecha(f.createdAt)));
     if (f.status === 'rejected' && f.rejectedAt) form.appendChild(dato('Rechazada', fecha(f.rejectedAt)));
     if (f.approvedAt && f.status !== 'rejected') form.appendChild(dato('Aprobada', fecha(f.approvedAt)));
+    if (campos.status && f.status === 'active') {
+      return notaSiElige(campos.status, 'pending', 'Al guardar deja de poder entrar, sale de los partidos que no han empezado y de las listas de espera, y se avisa a los demás del partido.');
+    }
   }
 
   // Solo lectura: lo votan los compañeros, no se edita.
@@ -268,10 +268,12 @@
 
   function tarjeta(titulo, f, pintar, campos) {
     const grupo = el('div', { class: 'vt-rejilla admin-ficha-grid' });
-    pintar(f, grupo, campos);
+    // Lo que devuelve va debajo, fuera de la rejilla: dentro, una nota a lo
+    // ancho impide que se plieguen sus columnas vacias y encoge los campos.
+    const nota = pintar(f, grupo, campos) || null;
     if (!grupo.childElementCount) return null;
     return el('section', { class: 'vt-card vt-campos' },
-      el('div', { class: 'vt-sec-title' }, el('h2', { texto: titulo })), grupo);
+      el('div', { class: 'vt-sec-title' }, el('h2', { texto: titulo })), grupo, nota);
   }
 
   function pantallaEditar(f) {
