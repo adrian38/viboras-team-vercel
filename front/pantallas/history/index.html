@@ -50,7 +50,7 @@ td:nth-child(3){
 
 /* La separacion entre Editar, Valorar y Eliminar: estaba en un style inline de
    cada boton, que en el movil se sumaba al gap y los escalonaba. */
-td:nth-child(4) button + button{margin-left:var(--vt-sm)}
+td:nth-child(4) .vt-btn + .vt-btn{margin-left:var(--vt-sm)}
 
 
 /* Los botones son .vt-btn y sus variantes (theme.css): aqui solo su sitio. */
@@ -104,7 +104,7 @@ td:nth-child(4) button + button{margin-left:var(--vt-sm)}
     grid-area:2 / 1 / 2 / -1;
     display:flex;flex-wrap:wrap;gap:var(--vt-sm);margin-top:var(--vt-xs);
   }
-  td:nth-child(4) button + button{margin-left:0}
+  td:nth-child(4) .vt-btn + .vt-btn{margin-left:0}
   .set-list{display:flex;justify-content:flex-end;gap:6px}
   .set-item{display:inline}
   .mobile-only{

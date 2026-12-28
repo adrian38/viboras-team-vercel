@@ -835,8 +835,9 @@ html.vt-cargando-pagina body > *:not(.vt-cargando):not(.vt-nav){visibility:hidde
  * 160 ms de retardo a cada clic antes de empezar a cargarla.
  *
  * Y vale para TODA la navegacion de la aplicacion, no solo para los enlaces:
- * la mayoria de los botones de estas paginas saltan con
- * `onclick="window.location=..."`, que aquel script no podia interceptar.
+ * la mayoria de los botones de estas paginas saltaban entonces con
+ * `onclick="window.location=..."`, que aquel script no podia interceptar
+ * (desde el 2026-12-28 son enlaces).
  *
  * Firefox todavia no la entiende: alli la navegacion se queda como estaba,
  * sin fundido y sin romperse. Lo decidio Adrian el 2026-11-02.
@@ -936,8 +937,7 @@ html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visi
  * `transition-duration:0s` no es un adorno, es la razon de que se vea. La
  * transicion de arriba animaba tambien la IDA, asi que un toque de movil
  * —unos 80 ms— acababa antes de que el boton llegara a encogerse; y como casi
- * todos estos botones saltan de pantalla con `onclick="window.location=..."`,
- * la instantanea que congela la transicion de vista se tomaba con el boton
+ * todos estos botones saltan de pantalla, la instantanea que congela la transicion de vista se tomaba con el boton
  * todavia a medio camino. Resultado: no se veia nada. Con 0s el estado se
  * pinta en el primer fotograma, con el dedo aun encima, y entra entero en esa
  * instantanea; la vuelta sigue siendo suave, que es la de `.vt-btn`.
@@ -1013,6 +1013,8 @@ html.vt-cargando-pagina :is(.vt-volver,.vt-segmentos--pantallas){visibility:visi
   color:var(--vt-muted);
   font-family:var(--vt-font-body);font-size:14px;line-height:17px;font-weight:600;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  /* Un <a> cuando es otra pantalla (.vt-segmentos--pantallas). */
+  text-decoration:none;
   cursor:pointer;
   transition:background .15s ease,color .15s ease;
 }

@@ -322,34 +322,27 @@ function computeRating(matches, eventType = ''){
   return out
 }
 
-function enlazarApocalipsis(container, eventId){
-  container.innerHTML = ''
+// El torneo que tiene su propia pantalla: se dice y se enlaza.
+function enlazarAPantalla(container, ruta, eventId, texto, rotulo){
   const aviso = document.createElement('div')
   aviso.className = 'vt-estado'
-  aviso.textContent = 'Este Apocalipsis lleva sus grupos, su cuadro y su clasificación final en su pantalla.'
-  const enlace = document.createElement('button')
+  aviso.textContent = texto
+  const enlace = document.createElement('a')
   enlace.className = 'vt-btn'
-  enlace.textContent = 'Ver el torneo'
-  enlace.addEventListener('click', () => { window.location = '/apocalipsis?id=' + encodeURIComponent(eventId) + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui()) })
-  container.appendChild(aviso)
-  container.appendChild(enlace)
+  enlace.textContent = rotulo
+  enlace.href = ruta + '?id=' + encodeURIComponent(eventId) + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui())
+  container.replaceChildren(aviso, enlace)
 }
 
 function renderRating(matches, eventType = '', eventId = ''){
   const container = document.getElementById('ratingContainer')
-  if (apocalipsisPropios.has(String(eventId))) return enlazarApocalipsis(container, eventId)
+  if (apocalipsisPropios.has(String(eventId))) {
+    return enlazarAPantalla(container, '/apocalipsis', eventId,
+      'Este Apocalipsis lleva sus grupos, su cuadro y su clasificación final en su pantalla.', 'Ver el torneo')
+  }
   if (pozosPropios?.has(String(eventId))) {
-    container.innerHTML = ''
-    const aviso = document.createElement('div')
-    aviso.className = 'vt-estado'
-    aviso.textContent = 'Este pozo lleva su propia clasificación, con sus desempates y sus puntos por pista.'
-    const enlace = document.createElement('button')
-    enlace.className = 'vt-btn'
-    enlace.textContent = 'Ver la clasificación del pozo'
-    enlace.addEventListener('click', () => { window.location = '/pozo?id=' + encodeURIComponent(eventId) + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui()) })
-    container.appendChild(aviso)
-    container.appendChild(enlace)
-    return
+    return enlazarAPantalla(container, '/pozo', eventId,
+      'Este pozo lleva su propia clasificación, con sus desempates y sus puntos por pista.', 'Ver la clasificación del pozo')
   }
   const rating = computeRating(matches || [], eventType)
   if(!rating || rating.length === 0){ container.innerHTML = '<p class="vt-vacio">Sin clasificación para mostrar.</p>'; return }

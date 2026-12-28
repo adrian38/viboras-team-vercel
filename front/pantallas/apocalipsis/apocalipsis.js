@@ -144,7 +144,7 @@ function pintarCabecera() {
       el('span', { class: 'vt-chip', texto: 'No cuenta para el rating' })));
   if (puede('configurar')) {
     caja.append(el('div', { class: 'vt-acciones' },
-      el('button', { type: 'button', class: 'vt-btn vt-btn--ghost vt-btn--sm', onclick: () => { window.location.href = '/apocalipsis-nuevo?id=' + estado.id; } },
+      el('a', { class: 'vt-btn vt-btn--ghost vt-btn--sm', href: '/apocalipsis-nuevo?id=' + estado.id },
         icono('tune'), 'Configurar')));
   }
 }

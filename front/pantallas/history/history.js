@@ -29,12 +29,12 @@ const valorables = new Set()
 function anadirValorar(td, m){
   const id = m.id
   if(!valorables.has(id)) return
-  const b = document.createElement('button')
+  const b = document.createElement('a')
   b.className = 'vt-btn vt-btn--ghost vt-btn--sm'
   b.innerText = 'Valorar'
   // Con ?volver=: el «Atrás» de /valorar vuelve aqui, no a la portada.
   // Con la URL entera: vuelve con el mes y el jugador que estaban elegidos.
-  b.addEventListener('click', ()=>{ location.href = '/valorar?partido=' + id + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui()) })
+  b.href = '/valorar?partido=' + id + '&volver=' + encodeURIComponent(vtEstadoUrl.aqui())
   td.appendChild(b)
 }
 async function cargarValorables(){
