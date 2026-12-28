@@ -87,13 +87,17 @@ function pintarVoto(pregunta, jugador, elegidos) {
   return fila;
 }
 
-async function enviar(ids, pregunta, elegidos) {
-  const votos = [...elegidos].filter(([, v]) => v).map(([playerId, v]) => ({ playerId, [pregunta.campo]: v }));
+// Lo desmarcado va en null solo si estaba guardado: es lo que lo borra. Un
+// hueco de siempre no se manda.
+async function enviar(ids, { pregunta, elegidos, guardados }) {
+  const votos = [...elegidos].filter(([id, v]) => v || guardados.get(id))
+    .map(([playerId, v]) => ({ playerId, [pregunta.campo]: v || null }));
   if (!votos.length) return 0;
   await vtApi.pedir('/api/avisos?action=valorar', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ partido: ids.join(','), votos })
   }, 'No se pudo enviar. Inténtalo otra vez.');
+  elegidos.forEach((v, id) => guardados.set(id, v));
   return votos.length;
 }
 
@@ -105,7 +109,7 @@ function pintarPregunta(ids, pregunta, otros) {
   caja.appendChild(el('p', '', pregunta.texto));
   const elegidos = new Map(otros.map((j) => [j.id, j[pregunta.campo]]));
   otros.forEach((j) => caja.appendChild(pintarVoto(pregunta, j, elegidos)));
-  return { caja, pregunta, elegidos };
+  return { caja, pregunta, elegidos, guardados: new Map(elegidos) };
 }
 
 // Lo que hay que leer antes de seguir (no haber elegido nada, un rechazo del
@@ -118,10 +122,10 @@ async function enviarTodo(ids, controles, envio) {
   aviso.textContent = '';
   estado.hidden = false;
   try {
-    const cantidades = await Promise.all(controles.map((c) => enviar(ids, c.pregunta, c.elegidos)));
-    const total = cantidades.reduce((suma, n) => suma + n, 0);
-    if (!total) aviso.textContent = 'Elige al menos una respuesta.';
-    else window.vtToast(total < 6 ? 'Guardado. Te quedan respuestas por completar.' : 'Guardado. ¡Gracias!');
+    const cantidades = await Promise.all(controles.map((c) => enviar(ids, c)));
+    const falta = controles.some((c) => [...c.elegidos.values()].some((v) => !v));
+    if (!cantidades.some(Boolean)) aviso.textContent = 'Elige al menos una respuesta.';
+    else window.vtToast(falta ? 'Guardado. Te quedan respuestas por completar.' : 'Guardado. ¡Gracias!');
   } catch (e) {
     aviso.textContent = e.message;
   } finally {

@@ -6,6 +6,7 @@ import { sql } from './_sql.js';
 import { readBody, toInt, formatSet } from './_db.js';
 import { exigirSesion, sinCache } from './_auth.js';
 import { ensureAvisosSchema, partidosParaValorar, marcarAvisoVisto } from './_avisos.js';
+import { recalcularSinRuido } from './_rating.js';
 
 const ACTITUDES = ['buen_rollo', 'neutro', 'mejorable'];
 const NIVELES = ['por_debajo', 'en_su_nivel', 'por_encima'];
@@ -78,7 +79,9 @@ async function partido(req, res, user) {
 }
 
 // Cada voto trae `actitud` o `nivel` (o los dos). El que no viene se conserva:
-// las dos preguntas se contestan por separado.
+// las dos preguntas se contestan por separado. El que viene en null se borra:
+// es quien desmarco lo que ya habia guardado (hasta el 2026-12-28 la pantalla
+// decia «Guardado» y el voto seguia contando).
 function votosValidos(data, otros) {
   const votos = Array.isArray(data?.votos) ? data.votos : [];
   const limpios = [];
@@ -89,9 +92,20 @@ function votosValidos(data, otros) {
     if (!otros.includes(id)) return null;
     if (actitud !== null && !ACTITUDES.includes(actitud)) return null;
     if (nivel !== null && !NIVELES.includes(nivel)) return null;
-    if (actitud !== null || nivel !== null) limpios.push({ id, actitud, nivel });
+    const quita = { actitud: v.actitud === null, nivel: v.nivel === null };
+    if (actitud !== null || nivel !== null || quita.actitud || quita.nivel) limpios.push({ id, actitud, nivel, quita });
   }
   return limpios.length ? limpios : null;
+}
+
+async function guardarVoto(matchId, raterId, v) {
+  await sql`
+    INSERT INTO match_feedback (match_id, rater_player_id, rated_player_id, actitud, nivel)
+    VALUES (${matchId}, ${raterId}, ${v.id}, ${v.actitud}, ${v.nivel})
+    ON CONFLICT (match_id, rater_player_id, rated_player_id) DO UPDATE SET
+      actitud = CASE WHEN ${v.quita.actitud}::boolean THEN NULL ELSE COALESCE(EXCLUDED.actitud, match_feedback.actitud) END,
+      nivel = CASE WHEN ${v.quita.nivel}::boolean THEN NULL ELSE COALESCE(EXCLUDED.nivel, match_feedback.nivel) END,
+      updated_at = now()`;
 }
 
 // El mismo voto a cada partido del grupo (un otro vale para todos: comparten
@@ -114,16 +128,16 @@ async function valorar(req, res, user) {
   }
   for (const m of matches) {
     const deEsePartido = [m.player1a_id, m.player1b_id, m.player2a_id, m.player2b_id];
-    for (const v of votos.filter((v) => deEsePartido.includes(v.id))) {
-      await sql`
-        INSERT INTO match_feedback (match_id, rater_player_id, rated_player_id, actitud, nivel)
-        VALUES (${m.id}, ${user.player_id}, ${v.id}, ${v.actitud}, ${v.nivel})
-        ON CONFLICT (match_id, rater_player_id, rated_player_id) DO UPDATE SET
-          actitud = COALESCE(EXCLUDED.actitud, match_feedback.actitud),
-          nivel = COALESCE(EXCLUDED.nivel, match_feedback.nivel),
-          updated_at = now()`;
-    }
+    for (const v of votos.filter((v) => deEsePartido.includes(v.id))) await guardarVoto(m.id, user.player_id, v);
   }
+  // Una fila sin ninguna de las dos respuestas ya no es una valoracion.
+  if (votos.some((v) => v.quita.actitud || v.quita.nivel)) {
+    await sql`
+      DELETE FROM match_feedback WHERE rater_player_id = ${user.player_id}
+        AND match_id = ANY(${matches.map((m) => m.id)}) AND actitud IS NULL AND nivel IS NULL`;
+  }
+  // RATING_VIEJO no ve un voto que ya no esta: lo recalcula quien lo borra.
+  if (votos.some((v) => v.quita.nivel)) await recalcularSinRuido('voto de nivel retirado');
   res.status(200).json({ ok: true });
 }
 
