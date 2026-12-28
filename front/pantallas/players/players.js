@@ -282,7 +282,13 @@
       return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0));
     }
 
+    function mostrarGrafica() {
+      document.querySelector('.chart-shell').hidden = false;
+      return document.getElementById('ratingChart');
+    }
+
     function vaciarGrafica(texto) {
+      document.querySelector('.chart-shell').hidden = true;
       document.getElementById('ratingChart').replaceChildren();
       document.getElementById('matchList').replaceChildren();
       document.getElementById('summary').textContent = texto;
@@ -311,7 +317,7 @@
       const visibleSeries = getPlayerSeries(playerName).filter((point) => point.date >= startIso && point.date <= endIso);
       if (!visibleSeries.length) return vaciarGrafica('Sin datos disponibles en este intervalo.');
 
-      const svg = document.getElementById('ratingChart');
+      const svg = mostrarGrafica();
       const daysInMonth = getVisibleMonthEnd(currentMonthDate).getUTCDate();
       const width = Math.max(820, daysInMonth * 30);
       const height = 310;

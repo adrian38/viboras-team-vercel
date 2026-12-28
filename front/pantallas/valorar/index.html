@@ -28,11 +28,12 @@
    2026-12-07 era una copia aqui, con otro degradado. */
 .partido{display:flex;flex-direction:column;gap:var(--vt-sm);padding-top:var(--vt-xs)}
 .partido+.partido{border-top:1px solid var(--vt-border);margin-top:var(--vt-md);padding-top:var(--vt-md)}
-.partido__meta{display:flex;align-items:center;justify-content:space-between;gap:var(--vt-sm)}
+.partido__meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--vt-sm)}
 .partido__fecha{display:flex;align-items:center;gap:var(--vt-sm);color:var(--vt-gold);font-family:var(--vt-font-head);font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 .partido__fecha::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--vt-win);flex:0 0 auto}
-/* El evento es .vt-chip--apagado (theme.css); aqui, que no pase de la mitad. */
-.partido__evento{display:block;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* El evento es .vt-chip--apagado (theme.css). Si no cabe al lado de la fecha
+   baja a su linea: hasta el 2026-12-28 se cortaba con «…» y no se podia leer. */
+.partido__evento{overflow-wrap:anywhere}
 .equipo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--vt-sm);font-size:17px;font-weight:700;line-height:24px;color:var(--vt-text-strong)}
 .equipo--ganador{color:var(--vt-gold-light)}
 .equipo__sets{font-family:var(--vt-font-head);font-size:20px;font-weight:800;letter-spacing:.08em;color:var(--vt-muted)}
