@@ -282,7 +282,7 @@
     const nota = pintar(f, grupo, campos) || null;
     if (!grupo.childElementCount) return null;
     return el('section', { class: 'vt-card vt-campos' },
-      el('div', { class: 'vt-sec-title' }, el('h2', { texto: titulo })), grupo, nota);
+      el('div', { class: 'vt-sec-title vt-mb-0' }, el('h2', { texto: titulo })), grupo, nota);
   }
 
   function pantallaEditar(f) {

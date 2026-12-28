@@ -379,7 +379,7 @@ async function guardarEditor(form, partido, guardar, cancelar, aviso, guardarLot
 
 async function abrirEditor(partido, origen){
   const { el } = vtDom
-  const titulo = el('h2', { class: 'vt-sec-title', tabindex: '-1', texto: partido ? 'Editar resultado' : 'Agregar partido' })
+  const titulo = el('h2', { class: 'vt-sec-title vt-mb-0', tabindex: '-1', texto: partido ? 'Editar resultado' : 'Agregar partido' })
   const fecha = el('input', { id: 'editar-fecha', name: 'date', type: 'date', class: 'vt-input vt-fecha-campo',
     max: vtResultados.hoy() })
   fecha.value = partido ? partido.date.split('/').reverse().join('-') : ''

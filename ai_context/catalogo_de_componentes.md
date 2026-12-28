@@ -90,7 +90,7 @@ del JavaScript, sin estilo. No volver a dárselo.
 | Atrás | `button.vt-volver` dentro de la cabecera, con `data-volver="/…"`, `aria-label="Atrás"` y `vt-volver.js` | Toda pantalla secundaria, aunque vuelva a una pestaña | No en Inicio, Avisos, Partidos, Comunidad, Perfil ni `/amistoso`. Ver [[boton_atras_y_parametro_volver]] | `/buzon` |
 | Barra de pestañas | `<nav class="vt-nav">` | Copiarla igual en cada página, con su `aria-current` | No montarla por script. Ver [[barra_de_navegacion]] | todas menos `/amistoso` |
 | Fila que lleva a otro sitio | `.vt-fila-enlace` con `__cuerpo`, `__titulo`, `__flecha` e `__icono` opcional | Accesos y fichas: se pulsa la fila entera | No para una acción que ocurre aquí: eso es un botón | `/valorar`, `/cuenta`, `/administracion` |
-| Título de sección | `.vt-sec-title` | El título de una parte dentro de una tarjeta; pone la barrita dorada | No añadir otra marca | `/administracion` |
+| Título de sección | `.vt-sec-title` | El título de una parte dentro de una tarjeta; pone la barrita dorada. Dentro de un `.vt-campos`, con `.vt-mb-0`: la separación ya la pone él | No añadir otra marca | `/administracion` |
 | Texto pequeño en mayúsculas | `.vt-label` | Subtítulo de cabecera, rótulo de una cifra | No como etiqueta de un grupo de opciones: eso es un `<legend>` | `/cuenta` |
 | Página de texto largo | `.vt-doc` sobre una `.vt-card` | Normativa y «Cómo funciona» | | `/group-normativa` |
 | Palabra destacada de un titular | `.vt-gold-grad` | Sólo en las páginas de texto largo | No en títulos de pantalla: esos llevan `.vt-gold` | `/rating-info` |
@@ -388,7 +388,8 @@ if (!await vtDialogo.confirmar({ titulo: 'Borrar aviso', texto: 'No se puede des
 1. Confirmar que no sirve ninguna de las de arriba, ni con una variante.
 2. Crearla en `theme.css` con prefijo `vt-` y sólo con `var(--vt-*)`. Sus
    estados: reposo, `:hover` dentro de `@media (hover:hover)`, `:active`,
-   `:focus-visible` y desactivado.
+   `:focus-visible` y desactivado. El aro dorado del foco ya lo pone
+   `theme.css` a todo: sólo se escribe si necesita otro sitio.
 3. Buscar quién la usa antes de cambiarla: `rg -l "vt-lo-que-sea" front/`.
 4. Medir a 320, 375 y en escritorio.
 5. Su fila aquí, con para qué sirve **y para qué no**, en el mismo commit. Lo

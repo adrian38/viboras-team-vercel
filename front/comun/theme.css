@@ -192,6 +192,11 @@ body:not(:has(> .vt-nav)){--vt-nav-alto:0px;--vt-nav-saliente:0px}
  * un navegador de escritorio el `env()` vale 0 y esto no ocupa nada. */
 body::before{content:'';display:block;height:env(safe-area-inset-top,0px)}
 
+/* El foco del teclado: el mismo aro para lo que no traiga el suyo. Sin esto
+ * salia el del navegador, blanco. Un titulo que recibe el foco al abrir una
+ * vista (tabindex -1) no es un control: se lee, y no lleva aro. */
+:where(:focus-visible){outline:2px solid var(--vt-gold-light);outline-offset:2px}
+:where(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
 a{color:var(--vt-gold-soft);text-decoration-color:var(--vt-border-gold);text-underline-offset:3px}
 /* El `:not(.vt-btn)` es por especificidad, no por gusto: un enlace con pinta
  * de boton —hay seis— es un `<a>`, y `a:hover` (0,1,1) le gana al `.vt-btn`
@@ -1185,7 +1190,9 @@ fieldset.vt-field{border:0;padding:0;margin:0;min-width:0}
   display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;
   gap:var(--vt-xs);align-items:center;text-align:center;margin-bottom:var(--vt-sm);
 }
-.vt-fecha__navegacion>span{text-transform:capitalize}
+/* Sólo la primera: con capitalize salía «Diciembre De 2026». */
+.vt-fecha__navegacion>span::first-letter{text-transform:uppercase}
+.vt-fecha__navegacion>span{display:block}
 .vt-fecha__flecha{padding:0;width:34px;min-height:40px;font-size:20px}
 .vt-fecha__dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--vt-xs);text-align:center}
 .vt-fecha__dias abbr{color:var(--vt-muted);font-size:12px;text-decoration:none}
