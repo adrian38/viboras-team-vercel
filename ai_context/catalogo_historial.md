@@ -149,8 +149,8 @@ personas. También pasa el `<label for>` del select al campo que se ve: antes
 apuntaba a algo oculto y tocar «Jugador» no hacía nada.
 
 También el 2026-12-28, los anchos y huecos que cada página ponía por su
-cuenta: `/comunidad` (760 px) y `/valorar` (430) pasaron a
-`.vt-page--narrow`, la portada separa sus tarjetas los 24 px de `.vt-page` y
+cuenta: `/comunidad` (760 px) y `/valorar` (430) pasaron al
+ancho común, la portada separa sus tarjetas los 24 px de `.vt-page` y
 las filas de `.vt-orden` van a 8 px (medían 12, y otros 8 bajo la última,
 porque se les sumaba el margen de todo `<li>`).
 

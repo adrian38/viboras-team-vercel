@@ -47,9 +47,9 @@
    porque sobre carbono se quedaba corta. */
 .metric-col{min-width:120px;padding-right:12px}
 .name-col{max-width:280px}
-.td-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
-/* Dos nombres no caben en una linea: cortados no se sabia de que pareja era. */
-.td-name--pareja{white-space:normal;overflow-wrap:anywhere}
+/* Un nombre largo o una pareja no caben en una linea: saltan a otra, que
+   cortados no se sabia de quien era la fila. */
+.td-name{overflow-wrap:break-word;font-weight:500}
 /* En el movil la tabla se desplaza de lado (unos 600 px en una caja de 300):
    el nombre se queda fijo a la izquierda para saber de quien es cada fila.
    Necesita fondo opaco, el mismo del panel, o las cifras pasan por debajo. */

@@ -672,3 +672,14 @@ leyendo el estilo calculado en el `mousedown`: el botón fantasma se iba a
 `--vt-gold-light` (251,191,36) en vez de quedarse en `--vt-text`
 (227,226,230). Por eso las dos reglas del enlace genérico llevan
 `:not(.vt-btn)`.
+
+## La letra más pequeña es de 11 px, y un solo ancho de página
+
+Desde el 2026-12-28 nada que se lea baja de 11 px (había de 9 y 10 en las
+etiquetas, la barra, las plazas y la cabecera de `/rating`). Fuera quedan los
+subíndices de las fórmulas.
+
+`.vt-page` mide 850 px en todas. Hasta ese día había otra de 980 y
+`.vt-page--narrow`: en un ordenador el contenido saltaba 65 px de lado al
+cambiar de pantalla. La portada y el cartel del Apocalipsis tienen su
+propio dibujo.

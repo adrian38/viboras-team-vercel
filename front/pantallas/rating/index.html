@@ -65,7 +65,7 @@
 .tier-title .vt-sec-title{margin:0}
 .tier-subtitle{
   font-family:var(--vt-font-body);
-  font-size:11px;
+  font-size:12px;
   font-weight:700;
   letter-spacing:0.05em;
   color:var(--vt-muted);
@@ -125,12 +125,18 @@ td.rank-col{color:var(--vt-muted);font-variant-numeric:tabular-nums}
 @media(max-width:560px){
   .tier-title{flex-direction:column;align-items:flex-start;gap:2px;font-size:17px;padding:var(--vt-sm)}
   th,td{padding:8px 4px;font-size:13px}
-  th{font-size:9px}
+  th{letter-spacing:0.02em}
   .rank-col{width:30px}
   .rating-col{width:66px}
-  .fiabilidad-col{width:74px}
+  .fiabilidad-col{width:84px}
   .progress-segmented{gap:2px;padding:2px 3px}
   .progress-segment{width:5px;height:10px}
+}
+@media(max-width:360px){
+  th,td{padding-inline:2px}
+  th{letter-spacing:0}
+  .rating-col{width:62px}
+  .fiabilidad-col{width:78px}
 }
 </style>
 </head>

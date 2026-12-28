@@ -85,7 +85,7 @@ del JavaScript, sin estilo. No volver a dárselo.
 
 | Elemento | Pieza | Úsala para | No la uses para / ojo | Ejemplo |
 | --- | --- | --- | --- | --- |
-| Contenedor | `.vt-page`, `.vt-page--narrow` | Envolver todo el contenido; pone el ancho y el hueco entre bloques. Estrecha para formularios, fichas y texto | No separar los bloques con márgenes: el hueco es suyo | todas; `--narrow` en `/partido` |
+| Contenedor | `.vt-page` | Envolver todo el contenido; pone el ancho, el mismo en todas, y el hueco entre bloques | No separar los bloques con márgenes: el hueco es suyo. Ni un ancho propio | todas |
 | Cabecera | `<header class="vt-cabecera">` con `h1.vt-gold` y `.vt-label` opcional | El nombre de la pantalla | Sin logo: sólo lo lleva la portada | `/buzon` |
 | Atrás | `button.vt-volver` dentro de la cabecera, con `data-volver="/…"`, `aria-label="Atrás"` y `vt-volver.js` | Toda pantalla secundaria, aunque vuelva a una pestaña | No en Inicio, Avisos, Partidos, Comunidad, Perfil ni `/amistoso`. Ver [[boton_atras_y_parametro_volver]] | `/buzon` |
 | Barra de pestañas | `<nav class="vt-nav">` | Copiarla igual en cada página, con su `aria-current` | No montarla por script. Ver [[barra_de_navegacion]] | todas menos `/amistoso` |
@@ -270,7 +270,7 @@ que **sale de un dato** (el ancho de una barra, `--vt-badge-color`).
 | Pedir algo al API | `vtApi.pedir(url, opciones, 'mensaje')`: devuelve el JSON o lanza un `Error` con su `message` | `getNames` y `getResults` no llevan `ok`: `vtApi.leer`. Si se decide según el código HTTP, `vtApi.respuesta`. Ningún `fetch` en una pantalla |
 | Crear nodos | `vtDom.nodo(tag, clase, texto)` o `vtDom.el(tag, props, ...hijos)` | En código nuevo, nunca `innerHTML` con datos |
 | Saber quién soy | `await window.vtMe` (`null` sin sesión; con `window.vtMeFallo`, no se pudo preguntar) | El permiso lo comprueba el servidor |
-| Decir un día o una hora de la base | `vtCuando.dia`, `vtCuando.diaYHora` | Siempre en hora de Madrid. `vt-fecha.js` es otra cosa: el calendario |
+| Decir un día o una hora de la base | `vtCuando.dia`, `vtCuando.diaYHora` | Siempre en hora de Madrid. Para ordenar por una fecha «DD/MM/AAAA», `vtCuando.isoDe`. `vt-fecha.js` es otra cosa: el calendario |
 | Saber qué día es hoy | `vtHorario.hoy()`, `vtResultados.hoy()` | |
 | Calcular el rating | `vtGlicko`, con `vtInicial` y `vtNivel` cargados antes | No escribir otro motor. Ver [[motor_de_rating_duplicado]] |
 | Fechas y cortes de rating | `vtRatingDatos` | `/rating` y `/rating-test` |

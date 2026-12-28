@@ -113,6 +113,11 @@
   background:var(--vt-surface-deep);border:1px solid var(--vt-border);
   color:var(--vt-muted);font-size:13px;text-decoration:none;
 }
+/* A 320 px los siete dias se quedaban en 32 px: se tocan mal. */
+@media(max-width:360px){
+  .semana{gap:1px}
+  .semana__celda{aspect-ratio:auto;height:34px}
+}
 @media (hover:hover){.semana__celda:hover{border-color:var(--vt-gold);color:var(--vt-gold-light)}}
 .semana__celda:active{border-color:var(--vt-gold);color:var(--vt-gold-light);transition-duration:0s}
 .semana__celda--si{background:var(--vt-gold);border-color:var(--vt-gold);color:var(--vt-surface-deep);font-weight:700}
@@ -134,7 +139,7 @@
 </div>
 </nav>
 
-<div class="vt-page vt-page--narrow">
+<div class="vt-page">
 
   <!-- Sin cabecera desde el 2026-11-27: Perfil es una pestana de la barra de
        abajo, y el logo, el «Tu cuenta» y el «Volver» repetian lo que ella ya

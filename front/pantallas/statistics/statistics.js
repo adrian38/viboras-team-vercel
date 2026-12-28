@@ -11,8 +11,6 @@ const EVENT_FILTER_DEFS = [
   { id: 'tournaments', label: 'Torneos', values: ['pozo', 'compas', 'doble_ko', 'apocalipsis'] }
 ]
 
-function parseDateStr(s){ if(!s) return new Date(0); if(/^-?\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s); const parts=String(s).split('/'); if(parts.length===3){ const d=parseInt(parts[0],10)||1; const m=(parseInt(parts[1],10)||1)-1; const y=parseInt(parts[2],10)||0; return new Date(y,m,d) } return new Date(s) }
-
 function getSelectedEventTypes(){
   const selected = []
   document.querySelectorAll('.event-checkbox input[type="checkbox"]').forEach((input) => {
@@ -386,7 +384,7 @@ function filasEstadisticas(statsArr){
   statsArr.forEach(s=>{
     const tr = document.createElement('tr')
     const tdName = document.createElement('td')
-    tdName.className = currentView === 'teams' ? 'td-name td-name--pareja' : 'td-name'
+    tdName.className = 'td-name'
     tdName.title = s.name
     tdName.innerText = s.name
 
@@ -493,10 +491,9 @@ async function refresh(){
   try{
     const [raw, names] = await Promise.all([loadData(), loadNames()])
     window._registeredNames = new Set(names.map(n=>String(n).trim()).filter(Boolean))
-    const parsed = raw.map(m=>Object.assign({},m,{__date:parseDateStr(m.date)}))
     const includeInactive = !!(document.getElementById('includeInactiveCheckbox') && document.getElementById('includeInactiveCheckbox').checked)
-    const playersStats = computeStats(parsed, 'players', includeInactive)
-    const teamsStats = computeStats(parsed, 'teams', includeInactive)
+    const playersStats = computeStats(raw, 'players', includeInactive)
+    const teamsStats = computeStats(raw, 'teams', includeInactive)
     statsCache = {players:playersStats, teams:teamsStats}
     errorCarga = false
   }catch(err){

@@ -273,20 +273,7 @@ async function downloadCSV(){
     return
   }
 
-  function parseDateStr(s){
-    if(!s) return new Date(0)
-    if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s)
-    const parts = String(s).split('/')
-    if(parts.length===3){
-      const d = parseInt(parts[0],10)||1
-      const m = (parseInt(parts[1],10)||1)-1
-      const y = parseInt(parts[2],10)||0
-      return new Date(y,m,d)
-    }
-    return new Date(s)
-  }
-
-  const matches = (db.matches || []).slice().sort((a,b)=> parseDateStr(a.date) - parseDateStr(b.date))
+  const matches = (db.matches || []).slice().sort((a,b)=> vtCuando.isoDe(a.date).localeCompare(vtCuando.isoDe(b.date)))
 
   const header = [
     "fecha",
@@ -403,7 +390,7 @@ async function abrirEditor(partido, origen){
   const form = el('form', { class: 'vt-panel vt-campos', novalidate: '' }, titulo,
     el('div', { class: 'vt-field' }, el('label', { for: fecha.id, texto: 'Fecha' }), fecha),
     camposEquipo(1), camposEquipo(2), campoMarcador(partido, aviso), aviso,
-    el('div', { class: 'vt-row' }, guardar,cancelar))
+    el('div', { class: 'vt-acciones' }, guardar,cancelar))
   editorResultado.replaceChildren(form)
   tablaResultados.hidden = true
   altaResultado.hidden = true
