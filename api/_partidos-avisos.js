@@ -41,20 +41,28 @@ const AL_CALENDARIO = 'Si quieres, ábrelo y añádelo a tu calendario.';
 
 const enlaceDe = (id) => `/partido?id=${id}`;
 
+// A quien acaba de llenar el partido, apuntandose o apuntando a otros. Lo hizo
+// el, pero es quien se quedaba sin saber que ya puede guardarlo en su
+// calendario (Adrian, 2026-12-28). No le dice quien entro: eso ya lo sabe.
+async function avisarAQuienCompleta(fila, quien) {
+  const texto = `¡Partido completo! ${partidoDice(fila)}. Ya sois cuatro. ${AL_CALENDARIO}`;
+  await crearAviso([quien.id], texto, enlaceDe(fila.id), { contexto: { evento: 'completo', partidoId: fila.id } });
+}
+
 // Alguien ocupa una plaza. Si con ella se llena, sale el aviso de completo y
 // no ademas el de «se ha apuntado»: un solo push por hecho.
 //
 // El de completo dice quien ha entrado, que es lo que pidio el grupo: sin el
 // nombre habia que abrir el partido para saber quien era el cuarto. A quien
-// acaba de entrar no le llega nada, igual que cuando aun quedan plazas: lo
-// acaba de hacer el. Hasta el 2026-11-30 recibia «¡Partido completo! Ya sois
-// cuatro.», que Adrian vio llegar detras del otro y no decia nada nuevo.
+// acaba de entrar le llega el suyo (`avisarAQuienCompleta`). Si aun quedan
+// plazas no le llega nada: lo acaba de hacer el.
 export async function avisarApuntado(fila, quien, jugadores) {
   const libres = 4 - jugadores.length;
   const otros = jugadores.filter((id) => id !== quien.id);
   if (libres <= 0) {
     const texto = `¡Partido completo! ${partidoDice(fila)}. Se ha apuntado ${quien.nombre}, ya sois cuatro. ${AL_CALENDARIO}`;
     await crearAviso(otros, texto, enlaceDe(fila.id), { contexto: { evento: 'completo', partidoId: fila.id } });
+    await avisarAQuienCompleta(fila, quien);
     return;
   }
   const texto = `${quien.nombre} se ha apuntado al partido del ${partidoDice(fila)}. ${plazasDice(libres)}`;
@@ -71,16 +79,25 @@ export async function avisarApuntado(fila, quien, jugadores) {
 // su «te ha apuntado»; los demas, UN aviso con todos los nombres («ha
 // apuntado a Oti y a Dani»), no uno por persona. El cierre (plazas que
 // quedan) es el del partido despues de entrar todos.
+//
+// Si con ellos se llena, el push se titula «Partido completo» y quien los
+// apunto recibe el suyo, si juega: el organizador puede no tener plaza. El
+// evento va solo en el push y no en el `contexto`: guardado como `completo`,
+// la campanita lo quitaria en cuanto uno se borrase, y el «te ha apuntado»
+// tiene que seguir ahi.
 export async function avisarIncorporados(fila, quien, aQuienes, jugadores) {
   if (!aQuienes.length) return;
   const libres = 4 - jugadores.length;
-  const cierre = libres <= 0 ? `El partido está completo. ${AL_CALENDARIO}` : plazasDice(libres);
+  const completo = libres <= 0;
+  const push = completo ? { evento: 'completo' } : {};
+  const cierre = completo ? `El partido está completo. ${AL_CALENDARIO}` : plazasDice(libres);
   const dice = partidoDice(fila);
-  await crearAviso(aQuienes.map((a) => a.id), `${quien.nombre} te ha apuntado al partido del ${dice}. ${cierre}`, enlaceDe(fila.id));
+  await crearAviso(aQuienes.map((a) => a.id), `${quien.nombre} te ha apuntado al partido del ${dice}. ${cierre}`, enlaceDe(fila.id), push);
   const nuevos = new Set(aQuienes.map((a) => a.id));
   const otros = jugadores.filter((id) => id !== quien.id && !nuevos.has(id));
   const texto = `${quien.nombre} ha apuntado ${conA(aQuienes.map((a) => a.nombre))} al partido del ${dice}. ${cierre}`;
-  await crearAviso(otros, texto, enlaceDe(fila.id));
+  await crearAviso(otros, texto, enlaceDe(fila.id), push);
+  if (completo && jugadores.includes(quien.id)) await avisarAQuienCompleta(fila, quien);
 }
 
 // «a Oti», «a Oti y a Dani», «a Oti, a Dani y a Alvaro».

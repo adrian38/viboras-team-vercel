@@ -382,7 +382,9 @@ para no copiar la regla del lado en la pantalla. `apuntar-a` recibe
 `playerIds` (hasta cuatro: si quien organiza no tiene plaza, caben los cuatro) y los apunta de uno en uno en ese orden, con las
 reglas de siempre: si uno no entra, los demás sí, y la pantalla avisa de
 quién faltó y por qué. Avisos: cada incorporado, su «te ha apuntado»; los que
-ya estaban, **uno** con todos los nombres («ha apuntado a Oti y a Dani»).
+ya estaban, **uno** con todos los nombres («ha apuntado a Oti y a Dani»). Si
+con ellos se llena, quien los apuntó recibe además su «¡Partido completo!»
+([[anadir_al_calendario]]).
 
 Se ofrece sólo a quien tiene cuenta activa: sin cuenta no hay a quién avisar,
 y apuntar a alguien que no se va a enterar es peor que no apuntarlo.

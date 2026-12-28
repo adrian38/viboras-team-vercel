@@ -35,6 +35,11 @@ Los avisos que dicen que el partido está completo terminan en «Si quieres,
 «te ha apuntado» y «ha apuntado a». Va al final porque
 `_avisos-prioridad.js` reconoce los avisos por cómo empiezan.
 
+**Les llega a los cuatro, también a quien lo completa** (Adrián, 2026-12-28),
+se apunte él o apunte a otros. Del 2026-11-30 hasta entonces no recibía nada,
+porque lo acababa de hacer; con el calendario eso le dejaba sin enterarse de
+que ya podía guardarlo. Los cuatro push se titulan «Partido completo».
+
 ## Sin comprobar: la app instalada en un iPhone
 
 El `.ics` pide sesión, como el resto del API. En Safari la cookie va; en la

@@ -206,14 +206,16 @@ export async function marcarAvisoVisto(playerId, avisoId) {
 // de aqui no se sale sin mandar tambien el push, a la vez. Adrian: toda
 // entrada de la campanita tiene que nacer con su push, no por convencion de
 // cada sitio que la crea, sino porque no hay otra forma de crearla.
-export async function crearAviso(playerIds, texto, enlace, { partidoCanceladoId, contexto, venceEn } = {}) {
+// `evento` pone el titulo del push; por defecto, el del `contexto`.
+export async function crearAviso(playerIds, texto, enlace,
+  { partidoCanceladoId, contexto, venceEn, evento = contexto?.evento } = {}) {
   await ensureAvisosSchema();
   const destinos = [...new Set(playerIds.filter(Boolean))];
   for (const id of destinos) {
     await sql`INSERT INTO avisos (player_id, texto, enlace, contexto)
       VALUES (${id}, ${texto}, ${enlace}, ${contexto ? JSON.stringify(contexto) : null}::jsonb)`;
   }
-  return pushAJugadores(destinos, { texto, enlace, partidoCanceladoId, evento: contexto?.evento, matchId: contexto?.matchId, venceEn });
+  return pushAJugadores(destinos, { texto, enlace, partidoCanceladoId, evento, matchId: contexto?.matchId, venceEn });
 }
 
 // La convocatoria se comprueba al insertar. El cron pudo haberla leído
