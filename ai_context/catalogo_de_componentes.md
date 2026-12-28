@@ -269,6 +269,7 @@ que **sale de un dato** (el ancho de una barra, `--vt-badge-color`).
 | Saber qué día es hoy | `vtHorario.hoy()`, `vtResultados.hoy()` | |
 | Calcular el rating | `vtGlicko`, con `vtInicial` y `vtNivel` cargados antes | No escribir otro motor. Ver [[motor_de_rating_duplicado]] |
 | Fechas y cortes de rating | `vtRatingDatos` | `/rating` y `/rating-test` |
+| Saber quién ganó un partido guardado | `vtResultados.ganador(m)` | |
 | Enviar resultados sin duplicar al reintentar | `vtResultados.prepararLote` | |
 | Avisos push | `vtPush`: lo carga solo `auth-client.js` | Ver [[avisos_push]] |
 

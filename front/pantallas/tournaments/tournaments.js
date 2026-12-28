@@ -422,27 +422,7 @@ function renderTable(matches, eventType){
       const tr = document.createElement('tr')
 
       const tdPlayers = document.createElement('td')
-      let team1Sets = 0
-      let team2Sets = 0
-
-      for (let i = 1; i <= 3; i++) {
-        const aRaw = m['s1' + i]
-        const bRaw = m['s2' + i]
-        const a = (aRaw !== undefined && aRaw !== '') ? parseInt(aRaw, 10) : NaN
-        const b = (bRaw !== undefined && bRaw !== '') ? parseInt(bRaw, 10) : NaN
-        if (!isNaN(a) && !isNaN(b)) {
-          if (a > b) team1Sets++
-          else if (b > a) team2Sets++
-        }
-      }
-
-      let resultType = 'tie'
-      if (team1Sets > team2Sets) resultType = 'team1'
-      else if (team2Sets > team1Sets) resultType = 'team2'
-      else {
-        if ((m.s12 || '') === '1') resultType = 'team1'
-        else if ((m.s22 || '') === '1') resultType = 'team2'
-      }
+      const resultType = vtResultados.ganador(m)
 
       const p1aTag = vtResultados.crearChip(m.p1a || '', 1, resultType, 'desktop-only')
       const p1bTag = vtResultados.crearChip(m.p1b || '', 1, resultType, 'desktop-only')

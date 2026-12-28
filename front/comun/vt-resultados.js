@@ -27,6 +27,26 @@
     global.vtCombo.montar(select);
   }
 
+  // Quien gano un partido: 'team1', 'team2' o 'tie'. La misma cuenta para
+  // /history y /tournaments. Gana quien tiene mas sets; hasta el 2026-12-28
+  // /history pedia dos y un partido al mejor de uno salia sin ganador. En los
+  // de juegos por tiempo el segundo set no es un set: lleva un 1 quien gano el
+  // desempate. Un amistoso a medias (`aMedias`) no tiene ganador.
+  function ganador(m) {
+    if (m.aMedias) return 'tie';
+    const porTiempo = String(m.format).startsWith('timed_games');
+    let ventaja = 0;
+    for (let i = 1; i <= 3; i += 1) {
+      const a = parseInt(m[`s1${i}`], 10);
+      const b = parseInt(m[`s2${i}`], 10);
+      if (!(porTiempo && i === 2) && !Number.isNaN(a) && !Number.isNaN(b)) ventaja += Math.sign(a - b);
+    }
+    // Sin mirar el formato: hay torneos antiguos con esa marca y otro formato.
+    if (!ventaja) ventaja = (String(m.s12) === '1' && !Number(m.s22)) - (String(m.s22) === '1' && !Number(m.s12));
+    if (!ventaja) return 'tie';
+    return ventaja > 0 ? 'team1' : 'team2';
+  }
+
   function claseDeResultado(resultado, equipo) {
     if (resultado === 'tie') return 'vt-chip--apagado';
     return resultado === `team${equipo}` ? 'vt-chip--verde' : 'vt-chip--rojo';
@@ -59,5 +79,5 @@
     select.vtCombo.refrescar();
   }
 
-  global.vtResultados = Object.freeze({ cargarNombres, crearChip, fechaEnMadrid, hoy, leerNombres, montarJugador, prepararLote });
+  global.vtResultados = Object.freeze({ cargarNombres, crearChip, fechaEnMadrid, ganador, hoy, leerNombres, montarJugador, prepararLote });
 })(window);
