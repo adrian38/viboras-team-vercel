@@ -61,6 +61,11 @@ que hace `case` en los comandos de `CLAUDE.md`.
   ninguna suscripción push. **Recargarla desde una copia de prod deshace todo
   eso** y hay que repetirlo.
 
+Desde el 2026-12-29 `viboras-dev` tiene también el rol `panel_reservas` y dos
+cuentas con `booking_role` (usuarios 1 y 3), para la copia de pruebas de la app
+de reservas ([[app_hermana_de_reservas]]). Recargar `dev` desde prod quita los
+accesos y los permisos: se vuelve a pasar `acceso.sql` del otro repositorio.
+
 ## Diferencias con Neon que se notan
 
 - **Puede publicar `public` por HTTP** (la Data API, apagada en prod) y da

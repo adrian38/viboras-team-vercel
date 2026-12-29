@@ -4,10 +4,11 @@ Fecha: 2026-12-29. La pidió Adrián: con el partido completo, poder pedir la
 reserva desde Viboras y que la haga el bot del repositorio `Scraping`
 ([[app_hermana_de_reservas]]).
 
-**Hecha la parte de Viboras; falta la de `Scraping`.** Hasta que el panel
-escriba su latido y sus cuentas, el botón no sale a nadie. Probada en local con
-el panel simulado a base de `UPDATE`; nada contra Bilbao Kirolak ni contra
-producción.
+**Hechas las dos partes y probadas juntas en `dev`** (2026-12-29), con cuentas
+de Bilbao inventadas. Falta ver salir al bot y una reserva de verdad. En
+producción no hay nada: hasta que el panel de allí escriba su latido y sus
+cuentas, el botón no sale a nadie. El otro lado: `buzon_de_viboras.md`, en
+`Scraping`.
 
 | Qué | Dónde |
 | --- | --- |
@@ -55,7 +56,7 @@ uno, el otro lo ve en la suya.
 | De | A | Cómo | Medido |
 | --- | --- | --- | --- |
 | Viboras | Panel | La base avisa por el canal `reservas_pista` (`pg_notify`, vacío) al pedir o anular; el panel escucha con `LISTEN` | 40 ms por el pooler de `viboras-dev` |
-| Panel | Viboras | `/api/cron-partidos?solo=reservas` con `CRON_SECRET`, al cambiar un estado | 30 ms en local, sin la red |
+| Panel | Viboras | `/api/cron-partidos?solo=reservas` con `CRON_SECRET`, al acabar una o apuntar otra | 30 ms en local, sin la red |
 
 - El panel tiene que escuchar por el **puerto 5432** (modo sesión), con una
   conexión fija que se rehace si cae. En el 6543 no hay `LISTEN` que dure.
@@ -63,6 +64,7 @@ uno, el otro lo ve en la suya.
   tabla de arriba: nada nuevo abierto a internet ni otro secreto.
 - `?solo=reservas` no recalcula el rating ni mira los recordatorios. Repetirla
   no avisa dos veces.
+- En `dev`, con las dos en marcha, cada cambio se ve al otro lado en unos 300 ms.
 - **Si el partido cambia no suena**: `vale` se calcula al leer y la fila no se
   toca. El panel lo ve en su vuelta de 15 s.
 
@@ -77,8 +79,9 @@ uno, el otro lo ve en la suya.
   `nombre`, `ocupada_hasta`. Sólo conoce lo que reserva el bot; lo reservado a
   mano en la web no se ve.
 - **`reservas_latido`**, una fila con la hora de la última vuelta del panel. Sin
-  latido en dos minutos no se ofrece pedir. Por eso en `dev` no aparece solo: el
-  panel únicamente mira producción.
+  latido en dos minutos no se ofrece pedir, y el panel no lo escribe si el bot
+  está parado. En `dev` sale sólo con la copia de pruebas de `Scraping` en marcha
+  (`copia_de_pruebas.md`, allí).
 - **`reservas_buzon`**, la vista que tiene que leer el panel: cada petición con
   `cuadra` (el partido sigue en pie y esa hora y sede son las suyas), `juega`
   (quien la pidió sigue apuntado) y `vale` (hay que seguir con ella).
@@ -193,8 +196,9 @@ reserva; la app no lo decide por él.
 | Se va quien la pidió | Se anula y se avisa al resto | Sigue; el aviso dice a nombre de quién está |
 | Pasa de ranking a amistoso, o al revés | Cambia de tabla y de `id` (`_mudanza.js`): hay que llevarse la petición | Igual |
 
-Anular a menos de 3 minutos de la apertura puede llegar tarde: el bot para si
-no ha pulsado «Reservar». Mientras no conteste, la pantalla dice «Anulando».
+Anular a menos de 3 minutos de la apertura, o una que ya se está intentando,
+puede llegar tarde: el bot para si no ha pulsado «Reservar». Mientras no
+conteste, la pantalla dice «Anulando».
 
 **Si el panel no contesta**: una petición sin coger a los 10 minutos de abrirse
 pasa a `fallida`; una a medias a los 20, con el panel callado, a `dudosa`. Se
@@ -215,12 +219,13 @@ avisa también a quien la pidió. Los minutos son a ojo.
 ## Lado de `Scraping`
 
 - El panel mira el buzón cada 15 s y en cuanto oye el canal `reservas_pista`, y
-  llama a `?solo=reservas` tras escribir un estado. El alta de `POST /api/reservations` se saca
-  a una función que usan la ruta y el buzón: mismas validaciones y mismo turno
-  (`oneAtATime`).
+  llama a `?solo=reservas` cuando una acaba o apunta una nueva. El alta es la
+  misma función que usa su formulario: mismas validaciones y mismo turno.
 - Lee `reservas_buzon`: coge las `pedida` con `vale`, y anula las suyas que lo
-  pierdan o lleven `anular_at`. Coger es `UPDATE … WHERE estado = 'pedida'`: con
-  cero filas, no es suya.
+  pierdan o lleven `anular_at`. Primero crea la reserva y luego la pasa a
+  `programada`.
+- Un ensayo, que es lo único que hace la copia de pruebas, acaba en `fallida`
+  con «no se reservó» en el motivo.
 - Una reserva puesta allí que encaje con `reservas_partidos` (persona, sede y
   hora) la inserta en `reservas_pista` con `origen = 'panel'` y `programada`, y
   la mantiene al día como las demás. Si se quita allí, `anulada`.
@@ -236,14 +241,10 @@ avisa también a quien la pidió. Los minutos son a ojo.
 - Nombres: `san_inazio` → `SAN IGNACIO`, `artxanda` → `ARTXANDA`, `zorrotza` →
   `ZORROZA`.
 
-## Orden de construcción
+## Lo que falta
 
-1. **Hecho.** Viboras: tablas, acciones (en `api/write.js` y `api/read.js`;
-   `api/partidos.js` está en 599 de 600 líneas), la tarjeta, los cambios del
-   partido y los avisos, con el panel simulado en la base local.
-2. `Scraping`: buzón, cuentas y latido, contra las bases de usar y tirar de
-   `tools/replica_panel`.
-3. Los dos juntos en local con el ensayo del bot (`DRY_RUN`), y una reserva de
-   verdad que haga Adrián.
-
-Se puede desplegar Viboras antes: sin latido, el botón no sale.
+1. Un ensayo del bot (`DRY_RUN`) con una cuenta de Bilbao de verdad en la copia
+   de pruebas, que la pone Adrián.
+2. Producción: subir Viboras y poner al día el equipo de casa. El orden da igual:
+   sin latido, el botón no sale.
+3. Una reserva de verdad, que hace Adrián.

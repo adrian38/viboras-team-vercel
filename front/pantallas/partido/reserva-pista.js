@@ -64,7 +64,7 @@
         el('div', { class: 'vt-small', texto: detalle(r) }),
         r.sinRespuesta && el('div', { class: 'vt-small', texto: 'La app de reservas no contesta ahora mismo.' })),
       r.puedoAnular && el('button', { type: 'button', class: 'vt-btn vt-btn--danger vt-btn--sm', texto: 'Anular',
-        'aria-label': `Anular la pista de las ${hora(r.franja)}`, onclick: () => anular(r) }));
+        'aria-label': `Anular la pista de las ${hora(r.franja)}`, onclick: (e) => anular(r, e.currentTarget) }));
   }
 
   function pintar() {
@@ -91,13 +91,16 @@
     }
   }
 
-  async function anular(r) {
+  async function anular(r, boton) {
     if (!await window.vtDialogo.confirmar({
       titulo: '¿Anulas la reserva?',
       texto: r.estado === 'pedida' ? `La pista de las ${hora(r.franja)} quedará sin nadie que la reserve.`
         : `La pista de las ${hora(r.franja)} quedará sin nadie que la reserve. Si te llega un Bizum mientras se anula, no lo aceptes.`,
       aceptar: 'Anular', cancelar: 'Volver', peligro: true
     })) return;
+    // Hasta que la pantalla recargue: con el servidor frio tarda unos segundos.
+    boton.disabled = true;
+    boton.textContent = 'Anulando…';
     try {
       const { anulada } = await enviar('anularPista', { id: r.id });
       await pantalla.recargar();
