@@ -16,6 +16,8 @@ import { ensureAmistososSchema } from './_amistosos.js';
 import { ensureAvisosSchema } from './_avisos.js';
 import { ensureLotes, CONVOCATORIAS_YA_JUGADAS } from './_resultados-lote.js';
 import { ensureRatingSchema, RATING_VIEJO } from './_rating.js';
+import { ensureReservasPistaSchema } from './_reservas-tablas.js';
+import { HAY_QUE_REPASAR } from './_reservas-repaso.js';
 
 let listo = null;
 
@@ -29,6 +31,8 @@ const VISTA = `
   SELECT 'convocatorias', c.id, NULL
   FROM (WITH ${CONVOCATORIAS_YA_JUGADAS} SELECT id FROM parejas) c
   UNION ALL
+  SELECT 'reservas', b.id, b.estado FROM reservas_buzon b WHERE ${HAY_QUE_REPASAR}
+  UNION ALL
   SELECT 'rating', NULL, NULL WHERE ${RATING_VIEJO}`;
 
 // Supabase publica `public` por su Data API y da SELECT a `anon` y
@@ -40,6 +44,7 @@ async function crearVista() {
   await ensureAmistososSchema();
   await ensureLotes();
   await ensureRatingSchema();
+  await ensureReservasPistaSchema();
   await sql.query(`
     DO $vista$
     BEGIN

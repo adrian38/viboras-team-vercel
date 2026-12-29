@@ -129,6 +129,8 @@ export async function estadoDe(fila, evento, hoy, playerId) {
   // Mientras siga esperando quien lo dice y siga lleno: con hueco ya no hace
   // falta decir a nadie que puede irse.
   if (evento === 'espera') return vivo && fila.apuntado && fila.plazas === 4 && fila.sigue_esperando ? { actualizarEn: inicio } : null;
+  // Como acabo la reserva de su pista (`_reservas-repaso.js`).
+  if (evento === 'pista') return vivo && fila.apuntado ? { actualizarEn: inicio } : null;
   if (evento === 'convocatoria') return vivo ? { actualizarEn: inicio } : null;
   if (evento === 'resultado') {
     // Un amistoso de sus tablas (fase 4) tiene resultado que apuntar; uno

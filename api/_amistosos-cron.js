@@ -22,6 +22,7 @@ import { pushAJugadores } from './_push.js';
 import { INSTANTES, vencidosDe, textoDe, pushDeRecordatorio, enlaceDe } from './_partidos-cron.js';
 import { partidoDice } from './_partidos-avisos.js';
 import { ocupadasDe } from './_amistosos.js';
+import { reservaEnMarcha } from './_reservas-tablas.js';
 
 // Al crear o mover un amistoso, los avisos cuyo instante ya paso nacen
 // omitidos, como los de ranking.
@@ -81,7 +82,8 @@ async function recordarResultado(fila) {
 }
 
 async function mandar(fila) {
-  if (!await marcar(fila.id, fila.clave, false)) return false;
+  const sobra = await reservaEnMarcha(fila, fila.clave);
+  if (!await marcar(fila.id, fila.clave, sobra) || sobra) return false;
   if (fila.clave === 'resultado') return recordarResultado(fila);
   const push = pushDeRecordatorio(fila);
   push.venceEn = Math.min(push.venceEn ?? Infinity, Date.now() + CINCO_MINUTOS);

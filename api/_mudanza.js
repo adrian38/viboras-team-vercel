@@ -7,7 +7,8 @@
 //   1. La edicion normal en su tabla, con el tipo de antes: horario, sede,
 //      niveles, bajas y espera, con sus comprobaciones de siempre.
 //   2. `mudar`: una sola sentencia cancela el origen sin avisar, crea el
-//      destino con lo que quedo, copia plazas, espera y marcas del cron,
+//      destino con lo que quedo, copia plazas, espera y marcas del cron, se
+//      lleva las reservas de pista (si no, parecerian de un partido cancelado),
 //      apunta al destino los avisos ya mandados y anota la mudanza.
 //
 // Los avisos de la edicion salen despues, ya contra el destino, con el «ha
@@ -28,6 +29,7 @@ import { sql } from './_sql.js';
 import { cambios, avisarEdicion as avisarEnRanking } from './_partidos-editar.js';
 import { avisarEdicion as avisarEnAmistoso } from './_amistosos-editar.js';
 import { esAmistoso } from './_amistosos.js';
+import { ensureReservasPistaSchema } from './_reservas-tablas.js';
 
 async function aAmistosos(id) {
   const { rows } = await sql`
@@ -55,6 +57,8 @@ async function aAmistosos(id) {
       FROM nuevo n
       WHERE a.contexto ? 'evento'
         AND (a.recordatorio_partido_id = ${id} OR (a.contexto->>'partidoId')::int = ${id})
+    ), reservas AS (
+      UPDATE reservas_pista r SET partido_id = n.id FROM nuevo n WHERE r.partido_id = ${id}
     ), mudanza AS (
       INSERT INTO amistoso_mudanzas (origen_id, destino_id) SELECT ${id}, n.id FROM nuevo n
     )
@@ -87,6 +91,8 @@ async function aRanking(id) {
         enlace = CASE WHEN a.enlace = ${'/partido?id=' + id} THEN '/partido?id=' || n.id ELSE a.enlace END
       FROM nuevo n
       WHERE a.contexto ? 'evento' AND (a.contexto->>'partidoId')::int = ${id}
+    ), reservas AS (
+      UPDATE reservas_pista r SET partido_id = n.id FROM nuevo n WHERE r.partido_id = ${id}
     ), mudanza AS (
       INSERT INTO amistoso_mudanzas (origen_id, destino_id) SELECT ${id}, n.id FROM nuevo n
     )
@@ -100,6 +106,7 @@ async function aRanking(id) {
 // estan alli) y el tipo viejo, para que `cambios` diga el cambio de tipo.
 // Null si el origen ya no estaba vivo.
 export async function mudar(edicion, quien) {
+  await ensureReservasPistaSchema();
   const desdeAmistoso = esAmistoso(edicion.ahora.id);
   const destino = desdeAmistoso ? await aRanking(edicion.ahora.id) : await aAmistosos(edicion.ahora.id);
   if (!destino) return null;

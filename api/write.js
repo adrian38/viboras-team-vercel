@@ -13,6 +13,7 @@ import { escribirApocalipsis } from './_apocalipsis-api.js';
 import { guardarDisponibilidad, hoyEnMadrid } from './_disponibilidad.js';
 import { franjasDelDia } from './_horario.js';
 import { cambiarAccesoReservas } from './_reservas.js';
+import { pedirPista, anularPista } from './_reservas-pista.js';
 
 // Dar de alta jugadores es de administradores desde el 2026-10-17: la pagina
 // solo lo ensenaba a ellos, pero el API lo dejaba a cualquiera con sesion.
@@ -487,6 +488,10 @@ export default async function handler(req, res) {
       return updatePlayer(req, res, user);
     case 'accesoReservas':
       return cambiarAccesoReservas(req, res, user);
+    case 'pedirPista':
+      return pedirPista(req, res, user);
+    case 'anularPista':
+      return anularPista(req, res, user);
     case 'submitVote':
       return submitVote(req, res, user);
     case 'createPozo':

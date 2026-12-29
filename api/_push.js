@@ -19,7 +19,7 @@ const TITULOS = {
   'marcador-publicado': 'Resultado publicado', 'marcador-cambiado': 'Resultado corregido',
   valorar: 'Valora tu partido', 'valorar-torneo': 'Valora el torneo', completo: 'Partido completo',
   tablon: 'Nuevo anuncio del tablón', alta: 'Solicitud de alta', buzon: 'Nuevo mensaje en el buzón',
-  'buzon-respuesta': 'Respuesta del buzón'
+  'buzon-respuesta': 'Respuesta del buzón', pista: 'La pista de tu partido', 'pista-propia': 'La pista que pediste'
 };
 
 // Igual que avisos y match_feedback: fuera de ensureSchema, que esta en el

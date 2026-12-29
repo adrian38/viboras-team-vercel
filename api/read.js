@@ -9,6 +9,7 @@ import { hoyEnMadrid } from './_disponibilidad.js';
 import { getPozo, getPozos } from './_pozo-api.js';
 import { getApocalipsis, getApocalipsisLista } from './_apocalipsis-api.js';
 import { ensureApocalipsisSchema } from './_apocalipsis.js';
+import { getReservaPista } from './_reservas-pista.js';
 import { nombresDeJugadores, ratingsDePartida, votosDeNivel, partidosDeTipos } from './_lecturas.js';
 
 async function getNames(req, res) {
@@ -390,6 +391,8 @@ export default async function handler(req, res) {
       return getApocalipsisLista(req, res);
     case 'getApocalipsis':
       return getApocalipsis(req, res, user);
+    case 'getReservaPista':
+      return getReservaPista(req, res, user);
     default:
       res.status(404).json({ ok: false, error: 'unknown_action' });
       return;

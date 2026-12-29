@@ -29,6 +29,7 @@
 import { sql } from './_sql.js';
 import { crearRecordatorio } from './_avisos.js';
 import { partidoDice, cuandoDice } from './_partidos-avisos.js';
+import { reservaEnMarcha } from './_reservas-tablas.js';
 
 // Mas alla de esto no se manda nada, solo se marca. Un cron parado medio dia,
 // un despliegue tras una caida o una base restaurada de un volcado no pueden
@@ -161,8 +162,12 @@ export const enlaceDe = (clave, id) => (clave === 'resultado' ? '/partidos' : `/
 // nada: el aviso existia para ellos. El de `resultado` ademas exige los
 // cuatro, porque un partido que se quedo a tres no se jugo, y que no sea
 // amistoso: de esos no se sube el resultado (Adrian, 2026-12-01).
+//
+// «Se abre la reserva» no sale si esa hora ya la reserva alguien desde aqui
+// (`reservaEnMarcha`): queda omitido.
 async function mandar(fila) {
-  if (!await marcar(fila.id, fila.clave, false)) return false;
+  const sobra = await reservaEnMarcha(fila, fila.clave);
+  if (!await marcar(fila.id, fila.clave, sobra) || sobra) return false;
   const jugadores = await apuntadosDe(fila.id);
   if (!jugadores.length) return false;
   if (fila.clave === 'resultado' && (jugadores.length < 4 || fila.tipo === 'amistoso')) return false;

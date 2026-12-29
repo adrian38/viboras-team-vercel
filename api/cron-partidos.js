@@ -17,6 +17,7 @@ import { cerrarConvocatoriasYaJugadas } from './_resultados-lote.js';
 import { recalcularSinRuido } from './_rating.js';
 import { ensurePendientesSchema } from './_pendientes.js';
 import { cerrarDataApi } from './_permisos.js';
+import { repasarReservas } from './_reservas-repaso.js';
 
 // Comparacion en tiempo constante, como las contrasenas: un `===` filtra el
 // secreto por el tiempo que tarda en fallar.
@@ -48,6 +49,12 @@ export default async function handler(req, res) {
       console.error('Cierre de convocatorias ya jugadas', err);
       return null;
     });
+    // Antes de los recordatorios: una reserva que ya no vale no puede callar el
+    // aviso de que se abre la pista (ai_context/reservar_pista_desde_un_partido.md).
+    const pistas = await repasarReservas().catch((err) => {
+      console.error('Repaso de las reservas de pista', err);
+      return null;
+    });
     const hecho = await pasada();
     // Los amistosos van en sus tablas (ai_context/amistosos.md). Un fallo ahí
     // no tapa lo que ya se mandó de los de ranking.
@@ -69,7 +76,7 @@ export default async function handler(req, res) {
       console.error('Permisos de la Data API', err);
       return null;
     });
-    res.status(200).json({ ok: true, ...hecho, amistosos, cerradas, rating, permisos });
+    res.status(200).json({ ok: true, ...hecho, amistosos, pistas, cerradas, rating, permisos });
   } catch (err) {
     console.error('cron-partidos error', err);
     if (!res.headersSent) res.status(500).json({ ok: false, error: 'server_error' });
