@@ -26,6 +26,7 @@ import {
 import { sellarVencidos } from './_partidos-cron.js';
 import { cabe, horarioDice } from './_horario.js';
 import { calendarioDe, servirCalendario } from './_calendario.js';
+import { conReservaPista } from './_reservas-pista.js';
 import {
   ensureAmistososSchema, misAmistosos, amistososAbiertos, juntos, seSolapa, creadosHoyDeLosDos, algunoConAmistoso, deAmistoso,
   movidoDe
@@ -124,10 +125,9 @@ async function leerInstante(res, fecha, hora) {
 
 async function mios(req, res, user) {
   if (!exigirFicha(res, user)) return;
-  // `soyAdmin` para que la pantalla solo ofrezca cancelar a quien `cancelar`
-  // se lo va a aceptar. `calendario`, como en `uno`: la tarjeta tambien lo ofrece.
-  const partidos = juntos(await misPartidos(user.player_id), await misAmistosos(user.player_id))
-    .map((p) => ({ ...p, calendario: calendarioDe(p) }));
+  // `soyAdmin`, `calendario` y `puedoReservar`: la tarjeta solo ofrece lo que se va a aceptar.
+  const partidos = await conReservaPista(juntos(await misPartidos(user.player_id), await misAmistosos(user.player_id))
+    .map((p) => ({ ...p, calendario: calendarioDe(p) })), user);
   res.status(200).json({ ok: true, yo: user.player_id, soyAdmin: user.role === 'admin', partidos, sedes: sedesParaLaPagina(), niveles: nivelesParaLaPagina(), tipos: tiposParaLaPagina() });
 }
 

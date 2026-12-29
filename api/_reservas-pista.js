@@ -135,6 +135,30 @@ export async function getReservaPista(req, res, user) {
   }
 }
 
+// `puedoReservar` en cada partido de una lista: lo mismo que `puedoPedir` en
+// getReservaPista, para que la tarjeta de /partidos ofrezca «Reservar pista»
+// solo donde el formulario se va a abrir. Una consulta para todos, y ninguna si
+// no hay ningun partido completo. Si falla, la lista sale igual, sin el boton.
+export async function conReservaPista(partidos, user) {
+  const ids = partidos.filter(sePuedeReservar).map((p) => p.id);
+  if (!ids.length) return partidos;
+  try {
+    await ensureReservasPistaSchema();
+    if (!await panelVivo() || !await autorizado(user.id)) return partidos;
+    const { rows: cuentas } = await sql`SELECT 1 FROM reservas_cuentas WHERE user_id = ${user.id} LIMIT 1`;
+    if (!cuentas.length) return partidos;
+    const { rows } = await sql`
+      SELECT partido_id, franja FROM reservas_buzon
+      WHERE partido_id = ANY(${ids}::int[]) AND cuadra AND estado = ANY(${VIVOS})`;
+    const tomada = (id, franja) => rows.some((r) => r.partido_id === id && +new Date(r.franja) === +franja);
+    return partidos.map((p) => ({ ...p,
+      puedoReservar: ids.includes(p.id) && horasDe(p).some((franja) => !tomada(p.id, franja)) }));
+  } catch (err) {
+    console.error('Reservar pista en la lista', err);
+    return partidos;
+  }
+}
+
 const esPista = (n, partido) => Number.isInteger(n) && n >= 1 && n <= PISTAS[partido.sede];
 
 // Lo que llega del formulario, o la frase que lo rechaza. «Días festivos» y la

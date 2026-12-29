@@ -33,11 +33,22 @@ function accionesDe(partido) {
       <button type="button" class="vt-btn vt-btn--whatsapp" data-accion="compartir" data-id="${partido.id}">
         <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">share</span>${window.vtCompartirPartido.etiqueta()}
       </button>
+      ${enlaceReservar(partido)}
       ${window.vtCalendario.boton(partido)}
       <button type="button" class="vt-btn vt-btn--ghost" data-accion="${accion}" data-id="${partido.id}">${texto}</button>
     </div>
     <div class="vt-partido__menores">${ver}${enlaceApuntar(partido)}${propias}</div>
     <div class="vt-card" data-incorporar="${partido.id}" hidden></div>`;
+}
+
+// «Reservar pista», el mismo boton que en /partido (Adrian, 2026-12-29). El
+// formulario esta alli y se abre solo con `reservar=1`. A quien puede pedirla se
+// lo dice el servidor (`conReservaPista` en api/_reservas-pista.js).
+function enlaceReservar(partido) {
+  if (!partido.puedoReservar) return '';
+  return `<a class="vt-btn vt-btn--ghost"
+    href="/partido?id=${partido.id}&amp;reservar=1&amp;volver=${encodeURIComponent(vtEstadoUrl.aqui())}">
+    <span class="ms ms--sm notranslate" translate="no" aria-hidden="true">sports_tennis</span>Reservar pista</a>`;
 }
 
 // Apuntar a otro: quien lo creo y cualquiera que ya juegue, con hueco libre.

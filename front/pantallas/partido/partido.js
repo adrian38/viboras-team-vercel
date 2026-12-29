@@ -318,14 +318,20 @@ function abrirResultado() {
   });
 }
 
-// Se llega con ?resultado=1 desde «Meter resultado» de /partidos: el panel
-// se abre una vez y el parametro se quita, para que recargar no lo reabra.
-function abrirResultadoDeLaUrl() {
-  if (parametros.get('resultado') !== '1') return;
+// Se llega con ?resultado=1 desde «Meter resultado» de /partidos y con
+// ?reservar=1 desde «Reservar pista»: lo que piden se abre una vez y el
+// parametro se quita, para que recargar no lo reabra.
+function pedidoEnLaUrl(clave) {
+  if (parametros.get(clave) !== '1') return false;
   const url = new URL(location.href);
-  url.searchParams.delete('resultado');
+  url.searchParams.delete(clave);
   history.replaceState(history.state, '', url);
-  if (partido?.tipo === 'amistoso' && puedoApuntarResultado()) abrirResultado();
+  return true;
+}
+
+async function abrirLoDeLaUrl() {
+  if (pedidoEnLaUrl('resultado') && partido?.tipo === 'amistoso' && puedoApuntarResultado()) abrirResultado();
+  if (pedidoEnLaUrl('reservar')) await window.vtReservaPista.abrir();
 }
 
 const ACCIONES = {
@@ -403,6 +409,6 @@ window.vtPartido.escuchar(document.body, ACCIONES, (boton) => boton);
 
 window.vtCargando.arranque(async () => {
   const bien = await recargar();
-  if (bien) abrirResultadoDeLaUrl();
+  if (bien) await abrirLoDeLaUrl();
   return bien;
 }, 'Cargando el partido');

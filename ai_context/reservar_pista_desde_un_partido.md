@@ -146,6 +146,9 @@ En `/partido`, con los cuatro dentro, en San Inazio, Artxanda o Zorrotza:
    el partido, está autorizado en la app de reservas (`users.booking_role`) y
    tiene guardada allí al menos una cuenta de Bilbao Kirolak. A los demás, sólo
    el estado. El servidor lo comprueba otra vez al pedirla.
+   También en su tarjeta de `/partidos` (Adrián, 2026-12-29), con las mismas
+   condiciones: `mios` manda `puedoReservar` (`conReservaPista`). Lleva a
+   `/partido?id=…&reservar=1`, que abre el formulario.
 2. Al pulsar, un formulario con **las mismas opciones del panel**. El día, la
    sede y la hora salen del partido y no se escriben:
 
