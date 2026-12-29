@@ -37,7 +37,7 @@ function accionesDe(partido) {
       <button type="button" class="vt-btn vt-btn--ghost" data-accion="${accion}" data-id="${partido.id}">${texto}</button>
     </div>
     <div class="vt-partido__menores">${ver}${enlaceApuntar(partido)}${propias}</div>
-    <div class="vt-card vt-partido__incorporar" data-incorporar="${partido.id}" hidden></div>`;
+    <div class="vt-card" data-incorporar="${partido.id}" hidden></div>`;
 }
 
 // Apuntar a otro: quien lo creo y cualquiera que ya juegue, con hueco libre.

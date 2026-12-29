@@ -42,7 +42,7 @@ function pintarLista(caja, partidos) {
     caja.appendChild(el('p', 'vt-vacio', 'No tienes partidos recientes para valorar.'));
     return;
   }
-  const lista = el('div', 'lista');
+  const lista = el('div', 'vt-lista vt-lista--junta vt-mt-md');
   partidos.forEach((p) => {
     // Con las parejas: dos partidos el mismo dia se distinguen.
     const j = p.jugadores || [];
