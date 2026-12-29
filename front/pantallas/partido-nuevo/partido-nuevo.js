@@ -183,12 +183,13 @@ function problemaDeCliente(datos) {
 // lista; se le saca y se avisa al guardar la edición.
 let jugadores = [];
 let aQuitar = [];
+let partidoEditado = null;
 
 function pintarJugadores() {
   const quedan = jugadores.filter((j) => !aQuitar.includes(j.id));
   const escapar = window.vtPartido.escapar;
   const sinNadie = !estoyDentro
-    ? 'Al guardar quitaremos a todos y, como no quedará nadie, el partido se cancelará.'
+    ? 'Al guardar quitaremos a todos y, como no quedará nadie que lo organice, el partido se cancelará.'
     : 'Al guardar quitaremos a todos y se lo diremos.';
   $('jugadores').innerHTML = quedan.map((j) => `
     <button type="button" class="vt-chip vt-chip--quitar" data-quitar="${j.id}" aria-label="Quitar a ${escapar(j.nombre)}">
@@ -197,6 +198,9 @@ function pintarJugadores() {
   $('jugadoresNota').textContent = quedan.length
     ? 'Toca la ✕ de quien quieras quitar. No se quita hasta que guardes; si te equivocas, sal sin guardar.'
     : `${sinNadie} Si te has equivocado, sal sin guardar.`;
+  if (partidoEditado.plazas.some((p) => p.invitadoId && !p.playerId)) {
+    $('jugadoresNota').textContent += ' A un invitado se le quita desde el partido, en «Quitar a alguien».';
+  }
   $('campoJugadores').hidden = !jugadores.length;
 }
 
@@ -205,25 +209,23 @@ let estoyDentro = true;
 
 function prepararJugadores(datos) {
   if (!datos.puedoQuitar) return;
+  partidoEditado = datos.partido;
   estoyDentro = Boolean(datos.partido.estoyDentro);
   jugadores = datos.partido.plazas
     .filter((p) => p.playerId && p.playerId !== datos.yo)
-    .map((p) => ({ id: p.playerId, nombre: p.nombre, organiza: p.playerId === datos.partido.creadorId }));
+    .map((p) => ({ id: p.playerId, nombre: p.nombre }));
   pintarJugadores();
 }
 
 // La ✕ pregunta antes de apartar (lo pidio Silvia: faltaba aceptar o volver).
-// A quien organiza se le dice ademas lo que pasara: organizara otro.
+// Si con el cambia el partido, dice ademas lo que pasara: organizara otro o se
+// cancelara. Es el mismo texto que en /partido.
 async function apartar(id) {
   const j = jugadores.find((x) => x.id === id);
   if (!j) return;
-  const texto = j.organiza
-    ? 'Es quien organiza: al guardar, organizará otro de los apuntados, elegido al azar. Se lo diremos.'
-    : 'Al guardar le quitamos del partido y se lo decimos.';
-  const si = await window.vtDialogo.confirmar({
-    titulo: `¿Quitas a ${j.nombre}?`, texto, aceptar: 'Quitar', cancelar: 'Volver', peligro: true
-  });
-  if (!si) return;
+  const cambia = window.vtPartido.alSalirTexto(partidoEditado, id, aQuitar);
+  const texto = `Al guardar le quitamos del partido y se lo decimos.${cambia ? ` ${cambia}` : ''}`;
+  if (!await window.vtPartido.confirmarQuitar(j.nombre, texto)) return;
   aQuitar.push(id);
   pintarJugadores();
 }
@@ -256,7 +258,7 @@ async function guardar(compartir) {
   const r = await window.vtPartido.llamar(editando ? 'editar' : 'crear', cuerpo);
   if (!r.ok) { ocupado(false); mostrarError(r.mensaje); return; }
   if (r.datos.cancelado) {
-    await window.vtDialogo.avisar('No queda nadie apuntado, así que el partido se ha cancelado.');
+    await window.vtDialogo.avisar('Como no quedaba nadie que lo organizara, el partido se ha cancelado.');
     window.location = regreso;
     return;
   }

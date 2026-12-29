@@ -353,22 +353,25 @@
     })) return null;
     return llamar('cancelar', { id: partido.id, empate: true });
   }
-  // Lo que pasa si me borro de un partido que organizo, o null si no organizo:
-  // organizara otro de los apuntados o se cancelara. Un invitado no puede
-  // organizar (Adrian, amistosos), asi que no cuenta como «otro». Lo comparten
-  // /partido y /partidos, que hasta el 2026-12-28 contaba a los invitados y
-  // prometia un organizador que no iba a haber.
-  function alIrmeTexto(partido, miId) {
-    if (!partido.soyElCreador) return null;
-    if (partido.plazas.some((p) => p.playerId && p.playerId !== miId)) {
-      return 'Organizas tú: organizará otro de los apuntados, elegido al azar. Se lo diremos.';
+  // Lo que le pasa al partido si sale el socio `id`, o null si sigue igual:
+  // organizara otro de los apuntados o, si no queda ningun socio, se cancelara
+  // (`cancelarSiVacio`, organice quien organice). Un invitado no puede organizar
+  // (Adrian, amistosos), asi que no cuenta como «otro». `yaFuera` son los que
+  // /partido-nuevo ya ha apartado sin guardar.
+  function alSalirTexto(partido, id, yaFuera = [], quien = 'Es quien organiza') {
+    if (partido.plazas.some((p) => p.playerId && p.playerId !== id && !yaFuera.includes(p.playerId))) {
+      return partido.creadorId === id ? `${quien}: organizará otro de los apuntados, elegido al azar. Se lo diremos.` : null;
     }
     return partido.plazas.some((p) => p.invitadoId && !p.playerId)
       ? 'Solo quedan invitados, y un invitado no puede organizar: el partido se cancelará.'
       : 'No queda nadie más apuntado, así que el partido se cancelará.';
   }
+  const alIrmeTexto = (partido, miId) => alSalirTexto(partido, miId, [], 'Organizas tú');
   const confirmarBaja = (texto) => window.vtDialogo.confirmar({
     titulo: '¿Te borras de este partido?', texto, aceptar: 'Borrarme', cancelar: 'Volver', peligro: true
+  });
+  const confirmarQuitar = (nombre, texto) => window.vtDialogo.confirmar({
+    titulo: `¿Quitas a ${nombre}?`, texto, aceptar: 'Quitar', cancelar: 'Volver', peligro: true
   });
   // Lo hecho al irse, con lo que paso por ello. Lo dice el servidor.
   function hechoDeBaja(datos) {
@@ -378,9 +381,16 @@
 
   // Lo que dice la pantalla de uno que se quito.
   const canceladoTexto = (partido) => (partido.empate ? 'Este partido terminó en empate.' : 'Este partido se canceló.');
+  // A un invitado no le llega ningun aviso: con el no vale «se lo diremos».
+  function aQuienSeLoDecimos(partido) {
+    const socios = partido.plazas.filter((p) => p.playerId).length - (partido.estoyDentro ? 1 : 0);
+    const invitados = partido.plazas.some((p) => p.invitadoId && !p.playerId);
+    return [socios > 0 ? 'Se lo diremos a los que estaban apuntados.' : '',
+      invitados ? 'A los invitados no les llega ningún aviso: díselo tú.' : ''].filter(Boolean).join(' ');
+  }
   async function confirmarCancelacion(partido) {
     let titulo = '¿Cancelas el partido?';
-    let texto = partido.libres < (partido.estoyDentro ? 3 : 4) ? 'Se lo diremos a los que estaban apuntados.' : '';
+    let texto = aQuienSeLoDecimos(partido);
     if (partido.jugado) {
       titulo = partido.libres > 0 ? '¿Lo quitas?' : '¿No se jugó?';
       texto = partido.libres > 0 ? 'Desaparece también para los demás apuntados.'
@@ -393,5 +403,5 @@
 
   window.vtPartido = { cuerpo, cuando, hora, escapar, llamar, iconoDeTipo,
     botonEspera, notaEspera, ESPERA_NOTA, cajaError, errorEn, cambiarEspera, escuchar, enlaceVer, enlaceEditar, enlaceCancelar, accionesTerminadas, urlResultado, confirmarCancelacion, confirmarSinMarcador, confirmarEmpate, canceladoTexto, resultadoTexto,
-    alIrmeTexto, confirmarBaja, hechoDeBaja };
+    alSalirTexto, alIrmeTexto, confirmarBaja, confirmarQuitar, hechoDeBaja };
 })();

@@ -130,11 +130,17 @@ function abrirQuitar() {
   });
 }
 
+// Se pregunta solo si el partido cambia para los demas, como al irse uno.
+async function siguesQuitando(quien) {
+  if (quien.id === yo.id) return antesDeIrme();
+  const texto = quien.id < 0 ? null : window.vtPartido.alSalirTexto(partido, quien.id);
+  return texto === null || window.vtPartido.confirmarQuitar(quien.nombre, texto);
+}
+
 async function confirmarQuitar() {
   const quien = window.vtApuntarA.elegido('aQuitar');
-  if (!quien) return;
+  if (!quien || !await siguesQuitando(quien)) return;
   const soyYo = quien.id === yo.id;
-  if (soyYo && !await antesDeIrme()) return;
   const r = quien.id < 0
     ? await window.vtPartido.llamar('quitar-invitado', { id: idPartido, invitadoId: -quien.id })
     : await window.vtPartido.llamar('sacar', { id: idPartido, playerId: quien.id });
@@ -143,7 +149,7 @@ async function confirmarQuitar() {
   if (!r.ok) { nota(r.mensaje, true); return; }
   if (soyYo) { window.vtToast(window.vtPartido.hechoDeBaja(r.datos)); return; }
   if (quien.id < 0) { window.vtToast(`${quien.nombre} ya no está en el partido`); return; }
-  const fin = r.datos.cancelado ? ' No queda nadie, así que el partido se ha cancelado.' : ' Se lo decimos.';
+  const fin = r.datos.cancelado ? ' Como no quedaba nadie que lo organizara, el partido se ha cancelado.' : ' Se lo decimos.';
   window.vtToast(`${quien.nombre} ya no está en el partido.${fin}`);
 }
 
@@ -255,9 +261,9 @@ async function apuntar() {
   return true;
 }
 
-// Si organizo, irme cambia el partido para los demas, y se dice antes:
-// organizara otro de los apuntados, o se cancelara si no queda nadie. Al resto
-// no se le pregunta, como hasta ahora. Devuelve si sigue adelante.
+// Si irme cambia el partido para los demas, se dice antes: organizara otro de
+// los apuntados, o se cancelara si no queda ningun socio. Si no cambia, no se
+// pregunta. Devuelve si sigue adelante.
 async function antesDeIrme() {
   const texto = window.vtPartido.alIrmeTexto(partido, yo.id);
   return texto === null || window.vtPartido.confirmarBaja(texto);
