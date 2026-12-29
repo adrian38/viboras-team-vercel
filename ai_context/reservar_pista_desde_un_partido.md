@@ -14,12 +14,14 @@ pendiente**, y la web lo dice después de cobrar (luego lo devuelve). Visto el
 2026-12-16: `codigo_de_la_web.md` de `Scraping`. De ahí sale que:
 
 - Una reserva es **una hora**. Un partido de dos horas son dos reservas, y
-  tienen que ir con **dos cuentas**: dos jugadores, una hora cada uno.
+  tienen que ir con **dos cuentas**: de dos jugadores, o dos guardadas por la
+  misma persona en el panel (Adrián, 2026-12-29).
 - Quien ya tiene una pista sin jugar no puede pedir otra. Hay que decirlo antes
   de pedirla, no después del Bizum.
-- Cada uno reserva con su cuenta un partido que juega. Usar cuentas de quien no
-  juega para saltarse el límite choca con las normas del polideportivo
-  (`normas_de_bilbao_kirolak.md`, allí): no se ofrece.
+- Reservar la segunda hora con otra cuenta propia (la de la pareja, por
+  ejemplo) es lo delicado de cara al polideportivo: su «una reserva por carnet»
+  y el carnet «personal e intransferible» (`normas_de_bilbao_kirolak.md`, allí).
+  Decidido ofrecerlo; que cada cuenta sea de quien da permiso.
 
 ## Cómo se hablan: un buzón en la base de Viboras
 
@@ -38,8 +40,9 @@ nombre de la cuenta y si está libre.
 ### Tablas nuevas (`api/_reservas-pista.js`, con su `ensure…Schema()`)
 
 - **`reservas_pista`**, una fila por hora pedida: `partido_id`, `franja`
-  (`TIMESTAMPTZ`), `sede`, `user_id`, `cuenta_id`, `pista_preferida`, `estado`,
-  `pista`, `motivo`, `anular_at`, `avisado_at`, `creada_at`, `cambiada_at`.
+  (`TIMESTAMPTZ`), `sede`, `user_id`, `cuenta_id`, `pista_pedida`,
+  `segunda_pista`, `otra_libre`, `festivo`, `estado`, `pista`, `motivo`,
+  `anular_at`, `avisado_at`, `creada_at`, `cambiada_at`.
   Índice único parcial por `(partido_id, franja)` en los estados vivos: si dos
   la piden a la vez, decide la base y el segundo recibe 409. Sin clave ajena:
   los partidos y los amistosos viven en tablas distintas.
@@ -64,24 +67,42 @@ mire en Bilbao Kirolak y no deja pedir otra vez.
 
 En `/partido`, con los cuatro dentro, en San Inazio, Artxanda o Zorrotza:
 
-1. **«Reservar pista»**, para quien juega y tiene cuenta en el panel. A los
-   demás, sólo el estado.
-2. Al pulsar: la cuenta (si tiene varias), la hora (si el partido es de dos) y
-   la pista preferida, opcional. Siempre coge otra si esa no está: lo que se
-   quiere es jugar.
+1. **«Reservar pista»** sale si se cumplen las tres (Adrián, 2026-12-29): juega
+   el partido, está autorizado en la app de reservas (`users.booking_role`) y
+   tiene guardada allí al menos una cuenta de Bilbao Kirolak. A los demás, sólo
+   el estado. El servidor lo comprueba otra vez al pedirla.
+2. Al pulsar, un formulario con **las mismas opciones del panel**. El día, la
+   sede y la hora salen del partido y no se escriben:
+
+   | Campo | Cuándo sale | Va a |
+   | --- | --- | --- |
+   | Hora: la primera o la segunda | partido de dos horas; una ya pedida no se puede elegir | `HOUR` |
+   | Cuenta | tiene más de una; las ocupadas dicen hasta cuándo | `web_user_id` |
+   | Pista | siempre | `COURT` |
+   | Si está ocupada, coger otra libre | siempre | `IS_RECURSIVE` |
+   | Días festivos: de una en una | con la anterior marcada | `IS_HOLIDAY` |
+   | Segunda pista | con «otra libre» marcada; vacía es «la siguiente libre» | `COURT_2` |
+
+   El móvil del segundo Bizum (`PHONE_2`) no sale: se queda en el panel, y el
+   segundo llega al mismo móvil. No se escriben móviles en Viboras.
 3. Una frase antes de confirmar, según el momento:
-   - faltan más de 48 h: «El bot entrará el martes a las 18:57. Ten el móvil a
-     mano a las 19:00: hay que aceptar el Bizum en 4 minutos».
-   - ya está abierta: «Se reserva ahora mismo. Te llegará el Bizum enseguida».
-4. Después, en la tarjeta: «Pista programada · la reserva Dani», «Pista 5
-   reservada» o el motivo del fallo, con «Pedirla otra vez» si se puede.
+   - faltan más de 48 h: cuándo entra el bot, y que hay que tener el móvil a
+     mano para aceptar el Bizum en 4 minutos;
+   - ya está abierta: que se reserva ahora mismo y el Bizum llega enseguida.
+4. **Tras pedir una hora de un partido de dos**, si la otra sigue sin pedir y
+   tiene otra cuenta libre, pregunta «¿Reservas también la otra hora?», con esa
+   cuenta y las mismas opciones puestas. Si dice que no, o no tiene otra, la
+   hora queda libre para que la pida otro de los cuatro.
+5. Después, en la tarjeta, una línea por hora: «Pista programada · la reserva
+   Dani», «Pista 5 reservada» o el motivo del fallo, con «Pedirla otra vez» si
+   se puede.
 
 **Nunca se pide sola al completarse el partido.** Es dinero de una persona:
 pulsa ella, y además acepta el Bizum en su banco.
 
-Vías de pago: con la hora aún por abrir, el modo pareja (dos pistas a la vez,
-pueden llegar dos Bizums). Ya abierta no hay carrera: de una en una
-(`IS_HOLIDAY`).
+Con «otra libre» y sin «Días festivos», el bot va a dos pistas a la vez y
+llegan dos Bizums: el formulario lo dice antes de confirmar. Lo elige quien
+reserva; la app no lo decide por él.
 
 ## Cuando el partido cambia
 
@@ -118,9 +139,9 @@ no ha pulsado «Reservar». Mientras no conteste, la pantalla dice «Anulando».
 - Columna `VIBORAS_ID` única en `reservations` (MySQL): si se cae entre las dos
   bases, al volver no duplica la reserva.
 - Con la hora ya abierta, escribe también `RUN_NOW_AT`.
-- Sin preferencia, la primera pista de su orden que no pida otra nuestra. En un
-  partido de dos horas, si la primera ya está reservada, la segunda prefiere
-  esa misma pista.
+- Si otra reserva nuestra pide esa pista a esa hora, la rechaza y Viboras enseña
+  el motivo. En un partido de dos horas, si la primera ya está reservada, el
+  formulario de la segunda sale con esa misma pista puesta.
 - Nombres: `san_inazio` → `SAN IGNACIO`, `artxanda` → `ARTXANDA`, `zorrotza` →
   `ZORROZA`.
 
