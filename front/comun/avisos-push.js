@@ -98,7 +98,26 @@
       });
   }
 
+  // De una en una. Al conceder el permiso lo piden a la vez el boton y el
+  // `onchange` del permiso (refrescarPermiso), y salian dos suscripciones: la
+  // segunda anula la primera. Si la prueba iba a la anulada, FCM contestaba
+  // 201 y no llegaba nada. Detalle: ai_context/avisos_push.md
+  // El limite es para que una que no conteste nunca no bloquee «Reintentar».
+  var suscribiendo = null;
   function suscribir(forzar) {
+    if (suscribiendo && !forzar) return suscribiendo;
+    var esta = Promise.resolve(suscribiendo).then(function () {
+      return Promise.race([
+        hacerSuscripcion(forzar),
+        new Promise(function (ok) { setTimeout(function () { ok(null); }, 30000); })
+      ]);
+    });
+    suscribiendo = esta;
+    esta.then(function () { if (suscribiendo === esta) suscribiendo = null; });
+    return esta;
+  }
+
+  function hacerSuscripcion(forzar) {
     return Promise.all([navigator.serviceWorker.ready, clave]).then(function (r) {
       var reg = r[0];
       return reg.pushManager.getSubscription().then(function (s) {
@@ -112,8 +131,33 @@
     });
   }
 
+  // Mientras se activa, del cambio de permiso ya se ocupa esto y
+  // refrescarPermiso no hace nada.
+  var activando = 0;
   function activar(forzar, actualizar) {
-    return Notification.requestPermission().then(function (p) {
+    activando++;
+    var fin = function () { activando--; };
+    var hecho = pedirPermisoYProbar(forzar, actualizar);
+    hecho.then(fin, fin);
+    return hecho;
+  }
+
+  // Chrome y Edge pueden preguntar en modo discreto: solo una campana en la
+  // barra de direcciones. Sin decirlo parecia que la app se quedaba colgada;
+  // al recargar cuenta como ignorada, y tras varias el navegador bloquea la web.
+  function pedirPermiso(actualizar) {
+    if (Notification.permission === 'default') actualizar(ESPERANDO_PERMISO);
+    return Notification.requestPermission().then(function () {
+      // El permiso de verdad, no la respuesta: si se concede desde el candado
+      // con la pregunta abierta, Edge contesta 'default' con el permiso dado.
+      var p = Notification.permission;
+      if (p === 'granted') actualizar('Registrando este dispositivo…');
+      return p;
+    });
+  }
+
+  function pedirPermisoYProbar(forzar, actualizar) {
+    return pedirPermiso(actualizar || function () {}).then(function (p) {
       if (p !== 'granted') {
         estado = Promise.resolve(p === 'denied' ? 'bloqueado' : 'pendiente');
         return false;
@@ -169,7 +213,17 @@
   // Lo que se dice cuando el intento acaba sin permiso: una linea, porque no
   // hay nada mas que la web pueda hacer. El boton se queda vivo, que el
   // permiso puede cambiar en los ajustes sin salir de la pantalla.
-  var SIGUE_BLOQUEADO = 'Sigue bloqueado. Permítelo en los ajustes de notificaciones del móvil y vuelve a pulsar.';
+  // En un ordenador no hay «ajustes del móvil»: se permite en el navegador.
+  var esMovil = esIOS || /Android|Mobi/i.test(navigator.userAgent);
+  var SIGUE_BLOQUEADO = esMovil
+    ? 'Sigue bloqueado. Permítelo en los ajustes de notificaciones del móvil y vuelve a pulsar.'
+    : instalada
+      ? 'Sigue bloqueado. Permite las notificaciones de esta web en los ajustes del navegador y vuelve a pulsar.'
+      : 'Sigue bloqueado. Pulsa el candado de la barra de direcciones, permite las notificaciones y vuelve a pulsar.';
+  var ESPERANDO_PERMISO = esMovil || instalada
+    ? 'Pulsa «Permitir» en la pregunta del navegador.'
+    : 'Pulsa «Permitir» en la pregunta del navegador. Si no la ves, pulsa la campana de la barra de direcciones.';
+  var SIN_RESPUESTA = 'La pregunta del navegador se cerró sin contestar. Vuelve a pulsar y elige «Permitir».';
 
   function siguePermisoDenegado() {
     return soporta && Notification.permission === 'denied';
@@ -321,8 +375,9 @@
   // concedido. Le paso el 2026-11-02 al movil de Adrian: el permiso estaba
   // dado y la pantalla decia que no.
   function refrescarPermiso() {
-    if (!soporta) return Promise.resolve();
+    if (!soporta || activando) return Promise.resolve();
     return estado.then(function (e) {
+      if (activando) return;
       if (e === 'sinClaves' || e === 'noSoportado' || e === 'instalar' || e === 'sinRespuesta') return;
       var p = Notification.permission;
       if (p === 'denied') {
@@ -424,13 +479,13 @@
     trasSplash(function () { mostrarDialogo(user, e); });
   }
 
-  // Si el permiso sigue denegado los botones vuelven a quedar vivos: puede
-  // concederse en los ajustes del movil sin cerrar esto, y entonces «Activar
+  // Sin permiso, denegado o sin contestar, los botones vuelven a quedar vivos:
+  // puede concederse en los ajustes sin cerrar esto, y entonces «Activar
   // avisos» ya funciona. En los demas casos el intento termina y sólo queda
   // cerrar.
-  function finDelIntento(cuadro, botones, denegado) {
+  function finDelIntento(cuadro, botones, sinPermiso) {
     if (!cuadro.fila.isConnected) return;
-    if (denegado) {
+    if (sinPermiso) {
       botones.forEach(function (b) { b.disabled = false; });
       botones[botones.length - 1].focus();
       return;
@@ -453,18 +508,20 @@
   async function probarEnDialogo(cuadro, botones, recordarDecision) {
     recordarDecision();
     botones.forEach(function (b) { b.disabled = true; });
-    cuadro.mensaje.textContent = 'Registrando este dispositivo…';
     var ok = await activar(false, function (mensaje) { cuadro.mensaje.textContent = mensaje; }).catch(function () {
       estado = Promise.resolve('fallo');
       return false;
     });
     var denegado = siguePermisoDenegado();
+    var sinContestar = Notification.permission === 'default';
     cuadro.mensaje.textContent = ok
       ? 'Listo. Este dispositivo recibió y mostró el aviso de prueba.'
       : denegado
         ? SIGUE_BLOQUEADO
-        : 'No pudimos confirmar la entrega. Revisa los permisos de notificación y que el sistema permita al navegador trabajar en segundo plano; después vuelve a intentarlo desde la pestaña Avisos.';
-    finDelIntento(cuadro, botones, denegado);
+        : sinContestar
+          ? SIN_RESPUESTA
+          : 'No pudimos confirmar la entrega. Revisa los permisos de notificación y que el sistema permita al navegador trabajar en segundo plano; después vuelve a intentarlo desde la pestaña Avisos.';
+    finDelIntento(cuadro, botones, denegado || sinContestar);
     repintarTarjeta();
   }
 
