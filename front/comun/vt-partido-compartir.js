@@ -205,12 +205,31 @@
     });
   }
 
+  // Hay moviles en los que la promesa de la hoja no acaba nunca, y lo que venia
+  // detras (recargar la lista, salir del formulario) no llegaba: al volver de
+  // WhatsApp seguia pintado el partido de antes, con quien ya se habia quitado
+  // (Adrian, 2026-12-29). Volver a la app tambien cuenta como haber acabado,
+  // con un segundo de margen para que conteste la hoja si va a hacerlo.
+  function abrirHoja(datos) {
+    let mirar;
+    const deVuelta = new Promise((seguir) => {
+      let fuera = false;
+      mirar = () => {
+        if (document.visibilityState === 'hidden') fuera = true;
+        else if (fuera) setTimeout(seguir, 1000);
+      };
+      document.addEventListener('visibilitychange', mirar);
+    });
+    return Promise.race([navigator.share(datos), deVuelta])
+      .finally(() => document.removeEventListener('visibilitychange', mirar));
+  }
+
   // La hoja del sistema con lo que sea, texto o ficheros. `siNo` es lo que se
   // hace cuando el navegador no puede.
   async function porLaHoja(datos, siNo) {
     if (!navigator.share) return siNo();
     try {
-      await navigator.share(datos);
+      await abrirHoja(datos);
       return true;
     } catch (err) {
       if (err && err.name === 'AbortError') return false;
@@ -226,7 +245,7 @@
     });
     if (!si) return false;
     try {
-      await navigator.share(datos);
+      await abrirHoja(datos);
       return true;
     } catch (err) {
       if (err && err.name === 'AbortError') return false;

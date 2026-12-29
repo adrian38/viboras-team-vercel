@@ -168,7 +168,8 @@ hasta que termina de parsearse la página. Sin él, `.vt-select`,
 | Estado | `.vt-estado` con `role="status"` | «Enviando…», «Cargando…», una línea explicativa en gris | Errores | `/buzon` |
 | Vacío | `.vt-vacio`; en una tabla, en el `td[colspan]` | «Todavía no hay avisos» | Un fallo de red | todas las listas |
 | Primera carga | `vtCargando.arranque(tarea, 'texto')` | Tapar la página hasta que **todo** esté pintado | Lo que la tarea no espera sale después, como un flashazo. Ver [[pantalla_de_carga]] | todas las que cargan |
-| Carga posterior | `vtCargando.mientras(tarea, 'texto')` | Recargar con la página delante | Dentro de un `arranque` | `/pozo` |
+| Carga posterior | `vtCargando.mientras(tarea, 'texto')` | Una espera que no es una llamada al API, o varias con su propio texto | Dentro de un `arranque`. Las llamadas de `vtApi` y `vtPartido.llamar` ya ponen el velo solas | `/pozo` |
+| Irse a otra pantalla tras guardar | `vtCargando.ir(url, reemplazar)` | El velo sigue hasta que llega la otra. Con `true`, el formulario enviado sale del historial | `window.location` después de un guardado | `/partido-nuevo` |
 | Carga que falla | `vtCargando.fallo(caja, error, cargar)` | El motivo y «Reintentar» donde iba el contenido | «Recarga la página»: la app instalada no tiene ese botón | `/administracion` |
 | Foto que se pide aparte | `vtCargando.imagen(img, pedirla, 'No se pudo cargar la foto.')` | Si no llega, el motivo y «Reintentar» en su sitio | Quitar la foto sin decirlo | `/tablon` |
 | Formulario que necesita datos | `vtCargando.formulario(form, cargar)` | Esconderlo si no llegan | Dejarlo a medio cargar: guardaría otra cosa | `/partido-nuevo` |
@@ -236,7 +237,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Acciones de la tarjeta | `.vt-partido__acciones` (botones) y `.vt-partido__menores` (enlaces, debajo); en una lista, `vtPartido.enlaceVer(partido)` el primero de los enlaces, y `enlaceEditar(partido, soyAdmin)` y `enlaceCancelar(partido, soyAdmin)` los últimos | Lo principal arriba, lo menor abajo. Toda tarjeta de una lista lleva «Ver partido» | `/partido`, `/partidos` |
 | Partido completo sin mí | `vtPartido.botonEspera`, `vtPartido.notaEspera` | Lista de espera | `/partidos-abiertos` |
 | Partido terminado | `vtPartido.accionesTerminadas`, `confirmarCancelacion`, `confirmarSinMarcador`, `confirmarEmpate` | Meter resultado o cerrarlo. Antes de que salga alguien, `alSalirTexto` dice si cambia de organizador o se cancela, y `confirmarBaja` o `confirmarQuitar` preguntan | `/partidos` |
-| Apuntar a otros | `vtApuntarA.panel` (su campo es `.vt-elegir__campo`), `.abrir`, `.confirmar` | Elegir a una o varias personas para un partido | `/partido` |
+| Apuntar a otros | `vtApuntarA.panel` (el hueco lo pone su `.vt-campos`), `.abrir`, `.confirmar` | Elegir a una o varias personas para un partido | `/partido` |
 | Compartir | `vtCompartirPartido.compartir`, `.boton(id)`, `.etiqueta()` | El mensaje de WhatsApp. La pantalla carga también `vt-dialogo.js` | `/partido` |
 | Compartir una imagen | `vtCompartirPartido.compartirImagen(fichero)`, con el `File` en el formato que diga `.tipoDeImagen()`, preparado **antes** del toque | Mandar una imagen al grupo: en el móvil abre la hoja, en escritorio la copia y, si no puede, la descarga | `/apocalipsis-cartel` |
 | Añadir al calendario | `vtCalendario.boton(partido)` | Partido completo en el que juego. El servidor manda `partido.calendario`; sin él no pinta nada | `/partido`, `/partidos` |
@@ -272,7 +273,7 @@ que **sale de un dato** (el ancho de una barra, `--vt-badge-color`).
 
 | Necesito… | Uso | Ojo |
 | --- | --- | --- |
-| Pedir algo al API | `vtApi.pedir(url, opciones, 'mensaje')`: devuelve el JSON o lanza un `Error` con su `message` | `getNames` y `getResults` no llevan `ok`: `vtApi.leer`. Si se decide según el código HTTP, `vtApi.respuesta`. Ningún `fetch` en una pantalla |
+| Pedir algo al API | `vtApi.pedir(url, opciones, 'mensaje')`: devuelve el JSON o lanza un `Error` con su `message` | `getNames` y `getResults` no llevan `ok`: `vtApi.leer`. Si se decide según el código HTTP, `vtApi.respuesta`. Ningún `fetch` en una pantalla. Enseña el velo mientras dura; `velo: 'texto'` lo cambia y `velo: false` lo quita, sólo en lo que nadie ha pedido |
 | Crear nodos | `vtDom.nodo(tag, clase, texto)` o `vtDom.el(tag, props, ...hijos)` | En código nuevo, nunca `innerHTML` con datos |
 | Saber quién soy | `await window.vtMe` (`null` sin sesión; con `window.vtMeFallo`, no se pudo preguntar) | El permiso lo comprueba el servidor |
 | Decir un día o una hora de la base | `vtCuando.dia`, `vtCuando.diaYHora` | Siempre en hora de Madrid. Para ordenar por una fecha «DD/MM/AAAA», `vtCuando.isoDe`. `vt-fecha.js` es otra cosa: el calendario |

@@ -221,7 +221,7 @@ async function crear() {
       aviso.textContent = (cuerpo && cuerpo.message) || 'No se ha podido crear el torneo.';
       return;
     }
-    window.location.href = '/pozo?id=' + cuerpo.id;
+    vtCargando.ir('/pozo?id=' + cuerpo.id, true);
   } catch {
     aviso.textContent = 'No se ha podido crear el torneo. Comprueba la conexión.';
   } finally {

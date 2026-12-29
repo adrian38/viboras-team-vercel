@@ -180,7 +180,7 @@ async function guardar() {
       return;
     }
     if (!ok) { aviso.textContent = (r && r.message) || 'No se ha podido guardar.'; return; }
-    window.location.href = '/apocalipsis?id=' + (estado.id || r.id);
+    window.vtCargando.ir('/apocalipsis?id=' + (estado.id || r.id), true);
   } catch {
     aviso.textContent = 'No se ha podido guardar. Comprueba la conexión.';
   } finally {

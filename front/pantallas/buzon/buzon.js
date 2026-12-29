@@ -188,7 +188,7 @@ async function pintarRecibidos() {
     // pintada y no se borra por ello.
     if (mensajes.some((m) => m.nuevo)) {
       vtApi.pedir('/api/buzon?action=leidos', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        velo: false, method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hasta: Math.max(...mensajes.map((m) => m.id)) })
       }).catch((e) => console.error('leidos', e));
     }

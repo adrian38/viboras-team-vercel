@@ -201,11 +201,15 @@
   // Una llamada al API de partidos. Devuelve {ok, datos} o {ok:false,
   // mensaje}, con el mensaje que mando el servidor: los textos de error son
   // suyos y no se reescriben aqui, para que digan lo mismo en las cuatro
-  // pantallas.
-  async function llamar(accion, cuerpoJson) {
+  // pantallas. Con el velo de «cargando» mientras dura, como vtApi.
+  function llamar(accion, cuerpoJson) {
     const metodo = cuerpoJson ? 'POST' : 'GET';
     const opciones = { method: metodo, headers: { 'Content-Type': 'application/json' } };
     if (cuerpoJson) opciones.body = JSON.stringify(cuerpoJson);
+    return window.vtCargando.peticion(opciones, () => llamarYa(accion, opciones));
+  }
+
+  async function llamarYa(accion, opciones) {
     let datos = null;
     let status = 0;
     try {

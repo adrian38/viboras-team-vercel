@@ -41,7 +41,7 @@
   }, { rootMargin: '300px' });
 
   const cargarImagen = (img) => vtCargando.imagen(img,
-    async () => (await vtApi.pedir(`/api/tablon?action=grafica&id=${img.dataset.grafica}`)).imagen, 'No se pudo cargar la gráfica.');
+    async () => (await vtApi.pedir(`/api/tablon?action=grafica&id=${img.dataset.grafica}`, { velo: false })).imagen, 'No se pudo cargar la gráfica.');
 
   async function borrar(g) {
     if (!await vtDialogo.confirmar({ titulo: `¿Borrar la gráfica subida el ${fecha(g.cuando)}?`, texto: 'No se puede deshacer.', aceptar: 'Borrar', peligro: true })) return;

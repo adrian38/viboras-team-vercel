@@ -1,5 +1,10 @@
+// Las llamadas al API. Todas ensenan el velo de «cargando» mientras duran
+// (vtCargando.peticion); con `velo: false` en las opciones, no.
 (function publicarApi(global) {
-  async function pedir(url, opciones, mensajePorDefecto) {
+  const pedir = (url, opciones, mensaje) => global.vtCargando.peticion(opciones, () => pedirYa(url, opciones, mensaje));
+  const respuesta = (url, opciones) => global.vtCargando.peticion(opciones, () => respuestaYa(url, opciones));
+
+  async function pedirYa(url, opciones, mensajePorDefecto) {
     const mensaje = mensajePorDefecto || 'No se pudo completar. Inténtalo otra vez.';
     const res = await fetch(url, opciones).catch(() => { throw new Error(mensaje); });
     const json = await res.json().catch(() => null);
@@ -13,7 +18,7 @@
   // (/pozo, /apocalipsis). Un fallo de red rechaza la promesa, con el motivo
   // en castellano: el del navegador («Failed to fetch») llegaba a la pantalla.
   // `ok` exige una respuesta 2xx y un cuerpo que no diga ok:false.
-  async function respuesta(url, opciones) {
+  async function respuestaYa(url, opciones) {
     const res = await fetch(url, opciones).catch(() => { throw new Error('No hay conexión. Inténtalo otra vez.'); });
     let cuerpo = null;
     try { cuerpo = await res.json(); } catch { cuerpo = null; }

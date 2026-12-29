@@ -42,9 +42,11 @@
   //
   // `alElegir(persona)` lo llama cada vez que se elige a alguien en la lista.
   // `entre` es lo que va entre el campo y la nota (los chips, al apuntar).
+  // El hueco entre todo ello lo pone .vt-campos; aqui ningun margen suelto:
+  // con ellos «Apuntar sin compartir» quedaba pegado a «Cancelar».
   function panel(caja, { pregunta, idSelect, personas, botones, alElegir, entre = '' }) {
-    caja.innerHTML = `
-      <div class="vt-field vt-elegir__campo" id="${idSelect}Caja">
+    caja.innerHTML = `<div class="vt-campos">
+      <div class="vt-field" id="${idSelect}Caja">
         <label for="${idSelect}Campo">${pregunta}</label>
         <select class="vt-input" id="${idSelect}">${opcionesHtml(personas)}</select>
       </div>
@@ -52,7 +54,7 @@
       <p class="vt-nota-aviso vt-nota-aviso--error" id="${idSelect}Nota" role="alert" hidden>
         <span class="ms notranslate" translate="no" aria-hidden="true">error</span><span></span>
       </p>
-      ${botones}`;
+      ${botones}</div>`;
     caja.hidden = false;
     const sel = document.getElementById(idSelect);
     const combo = window.vtCombo.montar(sel);
@@ -192,7 +194,7 @@
     panel(caja, {
       pregunta: '¿A quién apuntas?', idSelect: id, personas: r.datos.jugadores,
       botones: botones(idPartido), alElegir: (p) => anadir(idPartido, p),
-      entre: `<div class="vt-chips vt-mb-sm" id="${id}Elegidos" hidden></div>`
+      entre: `<div class="vt-chips" id="${id}Elegidos" hidden></div>`
     });
     document.getElementById(`${id}Elegidos`).addEventListener('click', (ev) => {
       const chip = ev.target.closest('[data-quitar]');

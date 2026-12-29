@@ -1,7 +1,13 @@
 // La pantalla de carga que comparten las paginas que piden datos al API o
 // calculan antes de tener algo que ensenar. La pinta esta en theme.css.
 //
-// Dos usos, y la diferencia importa:
+// REGLA (Adrian, 2026-12-29): todo lo que espera al servidor ensena que esta
+// cargando. No hay que acordarse en cada boton: vtApi y vtPartido.llamar pasan
+// por `peticion`, que pone el velo mientras dura la llamada. Solo se libra lo
+// que nadie ha pedido (una foto que llega al deslizar), con `velo: false`. Lo
+// vigila tools/cargando.mjs.
+//
+// Para lo que no es una llamada suelta, dos usos, y la diferencia importa:
 //
 //   vtCargando.arranque(cargar, 'Calculando el rating')
 //     La carga con la que nace la pagina. El velo esta puesto desde el primer
@@ -103,18 +109,22 @@ window.vtCargando = (function () {
     }, ESPERA);
   }
 
+  // Siempre en otra vuelta, y mirando de nuevo si queda algo pendiente: una
+  // accion son varias llamadas seguidas (apuntar, pedir el partido, recargar) y
+  // entre una y otra el contador pasa por cero. Quitandolo ahi, el velo
+  // parpadeaba, o no salia nunca porque cada llamada estrenaba sus 250 ms.
   function ocultar() {
     pendientes = Math.max(0, pendientes - 1);
     if (pendientes > 0) return;
-    if (temporizador) {
-      clearTimeout(temporizador);
-      temporizador = null;
-      quitar();
-      return;
-    }
-    var visto = Date.now() - desde;
-    if (visto >= MINIMO) quitar();
-    else setTimeout(quitar, MINIMO - visto);
+    var falta = capa ? Math.max(0, MINIMO - (Date.now() - desde)) : 0;
+    setTimeout(quitarSiNadieEspera, falta);
+  }
+
+  function quitarSiNadieEspera() {
+    if (pendientes > 0) return;
+    clearTimeout(temporizador);
+    temporizador = null;
+    quitar();
   }
 
   // Envuelve una promesa: el velo se va tanto si sale bien como si falla.
@@ -122,6 +132,57 @@ window.vtCargando = (function () {
     mostrar(texto);
     return Promise.resolve().then(tarea).finally(ocultar);
   }
+
+  // Una llamada al API, con las opciones de su `fetch`. `velo: false` la deja
+  // sin velo (solo lo que nadie ha pedido); `velo: 'texto'` cambia el texto.
+  // Lo que se guarda deja ademas su marca, que es lo que mira `alVolver`.
+  function peticion(opciones, tarea) {
+    var o = opciones || {};
+    var guarda = Boolean(o.method) && o.method !== 'GET';
+    var hecha = o.velo === false ? Promise.resolve().then(tarea)
+      : mientras(tarea, o.velo || (guarda ? 'Un momento' : 'Cargando'));
+    return guarda ? hecha.finally(marcarCambio) : hecha;
+  }
+
+  // Irse a otra pantalla despues de guardar, con el velo puesto hasta que
+  // llegue: sin esto se volvia a ver el formulario ya enviado. Con
+  // `reemplazar`, ese formulario no se queda en el historial. Si la pantalla
+  // nueva no llega, el velo se va solo.
+  function ir(url, reemplazar) {
+    mostrar('Cargando');
+    setTimeout(ocultar, 10000);
+    if (reemplazar) location.replace(url);
+    else location.href = url;
+  }
+
+  // Volver con el gesto o el boton del movil no carga la pantalla: el navegador
+  // la saca de su memoria tal como estaba, con los datos de antes. Se pide otra
+  // vez, tapada. La excepcion es un formulario a medio escribir cuando no se ha
+  // guardado nada desde entonces: recargar lo borraria.
+  var MARCA = 'vt-ultimo-cambio';
+  var marcaAlIrse = null;
+  var escribiendo = false;
+
+  function marca() {
+    try { return sessionStorage.getItem(MARCA); } catch (e) { return null; }
+  }
+
+  function marcarCambio() {
+    try { sessionStorage.setItem(MARCA, String(Date.now())); } catch (e) { /* sin memoria de sesion */ }
+  }
+
+  function alVolver(ev) {
+    if (!ev.persisted) return;
+    if (escribiendo && marca() === marcaAlIrse) return;
+    tapar();
+    location.reload();
+  }
+
+  document.addEventListener('input', function (ev) {
+    if (ev.target.closest && ev.target.closest('form')) escribiendo = true;
+  });
+  window.addEventListener('pagehide', function () { marcaAlIrse = marca(); });
+  window.addEventListener('pageshow', alVolver);
 
   // La carga de arranque: el velo ya esta, solo hay que ponerle su texto y
   // esperar. Si la pagina llama a esto dos veces, la segunda es una carga
@@ -220,5 +281,5 @@ window.vtCargando = (function () {
     return intentar();
   }
 
-  return { mostrar: mostrar, ocultar: ocultar, mientras: mientras, arranque: arranque, fallo: fallo, formulario: formulario, imagen: imagen };
+  return { mostrar: mostrar, ocultar: ocultar, mientras: mientras, peticion: peticion, ir: ir, arranque: arranque, fallo: fallo, formulario: formulario, imagen: imagen };
 })();

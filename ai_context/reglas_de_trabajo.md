@@ -119,11 +119,12 @@ y si es sólo de administradores.
 
 ### Los estados de cada pantalla
 
-Una pantalla que pide datos no está terminada hasta tener los cinco:
+Una pantalla que pide datos no está terminada hasta tener los seis:
 
 | Estado | Con qué |
 | --- | --- |
 | Cargando | `vtCargando.arranque`, que espera a que esté **todo** pintado |
+| Esperando al servidor | **Todo `await` al servidor lleva su cargando**: lo ponen `vtApi` y `vtPartido.llamar`. Nunca un `fetch` suelto (`tools/cargando.mjs`, [[pantalla_de_carga]]) |
 | Con datos | su contenido |
 | Sin datos | `.vt-vacio`, con una frase que dice qué falta |
 | No se pudo cargar | `vtCargando.fallo`, con «Reintentar» |
@@ -131,6 +132,9 @@ Una pantalla que pide datos no está terminada hasta tener los cinco:
 
 ### Medidas
 
+- **Nada pegado a nada.** El hueco lo pone el contenedor (`.vt-page`,
+  `.vt-campos`, `.vt-lista`), no un margen en cada pieza. Se mide entre
+  controles, también en los paneles que se abren: 8 px como mínimo.
 - Se diseña para el móvil. Se mide a **320, 375 y escritorio**: nada desborda
   de lado y ningún nombre queda cortado sin poder leerse.
 - Se mide en el DOM (`scrollWidth` contra `clientWidth`), no a ojo
@@ -172,6 +176,8 @@ Una pantalla que pide datos no está terminada hasta tener los cinco:
 - [ ] `npm run check` en verde.
 - [ ] `docker compose up -d --build` y probado en `http://localhost:3001`, con
       `/health` diciendo que la base es la local.
+- [ ] Volver a la pantalla de antes, con «Atrás» y con el gesto del móvil: sale
+      lo que se acaba de cambiar.
 - [ ] El caso normal, el vacío, el rechazo y la carga que falla.
 - [ ] Sin sesión, como miembro y como administrador, si cambia un permiso.
 - [ ] A 320, 375 y escritorio, si cambia algo que se ve.

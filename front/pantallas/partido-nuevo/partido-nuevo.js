@@ -259,11 +259,13 @@ async function guardar(compartir) {
   if (!r.ok) { ocupado(false); mostrarError(r.mensaje); return; }
   if (r.datos.cancelado) {
     await window.vtDialogo.avisar('Como no quedaba nadie que lo organizara, el partido se ha cancelado.');
-    window.location = regreso;
+    window.vtCargando.ir(regreso, true);
     return;
   }
   if (editando && compartir) await compartirEditado(r.datos);
-  window.location = `/partido?id=${r.datos.id || editando}&volver=${encodeURIComponent(regreso)}`;
+  // Este formulario ya no vale: fuera del historial, para que el gesto de
+  // volver lleve a la pantalla de antes y no a el.
+  window.vtCargando.ir(`/partido?id=${r.datos.id || editando}&volver=${encodeURIComponent(regreso)}`, true);
 }
 
 // Al editar, los campos llegan con lo que hay guardado. La fecha y la hora

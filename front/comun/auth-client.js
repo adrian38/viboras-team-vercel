@@ -189,8 +189,10 @@
     b.textContent = 'Limpiar otros';
     b.addEventListener('click', function () {
       b.disabled = true;
-      fetch('/api/auth?action=clearNotifications', { method: 'POST', headers: { accept: 'application/json' } })
-        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); recargar(); })
+      window.vtCargando.mientras(function () {
+        return fetch('/api/auth?action=clearNotifications', { method: 'POST', headers: { accept: 'application/json' } })
+          .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return recargar(); });
+      }, 'Un momento')
         .catch(function () {
           if (window.vtDialogo) window.vtDialogo.avisar('No se pudieron limpiar los avisos. Inténtalo otra vez.');
         })

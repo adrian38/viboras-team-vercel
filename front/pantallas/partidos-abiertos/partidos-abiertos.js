@@ -94,7 +94,7 @@ async function apuntarme(id) {
     errorEn(id, r.mensaje);
     return;
   }
-  window.location = `/partido?id=${id}&volver=${encodeURIComponent(vtEstadoUrl.aqui())}`;
+  window.vtCargando.ir(`/partido?id=${id}&volver=${encodeURIComponent(vtEstadoUrl.aqui())}`);
 }
 
 // Como en /partidos: el partido se pide al servidor antes de componer el
