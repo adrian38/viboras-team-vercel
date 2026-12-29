@@ -35,7 +35,7 @@ recoge, crea la reserva en su MySQL y va escribiendo aquí cómo va.
 | Enlace al panel con el formulario relleno | Lo más barato, pero son dos aplicaciones y Viboras nunca sabría si hay pista |
 
 El DNI, la contraseña y el móvil **no salen del panel**. Aquí sólo llega el
-nombre de la cuenta y si está libre.
+nombre de la cuenta (o la cuenta tapada, si no tiene) y si está libre.
 
 ### Tablas nuevas (`api/_reservas-pista.js`, con su `ensure…Schema()`)
 
@@ -82,6 +82,13 @@ En `/partido`, con los cuatro dentro, en San Inazio, Artxanda o Zorrotza:
    | Si está ocupada, coger otra libre | siempre | `IS_RECURSIVE` |
    | Días festivos: de una en una | con la anterior marcada | `IS_HOLIDAY` |
    | Segunda pista | con «otra libre» marcada; vacía es «la siguiente libre» | `COURT_2` |
+
+   En «Cuenta» salen las cuentas asignadas a esa persona en el panel
+   (`web_users.viboras_user_id`), con el **nombre** que tienen allí
+   (`web_users.name`), nunca «Mi cuenta» ni otra etiqueta puesta por la app
+   (Adrián, 2026-12-29). Sin nombre, o con dos iguales, se añade la cuenta
+   tapada, como en el panel: «•••••678Z». Un `admin` del panel ve aquí sólo las
+   suyas, no las de todos. El orden, por nombre.
 
    El móvil del segundo Bizum (`PHONE_2`) no sale: se queda en el panel, y el
    segundo llega al mismo móvil. No se escriben móviles en Viboras.
