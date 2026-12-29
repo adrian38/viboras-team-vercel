@@ -153,7 +153,8 @@ function marcadorDelPartido(p) {
   const juegos2 = tanteos.map((s) => s[1]).join(' · ');
   const sets1 = tanteos.filter((s) => s[0] > s[1]).length;
   const sets2 = tanteos.filter((s) => s[1] > s[0]).length;
-  return { juegos1, juegos2, ganador: sets1 === sets2 ? 0 : (sets1 > sets2 ? 1 : 2) };
+  const ventaja = sets1 - sets2 || p.desempate;
+  return { juegos1, juegos2, ganador: !ventaja ? 0 : (ventaja > 0 ? 1 : 2) };
 }
 
 function pintarResumen(partidos, total) {

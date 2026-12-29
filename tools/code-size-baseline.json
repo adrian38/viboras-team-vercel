@@ -10,7 +10,7 @@
     "front/pantallas/rating/rating.js:renderTable": 79,
     "scripts/apply-schema.js:main": 83,
     "front/pantallas/statistics/statistics.js:computeStats": 218,
-    "front/pantallas/tournaments/tournaments.js:computeRating": 88
+    "front/pantallas/tournaments/tournaments.js:computeRating": 72
   },
   "ficheros": {}
 }

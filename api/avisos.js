@@ -43,11 +43,14 @@ async function partidosDe(user, matchIds) {
 
 // Los datos de un partido para pintar su cabecera, sin los votos: varios
 // partidos del grupo comparten companeros y los votos se resumen una vez
-// para todos (ver `partido`, mas abajo).
+// para todos (ver `partido`, mas abajo). En los juegos por tiempo el set 2 no es
+// un set, es la marca del desempate (vtResultados.ganador): va aparte, 1 o -1.
 function datosPartido(m) {
+  const porTiempo = String(m.format).startsWith('timed_games');
   const sets = [[m.set1_team1, m.set1_team2], [m.set2_team1, m.set2_team2], [m.set3_team1, m.set3_team2]]
-    .filter(([a, b]) => a !== null && b !== null).map(([a, b]) => `${formatSet(a)}-${formatSet(b)}`);
-  return { id: m.id, fecha: m.date, sets, evento: m.event_name || null,
+    .filter(([a, b], i) => a !== null && b !== null && !(porTiempo && i === 1)).map(([a, b]) => `${formatSet(a)}-${formatSet(b)}`);
+  const desempate = porTiempo ? Math.sign(m.set2_team1 - m.set2_team2) : 0;
+  return { id: m.id, fecha: m.date, sets, desempate, evento: m.event_name || null,
     equipo1: [m.p1a, m.p1b], equipo2: [m.p2a, m.p2b] };
 }
 

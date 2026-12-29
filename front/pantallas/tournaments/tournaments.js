@@ -246,22 +246,19 @@ function computeRating(matches, eventType = ''){
     const pair1 = pairKeyFromPlayers(p1)
     const pair2 = pairKeyFromPlayers(p2)
 
-    let team1Sets = 0, team2Sets = 0
+    // Quien gana lo dice la pieza comun. En los juegos por tiempo el set 2 es
+    // la marca del desempate y no suma juegos; un 1-0 en otro formato, tampoco:
+    // un set de verdad no acaba asi.
+    const quienGana = vtResultados.ganador(m)
+    const ganadores = quienGana === 'team1' ? p1 : quienGana === 'team2' ? p2 : []
     for(let i=1;i<=3;i++){
       const aRaw = m['s1'+i]
       const bRaw = m['s2'+i]
-
-      // For timed_games (or when set2 contains the winner flag '1'), the second set is a tiebreak flag
-      // and must not be counted as games or as a set for games totals.
-      const isSet2Flag = (i === 2) && (String(m.format) === 'timed_games' || String(m.format) === 'timed_games_long' || String(aRaw) === '1' || String(bRaw) === '1')
-      if (isSet2Flag) continue
+      if (i === 2 && (String(m.format).startsWith('timed_games') || Number(aRaw) + Number(bRaw) === 1)) continue
 
       const ai = (aRaw !== undefined && aRaw !== '') ? parseInt(aRaw,10) : NaN
       const bi = (bRaw !== undefined && bRaw !== '') ? parseInt(bRaw,10) : NaN
       if(!isNaN(ai) && !isNaN(bi)){
-        if(ai > bi) team1Sets++
-        else if(bi > ai) team2Sets++
-
         if (isCompas) {
           ensure(pair1)
           ensure(pair2)
@@ -278,21 +275,8 @@ function computeRating(matches, eventType = ''){
       }
     }
 
-    if (isCompas) {
-      if(team1Sets > team2Sets){ ensure(pair1); stats.get(pair1).wins += 1 }
-      else if(team2Sets > team1Sets){ ensure(pair2); stats.get(pair2).wins += 1 }
-      else {
-        if ((m.s12 || '') === '1') { ensure(pair1); stats.get(pair1).wins += 1 }
-        else if ((m.s22 || '') === '1') { ensure(pair2); stats.get(pair2).wins += 1 }
-      }
-    } else {
-      if(team1Sets > team2Sets){ p1.forEach(n=>{ if(n){ ensure(n); stats.get(n).wins += 1 } }) }
-      else if(team2Sets > team1Sets){ p2.forEach(n=>{ if(n){ ensure(n); stats.get(n).wins += 1 } }) }
-      else {
-        if ((m.s12 || '') === '1') { p1.forEach(n=>{ if(n){ ensure(n); stats.get(n).wins += 1 } }) }
-        else if ((m.s22 || '') === '1') { p2.forEach(n=>{ if(n){ ensure(n); stats.get(n).wins += 1 } }) }
-      }
-    }
+    if (ganadores.length) (isCompas ? [pairKeyFromPlayers(ganadores)] : ganadores)
+      .forEach(n => { ensure(n); stats.get(n).wins += 1 })
   })
 
   const out = Array.from(stats.values()).map(s => {
