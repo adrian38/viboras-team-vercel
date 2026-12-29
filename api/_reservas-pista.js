@@ -70,6 +70,21 @@ async function cuentasDe(userId, empieza) {
   return rows.map((c) => ({ id: c.id, nombre: c.nombre, ocupadaHasta: c.hasta && +new Date(c.hasta) > desde ? c.hasta : null }));
 }
 
+// Las pistas que otro partido del grupo ya tiene o va a por ellas, por hora.
+// Una reservada ocupa la que cogio de verdad y suelta la que pedia; una dudosa
+// puede tener cualquiera de las dos. No se dice de quien son: es otro partido.
+async function pistasDeOtros(partido) {
+  const { rows } = await sql`
+    SELECT r.franja, n.pista FROM reservas_pista r
+    CROSS JOIN LATERAL unnest(CASE WHEN r.estado = 'reservada' THEN ARRAY[COALESCE(r.pista, r.pista_pedida)]
+      ELSE ARRAY[r.pista_pedida, r.pista] END) AS n(pista)
+    WHERE r.sede = ${partido.sede} AND r.partido_id <> ${partido.id} AND r.estado = ANY(${VIVOS})
+      AND r.franja >= ${partido.empieza}::timestamptz
+      AND r.franja < ${partido.empieza}::timestamptz + ${partido.duracion} * interval '1 minute'
+      AND n.pista IS NOT NULL`;
+  return (franja) => [...new Set(rows.filter((r) => +new Date(r.franja) === +franja).map((r) => r.pista))];
+}
+
 async function autorizado(userId) {
   const { rows } = await sql`
     SELECT 1 FROM users WHERE id = ${userId} AND status = 'active' AND booking_role IS NOT NULL`;
@@ -107,7 +122,8 @@ export async function getReservaPista(req, res, user) {
     const vivo = await panelVivo();
     const reservas = (await reservasDe(id)).map((r) => aReserva(r, user.id, vivo));
     const tomadas = reservas.filter((r) => VIVOS.includes(r.estado) && r.cuadra).map((r) => +new Date(r.franja));
-    const horas = horasDe(partido).map((franja) => ({ franja, libre: !tomadas.includes(+franja) }));
+    const deOtros = await pistasDeOtros(partido);
+    const horas = horasDe(partido).map((franja) => ({ franja, libre: !tomadas.includes(+franja), ocupadas: deOtros(franja) }));
     const cuentas = vivo && sePuedeReservar(partido) && horas.some((h) => h.libre) && await autorizado(user.id)
       ? await cuentasDe(user.id, partido.empieza) : [];
     res.status(200).json({
@@ -146,6 +162,13 @@ async function impedimento(partido, user) {
   return null;
 }
 
+// La frase si otro partido va a por alguna de las dos pistas, o null.
+async function pistaDeOtro(partido, { franja, pista, segunda }) {
+  const ocupadas = (await pistasDeOtros(partido))(franja);
+  const cual = [pista, segunda].find((n) => ocupadas.includes(n));
+  return cual ? `La pista ${cual} a esa hora ya es para otro partido del grupo. Elige otra.` : null;
+}
+
 async function insertar(partido, user, cuentaId, p) {
   const { rows } = await sql`
     INSERT INTO reservas_pista (partido_id, franja, sede, user_id, cuenta_id, pista_pedida, otra_libre, festivo, segunda_pista)
@@ -173,8 +196,13 @@ export async function pedirPista(req, res, user) {
     if (cuenta.ocupadaHasta) {
       return rechazar(409, 'busy_account', `«${cuenta.nombre}» ya tiene una pista pendiente hasta el ${diaYHora(cuenta.ocupadaHasta)}, y Bilbao Kirolak sólo deja una.`);
     }
+    const ajena = await pistaDeOtro(partido, peticion);
+    if (ajena) return rechazar(409, 'court_taken', ajena);
     const nueva = await insertar(partido, user, cuenta.id, peticion);
     if (!nueva) {
+      // Otro se ha adelantado en este instante: con la pista o con la hora.
+      const pista = await pistaDeOtro(partido, peticion);
+      if (pista) return rechazar(409, 'court_taken', pista);
       const otra = (await reservasDe(partido.id)).find((r) => +new Date(r.franja) === +peticion.franja && r.cuadra);
       return rechazar(409, 'taken', otra?.quien ? `De esa hora ya se encarga ${otra.quien}.` : 'De esa hora ya se encarga otro de los que jugáis.');
     }

@@ -124,8 +124,8 @@
 
   // La hora, solo si el partido es de dos. La que ya lleva otro se ve, apagada,
   // y debajo dice quien.
-  function ponerHoras() {
-    const primera = libres()[0];
+  function ponerHoras(antes) {
+    const primera = libres().find((h) => h.franja === antes) || libres()[0];
     $('reservaHoras').replaceChildren(...datos.horas.flatMap((h, i) => {
       const id = `reservaHora${i}`;
       return [
@@ -139,23 +139,32 @@
     $('reservaTomada').hidden = !tomada;
   }
 
-  function ponerCuentas() {
+  function ponerCuentas(antes) {
     const opciones = datos.cuentas.map((c) => el('option', { value: c.id, disabled: Boolean(c.ocupadaHasta),
       texto: c.ocupadaHasta ? `${c.nombre} · con pista hasta el ${diaYHora(c.ocupadaHasta)}` : c.nombre }));
     form.elements.cuenta.replaceChildren(...opciones);
-    form.elements.cuenta.value = cuentasLibres()[0].id;
+    form.elements.cuenta.value = (cuentasLibres().find((c) => String(c.id) === antes) || cuentasLibres()[0]).id;
     $('reservaCampoCuenta').hidden = datos.cuentas.length < 2;
   }
 
   const pistas = () => Array.from({ length: datos.pistas }, (_, i) => i + 1);
-  const opcionPista = (n) => el('option', { value: n, texto: `Pista ${n}` });
+  const ocupadas = () => datos.horas.find((h) => h.franja === franjaElegida())?.ocupadas || [];
+  const opcionPista = (n) => {
+    const ajena = ocupadas().includes(n);
+    return el('option', { value: n, disabled: ajena, texto: ajena ? `Pista ${n} · para otro partido` : `Pista ${n}` });
+  };
+
+  // Las de la hora elegida: la que ya es para otro partido se ve, apagada.
+  function ponerPistas(puesta) {
+    form.elements.pista.replaceChildren(el('option', { value: '', texto: 'Elige' }), ...pistas().map(opcionPista));
+    form.elements.pista.value = ocupadas().includes(Number(puesta)) ? '' : puesta;
+    ponerSegunda();
+  }
 
   // Si la otra hora ya tiene pista, sale puesta la misma: se juega seguido.
-  function ponerPistas() {
+  function pistaDeLaOtra() {
     const otra = datos.reservas.find((r) => r.cuadra && r.estado !== 'fallida');
-    form.elements.pista.replaceChildren(el('option', { value: '', texto: 'Elige' }), ...pistas().map(opcionPista));
-    form.elements.pista.value = otra ? otra.pista || otra.pistaPedida : '';
-    ponerSegunda();
+    return otra ? otra.pista || otra.pistaPedida : '';
   }
 
   function ponerSegunda() {
@@ -163,7 +172,7 @@
     const antes = campo.value;
     campo.replaceChildren(el('option', { value: '', texto: 'La siguiente libre' }),
       ...pistas().filter((n) => String(n) !== form.elements.pista.value).map(opcionPista));
-    campo.value = antes;
+    campo.value = ocupadas().includes(Number(antes)) ? '' : antes;
     if (campo.selectedIndex < 0) campo.value = '';
   }
 
@@ -190,7 +199,7 @@
     $('reservaFestivo').hidden = !otraLibre.checked;
     $('reservaCampoSegunda').hidden = !otraLibre.checked;
     if (!otraLibre.checked) festivo.checked = false;
-    ponerSegunda();
+    ponerPistas(form.elements.pista.value);
     explicar();
   }
 
@@ -211,7 +220,7 @@
     decir('');
     ponerHoras();
     ponerCuentas();
-    ponerPistas();
+    ponerPistas(pistaDeLaOtra());
     alCambiar();
     form.hidden = false;
     $('reservaTitulo').focus();
@@ -232,6 +241,10 @@
     const otra = datos?.puedoPedir && libres()[0];
     const cuentas = otra ? cuentasLibres() : [];
     if (!cuentas.length) return;
+    if (otra.ocupadas.includes(peticion.pista)) {
+      pantalla.nota(`La de las ${hora(otra.franja)} sigue sin nadie que la reserve, pero la pista ${peticion.pista} ya es para otro partido a esa hora. Pídela con «Reservar pista» y elige otra.`);
+      return;
+    }
     const cuentaId = await window.vtDialogo.elegir({
       titulo: '¿Reservas también la otra hora?',
       texto: `La de las ${hora(otra.franja)} sigue sin nadie que la reserve. Se pide con las mismas opciones y otra de tus cuentas.`,
@@ -269,11 +282,12 @@
   });
 
   async function ponerAlDia() {
+    const [franja, cuenta] = [franjaElegida(), form.elements.cuenta.value];
     await pantalla.recargar();
     if (!datos?.puedoPedir || !cuentasLibres().length) { cerrar(); return; }
-    ponerHoras();
-    ponerCuentas();
-    explicar();
+    ponerHoras(franja);
+    ponerCuentas(cuenta);
+    alCambiar();
   }
 
   // Se vuelve del banco, de aceptar el Bizum: la pista puede haber cambiado.

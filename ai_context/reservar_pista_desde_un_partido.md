@@ -46,6 +46,26 @@ recoge, crea la reserva en su MySQL y va escribiendo aquí cómo va.
 El DNI, la contraseña y el móvil **no salen del panel**. Aquí sólo llega el
 nombre de la cuenta (o la cuenta tapada, si no tiene) y si está libre.
 
+### El timbre, en los dos sentidos
+
+Lo pidió Adrián (2026-12-29) para que los avisos salgan antes. El buzón sigue
+siendo la verdad; esto sólo evita esperar a la vuelta del otro, y si se pierde
+uno, el otro lo ve en la suya.
+
+| De | A | Cómo | Medido |
+| --- | --- | --- | --- |
+| Viboras | Panel | La base avisa por el canal `reservas_pista` (`pg_notify`, vacío) al pedir o anular; el panel escucha con `LISTEN` | 40 ms por el pooler de `viboras-dev` |
+| Panel | Viboras | `/api/cron-partidos?solo=reservas` con `CRON_SECRET`, al cambiar un estado | 30 ms en local, sin la red |
+
+- El panel tiene que escuchar por el **puerto 5432** (modo sesión), con una
+  conexión fija que se rehace si cae. En el 6543 no hay `LISTEN` que dure.
+- Se eligió eso, y no una dirección del panel a la que llamar, por lo de la
+  tabla de arriba: nada nuevo abierto a internet ni otro secreto.
+- `?solo=reservas` no recalcula el rating ni mira los recordatorios. Repetirla
+  no avisa dos veces.
+- **Si el partido cambia no suena**: `vale` se calcula al leer y la fila no se
+  toca. El panel lo ve en su vuelta de 15 s.
+
 ### Tablas y vistas (`ensureReservasPistaSchema`)
 
 - **`reservas_pista`**, una fila por hora. Índice único parcial por
@@ -97,6 +117,23 @@ otro tiene que saberlo.
 - **Si la puso directamente en la app de reservas**, el panel la apunta aquí con
   `origen = 'panel'` y sale igual. Esa no se anula desde Viboras ni aunque el
   partido cambie: es suya.
+
+## Dos que van a por la misma pista
+
+| Quiénes | Qué lo impide |
+| --- | --- |
+| Dos del mismo partido, la misma hora | Índice `reservas_pista_una_por_hora`: 409 con el nombre |
+| Dos partidos, la misma pista y hora | `pistasDeOtros` y el índice `reservas_pista_una_por_pista`: 409 «ya es para otro partido». En el formulario sale apagada, también como segunda pista. Sin nombre: es otro partido |
+| Contra una puesta en la app de reservas sin partido aquí | Viboras no la conoce. La rechaza el panel al recogerla (`slotTakenBy`) y queda `fallida` con el motivo |
+| Dos bots que buscan otra libre a la vez | El reparto de `Scraping` (`varias_reservas_a_la_vez.md`) y su reclamación de pista justo antes de «Reservar» |
+
+Una reservada ocupa la que **cogió** y suelta la que pedía; una fallida o
+anulada no ocupa ninguna. El índice sólo mira lo pedido aquí y sin acabar, para
+que el panel pueda apuntar siempre la pista que de verdad salió. Si el panel
+relanza una `fallida`, volver a `programada` puede chocar con él: la pista ya es
+de otro.
+
+Quien no es del grupo puede quitarla igual: eso lo decide Bilbao Kirolak.
 
 ## Lo que ve la gente
 
@@ -171,13 +208,14 @@ avisa también a quien la pidió. Los minutos son a ojo.
   falla o el panel se calla, el aviso sale como siempre.
 - A quien reserva le avisa ya el panel, al momento.
 - A los otros tres, que alguien se encarga, al pedirla. Cómo acaba, con
-  `crearAviso` desde `cron-partidos`, con un tipo nuevo
-  `reservas` en `cron_pendientes`: el lanzador llama en cinco minutos como
-  mucho, y si está parado, la llamada de cada hora.
+  `crearAviso` desde `cron-partidos`, en cuanto el panel llama (arriba). Si esa
+  llamada falla, el tipo `reservas` de `cron_pendientes`: el lanzador en cinco
+  minutos como mucho, y si está parado, la llamada de cada hora.
 
 ## Lado de `Scraping`
 
-- El panel mira el buzón cada 15 s. El alta de `POST /api/reservations` se saca
+- El panel mira el buzón cada 15 s y en cuanto oye el canal `reservas_pista`, y
+  llama a `?solo=reservas` tras escribir un estado. El alta de `POST /api/reservations` se saca
   a una función que usan la ruta y el buzón: mismas validaciones y mismo turno
   (`oneAtATime`).
 - Lee `reservas_buzon`: coge las `pedida` con `vale`, y anula las suyas que lo

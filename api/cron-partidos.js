@@ -6,6 +6,10 @@
 // un endpoint que manda pushes a todo el grupo no puede quedarse abierto
 // porque alguien olvidara una variable.
 //
+// Con ?solo=reservas solo repasa las pistas: es la llamada de la app de
+// reservas en cuanto cambia una, para que los demas se enteren al momento
+// (ai_context/reservar_pista_desde_un_partido.md).
+//
 // Detalle: ai_context/recordatorios_y_cron.md
 import { timingSafeEqual } from 'node:crypto';
 import { sinCache } from './_auth.js';
@@ -42,6 +46,10 @@ export default async function handler(req, res) {
     return;
   }
   try {
+    if (req.query?.solo === 'reservas') {
+      res.status(200).json({ ok: true, pistas: await repasarReservas() });
+      return;
+    }
     await ensurePartidosSchema();
     // Antes de la pasada, para que no pida el resultado de una convocatoria
     // que ya lo tiene. Un fallo aqui no para los recordatorios.

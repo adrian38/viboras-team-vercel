@@ -1,8 +1,13 @@
 // Las tablas del buzon entre Viboras y el panel de reservas (la app hermana).
 //
 // Viboras apunta aqui que hora de que partido se quiere reservar; el panel, que
-// lee esta misma base, la recoge, la reserva y escribe como va. Nadie llama a
-// nadie: si el equipo del panel esta apagado, la peticion espera.
+// lee esta misma base, la recoge, la reserva y escribe como va. Si su equipo
+// esta apagado, la peticion espera.
+//
+// Para no esperar a la vuelta del otro, cada lado llama al timbre: aqui, la
+// base avisa por el canal `reservas_pista` al pedir o anular; alli, el panel
+// llama a /api/cron-partidos?solo=reservas al cambiar un estado. Si un timbre se
+// pierde no pasa nada: el otro lo ve en su vuelta.
 //
 //   reservas_pista    una fila por hora de un partido que alguien reserva. Las
 //                     pedidas desde aqui (`origen` viboras) las crea Viboras y
@@ -70,6 +75,13 @@ async function crearTablas() {
     CREATE UNIQUE INDEX IF NOT EXISTS reservas_pista_una_por_hora
     ON reservas_pista (partido_id, franja, sede)
     WHERE estado IN ('pedida', 'programada', 'intentando', 'reservada', 'dudosa')`;
+  // Dos partidos no piden la misma pista a la misma hora. Solo mira lo pedido
+  // desde aqui y sin acabar: la pista que de verdad se coge puede ser otra, y
+  // el panel tiene que poder apuntarla siempre. El resto, en `pistasDeOtros`.
+  await sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS reservas_pista_una_por_pista
+    ON reservas_pista (sede, franja, pista_pedida)
+    WHERE origen = 'viboras' AND estado IN ('pedida', 'programada', 'intentando')`;
   await sql`
     CREATE TABLE IF NOT EXISTS reservas_cuentas (
       cuenta_id INTEGER PRIMARY KEY,
@@ -132,6 +144,29 @@ const VISTA_PARTIDOS = `
   JOIN users u ON u.player_id = p.player_id
   WHERE u.booking_role IS NOT NULL AND p.sede <> 'otro' AND p.empieza_at > now()`;
 
+// El timbre para el panel, que escucha con LISTEN. Va vacio: cualquiera con
+// acceso a la base puede oir un canal, y el panel ya sabe donde mirar. Solo lo
+// que le pide algo: con sus propios cambios de estado no suena.
+async function crearTimbre() {
+  await sql.query(`
+    DO $timbre$
+    BEGIN
+      PERFORM pg_advisory_xact_lock(104372326::bigint);
+      CREATE OR REPLACE FUNCTION reservas_pista_timbre() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS
+        'BEGIN
+          IF TG_OP = ''INSERT'' OR OLD.anular_at IS DISTINCT FROM NEW.anular_at THEN
+            PERFORM pg_catalog.pg_notify(''reservas_pista'', '''');
+          END IF;
+          RETURN NULL;
+        END';
+      IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'reservas_pista_timbre' AND tgrelid = 'reservas_pista'::regclass) THEN
+        CREATE TRIGGER reservas_pista_timbre AFTER INSERT OR UPDATE OF anular_at ON reservas_pista
+        FOR EACH ROW EXECUTE FUNCTION reservas_pista_timbre();
+      END IF;
+    END;
+    $timbre$`);
+}
+
 // Las vistas y los permisos del usuario del panel, si existe: solo en produccion.
 // Una vista se salta el RLS de sus tablas, por eso se cierran a la Data API en el
 // mismo bloque (como `cron_pendientes`). GRANT toca el catalogo aunque no
@@ -160,7 +195,7 @@ async function crearVistas() {
 }
 
 export function ensureReservasPistaSchema() {
-  if (!listo) listo = crearTablas().then(crearVistas).catch((err) => { listo = null; throw err; });
+  if (!listo) listo = crearTablas().then(crearVistas).then(crearTimbre).catch((err) => { listo = null; throw err; });
   return listo;
 }
 

@@ -102,6 +102,9 @@ Al **editar** se borran las claves `omitido` para que se recalculen con la hora
 nueva, y se dejan las que ya se mandaron: un aviso enviado no se desenvía.
 Bajar de dos horas a una se lleva por delante `reserva:2`.
 
+`?solo=reservas` hace sólo el repaso de las pistas: es la llamada de la app de
+reservas, no la del reloj.
+
 Desde el 2026-12-29 también quedan omitidos `48h`, `reserva:1` y `reserva:2`
 cuando alguien ya reserva esas horas desde el partido
 ([[reservar_pista_desde_un_partido]]).
