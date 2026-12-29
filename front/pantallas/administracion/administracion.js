@@ -7,6 +7,7 @@
     inicio: ['Administración', '/'],
     jugadores: ['Jugadores y cuentas', inicio],
     alta: ['Nuevo jugador', inicio + '?vista=jugadores'],
+    reservas: ['App de reservas', inicio],
     torneos: ['Torneos', inicio],
     'importar-pozo': ['Importar Pozo', torneos],
     'importar-compas': ['Importar Compás', torneos],
@@ -115,6 +116,7 @@
     window.vtVolver.poner($('adminVolver'), volver);
     document.querySelector('[data-vista="' + vista + '"]').hidden = false;
     if (vista === 'jugadores') await window.vtAdminJugadores.abrir();
+    if (vista === 'reservas') await window.vtAdminReservas.abrir();
     if (vista === 'borrar') await cargarTorneos();
   }
 

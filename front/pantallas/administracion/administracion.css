@@ -1,6 +1,8 @@
 .admin-pagina > .vt-cabecera{align-items:start;text-align:start}
 .admin-pagina > .vt-cabecera:has(> .vt-volver:not([hidden])){align-items:center}
 .admin-torneos,.admin-resultados{display:grid;gap:var(--vt-sm)}
+.admin-reservas{display:grid;gap:var(--vt-lg)}
+.admin-acceso{overflow-wrap:anywhere}
 .admin-torneos{align-items:start;gap:var(--vt-lg)}
 .admin-torneo{display:grid;gap:var(--vt-sm)}
 .admin-borrar{grid-column:1/-1}

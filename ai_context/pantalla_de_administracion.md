@@ -12,6 +12,8 @@ listas. Las acciones conservan sus propios permisos en la API.
 - **Torneos** enlaza Pozo y Apocalipsis y separa crear, importar CSV y borrar.
   Importar conserva las operaciones de `league-admin.js`. Borrar muestra el
   recuento de partidos de `getTournaments` y pide confirmación.
+- **App de reservas** enseña quién puede entrar en la aplicación hermana y da o
+  quita el acceso. Ver [[app_hermana_de_reservas]].
 - **Buzón** abre directamente Recibidos mediante `?vista=recibidos` para un
   administrador. El formulario público se sigue abriendo en `/buzon`.
 

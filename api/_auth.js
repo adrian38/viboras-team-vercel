@@ -167,11 +167,19 @@ async function ladoDePista() {
   await sql`ALTER TABLE players ADD COLUMN IF NOT EXISTS court_side TEXT`;
 }
 
+// Quien puede entrar en la app de reservas, que lee esta base: NULL no entra,
+// 'member' o 'admin'. En produccion la creo aquella aplicacion; aqui esta para
+// que exista en dev, en local y en una base nueva. La escribe _reservas.js.
+async function accesoAReservas() {
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS booking_role TEXT`;
+}
+
 async function crearTablas() {
   await tablaUsuarios();
   await estadoRechazado();
   await ratingDePartida();
   await ladoDePista();
+  await accesoAReservas();
   await tablaIdentidades();
   await tablaSesiones();
   await tablaEnlaces();
