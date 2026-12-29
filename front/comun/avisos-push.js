@@ -98,7 +98,26 @@
       });
   }
 
+  // De una en una. Al conceder el permiso lo piden a la vez el boton y el
+  // `onchange` del permiso (refrescarPermiso), y salian dos suscripciones: la
+  // segunda anula la primera. Si la prueba iba a la anulada, FCM contestaba
+  // 201 y no llegaba nada. Detalle: ai_context/avisos_push.md
+  // El limite es para que una que no conteste nunca no bloquee «Reintentar».
+  var suscribiendo = null;
   function suscribir(forzar) {
+    if (suscribiendo && !forzar) return suscribiendo;
+    var esta = Promise.resolve(suscribiendo).then(function () {
+      return Promise.race([
+        hacerSuscripcion(forzar),
+        new Promise(function (ok) { setTimeout(function () { ok(null); }, 30000); })
+      ]);
+    });
+    suscribiendo = esta;
+    esta.then(function () { if (suscribiendo === esta) suscribiendo = null; });
+    return esta;
+  }
+
+  function hacerSuscripcion(forzar) {
     return Promise.all([navigator.serviceWorker.ready, clave]).then(function (r) {
       var reg = r[0];
       return reg.pushManager.getSubscription().then(function (s) {
@@ -112,7 +131,18 @@
     });
   }
 
+  // Mientras se activa, del cambio de permiso ya se ocupa esto y
+  // refrescarPermiso no hace nada.
+  var activando = 0;
   function activar(forzar, actualizar) {
+    activando++;
+    var fin = function () { activando--; };
+    var hecho = pedirPermisoYProbar(forzar, actualizar);
+    hecho.then(fin, fin);
+    return hecho;
+  }
+
+  function pedirPermisoYProbar(forzar, actualizar) {
     return Notification.requestPermission().then(function (p) {
       if (p !== 'granted') {
         estado = Promise.resolve(p === 'denied' ? 'bloqueado' : 'pendiente');
@@ -321,8 +351,9 @@
   // concedido. Le paso el 2026-11-02 al movil de Adrian: el permiso estaba
   // dado y la pantalla decia que no.
   function refrescarPermiso() {
-    if (!soporta) return Promise.resolve();
+    if (!soporta || activando) return Promise.resolve();
     return estado.then(function (e) {
+      if (activando) return;
       if (e === 'sinClaves' || e === 'noSoportado' || e === 'instalar' || e === 'sinRespuesta') return;
       var p = Notification.permission;
       if (p === 'denied') {

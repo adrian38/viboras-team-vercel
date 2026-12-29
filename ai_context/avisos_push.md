@@ -92,6 +92,15 @@ En la campanita sale una entrada por partido, «Valora el partido del dd/mm»
   dispositivo si veníamos de `bloqueado` o `pendiente`: en los demás estados
   ya hay suscripción, y repetirla en cada vuelta mandaría una prueba detrás de
   otra.
+- **Una sola suscripción a la vez** (`suscribir`, `activando`; 2026-12-29). Al
+  conceder el permiso la pedían a la vez el botón y ese `onchange`: dos filas
+  en `push_subscriptions` con centésimas de diferencia, y la segunda anula la
+  primera. En producción había dos personas así (cuentas 47 y 50, a 0,08 s),
+  sin que se notara: en la 50 la prueba salió tras la segunda y fue a la buena. En
+  la app de reservas, que copió este fichero, salió antes, fue a la anulada y
+  el Android dijo «No pudimos confirmar la entrega» con un 201 de FCM. En Edge
+  se ven las dos llamadas a `subscribe()`, pero acaba en una sola fila: contar
+  llamadas, no filas.
 - **En iPhone sólo hay push con la app instalada** en la pantalla de inicio
   (iOS 16.4 o posterior). En Safari normal `PushManager` no existe: la pregunta
   explica cómo instalarla, y al abrirla instalada se pregunta otra vez (el
