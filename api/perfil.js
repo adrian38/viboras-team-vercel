@@ -30,6 +30,7 @@ import { ensurePushSchema } from './_push.js';
 import { ensureBuzonSchema } from './_buzon.js';
 import { ensureFotoSchema, versionDeFoto, guardarFoto, servirFoto } from './_foto.js';
 import { seguimiento, misSeguidores, guardarSeguir } from './_seguir.js';
+import { estaDeBaja } from './_baja.js';
 
 // Donde juega cada uno. La lista manda: lo que no este aqui se rechaza,
 // aunque la pagina lo deje. Misma regla que las opciones de _inscripcion.js.
@@ -424,7 +425,9 @@ export default async function handler(req, res) {
     if (accion === 'foto' && !escribe) { await servirFoto(req, res); return; }
     sinCache(res);
     if (accion === 'foto') await guardarFoto(res, user, await readBody(req));
-    else if (accion === 'seguir' && escribe) await guardarSeguir(res, user, await readBody(req));
+    // Un dado de baja no cuenta como seguidor ni tiene perfil al que llevar el
+    // aviso de «ha empezado a seguirte».
+    else if (accion === 'seguir' && escribe) { if (!estaDeBaja(res, user)) await guardarSeguir(res, user, await readBody(req)); }
     else if (accion === 'lado' && escribe) await guardarLado(req, res, user);
     else if (escribe) await guardarFicha(req, res, user);
     else if (accion === 'jugador') await jugadorPublico(req, res, user);
