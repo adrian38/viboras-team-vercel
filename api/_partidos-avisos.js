@@ -12,6 +12,7 @@
 // Detalle: ai_context/partidos_previstos.md
 import { crearAviso, avisadosDe } from './_avisos.js';
 import { nombreDeSede } from './_partidos.js';
+import { avisarSeguidores } from './_seguir.js';
 
 // «sáb, 5 dic, 19:00-21:00». En hora peninsular y no en la del servidor, que
 // en Vercel es UTC: en verano se iria una hora.
@@ -49,6 +50,13 @@ async function avisarAQuienCompleta(fila, quien) {
   await crearAviso([quien.id], texto, enlaceDe(fila.id), { contexto: { evento: 'completo', partidoId: fila.id } });
 }
 
+// Se acaba de abrir un partido: lo saben quienes siguen a quien lo abre y
+// pueden entrar. Al resto del grupo no se le avisa.
+export async function avisarAbierto(fila, quien) {
+  await avisarSeguidores(fila, [quien], [quien.id],
+    ([nombre]) => `${nombre} ha abierto un partido para el ${partidoDice(fila)}.`);
+}
+
 // Alguien ocupa una plaza. Si con ella se llena, sale el aviso de completo y
 // no ademas el de «se ha apuntado»: un solo push por hecho.
 //
@@ -67,6 +75,8 @@ export async function avisarApuntado(fila, quien, jugadores) {
   }
   const texto = `${quien.nombre} se ha apuntado al partido del ${partidoDice(fila)}. ${plazasDice(libres)}`;
   await crearAviso(otros, texto, enlaceDe(fila.id));
+  await avisarSeguidores(fila, [quien], jugadores,
+    ([nombre]) => `${nombre} se ha apuntado al partido del ${partidoDice(fila)}.`);
 }
 
 // Quien lo creo, o uno que ya juega, incorpora a alguien. Dos avisos distintos a proposito: al
@@ -98,12 +108,18 @@ export async function avisarIncorporados(fila, quien, aQuienes, jugadores) {
   const texto = `${quien.nombre} ha apuntado ${conA(aQuienes.map((a) => a.nombre))} al partido del ${dice}. ${cierre}`;
   await crearAviso(otros, texto, enlaceDe(fila.id), push);
   if (completo && jugadores.includes(quien.id)) await avisarAQuienCompleta(fila, quien);
+  // «Juega» y no «se ha apuntado»: le han apuntado.
+  if (!completo) await avisarSeguidores(fila, aQuienes, [...jugadores, quien.id],
+    (nombres) => `${conY(nombres)} ${nombres.length > 1 ? 'juegan' : 'juega'} el partido del ${dice}.`);
 }
 
 // «a Oti», «a Oti y a Dani», «a Oti, a Dani y a Alvaro».
 function conA(nombres) {
-  const con = nombres.map((n) => `a ${n}`);
-  return con.length < 2 ? con[0] : `${con.slice(0, -1).join(', ')} y ${con[con.length - 1]}`;
+  return conY(nombres.map((n) => `a ${n}`));
+}
+
+function conY(textos) {
+  return textos.length < 2 ? textos[0] : `${textos.slice(0, -1).join(', ')} y ${textos[textos.length - 1]}`;
 }
 
 // El organizador se ha borrado, o un administrador le ha quitado, y la

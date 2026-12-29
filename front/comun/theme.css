@@ -1499,8 +1499,12 @@ td.vt-cifra{
   font-family:var(--vt-font-head);font-size:16px;font-weight:700;
 }
 .vt-pista--alta{background:var(--vt-gold);color:var(--vt-bg)}
-/* Una lista de tarjetas o de fichas, una debajo de otra. */
+/* Una lista de tarjetas o de fichas, una debajo de otra. Con --junta, lo que va
+ * seguido y mas pegado: filas .vt-fila-enlace o botones a lo ancho. */
 .vt-lista{display:flex;flex-direction:column;gap:var(--vt-md)}
+.vt-lista--junta{gap:var(--vt-sm)}
+/* El campo del panel de vt-apuntar-a.js, separado de lo que lleva debajo. */
+.vt-elegir__campo{margin-bottom:var(--vt-md)}
 
 /* En el movil, la misma tabla mas apretada. /ranking, /tournaments y
  * /statistics lo hacian cada una en su pagina (8px 6px, 8px 6px y 8px 8px);

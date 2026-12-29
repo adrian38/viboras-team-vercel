@@ -42,7 +42,7 @@ function pintarLista(caja, partidos) {
     caja.appendChild(el('p', 'vt-vacio', 'No tienes partidos recientes para valorar.'));
     return;
   }
-  const lista = el('div', 'lista');
+  const lista = el('div', 'vt-lista vt-lista--junta vt-mt-md');
   partidos.forEach((p) => {
     // Con las parejas: dos partidos el mismo dia se distinguen.
     const j = p.jugadores || [];
@@ -153,7 +153,8 @@ function marcadorDelPartido(p) {
   const juegos2 = tanteos.map((s) => s[1]).join(' · ');
   const sets1 = tanteos.filter((s) => s[0] > s[1]).length;
   const sets2 = tanteos.filter((s) => s[1] > s[0]).length;
-  return { juegos1, juegos2, ganador: sets1 === sets2 ? 0 : (sets1 > sets2 ? 1 : 2) };
+  const ventaja = sets1 - sets2 || p.desempate;
+  return { juegos1, juegos2, ganador: !ventaja ? 0 : (ventaja > 0 ? 1 : 2) };
 }
 
 function pintarResumen(partidos, total) {

@@ -87,7 +87,8 @@ function pintarJugador(j) {
   if (j.horarios) datos.appendChild(dato('Horarios', j.horarios));
   caja.appendChild(datos);
   const pie = el('div', 'jugador__pie');
-  pie.appendChild(el('span', 'jugador__resumen', j.partidos ? `${j.ganados} ${j.ganados === 1 ? 'ganado' : 'ganados'} de ${j.partidos}` : 'Aún sin partidos'));
+  const resumen = resumenDeJugador(j);
+  pie.appendChild(resumen.caja);
   // Al perfil publico del jugador (/jugador). Desde el 2026-11-27 la tarjeta
   // entera lleva alli, no solo el boton: el boton queda para el teclado y
   // como pista de que se puede tocar. «Ver evolución» (/players) se fue
@@ -98,8 +99,11 @@ function pintarJugador(j) {
   flecha.setAttribute('translate', 'no');
   flecha.setAttribute('aria-hidden', 'true');
   perfil.appendChild(flecha);
-  pie.appendChild(perfil);
+  const botones = el('div', 'jugador__botones');
+  botones.appendChild(perfil);
+  pie.appendChild(botones);
   caja.appendChild(pie);
+  ponerSeguir(caja, botones, resumen.seguidores, j);
   // Un clic en la tarjeta y no una capa ::after sobre el enlace: el :active
   // de .vt-btn lleva transform, que encoge esa capa al boton en mitad del
   // toque y el clic se pierde.
@@ -108,6 +112,32 @@ function pintarJugador(j) {
     window.location.href = perfil.href;
   });
   return caja;
+}
+
+// Lo de la izquierda del pie: sus partidos y, si le sigue alguien, cuantos.
+function resumenDeJugador(j) {
+  const caja = el('div', 'jugador__resumen');
+  caja.appendChild(el('span', 'jugador__partidos', j.partidos ? `${j.ganados} ${j.ganados === 1 ? 'ganado' : 'ganados'} de ${j.partidos}` : 'Aún sin partidos'));
+  const seguidores = el('span', 'vt-muted', vtSeguir.cuantos(j.seguidores));
+  seguidores.hidden = !j.seguidores;
+  caja.appendChild(seguidores);
+  return { caja, seguidores };
+}
+
+// El botón de seguir, a la izquierda de «Ver perfil», y su rechazo debajo. No sale en mi tarjeta.
+function ponerSeguir(caja, botones, seguidores, j) {
+  const seguir = vtSeguir.crear(j, () => {
+    seguidores.textContent = vtSeguir.cuantos(j.seguidores);
+    seguidores.hidden = !j.seguidores;
+    // Sin quitar la tarjeta de «Siguiendo» al dejar de seguir: así se puede
+    // deshacer. Si era la última, el filtro desaparece y salen todos.
+    const antes = filtro;
+    pintarFiltros();
+    if (filtro !== antes) aplicar();
+  });
+  if (!seguir) return;
+  botones.prepend(seguir.boton);
+  caja.appendChild(seguir.nota);
 }
 
 // Un filtro por lado de pista y uno por cada categoria actual del rating.
@@ -120,7 +150,9 @@ function pintarFiltros() {
   const puesto = (c) => (orden.indexOf(c) === -1 ? orden.length : orden.indexOf(c));
   const categorias = [...new Set(jugadores.map((j) => j.categoria).filter(Boolean))]
     .sort((a, b) => puesto(a) - puesto(b));
+  const sigo = jugadores.filter((j) => j.loSigo).length;
   const grupos = [['todos', `Todos (${jugadores.length})`]]
+    .concat(sigo ? [['siguiendo', `Siguiendo (${sigo})`]] : [])
     .concat([['drive', 'Drive'], ['reves', 'Revés']].filter(([l]) => jugadores.some((j) => j.lado === l || j.lado === 'ambos')))
     .concat(categorias.map((c) => [`categoria:${c}`, c]));
   // Uno de la URL que ya no existe (una categoría que se quedó vacía): todos.
@@ -136,6 +168,7 @@ function pintarFiltros() {
 
 function pasaElFiltro(j) {
   if (filtro === 'todos') return true;
+  if (filtro === 'siguiendo') return j.loSigo === true;
   if (filtro.startsWith('categoria:')) return j.categoria === filtro.slice(10);
   return j.lado === filtro || j.lado === 'ambos';
 }

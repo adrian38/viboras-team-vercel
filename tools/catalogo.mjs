@@ -49,7 +49,7 @@ const INTERNAS = {
 // Clases de una pagina que solo le ponen ancho o margen a una pieza comun. Son
 // sitio, no aspecto, y ya llevaban el prefijo cuando nacio esta guarda. No se
 // anade ninguna: lo nuevo que sea de la pagina va sin `vt-`.
-const SITIO = ['vt-partido__incorporar'];
+const SITIO = [];
 
 const lee = (ruta) => readFileSync(ruta, 'utf8');
 const sinComentarios = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');

@@ -9,8 +9,7 @@ import { readBody, toInt } from './_db.js';
 import { exigirSesion, sinCache } from './_auth.js';
 import {
   ensurePartidosSchema, sedesParaLaPagina, nivelesParaLaPagina, sedeValida, nivelesParaGuardar, nivelQueFalta,
-  tipoValido, tiposParaLaPagina,
-  DURACIONES, SEDE_LIBRE_MAXIMA, MARGEN_MINUTOS, DIAS_MAXIMOS, POR_DIA,
+  tipoValido, tiposParaLaPagina, DURACIONES, SEDE_LIBRE_MAXIMA, MARGEN_MINUTOS, DIAS_MAXIMOS, POR_DIA,
   instanteDe, crearPartido, tomarPlaza, soltarPlaza,
   partidoVivo, partidoPasado, cancelarPartido, jugadoresDe, enEsperaDe,
   jugadorIncorporable, incorporables, cambiarDePlaza, ladoDe, ladoNormal, puestoQueTomaria, apuntadoEn, pasarOrganizacion
@@ -18,7 +17,7 @@ import {
 import { misPartidos, partidosAbiertos, unPartido } from './_partidos-lista.js';
 import {
   avisarApuntado, avisarBaja, avisarCancelado, avisarIncorporados, avisarQuitado, avisarNuevoOrganizador,
-  avisarCanceladoVacio, avisarEnEspera
+  avisarCanceladoVacio, avisarEnEspera, avisarAbierto
 } from './_partidos-avisos.js';
 import {
   editarPartido, avisarEdicion, cambios,
@@ -173,6 +172,7 @@ async function crear(req, res, user) {
   if (yoNoEntro) return error(res, 'bad_level', 400, `${yoNoEntro} Quítate o cambia los niveles.`);
   const id = await crearPartido({ ...datos, playerId: user.player_id, empieza });
   await sellarVencidos(id);
+  await avisarAbierto(await partidoVivo(id), quienEs(user));
   res.status(200).json({ ok: true, id });
 }
 

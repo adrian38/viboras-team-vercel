@@ -7,7 +7,7 @@ import { exigirSesion, cerrarSesionesDe } from './_auth.js';
 import { validarInscripcion, telefonoLibre } from './_inscripcion.js';
 import { avisarEdicion, avisarPartidoNuevo, avisarResultadoNuevo } from './_avisos.js';
 import { recalcularSinRuido } from './_rating.js';
-import { darDeBaja, sinAcceso } from './_baja.js';
+import { darDeBaja, estaDeBaja, sinAcceso } from './_baja.js';
 import { createPozo, editPozoPlayers, submitPozoResult } from './_pozo-api.js';
 import { escribirApocalipsis } from './_apocalipsis-api.js';
 import { guardarDisponibilidad, hoyEnMadrid } from './_disponibilidad.js';
@@ -447,6 +447,8 @@ async function submitVote(req, res, user) {
     if (user.role !== 'admin' && playerId !== user.player_id) {
       return votoRechazado(res, 403, 'forbidden', 'Solo puedes apuntar tu propia disponibilidad.');
     }
+    // getSlots no ensena las horas de un dado de baja: guardarlas seria mentir.
+    if (playerId === user.player_id && estaDeBaja(res, user)) return;
 
     await guardarDisponibilidad(playerId, date, slots);
 

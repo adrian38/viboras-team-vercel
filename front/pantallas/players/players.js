@@ -549,6 +549,9 @@
         if (!date) return false;
         return date >= MIN_DATE;
       });
+      // getNames no trae a los de baja, y /rating enlaza aqui con «Inactivos».
+      const pedido = new URLSearchParams(window.location.search).get('player');
+      if (allMatches.some((m) => [m.p1a, m.p1b, m.p2a, m.p2b].includes(pedido))) allNames.push(pedido);
 
       populatePlayers();
       setDefaultPlayerSelection();

@@ -154,6 +154,11 @@ ancho común, la portada separa sus tarjetas los 24 px de `.vt-page` y
 las filas de `.vt-orden` van a 8 px (medían 12, y otros 8 bajo la última,
 porque se les sumaba el margen de todo `<li>`).
 
+El 2026-12-29, la columna de 8 px que cinco pantallas tenían con cinco nombres
+(`.acciones` de `/partido`, `.cabecera-acciones` de `/partidos`, `.ajustes` de
+`/cuenta`, `.lista` de `/valorar` y `.admin-accesos` de Administración) pasó a
+ser `.vt-lista--junta`.
+
 Al encontrar una pieza nueva pintada en su página, se apunta aquí antes de
 migrarla.
 

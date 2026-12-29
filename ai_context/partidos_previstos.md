@@ -487,6 +487,11 @@ dos y se fue del grupo: el partido se quedaba sin nadie que lo llevara.
   mensaje de «Borrarme y avisar al grupo» lo añade: «Ahora organiza Silvia».
 - En «Editar», la ✕ de un jugador pide confirmación (Silvia: faltaba aceptar o
   volver), y si es quien organiza dice lo que pasará.
+- Desde el 2026-12-29 las tres pantallas sacan ese texto de
+  `vtPartido.alSalirTexto`. Vale para cualquiera que salga, no sólo para quien
+  organiza: el último socio cancela el partido aunque lo lleve otro y aunque
+  queden invitados. «Quitar a alguien» de `/partido` también lo pregunta antes
+  (hasta entonces cancelaba sin avisar). Si no cambia nada, no pregunta.
 
 `admiteCambios` expresa que aún no ha llegado la hora de inicio y que la
 convocatoria sigue abierta. El detalle y «Mis partidos» lo usan para

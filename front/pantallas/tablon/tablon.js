@@ -16,6 +16,9 @@ let filtro = vtEstadoUrl.leer('filtro') || 'todos';
 let editando = null;
 // null = no se toca la foto que ya tenga; '' = quitarla; data URL = la nueva.
 let fotoNueva = null;
+// La foto que se esta preparando, o null. Mientras hay una no se publica: el
+// aviso salia sin ella.
+let preparando = null;
 // La imagen viaja dentro de la fila (no hay almacenamiento de ficheros), asi
 // que sin reescalar una foto de movil no cabria. Se prueban estos pares de
 // [lado mas largo, calidad del JPEG] en orden y se sube el primero que cabe:
@@ -187,6 +190,15 @@ function limpiarFoto() {
   document.getElementById('estadoFoto').textContent = '';
   document.getElementById('errorFoto').textContent = '';
   fotoNueva = null;
+  if (preparando) document.getElementById('btnPublicar').disabled = false;
+  preparando = null;
+}
+
+// Sin foto elegida, en una edicion queda la que ya tuviera el aviso.
+function ofrecerCambiarFoto() {
+  if (!editando || !editando.tieneImagen) return;
+  document.getElementById('estadoFoto').textContent = 'Este aviso ya tiene foto. Elige otra para cambiarla.';
+  document.getElementById('btnQuitarFoto').hidden = false;
 }
 
 function abrirAlta() {
@@ -217,10 +229,7 @@ function abrirEdicion(a) {
   document.getElementById('errorForm').textContent = '';
   document.getElementById('btnPublicar').textContent = 'Guardar cambios';
   limpiarFoto();
-  if (a.tieneImagen) {
-    document.getElementById('estadoFoto').textContent = 'Este aviso ya tiene foto. Elige otra para cambiarla.';
-    document.getElementById('btnQuitarFoto').hidden = false;
-  }
+  ofrecerCambiarFoto();
   verFormulario(true);
   document.getElementById('titulo').focus();
 }
@@ -267,18 +276,26 @@ async function elegirFoto() {
   if (!fichero) return;
   document.getElementById('errorFoto').textContent = '';
   estado.textContent = 'Preparando la foto…';
+  preparando = fichero;
+  document.getElementById('btnPublicar').disabled = true;
   try {
-    fotoNueva = await reescalar(fichero);
+    const lista = await reescalar(fichero);
+    if (preparando !== fichero) return;
+    fotoNueva = lista;
     const previa = document.getElementById('previa');
     previa.src = fotoNueva;
     previa.hidden = false;
     document.getElementById('btnQuitarFoto').hidden = false;
     estado.textContent = `Lista: ${Math.round(fotoNueva.length / 1024)} KB.`;
   } catch (e) {
-    fotoNueva = null;
-    estado.textContent = '';
+    if (preparando !== fichero) return;
+    // La de antes tampoco se queda a la vista: no es la que se publicaria.
+    limpiarFoto();
+    ofrecerCambiarFoto();
     document.getElementById('errorFoto').textContent = e.message;
   }
+  preparando = null;
+  document.getElementById('btnPublicar').disabled = false;
 }
 
 // Quitar la foto en una edicion tiene que llegar al servidor como '' (quitala)

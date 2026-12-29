@@ -95,10 +95,15 @@ function reserva(fila, evento, inicio, vivo, hoy) {
   return { texto, grupo: `reserva:${fila.partido_id}`, ...prioridad };
 }
 
-async function puedoOcupar(fila, playerId) {
-  return fila.plazas < 4 && fila.espera && !fila.apuntado
-    && !await nivelQueFalta(fila, playerId)
-    && !await otroQueSePisa(playerId, fila.empieza_at, fila.duracion_min, fila.partido_id);
+// Las dos reglas de `apuntarme` que dependen de la persona: su nivel y no
+// tener otro partido a esa hora. Que quede plaza lo mira quien llama.
+export async function puedeEntrar(partido, partidoId, playerId) {
+  return !await nivelQueFalta(partido, playerId)
+    && !await otroQueSePisa(playerId, partido.empieza_at, partido.duracion_min, partidoId);
+}
+
+async function hayPlazaParaMi(fila, playerId) {
+  return fila.plazas < 4 && !fila.apuntado && puedeEntrar(fila, fila.partido_id, playerId);
 }
 
 // Si el jugador pasó a una convocatoria nueva para la misma franja y sede,
@@ -116,7 +121,10 @@ export async function estadoDe(fila, evento, hoy, playerId) {
   const vivo = abierto && hoy < inicio;
   if (evento === 'cancelacion') return id && hoy < inicio ? cancelacion(fila, inicio, playerId) : null;
   if (evento === 'cambio') return vivo && (fila.apuntado || fila.espera) ? ahora(0, inicio) : null;
-  if (evento === 'plaza') return vivo && await puedoOcupar(fila, playerId) ? ahora(1, inicio) : null;
+  if (evento === 'plaza') return vivo && fila.espera && await hayPlazaParaMi(fila, playerId) ? ahora(1, inicio) : null;
+  // Alguien a quien sigo abrio el partido o entro (api/_seguir.js): solo
+  // mientras yo tambien pueda.
+  if (evento === 'seguido') return vivo && await hayPlazaParaMi(fila, playerId) ? { actualizarEn: inicio } : null;
   if (evento === 'completo') return vivo && fila.apuntado && fila.plazas === 4 ? { actualizarEn: inicio } : null;
   // Mientras siga esperando quien lo dice y siga lleno: con hueco ya no hace
   // falta decir a nadie que puede irse.
@@ -150,7 +158,7 @@ export async function avisosGuardados(playerId) {
   for (const fila of filas) {
     const evento = eventoDe(fila);
     const matchId = fila.contexto?.matchId;
-    const hecho = matchId ? `marcador:${matchId}` : ['plaza', 'completo', 'cambio', 'cancelacion'].includes(evento)
+    const hecho = matchId ? `marcador:${matchId}` : ['plaza', 'completo', 'cambio', 'cancelacion', 'seguido'].includes(evento)
       ? `${evento}:${fila.partido_id}` : null;
     if (hecho && vistosPorHecho.has(hecho)) continue;
     if (hecho) vistosPorHecho.add(hecho);

@@ -29,6 +29,8 @@
    Detalle: ai_context/perfil_publico_de_jugador.md */
 .identidad{display:flex;align-items:center;gap:var(--vt-md)}
 .identidad h4{margin:0;overflow-wrap:anywhere}
+.seguir{display:grid;justify-items:start;gap:var(--vt-sm);margin-top:var(--vt-md)}
+.seguir:empty{display:none}
 </style>
 </head>
 
@@ -65,9 +67,11 @@
           <div class="chips">
             <span class="vt-chip vt-chip--gold" id="pLado"></span>
             <span class="vt-chip" hidden id="pHorarios"></span>
+            <span class="vt-chip" hidden id="pSeguidores"></span>
           </div>
         </div>
       </div>
+      <div class="seguir" id="pSeguir"></div>
     </section>
 
     <section class="vt-card" hidden id="pTarjetaRating">
@@ -165,6 +169,8 @@
 <script src="/front/comun/vt-categorias.js"></script>
 <script src="/front/comun/vt-visor.js"></script>
 <script src="/front/comun/vt-foto.js"></script>
+<script src="/front/comun/vt-dom.js"></script>
+<script src="/front/comun/vt-seguir.js"></script>
 <script src="/front/pantallas/cuenta/cuenta-perfil.js"></script>
 <script src="/front/pantallas/cuenta/cuenta-rating.js"></script>
 <script src="/front/pantallas/jugador/jugador.js"></script>

@@ -38,6 +38,7 @@ del JavaScript, sin estilo. No volver a dárselo.
 | Borrar o quitar | `.vt-btn--danger` + `vtDialogo.confirmar({ peligro: true })` | Botones, Diálogos |
 | Mandar algo al WhatsApp del grupo, un mensaje o una imagen | `.vt-btn--whatsapp` + `vtCompartirPartido` | Botones |
 | Una acción menor en texto | `.vt-enlace-accion` | Botones |
+| Seguir a un jugador | `vtSeguir` | Botones |
 | Llevar a otra pantalla desde una fila | `.vt-fila-enlace` | Navegación |
 | Elegir **una** de 2 a 4 opciones cortas y fijas | `.vt-segmentos` | Elegir |
 | Filtrar una lista, con cuántos hay de cada | `.vt-filtros` | Elegir |
@@ -116,6 +117,7 @@ pequeño 34 y el de sólo icono 40.
 | Fila de botones de un bloque | `.vt-acciones` | El pie de un formulario o tarjeta; por debajo de 560 px los apila a lo ancho. Dentro de `.vt-campos` no suma su margen: el hueco es el de la columna | En una tarjeta de partido es `.vt-partido__acciones` | `/submit-result` |
 | Botones pequeños seguidos | `.vt-botones` (`--centro`) | Dos o tres `.vt-btn--sm` que no son el pie de un formulario: siguen en fila en el móvil. Con todos `hidden` no ocupa sitio | El pie de un formulario o diálogo: `.vt-acciones` | `/tablon`, `/pozo`, `/apocalipsis` |
 | Botón que habla con el servidor | `vtDom.unaVez(boton, tarea)`; en un formulario, `disabled` mientras envía | Que no se mande dos veces | Los `onclick` de `vtDom.el` y los `data-accion` de `vtPartido.escuchar` ya lo hacen | `/tablon` |
+| Seguir a un jugador | `vtSeguir.crear(jugador, alCambiar)` → `{ boton, nota }`; `vtSeguir.cuantos(n)` | «Seguir» / «Siguiendo» junto a un jugador, y «3 seguidores». La página coloca el botón y, cerca, la `nota` donde sale el rechazo | Da `null` si no se le puede seguir (eres tú, o tu cuenta no tiene jugador): no se pone nada | `/comunidad`, `/jugador` |
 
 Para esconder un botón, o cualquier otra cosa, se usa el atributo `hidden`,
 nunca `style.display`.
@@ -219,7 +221,7 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Columna de números | `.vt-num` | Cifras: van centradas y con ancho fijo | No alinearlas a la derecha | `/pozo` |
 | La cifra que manda en la tabla | `td.vt-cifra` | Los puntos, el rating o el marcador: dorada y condensada. Una columna por tabla | No alinea: eso lo pone `.vt-num` o la página | `/ranking`, `/history` |
 | Mi fila en una clasificación | `tr.vt-table__yo` | Raya dorada a la izquierda y negrita | Resaltar otra cosa: el fondo dice quién pasa de ronda | `/pozo`, `/apocalipsis` |
-| Lista de tarjetas o fichas | `.vt-lista` | Una debajo de otra, con el hueco común | Los bloques de la página: su hueco es de `.vt-page` | `/comunidad`, `/tablon` |
+| Lista de tarjetas o fichas | `.vt-lista` (`--junta`) | Una debajo de otra, con el hueco común. `--junta`, 8 px: filas `.vt-fila-enlace` o botones a lo ancho seguidos | Los bloques de la página: su hueco es de `.vt-page` | `/comunidad`, `/tablon`; `--junta`, `/cuenta`, `/partido` |
 | Ordenar por columna | `.vt-btn.vt-btn--quiet.vt-table__orden` en `th[scope=col]`, con `aria-sort` | Cabeceras que ordenan. Se repinta sólo el cuerpo | | `/statistics` |
 | Lista ordenada con controles | `ol.vt-orden` > `li.vt-orden__fila` (`--aparte`), `li.vt-orden__titulo`; dentro `__num`, `__cuerpo` (`--pila`), `__nombre`, `__nota`, `__lado` (`--choca`), `__accion`, `__detalle`, `__linea`; `.vt-lado-perfil` | Jugadores de un pozo, parejas, grupos, desempates | Una tabla con botones: se sale en el móvil | `/pozo-nuevo` |
 | Lista de resultados | `vt-resultados.css` + `vtResultados` (`celdas(m)`: jugadores y marcador; `conFecha(partidos)`) | Historial y torneos | | `/history` |
@@ -233,8 +235,8 @@ Nunca `alert()`, `confirm()` ni `prompt()`. Todas devuelven una promesa.
 | Tarjeta de un partido convocado | `vtPartido.cuerpo(partido, opciones)`; sola en su pantalla, `.vt-partido--unico` | Cualquier partido con sus cuatro plazas. Pinta `.vt-plaza` y sus variantes (`--libre`, `--yo`, `--organiza`, `--mover`, `--propuesta`): no escribirlas a mano. Con `esperando`, dice quién está en lista de espera | `/partidos` |
 | Acciones de la tarjeta | `.vt-partido__acciones` (botones) y `.vt-partido__menores` (enlaces, debajo); en una lista, `vtPartido.enlaceVer(partido)` el primero de los enlaces, y `enlaceEditar(partido, soyAdmin)` y `enlaceCancelar(partido, soyAdmin)` los últimos | Lo principal arriba, lo menor abajo. Toda tarjeta de una lista lleva «Ver partido» | `/partido`, `/partidos` |
 | Partido completo sin mí | `vtPartido.botonEspera`, `vtPartido.notaEspera` | Lista de espera | `/partidos-abiertos` |
-| Partido terminado | `vtPartido.accionesTerminadas`, `confirmarCancelacion`, `confirmarSinMarcador`, `confirmarEmpate` | Meter resultado o cerrarlo | `/partidos` |
-| Apuntar a otros | `vtApuntarA.panel`, `.abrir`, `.confirmar` | Elegir a una o varias personas para un partido | `/partido` |
+| Partido terminado | `vtPartido.accionesTerminadas`, `confirmarCancelacion`, `confirmarSinMarcador`, `confirmarEmpate` | Meter resultado o cerrarlo. Antes de que salga alguien, `alSalirTexto` dice si cambia de organizador o se cancela, y `confirmarBaja` o `confirmarQuitar` preguntan | `/partidos` |
+| Apuntar a otros | `vtApuntarA.panel` (su campo es `.vt-elegir__campo`), `.abrir`, `.confirmar` | Elegir a una o varias personas para un partido | `/partido` |
 | Compartir | `vtCompartirPartido.compartir`, `.boton(id)`, `.etiqueta()` | El mensaje de WhatsApp. La pantalla carga también `vt-dialogo.js` | `/partido` |
 | Compartir una imagen | `vtCompartirPartido.compartirImagen(fichero)`, con el `File` en el formato que diga `.tipoDeImagen()`, preparado **antes** del toque | Mandar una imagen al grupo: en el móvil abre la hoja, en escritorio la copia y, si no puede, la descarga | `/apocalipsis-cartel` |
 | Añadir al calendario | `vtCalendario.boton(partido)` | Partido completo en el que juego. El servidor manda `partido.calendario`; sin él no pinta nada | `/partido`, `/partidos` |
@@ -321,6 +323,7 @@ todas las páginas.
 | `vtResultadoAmistoso` | `vt-resultado-amistoso.js` | `vt-dom.js`, `vt-marcador.js`, `vt-partido-tarjeta.js` |
 | `vtResultados` | `vt-resultados.js` y `vt-resultados.css` | `vt-api.js`, `vt-combo.js` |
 | `vtSegmentos` | `vt-segmentos.js` | |
+| `vtSeguir` | `vt-seguir.js` | `vt-api.js`, `vt-dom.js` |
 | `vtToast` | `pwa.js` | |
 | `vtVisor` | `vt-visor.js` | |
 | `.vt-volver` | `vt-volver.js` | |

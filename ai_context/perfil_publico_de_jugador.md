@@ -36,12 +36,14 @@ la página: lo que no está en la respuesta no se puede filtrar desde fuera.
 | Salida | `players.initial_rating` |
 | Partidos, victorias, racha, sets, compañero y rival más frecuentes, sin torneos | `partidos()` de `api/perfil.js`, la misma de `/cuenta` |
 | Estrellas, nº de opiniones, «Nivel» votado | `opiniones()`, sólo agregados |
+| Cuántos le siguen y si le sigues tú | `seguidores`, [[seguir_jugadores]] |
 
 | No sale | Por qué |
 | --- | --- |
 | Correo, teléfono, nombre y apellidos | contactos personales: lo pidió Adrián |
 | Resto de la ficha de inscripción (liga, torneos, ranking semanal, nivel BK) | `/cuenta` dice que esa ficha sólo la ven los administradores |
 | Horas votadas en `/day` | privadas ([[disponibilidad_quien_la_ve]]) |
+| Quiénes le siguen | sólo los ve él en `/cuenta` |
 | Partidos pendientes de valorar, dispositivos, push, buzón | son de uno mismo |
 | Fecha de alta de la cuenta, correo verificado | no aportan nada a otro jugador |
 
