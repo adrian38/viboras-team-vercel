@@ -62,14 +62,18 @@ function avisar(texto) {
 // servidor contesta «conflicto» en vez de pisar lo suyo.
 const LISTAS_ENTERAS = ['jugadores', 'guardarParejas', 'guardarGrupos'];
 
+// El torneo se fija al empezar, como en /pozo: cambiarlo en el selector con el
+// guardado en marcha mandaba la confirmacion al otro.
 async function escribir(op, datos = {}) {
   avisar('');
+  const eventId = estado.id;
   const mandar = (extra) => pedir('/api/write?action=apocalipsis', {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ op, eventId: estado.id, ...datos, ...extra })
+    body: JSON.stringify({ op, eventId, ...datos, ...extra })
   }).catch(() => ({ ok: false }));
   const extra = LISTAS_ENTERAS.includes(op) ? { rev: estado.datos.evento.rev } : {};
   let r = await mandar(extra);
+  if (estado.id !== eventId) return null;
   // Una correccion que deja un empate en un grupo pide antes su orden; puede
   // pasar en los dos grupos a la vez, de ahi las dos vueltas.
   for (let vuelta = 0; vuelta < 2 && r.status === 409 && r.cuerpo && r.cuerpo.error === 'empate'; vuelta++) {
@@ -83,7 +87,9 @@ async function escribir(op, datos = {}) {
     if (!si) return null;
     r = await mandar({ ...extra, confirmar: true, rev: r.cuerpo.rev });
   }
+  if (estado.id !== eventId) return null;
   if (r.status === 409 && r.cuerpo && r.cuerpo.error === 'conflicto') {
+    estado.editando = null;
     await recargar();
     avisar('Alguien acababa de cambiar este torneo y no se ha guardado lo tuyo. Ya ves cómo está ahora: hazlo otra vez si sigue haciendo falta.');
     return null;
