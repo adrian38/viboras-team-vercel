@@ -114,6 +114,7 @@ const comoPersona = (p) => (p.invitadoId && !p.playerId
   : { id: p.playerId, nombre: p.playerId === yo.id ? `${p.nombre} (tú)` : p.nombre });
 
 function abrirQuitar() {
+  window.vtReservaPista.cerrar();
   previsualizar(null);
   const personas = aQuienQuitar().map(comoPersona);
   window.vtApuntarA.panel($('incorporar'), {
@@ -191,6 +192,7 @@ function pintarBotones() {
   }
   if (partido.estoyDentro) {
     $('acciones').innerHTML = boton('vt-btn--whatsapp', 'compartir', 'share', window.vtCompartirPartido.etiqueta())
+      + (window.vtReservaPista.puedoPedir() ? boton('vt-btn--ghost', 'reservar-pista', 'sports_tennis', 'Reservar pista') : '')
       + window.vtCalendario.boton(partido)
       + (puedoApuntar && partido.libres > 0
         ? boton('vt-btn--ghost', 'incorporar', 'person_add', 'Apuntar a alguien')
@@ -236,6 +238,8 @@ async function recargar() {
     window.vtCargando.fallo($('tarjeta'), r, recargar);
     $('acciones').innerHTML = '';
     $('menores').innerHTML = '';
+    $('pista').hidden = true;
+    window.vtReservaPista.cerrar();
     return false;
   }
   partido = r.datos.partido;
@@ -245,6 +249,7 @@ async function recargar() {
   soyAdmin = Boolean(r.datos.soyAdmin);
   enlaceInvitados = r.datos.enlaceInvitados || null;
   yo = { id: r.datos.yo, nombre: r.datos.yoSoy || 'Tú', foto: r.datos.yoFoto };
+  await window.vtReservaPista.cargar(partido, { recargar, nota });
   pintar();
   return true;
 }
@@ -358,6 +363,8 @@ const ACCIONES = {
   quitar: abrirQuitar,
   'confirmar-quitar': confirmarQuitar,
   'enlace-invitados': copiarEnlaceInvitados,
+  // El formulario de la pista (reserva-pista.js), en vez del panel.
+  'reservar-pista': () => { cerrarPanel(); return window.vtReservaPista.abrir(); },
   'guardar-compartir': async () => {
     if (!await apuntar()) return;
     await recargar();

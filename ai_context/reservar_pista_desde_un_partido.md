@@ -1,11 +1,20 @@
 # Reservar la pista desde un partido completo
 
-Fecha: 2026-12-29. **Propuesta, sin construir.** La pidió Adrián: con el partido
-completo, poder pedir la reserva desde Viboras y que la haga el bot del
-repositorio `Scraping` ([[app_hermana_de_reservas]]).
+Fecha: 2026-12-29. La pidió Adrián: con el partido completo, poder pedir la
+reserva desde Viboras y que la haga el bot del repositorio `Scraping`
+([[app_hermana_de_reservas]]).
 
-Leído para esto: el código y las notas de los dos repositorios. No se ha
-probado nada contra Bilbao Kirolak ni contra la base de producción.
+**Hecha la parte de Viboras; falta la de `Scraping`.** Hasta que el panel
+escriba su latido y sus cuentas, el botón no sale a nadie. Probada en local con
+el panel simulado a base de `UPDATE`; nada contra Bilbao Kirolak ni contra
+producción.
+
+| Qué | Dónde |
+| --- | --- |
+| Tablas, vistas, permisos y la regla de qué petición vale | `api/_reservas-tablas.js` |
+| Ver cómo va, pedir y anular | `api/_reservas-pista.js`, por `getReservaPista` (`read`), `pedirPista` y `anularPista` (`write`) |
+| Anular lo que ya no vale, cerrar lo que no contesta y avisar | `api/_reservas-repaso.js`, desde el cron |
+| La ficha y el formulario | `front/pantallas/partido/reserva-pista.js` |
 
 ## El límite que decide el diseño
 
@@ -37,31 +46,57 @@ recoge, crea la reserva en su MySQL y va escribiendo aquí cómo va.
 El DNI, la contraseña y el móvil **no salen del panel**. Aquí sólo llega el
 nombre de la cuenta (o la cuenta tapada, si no tiene) y si está libre.
 
-### Tablas nuevas (`api/_reservas-pista.js`, con su `ensure…Schema()`)
+### Tablas y vistas (`ensureReservasPistaSchema`)
 
-- **`reservas_pista`**, una fila por hora pedida: `partido_id`, `franja`
-  (`TIMESTAMPTZ`), `sede`, `user_id`, `cuenta_id`, `pista_pedida`,
-  `segunda_pista`, `otra_libre`, `festivo`, `estado`, `pista`, `motivo`,
-  `anular_at`, `avisado_at`, `creada_at`, `cambiada_at`.
-  Índice único parcial por `(partido_id, franja)` en los estados vivos: si dos
-  la piden a la vez, decide la base y el segundo recibe 409. Sin clave ajena:
-  los partidos y los amistosos viven en tablas distintas.
+- **`reservas_pista`**, una fila por hora. Índice único parcial por
+  `(partido_id, franja, sede)` en los estados vivos: si dos la piden a la vez,
+  decide la base y el segundo recibe 409 con el nombre del primero. Sin clave
+  ajena: los partidos y los amistosos viven en tablas distintas. `origen` dice
+  si se pidió aquí (`viboras`) o se puso directamente en el panel (`panel`).
 - **`reservas_cuentas`**, que escribe el panel: `cuenta_id`, `user_id`,
   `nombre`, `ocupada_hasta`. Sólo conoce lo que reserva el bot; lo reservado a
-  mano en la web no se ve, y el texto lo tiene que decir.
+  mano en la web no se ve.
 - **`reservas_latido`**, una fila con la hora de la última vuelta del panel. Sin
-  latido reciente no se ofrece pedir. Por eso en `dev` no aparece solo: el
+  latido en dos minutos no se ofrece pedir. Por eso en `dev` no aparece solo: el
   panel únicamente mira producción.
+- **`reservas_buzon`**, la vista que tiene que leer el panel: cada petición con
+  `cuadra` (el partido sigue en pie y esa hora y sede son las suyas), `juega`
+  (quien la pidió sigue apuntado) y `vale` (hay que seguir con ella).
+- **`reservas_partidos`**, la vista con los partidos por jugar de cada cuenta
+  con acceso, para que el panel sepa de cuál es una reserva puesta allí.
 
-Los permisos de `panel_reservas` van en el mismo `ensure`, sólo si existe el
-rol: leer las tres, escribir las dos suyas y, de `reservas_pista`, únicamente
-`estado`, `pista`, `motivo` y `cambiada_at`.
+**La regla se calcula al leer, no se guarda.** Cancelar, editar, borrarse o dar
+de baja no tocan la reserva: `vale` pasa a falso solo, y el panel lo ve en su
+vuelta siguiente aunque el cron esté parado. Lo único que sí hubo que mover es
+la mudanza de ranking a amistoso, que cambia de `id` (`_mudanza.js`).
+
+Los permisos de `panel_reservas` van en el mismo `ensure`, si existe el rol:
+leer todo lo anterior, escribir las dos suyas, insertar en `reservas_pista` y
+cambiar en ella `estado`, `pista`, `motivo` y `cambiada_at`. En local hace falta
+además `GRANT USAGE ON SCHEMA public`, que en producción da `acceso.sql`.
 
 ### Estados
 
 `pedida` → `programada` → `intentando` → `reservada`, `fallida` o `dudosa`.
 Además `anulada`. `dudosa` es un Bizum mandado sin final conocido: dice que se
 mire en Bilbao Kirolak y no deja pedir otra vez.
+
+## Dos del mismo partido que pueden reservar
+
+Lo pidió Adrián (2026-12-29): si uno ya se encarga de todo o de una parte, el
+otro tiene que saberlo.
+
+- **En la ficha**, una fila por hora con quién se encarga, para los cuatro.
+- **Al pedirla**, aviso a los otros tres: «Dani se encarga de reservar la pista
+  del … 19:00. Falta la de las 20:00». Otro cuando acaba, con la pista o el
+  motivo.
+- **El formulario vuelve a preguntar al abrirse.** La hora cogida sale apagada y
+  debajo dice quién la lleva. Si se adelantan con él abierto, el servidor
+  contesta 409 con el nombre y se pone la hora que queda; si no queda ninguna,
+  se cierra.
+- **Si la puso directamente en la app de reservas**, el panel la apunta aquí con
+  `origen = 'panel'` y sale igual. Esa no se anula desde Viboras ni aunque el
+  partido cambie: es suya.
 
 ## Lo que ve la gente
 
@@ -100,9 +135,9 @@ En `/partido`, con los cuatro dentro, en San Inazio, Artxanda o Zorrotza:
    tiene otra cuenta libre, pregunta «¿Reservas también la otra hora?», con esa
    cuenta y las mismas opciones puestas. Si dice que no, o no tiene otra, la
    hora queda libre para que la pida otro de los cuatro.
-5. Después, en la tarjeta, una línea por hora: «Pista programada · la reserva
-   Dani», «Pista 5 reservada» o el motivo del fallo, con «Pedirla otra vez» si
-   se puede.
+5. Después, bajo la tarjeta, una fila por hora: «Pista programada · se encarga
+   Dani», «Pista 5 reservada» o el motivo del fallo. Tras un fallo vuelve a
+   salir «Reservar pista». «Anular», sólo a quien la pidió y antes de acabar.
 
 **Nunca se pide sola al completarse el partido.** Es dinero de una persona:
 pulsa ella, y además acepta el Bizum en su banco.
@@ -116,22 +151,27 @@ reserva; la app no lo decide por él.
 | Pasa | Aún sin reservar | Ya reservada |
 | --- | --- | --- |
 | Se cancela | Se anula sola | Se avisa a quien pagó; la web no devuelve |
-| Cambia día, hora, duración o sede | Se anula y se avisa a quien la pidió | Aviso de que la pista es la de antes |
-| Se va uno | Sigue; se avisa a quien la pidió | Sigue |
+| Cambia día, hora, duración o sede | Se anula y se avisa a quien la pidió; si esa hora sigue siendo del partido (de 19-21 a 20-22, la de las 20:00), sigue | Aviso de que la pista es la de antes |
+| Se va uno | Sigue; el aviso de siempre de que se ha borrado | Sigue |
 | Se va quien la pidió | Se anula y se avisa al resto | Sigue; el aviso dice a nombre de quién está |
 | Pasa de ranking a amistoso, o al revés | Cambia de tabla y de `id` (`_mudanza.js`): hay que llevarse la petición | Igual |
 
 Anular a menos de 3 minutos de la apertura puede llegar tarde: el bot para si
 no ha pulsado «Reservar». Mientras no conteste, la pantalla dice «Anulando».
 
+**Si el panel no contesta**: una petición sin coger a los 10 minutos de abrirse
+pasa a `fallida`; una a medias a los 20, con el panel callado, a `dudosa`. Se
+avisa también a quien la pidió. Los minutos son a ojo.
+
 ## Los avisos
 
-- Con todas las horas pedidas, los recordatorios `48h`, `reserva:1` y
-  `reserva:2` sobran. Se marcan `omitido` en `partido_avisos` (y en
-  `amistoso_avisos`), sin tocar sus reglas; si falla o se anula, se quitan las
-  marcas que aún no hayan vencido.
+- Los recordatorios `48h`, `reserva:1` y `reserva:2` no salen si ya hay quien
+  reserve esas horas (`reservaEnMarcha`): el de cada franja mira la suya, y el
+  `48h`, todas. Se decide al mandarlos, no al pedir la pista: si la reserva
+  falla o el panel se calla, el aviso sale como siempre.
 - A quien reserva le avisa ya el panel, al momento.
-- A los otros tres, `crearAviso` desde `cron-partidos`, con un tipo nuevo
+- A los otros tres, que alguien se encarga, al pedirla. Cómo acaba, con
+  `crearAviso` desde `cron-partidos`, con un tipo nuevo
   `reservas` en `cron_pendientes`: el lanzador llama en cinco minutos como
   mucho, y si está parado, la llamada de cada hora.
 
@@ -140,6 +180,12 @@ no ha pulsado «Reservar». Mientras no conteste, la pantalla dice «Anulando».
 - El panel mira el buzón cada 15 s. El alta de `POST /api/reservations` se saca
   a una función que usan la ruta y el buzón: mismas validaciones y mismo turno
   (`oneAtATime`).
+- Lee `reservas_buzon`: coge las `pedida` con `vale`, y anula las suyas que lo
+  pierdan o lleven `anular_at`. Coger es `UPDATE … WHERE estado = 'pedida'`: con
+  cero filas, no es suya.
+- Una reserva puesta allí que encaje con `reservas_partidos` (persona, sede y
+  hora) la inserta en `reservas_pista` con `origen = 'panel'` y `programada`, y
+  la mantiene al día como las demás. Si se quita allí, `anulada`.
 - Vuelve a comprobar todo, sin fiarse de la fila: `booking_role`, cuenta activa
   y que la cuenta de Bilbao sea **de esa persona**. Un `admin` del panel, por
   aquí, tampoco usa la de otro.
@@ -154,13 +200,12 @@ no ha pulsado «Reservar». Mientras no conteste, la pantalla dice «Anulando».
 
 ## Orden de construcción
 
-1. Viboras: tablas, acciones (en `api/write.js` y `api/read.js`;
-   `api/partidos.js` está en 599 de 600 líneas) y la tarjeta, con el panel
-   simulado en la base local.
+1. **Hecho.** Viboras: tablas, acciones (en `api/write.js` y `api/read.js`;
+   `api/partidos.js` está en 599 de 600 líneas), la tarjeta, los cambios del
+   partido y los avisos, con el panel simulado en la base local.
 2. `Scraping`: buzón, cuentas y latido, contra las bases de usar y tirar de
    `tools/replica_panel`.
-3. Cambios del partido y avisos.
-4. Los dos juntos en local con el ensayo del bot (`DRY_RUN`), y una reserva de
+3. Los dos juntos en local con el ensayo del bot (`DRY_RUN`), y una reserva de
    verdad que haga Adrián.
 
 Se puede desplegar Viboras antes: sin latido, el botón no sale.

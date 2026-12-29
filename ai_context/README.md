@@ -312,9 +312,10 @@ que hay.
   cuando abre o entra en un partido al que puedes apuntarte; quién ve los
   seguidores, por qué el aviso no dice cuántas plazas quedan y por qué salir y
   volver a entrar no avisa dos veces.
-- `reservar_pista_desde_un_partido.md`: **propuesta, sin construir**: pedir la
-  pista al bot desde un partido completo. Una cuenta sólo admite una reserva
-  pendiente, así que un partido de dos horas necesita dos.
+- `reservar_pista_desde_un_partido.md`: pedir la pista al bot desde
+  un partido completo. Hecha la parte de Viboras, falta la de `Scraping`. El
+  buzón entre las dos apps, qué petición sigue valiendo y cómo se entera el otro
+  que también podía reservarla.
 - `app_hermana_de_reservas.md`: el panel de reservas (repositorio `Scraping`)
   entra con estas cuentas leyendo la base de producción; para qué es
   `users.booking_role`, la vista de Administración que da y quita el acceso (y

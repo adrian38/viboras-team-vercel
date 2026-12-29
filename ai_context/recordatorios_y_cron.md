@@ -102,6 +102,10 @@ Al **editar** se borran las claves `omitido` para que se recalculen con la hora
 nueva, y se dejan las que ya se mandaron: un aviso enviado no se desenvía.
 Bajar de dos horas a una se lleva por delante `reserva:2`.
 
+Desde el 2026-12-29 también quedan omitidos `48h`, `reserva:1` y `reserva:2`
+cuando alguien ya reserva esas horas desde el partido
+([[reservar_pista_desde_un_partido]]).
+
 ## Los destinatarios, y la marca por partido
 
 La lista se calcula **en el instante del envío**, leyéndola de

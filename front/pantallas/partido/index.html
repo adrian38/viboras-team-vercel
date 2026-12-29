@@ -52,9 +52,59 @@
     <span id="notaTexto"></span>
   </p>
 
+  <!-- Como va la pista de cada hora y quien se encarga. Lo rellena
+       reserva-pista.js; sin ninguna, no ocupa sitio. -->
+  <div class="vt-lista vt-lista--junta" id="pista" hidden></div>
+
   <!-- El panel de «apuntar a alguien» o «quitar a alguien». Lo rellena
        vt-apuntar-a.js y nace vacio: sin lista no se pinta nada. -->
   <div class="vt-card" id="incorporar" hidden></div>
+
+  <!-- Pedir la pista de un partido completo. Las opciones son las de la app de
+       reservas; el dia, la hora y la sede salen del partido. Lo abre y lo
+       rellena reserva-pista.js. -->
+  <form class="vt-card vt-campos" id="reserva" data-vt-validar hidden>
+    <div class="vt-sec-title vt-mb-0"><h2 id="reservaTitulo" tabindex="-1">Reservar pista</h2></div>
+    <fieldset class="vt-field" id="reservaCampoHora">
+      <legend>Hora</legend>
+      <div class="vt-segmentos" id="reservaHoras"></div>
+      <p class="vt-small vt-mb-0" id="reservaTomada" hidden></p>
+    </fieldset>
+    <div class="vt-field" id="reservaCampoCuenta">
+      <label for="reservaCuenta">Cuenta</label>
+      <select class="vt-select" id="reservaCuenta" name="cuenta"></select>
+    </div>
+    <div class="vt-field">
+      <label for="reservaPista">Pista</label>
+      <select class="vt-select" id="reservaPista" name="pista" required></select>
+    </div>
+    <div class="vt-casillas">
+      <label class="vt-casilla">
+        <input type="checkbox" name="otraLibre">
+        <span>Si está ocupada, coger otra libre</span>
+      </label>
+      <label class="vt-casilla" id="reservaFestivo" hidden>
+        <input type="checkbox" name="festivo">
+        <span>Días festivos: ir de una en una</span>
+      </label>
+    </div>
+    <div class="vt-field" id="reservaCampoSegunda" hidden>
+      <label for="reservaSegunda">Segunda pista</label>
+      <select class="vt-select" id="reservaSegunda" name="segundaPista"></select>
+    </div>
+    <p class="vt-nota-aviso">
+      <span class="ms notranslate" translate="no" aria-hidden="true">info</span>
+      <span id="reservaExplica"></span>
+    </p>
+    <p class="vt-nota-aviso vt-nota-aviso--error" id="reservaError" role="alert" hidden>
+      <span class="ms notranslate" translate="no" aria-hidden="true">error</span>
+      <span id="reservaErrorTexto"></span>
+    </p>
+    <div class="vt-acciones">
+      <button type="submit" class="vt-btn" id="reservaEnviar">Reservar</button>
+      <button type="button" class="vt-btn vt-btn--ghost" id="reservaCancelar">Cancelar</button>
+    </div>
+  </form>
 
   <div class="vt-lista vt-lista--junta" id="acciones"></div>
   <div class="vt-partido__menores" id="menores"></div>
@@ -71,6 +121,9 @@
 <script src="/front/comun/vt-dom.js"></script>
 <script src="/front/comun/vt-marcador.js"></script>
 <script src="/front/comun/vt-resultado-amistoso.js"></script>
+<script src="/front/comun/vt-api.js"></script>
+<script src="/front/pantallas/partido/reserva-pista.js"></script>
 <script src="/front/pantallas/partido/partido.js"></script>
+<script type="module" src="/front/comun/vt-controles.js"></script>
 </body>
 </html>

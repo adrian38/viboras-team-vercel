@@ -20,6 +20,9 @@ En producción los dos los creó `src/panel/viboras/acceso.sql` del otro reposit
 puede repetir. Hay que repetirlo tras restaurar un volcado: las copias van sin
 permisos ([[copia_diaria_de_produccion]]).
 
+- **Las tablas y vistas `reservas_*`**, el buzón para pedir la pista desde un
+  partido: [[reservar_pista_desde_un_partido]]. Aquella app aún no las lee.
+
 ## Dar y quitar el acceso: `/administracion?vista=reservas`
 
 Desde el 2026-12-29 (lo pidió Adrián; antes era SQL a mano). La lista sale de

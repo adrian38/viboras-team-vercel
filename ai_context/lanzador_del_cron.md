@@ -27,6 +27,7 @@ crea `ensurePendientesSchema` (`api/_pendientes.js`), que llama el propio
 | --- | --- |
 | `avisos_partidos`, `avisos_amistosos` | `vencidosDe()`, en `api/_partidos-cron.js` |
 | `convocatorias` | `CONVOCATORIAS_YA_JUGADAS`, en `api/_resultados-lote.js` |
+| `reservas` | `HAY_QUE_REPASAR`, en `api/_reservas-repaso.js` |
 | `rating` | `RATING_VIEJO`, en `api/_rating.js` |
 
 **Cambiar una de esas reglas cambia la vista al primer cron tras desplegar.**

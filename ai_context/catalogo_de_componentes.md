@@ -172,7 +172,7 @@ hasta que termina de parsearse la página. Sin él, `.vt-select`,
 | Carga que falla | `vtCargando.fallo(caja, error, cargar)` | El motivo y «Reintentar» donde iba el contenido | «Recarga la página»: la app instalada no tiene ese botón | `/administracion` |
 | Foto que se pide aparte | `vtCargando.imagen(img, pedirla, 'No se pudo cargar la foto.')` | Si no llega, el motivo y «Reintentar» en su sitio | Quitar la foto sin decirlo | `/tablon` |
 | Formulario que necesita datos | `vtCargando.formulario(form, cargar)` | Esconderlo si no llegan | Dejarlo a medio cargar: guardaría otra cosa | `/partido-nuevo` |
-| Estado con su acción al lado | `.vt-panel.vt-panel--estado`, `--completo` | Cómo va algo y el enlace para seguirlo: «Formulario de inscripción: sin rellenar · Rellenar». También la fila de una lista con un solo botón: «Quién tiene acceso · Quitar» | Varios controles por fila: `.vt-orden` | `/cuenta`, `/administracion?vista=reservas` |
+| Estado con su acción al lado | `.vt-panel.vt-panel--estado`, `--completo` | Cómo va algo y el enlace para seguirlo: «Formulario de inscripción: sin rellenar · Rellenar». También la fila de una lista con un solo botón: «Quién tiene acceso · Quitar» | Varios controles por fila: `.vt-orden` | `/cuenta`, `/administracion?vista=reservas`, `/partido` (la pista de cada hora) |
 
 ## Diálogos y capas
 
