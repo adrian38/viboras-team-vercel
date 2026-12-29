@@ -8,17 +8,39 @@ llama a `api/`: por eso buscando en este código no se ve que alguien la use.
 ## Lo que hay en la base por ella
 
 - **`users.booking_role`** (`TEXT`): `NULL` no entra allí, `member` ve sólo lo
-  suyo, `admin` lo ve todo. No tiene que ver con `users.role`. Nada de este
-  repositorio lo lee ni lo escribe, y no está en `crearTablas`: una base nueva
-  no lo tiene y aquí no pasa nada. Se cambia a mano, con SQL.
+  suyo, `admin` lo ve todo. No tiene que ver con `users.role`. Desde el
+  2026-12-29 también lo crea `accesoAReservas` (`api/_auth.js`), para que
+  exista en dev, en local y en una base nueva.
 - **El usuario de Postgres `panel_reservas`**, con permiso para leer lo justo y
   escribir sólo `failed_attempts` y `locked_until`. `cerrarDataApi`
   ([[data_api_de_supabase_cerrada]]) no lo toca: sólo quita permisos a `anon`,
   `authenticated` y `PUBLIC`.
 
-Los dos los crea `src/panel/viboras/acceso.sql` del otro repositorio, que se
+En producción los dos los creó `src/panel/viboras/acceso.sql` del otro repositorio, que se
 puede repetir. Hay que repetirlo tras restaurar un volcado: las copias van sin
 permisos ([[copia_diaria_de_produccion]]).
+
+## Dar y quitar el acceso: `/administracion?vista=reservas`
+
+Desde el 2026-12-29 (lo pidió Adrián; antes era SQL a mano). La lista sale de
+`exportPlayers`, que lleva `bookingRole`; se guarda con
+`/api/write?action=accesoReservas` (`api/_reservas.js`), sólo de
+administradores.
+
+- **Sólo pone y quita `member`.** El `admin` de allí ve las cuentas y las
+  reservas de todos, y varios administradores de aquí allí son uno más: con un
+  botón, cualquiera se lo daría a sí mismo. La pantalla lo enseña con su
+  etiqueta y sin botón, el servidor responde 403, y se cambia con SQL.
+- Se ofrece a cuentas en estado «Activo». El servidor lo exige en el propio
+  `UPDATE`: cuenta `active` y jugador que no esté de baja.
+- **Bloquear, devolver a pendiente o dar de baja no borra `booking_role`.** A
+  las dos primeras aquella app no las deja entrar, pero si la cuenta se
+  reactiva vuelve a tener acceso. Al dado de baja sí lo deja entrar: sólo mira
+  la cuenta. La lista dice las tres cosas y permite quitarlo.
+- Quitarlo tarda allí hasta cinco minutos y no anula sus reservas: su
+  planificador no mira de quién son.
+- No avisa a la persona: hay que decirle que ya puede entrar.
+- **En dev no abre nada**: aquella app sólo lee producción.
 
 ## Qué la rompe
 

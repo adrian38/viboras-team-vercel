@@ -56,6 +56,14 @@
     </span>
     <span class="ms ms--sm notranslate vt-fila-enlace__flecha" translate="no" aria-hidden="true">chevron_right</span>
   </a>
+  <a class="vt-fila-enlace" href="?vista=reservas" aria-labelledby="adminEntradaReservas" aria-describedby="adminAyudaReservas">
+    <span class="vt-fila-enlace__icono"><span class="ms notranslate" translate="no" aria-hidden="true">calendar_month</span></span>
+    <span class="vt-fila-enlace__cuerpo">
+      <span class="vt-fila-enlace__titulo" id="adminEntradaReservas">App de reservas</span>
+      <span class="vt-small" id="adminAyudaReservas">Quién puede entrar y dar acceso</span>
+    </span>
+    <span class="ms ms--sm notranslate vt-fila-enlace__flecha" translate="no" aria-hidden="true">chevron_right</span>
+  </a>
   <a class="vt-fila-enlace" href="/buzon?vista=recibidos&amp;volver=%2Fadministracion" aria-labelledby="adminEntradaBuzon" aria-describedby="adminAyudaBuzon">
     <span class="vt-fila-enlace__icono"><span class="ms notranslate" translate="no" aria-hidden="true">feedback</span></span>
     <span class="vt-fila-enlace__cuerpo">
@@ -78,6 +86,21 @@
     <div class="vt-acciones"><button class="vt-btn" type="submit"><span class="ms ms--sm notranslate" translate="no" aria-hidden="true">person_add</span>Registrar jugador</button></div>
   </form>
 </section>
+<div class="admin-reservas" id="adminReservas" data-vista="reservas" hidden>
+  <form class="vt-card vt-campos" id="adminDarAcceso">
+    <div class="vt-sec-title vt-mb-0"><h2>Dar acceso</h2></div>
+    <p class="vt-small vt-muted vt-mb-0">Entrará en la app de reservas con su cuenta de Viboras y verá sólo sus reservas.</p>
+    <div class="vt-field"><label for="reservasJugador">Jugador</label><div><select class="vt-select" id="reservasJugador" data-vt-busqueda></select></div></div>
+    <p class="vt-nota-aviso vt-nota-aviso--error" id="reservasErrorDar" role="alert" hidden></p>
+    <div class="vt-acciones"><button class="vt-btn" type="submit">Dar acceso</button></div>
+  </form>
+  <section class="vt-card vt-campos">
+    <div class="vt-sec-title vt-mb-0"><h2 id="reservasTitulo" tabindex="-1">Con acceso</h2></div>
+    <p class="vt-nota-aviso vt-nota-aviso--error" id="reservasErrorQuitar" role="alert" hidden></p>
+    <ul class="admin-resultados" id="reservasLista" aria-labelledby="reservasTitulo"></ul>
+    <p class="vt-vacio" id="reservasVacio" hidden>Todavía no tiene acceso nadie.</p>
+  </section>
+</div>
 <div class="admin-torneos" data-vista="torneos" hidden>
   <section class="vt-card">
     <div class="vt-sec-title"><h2>Torneos en la app</h2></div>
@@ -163,6 +186,7 @@
 <script src="/front/comun/vt-combo.js"></script>
 <script src="/front/pantallas/administracion/admin-invitados.js"></script>
 <script src="/front/pantallas/administracion/admin-jugadores.js"></script>
+<script src="/front/pantallas/administracion/admin-reservas.js"></script>
 <script src="/front/pantallas/administracion/administracion.js"></script>
 <script type="module" src="/front/comun/vt-controles.js"></script>
 </body>

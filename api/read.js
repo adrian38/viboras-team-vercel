@@ -151,7 +151,7 @@ async function filasDeJugadores() {
   const [{ rows: players }, { rows: users }] = await Promise.all([
     sql`SELECT id, name, active, invitado FROM players`,
     sql`SELECT id, email, status, role, player_id, requested_player_name, created_at, approved_at,
-               rejected_at, email_verified_at, signup_form FROM users ORDER BY created_at`
+               rejected_at, email_verified_at, signup_form, booking_role FROM users ORDER BY created_at`
   ]);
   const porId = new Map(players.map((p) => [p.id, p]));
   const conCuenta = new Set();
@@ -172,6 +172,7 @@ async function filasDeJugadores() {
       estado: estadoJugador(p, u),
       email: u.email,
       role: u.role,
+      bookingRole: u.booking_role,
       createdAt: u.created_at,
       approvedAt: u.approved_at,
       rejectedAt: u.rejected_at,
