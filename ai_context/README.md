@@ -312,6 +312,10 @@ que hay.
   cuando abre o entra en un partido al que puedes apuntarte; quién ve los
   seguidores, por qué el aviso no dice cuántas plazas quedan y por qué salir y
   volver a entrar no avisa dos veces.
+- `app_hermana_de_reservas.md`: el panel de reservas (repositorio `Scraping`)
+  entra con estas cuentas leyendo la base de producción; para qué es
+  `users.booking_role`, el usuario `panel_reservas` y qué cambios de aquí lo
+  rompen.
 
 ---
 
